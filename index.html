@@ -1756,11 +1756,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.21.6';
+const APP_VERSION='0.21.7';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=75;
+const APP_REL=76;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.21.7','2026-11-30','Task依頼：削除依頼のメールを、どの画面（依頼待ち・依頼済・発行済・要連絡・すべて）のどの状態の行からでも作れるように。委託元に Task がある行（依頼済・発行済・削除依頼済、または Task番号がある行）はメールに入れる（削除依頼済は送り直し）。まだ依頼していない行は委託元に Task がないので、メールには入れず確かめてから「不要」にする。状態の変わり目は各行の履歴に残す'],
   ['0.21.6','2026-11-30','カレンダーのリストに「日・週・月・期間」の切り替えを追加。◀▶ は、日なら1日、週なら1週、月なら1か月、期間なら同じ日数ずつ動く（日付を入れると「期間」になる）。最初は「日」、選んだ単位はこのPCに覚える。月表示は月、週表示は週で動く（今までどおり）'],
   ['0.21.5','2026-11-30','開くのを速く（続き）：「今見る分を先に、残りは裏で」。ログインしたとき（端末に覚えた分がないとき）は、予定・出番表・確認記録など日付のあるデータのうち最近40日より新しい分（と終わっていないもの）と、日付のないデータだけを先に受け取って画面を出し、古い分は裏で受け取って足す（下に「古いデータを裏で読み込んでいます」）。端末に覚えるのは全部そろってから。※GAS（calendar_notify.gs）の更新が必要'],
   ['0.21.4','2026-11-30','開くのを速く（続き）：大きな返事（開くときの全部のデータなど）を Google 側で圧縮して送るように（やり取りの量が数分の1に）。読み込みの時間に圧縮前の大きさも表示。管理者モードに入るときのパスワードの確かめを1回の問い合わせに（今までは2回＋ログインの記録）。※GAS（calendar_notify.gs）の更新が必要'],
@@ -7906,8 +7907,9 @@ function renderTask(){const v=S.tkView||(S.tkView='wait');const sec=$('#tab-task
   h+='</tbody></table>';if(!L.length)h=`<p class="muted">${v==='wait'?'依頼待ちはありません。NCR委託の予定を入れると、ここに並びます。':'該当する行はありません。'}</p>`;
   $('#tkBody').innerHTML=h;
   const n=TK_SEL.size;let a='';
-  if(ed){if(v==='wait')a=`<button class="primary" data-tkdo="eml" ${n?'':'disabled'}>✉ 選んだ ${n} 件で下書きメールを作る（Excel添付）</button><button data-tkdo="xlsx" ${n?'':'disabled'}>Excelだけ保存</button><button data-tkdo="skip" ${n?'':'disabled'}>不要にする</button>`;
-   else if(v==='req')a=`<button data-tkdo="back" ${n?'':'disabled'}>依頼待ちに戻す（送っていなかった場合）</button>`;
+  if(ed){if(v==='wait')a=`<button class="primary" data-tkdo="eml" ${n?'':'disabled'}>✉ 選んだ ${n} 件で下書きメールを作る（Excel添付）</button><button data-tkdo="xlsx" ${n?'':'disabled'}>Excelだけ保存</button><button data-tkdo="skip" ${n?'':'disabled'}>不要にする</button><button data-tkdo="del" ${n?'':'disabled'} title="どの状態の行でも、削除依頼のメールを作れます（まだ依頼していない行は「不要」にします）">✉ 削除依頼メールを作る</button>`;
+   else if(v==='req')a=`<button data-tkdo="back" ${n?'':'disabled'}>依頼待ちに戻す（送っていなかった場合）</button><button data-tkdo="del" ${n?'':'disabled'} title="どの状態の行でも、削除依頼のメールを作れます（まだ依頼していない行は「不要」にします）">✉ 削除依頼メールを作る</button>`;
+   else if(v==='done'||v==='all')a=`<button data-tkdo="del" ${n?'':'disabled'} title="どの状態の行でも、削除依頼のメールを作れます（まだ依頼していない行は「不要」にします）">✉ 削除依頼メールを作る</button>`;
    else if(v==='need')a=`<button class="primary" data-tkdo="del" ${n?'':'disabled'}>✉ 選んだ行の削除依頼メールを作る</button><button data-tkdo="ack" ${n?'':'disabled'}>連絡済みにする（変更を伝えた）</button>`;}
   if(ed)a+=`<span class="small" style="margin-left:12px">選んだ行を</span><span class="tkstbtns">${TK_STSET.map(k=>`<button type="button" class="${k}" data-tkdo="setst" data-to="${k}" ${n?'':'disabled'} title="選んだ行を「${TK_ST[k]}」にする">${TK_STS[k]}</button>`).join('')}</span><span class="small">にする</span>`;
   $('#tkActs').innerHTML=a?`<div class="row" style="margin-top:8px">${a}<span class="small muted">送信はしません。下書きを開いて、宛先と添付を確認してから送ってください。</span></div>`:'';
@@ -7926,14 +7928,28 @@ async function tkProduce(withMail){if(!TKM){alert(TK_ERR||'マスタを読み込
     touched.forEach(e=>tkSave(e));TK_SEL.clear();renderAll();
     toast(withMail?`下書きメールをダウンロードしました（添付：${fname}）。開いて宛先・添付を確認し、送信してください`:`「${fname}」を保存しました。メールに添付して送ってください`,6000)}
   catch(err){alert('作成できませんでした：'+err.message)}}
-function tkDelMail(){if(!TKM){alert(TK_ERR||'マスタを読み込み中です');return}const sel=tkSelRows().filter(x=>x.t.st==='req'||x.t.st==='done');if(!sel.length)return;
-  const rows=sel.map(x=>Object.assign(tkRow(x.e,x.t),{taskNo:x.t.taskNo||'（番号未着）'}));const v=tkMailVals(rows,'');
-  const R=rows.map((r,i)=>tkFill(tkCF('dline')||'{No}. Task番号：{Task番号}　{店舗名}（Site：{SiteID}）　作業日：{作業日}',v._rows[i]));const vv=Object.assign({},v,{'明細':R.join('\n')});
-  const sub=tkFill(tkCF('dsub')||'タスク削除依頼（{件数}件）',vv),body=tkFill(tkCF('dbody')||'{明細}',vv),p=tkPS();const to=tkCF('dto')||tkCF('to')||'';
-  const dcc=tkUniq(tkAddrs(p.dcc).concat(tkAddrs(tkCF('dcc'))),tkAddrs(to)).join(', '),dbcc=tkUniq(tkAddrs(tkCF('dbcc')),tkAddrs(to).concat(tkAddrs(dcc))).join(', ');
-  tkDownload(`TaskDelete_${today().replace(/-/g,'')}.eml`,tkEml({to,cc:dcc,bcc:dbcc,subject:sub,body}),'message/rfc822');
-  const at=nowISO();const touched=new Set();for(const x of sel){x.t.st='del';x.t.delAt=at;x.t.delBy=meName()||'';x.t.chg=false;x.t.gone=false;touched.add(x.e)}touched.forEach(e=>tkSave(e));TK_SEL.clear();renderAll();
-  toast('削除依頼の下書きメールをダウンロードしました。開いて確認してから送ってください',5000)}
+/* 0.21.7：削除依頼は、どの画面・どの状態の行からでも作れる。
+   委託元に Task がある行（依頼済・発行済・削除依頼済、または Task番号がある行）はメールに入れる（削除依頼済はもう一度入れる）。
+   まだ依頼していない行（依頼待ち・不要で番号なし）は、委託元に Task がないのでメールには入れず、確かめてから「不要」にする */
+function tkDelMail(){if(!TKM){alert(TK_ERR||'マスタを読み込み中です');return}const all=tkSelRows();if(!all.length)return;
+  const sent=x=>!!x.t.taskNo||['req','done','del'].includes(x.t.st),sel=all.filter(sent),none=all.filter(x=>!sent(x));
+  const lineOf=x=>{const n=x.e.ncr||{};return `・${x.e.dateTbd?'日付未定':md(x.e.date)} ${n.siteName||x.e.title||''}（${tkTName(x.t)}）${x.t.taskNo?' Task# '+x.t.taskNo:''}：${TK_ST[x.t.st==='new'?'wait':x.t.st]||x.t.st}`};
+  const L=(a)=>a.slice(0,12).map(lineOf).join('\n')+(a.length>12?`\n…ほか${a.length-12}件`:'');
+  let msg='';
+  if(sel.length)msg+=`削除依頼の下書きメールを作ります（${sel.length}件）。\n${L(sel)}`+(sel.some(x=>x.t.st==='del')?'\n※ すでに削除依頼済みの行も、もう一度メールに入れます':'')+(sel.some(x=>!x.t.taskNo)?'\n※ Task番号がまだの行は「（番号未着）」と書きます':'');
+  if(none.length)msg+=(msg?'\n\n':'')+`まだ依頼していない行（${none.length}件）は、委託元に Task がないので削除依頼は要りません。メールには入れず「不要」にします。\n${L(none)}`;
+  if(!confirm(msg+'\n\nよろしいですか？'))return;
+  const at=nowISO(),by=meName()||'',touched=new Set();
+  for(const x of none){(x.t.hist||(x.t.hist=[])).push({at,by,from:x.t.st,to:'skip'});x.t.st='skip';x.t.chg=false;x.t.gone=false;touched.add(x.e)}
+  if(sel.length){
+    const rows=sel.map(x=>Object.assign(tkRow(x.e,x.t),{taskNo:x.t.taskNo||'（番号未着）'}));const v=tkMailVals(rows,'');
+    const R=rows.map((r,i)=>tkFill(tkCF('dline')||'{No}. Task番号：{Task番号}　{店舗名}（Site：{SiteID}）　作業日：{作業日}',v._rows[i]));const vv=Object.assign({},v,{'明細':R.join('\n')});
+    const sub=tkFill(tkCF('dsub')||'タスク削除依頼（{件数}件）',vv),body=tkFill(tkCF('dbody')||'{明細}',vv),p=tkPS();const to=tkCF('dto')||tkCF('to')||'';
+    const dcc=tkUniq(tkAddrs(p.dcc).concat(tkAddrs(tkCF('dcc'))),tkAddrs(to)).join(', '),dbcc=tkUniq(tkAddrs(tkCF('dbcc')),tkAddrs(to).concat(tkAddrs(dcc))).join(', ');
+    tkDownload(`TaskDelete_${today().replace(/-/g,'')}.eml`,tkEml({to,cc:dcc,bcc:dbcc,subject:sub,body}),'message/rfc822');
+    for(const x of sel){(x.t.hist||(x.t.hist=[])).push({at,by,from:x.t.st,to:'del'});x.t.st='del';x.t.delAt=at;x.t.delBy=by;x.t.chg=false;x.t.gone=false;touched.add(x.e)}}
+  touched.forEach(e=>tkSave(e));TK_SEL.clear();renderAll();
+  toast(sel.length?`削除依頼の下書きメールをダウンロードしました（${sel.length}件）。開いて確認してから送ってください`+(none.length?`。まだ依頼していない ${none.length}件は「不要」にしました`:''):`まだ依頼していない ${none.length}件を「不要」にしました（削除依頼のメールは要りません）`,6000)}
 /* ---- 返信の取り込み ---- */
 let TK_IMP=null;
 async function tkImportReply(file){try{if(!TKM)await tkLoad();const buf=await file.arrayBuffer(),nm=file.name.toLowerCase();let files=[];

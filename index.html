@@ -1793,11 +1793,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.22.1';
+const APP_VERSION='0.22.2';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=79;
+const APP_REL=80;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.22.2','2026-11-30','OneDrive版：「保存を止めました（○件 → ○件に減ります）」が、データが消えていないのに出ていたのを直した。今までは「このPCが保存した記録の数」だけを数えていたため、ほかのPCが同じ記録を直す（LINE WORKS の記録を受け取り直すなど）と減ったように見えていた。これからは、前に自分のファイルにあった記録が、どのPCのファイルにも無くなる（削除の印もない）ときだけ止める'],
   ['0.22.1','2026-11-30','種別が二重になるのを防ぐ：設定がまだ届いていない端末（同期の終わっていないPC、読み込み前など）で、初期の設定・初期の種別を自動で書かないように（あとで本物とまざって二重になったり、設定が初期値に戻ったりしていた）。初期の種別は「マスタ → 作業種別 → 初期の種別を入れる」（まだ無い名前だけ）。データ整理の「重複の点検」で、同じ名前の種別を「残す方を選んで」まとめられるように（色・記号・更新日時・使っている件数を見比べる）。付け替えは予定だけでなく、Task依頼・応援・案件・休みの申請・行事・ひな形など、種別を指しているすべてのデータと設定に'],
   ['0.22.0','2026-11-30','①仮押さえ：カレンダーの「日付未定」の右に「🔖 仮押さえ（件数）」。一覧（日付順・押すと予定が開く）と「カレンダーに仮押さえだけ表示」（30分たつか、ログインしたら元に戻す）。②行事：出番表の担当者の上に「行事」の段。「＋ 行事の追加」で名前・種類（会議／大型作業／その他）・日付（期間）・営業所・メモを入れる（出番表の編集権限がある人）。カレンダーの月・週・リスト・スマホにも帯で出す。LINE WORKS には知らせない。③休みの申請をわかりやすく：ボタンを緑で大きく（出番表・案内板）、申請の画面を「1 何の休み → 2 いつ → 3 確認」の3段に（種類に一言の説明、「明日」「来週の月曜」などのすぐ選べるボタン）、画面の上に自分の申請の状況（申請中は取り下げられる）。※GAS（calendar_notify.gs）の更新が必要（行事のデータを保存するため）'],
   ['0.21.8','2026-11-30','カレンダー：種別のボタンのすぐ右に「すべて表示」（種別を隠しているときだけ出る）。種別の絞り込みは、最後に変えてから30分たつか、ログインしたら、すべて表示に戻す。出番表：「空欄を自動入力」のボタンをなくした'],
@@ -2570,12 +2571,13 @@ async function listDataFiles(){const out=[];
    また、種別（タグ）が読めないと既定の種別を新しく作ってしまい、あとで「二重」になる。 */
 const OWN_BAD=new Set();   /* 読めなかった自分のまとめファイル（core/work/records） */
 const OWN_N={};            /* 最後に正しく読めた自分のファイルの件数（削除済みを除く） */
+const OWN_IDS={};          /* 0.22.2：最後に正しく読めた・書いた自分のファイルの id（削除済みを除く）。ほかのPCが直して持ち主が変わっただけのものは「減った」に数えない */
 let READ_FAILS=[];         /* この読み込みで読めなかったファイル名 */
 const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
 const SHRINK_OK=new Set();const BN_LBL={core:'設定・マスター',work:'予定・出番など',records:'記録'};
 function readFailWarn(){if(!READ_FAILS.length)return;showBanner(`<b>読み込めなかったデータファイルがあります（${READ_FAILS.length}個）。</b><span>OneDrive の同期中の可能性があります。表示が足りない・おかしいときは、少し待ってから開き直して（F5）ください。読めなかった自分のファイルは上書きしません。</span><span class="small muted">${esc(READ_FAILS.slice(0,4).join('、'))}</span>`);setTimeout(()=>{if(storeMode==='folder'&&OWN_BAD.size===0&&READ_FAILS.length)pollFolder()},8000)}
 function holdWarn(bs){const L=bs.filter(b=>OWN_BAD.has(b));if(!L.length)return;showBanner(`<b>このPCのデータファイル（${L.map(b=>BN_LBL[b]).join('・')}）が読めないため、保存を止めています。</b><span>OneDrive の同期中の可能性があります。入力した内容はこの画面に残っています。少し待つと自動でやり直します（15秒おき）。続く場合は OneDrive の同期状態を確認してください。</span>`)}
-function shrinkWarn(b,pv,n){showBanner(`<b>保存を止めました：このPCの「${BN_LBL[b]}」が一度に ${pv} 件 → ${n} 件に減ります。</b><span>データが正しく読み込めていない可能性があります。画面を開き直して（F5）件数を確かめてください。本当に削除した結果なら、管理者モードで「このまま保存」を押してください。</span><button class="danger" data-shrinkok="${b}">このまま保存</button>`)}
+function shrinkWarn(b,pv,n){showBanner(`<b>保存を止めました：このPCが保存した「${BN_LBL[b]}」${pv} 件のうち ${pv-n} 件が、どのPCのファイルにも見当たりません。</b><span>データが正しく読み込めていない（OneDrive の同期中など）可能性があります。画面を開き直して（F5）件数を確かめてください。本当に削除した結果なら、管理者モードで「このまま保存」を押してください。</span><button class="danger" data-shrinkok="${b}">このまま保存</button>`)}
 async function readJsonFile(it){let last=null;
   for(let k=0;k<3;k++){try{return await readJsonFile1(it)}catch(e){last=e;await sleepMs(600+k*900)}}
   throw last}
@@ -2586,7 +2588,7 @@ async function readCols(cols,files){
   for(const it of files){const want=it.col==='logs'?BUNDLES.records.filter(c=>cols.includes(c)):it.col?(cols.includes(it.col)?[it.col]:[]):it.bundle?BUNDLES[it.bundle].filter(c=>cols.includes(c)):[];if(!want.length)continue;
     try{const j=await readJsonFile(it);if(it.bundle&&!j.cols)throw new Error('中身の形式が違います');
       for(const c of want){const recs=j.cols?((j.cols||{})[c]||[]):(it.col===c?(j.records||[]):[]);out[c]=mergeRecs(out[c],recs)}
-      if(it.bundle&&it.own){OWN_BAD.delete(it.bundle);OWN_N[it.bundle]=BUNDLES[it.bundle].reduce((a,c)=>a+(((j.cols||{})[c])||[]).filter(r=>!r.deleted).length,0)}}
+      if(it.bundle&&it.own){OWN_BAD.delete(it.bundle);OWN_N[it.bundle]=BUNDLES[it.bundle].reduce((a,c)=>a+(((j.cols||{})[c])||[]).filter(r=>!r.deleted).length,0);OWN_IDS[it.bundle]=new Set(BUNDLES[it.bundle].flatMap(c=>(((j.cols||{})[c])||[]).filter(r=>!r.deleted).map(r=>c+':'+r.id)))}}
     catch(e){console.warn('読み込めないファイル',it.name,e);READ_FAILS.push(it.name);if(it.bundle&&it.own)OWN_BAD.add(it.bundle)}}
   return out;
 }
@@ -2616,8 +2618,11 @@ async function saveAll(){
         if(OWN_BAD.has(b)){held.push(b);BUNDLES[b].forEach(c=>{if(cols.includes(c))dirty.add(c)});continue}   /* 自分のファイルが読めない → 書かずに保留（次の保存で読み直す） */
         for(const c of BUNDLES[b]){DB[c]=purge(mergeRecs(remote[c],DB[c]));if(COL_CAT[c])snapCol(c)}
         const n=BUNDLES[b].reduce((a,c)=>a+(DB[c]||[]).filter(r=>r._cid===CID&&!r.deleted).length,0),pv=OWN_N[b];
-        if(pv>=10&&n<pv*0.7&&!SHRINK_OK.has(b)){held.push(b);BUNDLES[b].forEach(c=>{if(cols.includes(c))dirty.add(c)});shrinkWarn(b,pv,n);continue}   /* 一度に3割以上減る保存は止めて確認 */
-        await writeBundle(b);OWN_N[b]=n;SHRINK_OK.delete(b)}
+        /* 0.22.2：「減る」のは、前に自分のファイルにあった記録が、どのファイルにも無くなる（削除の印もない）ときだけ数える。
+           ほかのPCが直した・削除の印を付けた記録は、そのPCのファイルに残っているので減ったことにしない */
+        const prev=OWN_IDS[b];let lost=0;if(prev&&prev.size){const have=new Set(BUNDLES[b].flatMap(c=>(DB[c]||[]).map(r=>c+':'+r.id)));prev.forEach(k=>{if(!have.has(k))lost++})}
+        if(prev&&prev.size>=10&&lost>prev.size*0.3&&!SHRINK_OK.has(b)){held.push(b);BUNDLES[b].forEach(c=>{if(cols.includes(c))dirty.add(c)});shrinkWarn(b,prev.size,prev.size-lost);continue}   /* 一度に3割以上なくなる保存は止めて確認 */
+        await writeBundle(b);OWN_N[b]=n;OWN_IDS[b]=new Set(BUNDLES[b].flatMap(c=>(DB[c]||[]).filter(r=>r._cid===CID&&!r.deleted).map(r=>c+':'+r.id)));SHRINK_OK.delete(b)}
       if(held.length){holdWarn(held);clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,15000)}}
     else for(const c of cols)localStorage.setItem(LS+'db_'+c,JSON.stringify(DB[c]));
     await saveAudit();

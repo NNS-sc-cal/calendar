@@ -1756,11 +1756,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.21.5';
+const APP_VERSION='0.21.6';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=74;
+const APP_REL=75;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.21.6','2026-11-30','カレンダーのリストに「日・週・月・期間」の切り替えを追加。◀▶ は、日なら1日、週なら1週、月なら1か月、期間なら同じ日数ずつ動く（日付を入れると「期間」になる）。最初は「日」、選んだ単位はこのPCに覚える。月表示は月、週表示は週で動く（今までどおり）'],
   ['0.21.5','2026-11-30','開くのを速く（続き）：「今見る分を先に、残りは裏で」。ログインしたとき（端末に覚えた分がないとき）は、予定・出番表・確認記録など日付のあるデータのうち最近40日より新しい分（と終わっていないもの）と、日付のないデータだけを先に受け取って画面を出し、古い分は裏で受け取って足す（下に「古いデータを裏で読み込んでいます」）。端末に覚えるのは全部そろってから。※GAS（calendar_notify.gs）の更新が必要'],
   ['0.21.4','2026-11-30','開くのを速く（続き）：大きな返事（開くときの全部のデータなど）を Google 側で圧縮して送るように（やり取りの量が数分の1に）。読み込みの時間に圧縮前の大きさも表示。管理者モードに入るときのパスワードの確かめを1回の問い合わせに（今までは2回＋ログインの記録）。※GAS（calendar_notify.gs）の更新が必要'],
   ['0.21.3','2026-11-30','直し：管理者モードに入るときと、自分のパスワードを変えたあとの入り直しで、確認コードのメールが届いていたのを直した（この端末の合言葉を付けずに確かめていたため）'],
@@ -3133,6 +3134,9 @@ function renderMyStrip(){
     return `<div class="mycard" style="--c:${tagOf(e).color};--ci:${ink(tagOf(e).color)}"><div class="small muted">${isToday?'今日':'明日'} ${md(e.date)} ${esc(evTime(e))}・${esc(tagOf(e).name)}</div><div class="h" data-open="${e.id}" style="cursor:pointer">${esc(e.title)}</div><div class="small muted">${esc([e.customer,e.location].filter(Boolean).join(' / '))}</div><div class="acts">${b('ack','認識')}${b('confirm','前日確認')}${isToday?b('depart','出発'):''}</div></div>`}).join('');
 }
 function calTitle(){const d=parseYmd(S.cur);
+  if(S.view==='list'){const u=listUnit(),[f,t]=listRange(),W='日月火水木金土';
+    if(u==='day')return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${W[d.getDay()]}）`;
+    if(u==='week'||u==='range')return `${parseYmd(f).getFullYear()}年 ${md(f)} 〜 ${md(t)}`}
   if(S.view==='week'){const s=weekStart(S.cur),e=addDays(s,6);return `${parseYmd(s).getFullYear()}年 ${md(s)} 〜 ${md(e)}`}
   return `${d.getFullYear()}年${d.getMonth()+1}月`}
 function weekStart(s){const d=parseYmd(s);const diff=(d.getDay()+6)%7;d.setDate(d.getDate()-diff);return ymd(d)}
@@ -3178,11 +3182,25 @@ function renderWeek(){
   if(!staff.length)h+='<p class="muted">従業員が未登録です。「マスタ」タブの「従業員一覧」で登録してください。</p>';
   $('#calBody').innerHTML=h;
 }
+/* 0.21.6：リストは「日・週・月・期間」で見られる。◀▶ はその単位で動く（期間は同じ日数ずつ）。選んだ単位はこのPCに覚える */
+function listUnit(){if(S.listUnit)return S.listUnit;let u='';try{u=localStorage.getItem(LS+'listUnit')||''}catch(e){}return ['day','week','month','range'].includes(u)?u:'day'}
+function listRange(){const u=listUnit(),d=parseYmd(S.cur);
+  if(u==='day')return [S.cur,S.cur];
+  if(u==='week'){const a=weekStart(S.cur);return [a,addDays(a,6)]}
+  const mf=ymd(new Date(d.getFullYear(),d.getMonth(),1)),mt=ymd(new Date(d.getFullYear(),d.getMonth()+1,0));
+  if(u==='range')return [S.listFrom||mf,S.listTo||mt];
+  return [mf,mt]}
+function listMove(dir){const u=listUnit();
+  if(u==='day'){S.cur=addDays(S.cur,dir);return}
+  if(u==='week'){S.cur=addDays(S.cur,7*dir);return}
+  if(u==='range'){const [f,t]=listRange();const n=Math.round((parseYmd(t)-parseYmd(f))/864e5)+1;S.listFrom=addDays(f,n*dir);S.listTo=addDays(t,n*dir);S.cur=S.listFrom;return}
+  const d=parseYmd(S.cur);d.setDate(1);d.setMonth(d.getMonth()+dir);S.cur=ymd(d)}
 function renderList(){
-  const d=parseYmd(S.cur);const from=S.listFrom||ymd(new Date(d.getFullYear(),d.getMonth(),1)),to=S.listTo||ymd(new Date(d.getFullYear(),d.getMonth()+1,0));
+  const [from,to]=listRange(),u=listUnit();
   $('#calTitle').textContent=calTitle();
   const evs=eventsIn(from,to);
-  let h=`<div class="row noprint" style="margin-bottom:8px"><label>期間 <input type="date" id="lFrom" value="${from}"> 〜 <input type="date" id="lTo" value="${to}"></label><span class="muted">${evs.length} 件</span><span class="grow"></span><button id="lCsv">CSV出力</button></div>`;
+  let h=`<div class="row noprint" style="margin-bottom:8px;gap:8px"><div class="seg" id="listSeg">${[['day','日'],['week','週'],['month','月'],['range','期間']].map(([k,l])=>`<button data-lu="${k}" class="${u===k?'on':''}">${l}</button>`).join('')}</div>
+    <label>期間 <input type="date" id="lFrom" value="${from}"> 〜 <input type="date" id="lTo" value="${to}"></label><span class="muted">${evs.length} 件</span><span class="grow"></span><button id="lCsv">CSV出力</button></div>`;
   h+='<div class="scroll"><table class="tbl"><thead><tr><th>日付</th><th>時間</th><th>種別</th><th>件名</th><th>顧客</th><th>場所</th><th>機種</th><th>担当</th><th>一連作業</th><th class="c">状態</th><th class="c">認・前・発</th><th class="c">Task</th></tr></thead><tbody>';
   for(const e of evs){const t=tagOf(e);
     h+=`<tr data-open="${e.id}" style="cursor:pointer"><td>${md(e.date)}${e.endDate&&e.endDate!==e.date?'〜'+md(e.endDate):''}</td><td>${esc(evTime(e))}</td><td><span class="tagname" style="--c:${t.color};--ci:${ink(t.color)}">${esc(t.name)}</span></td><td>${esc(e.title)}</td><td>${esc(e.customer||'')}</td><td>${esc(e.location||'')}</td><td>${esc((e.modelIds||[]).map(mName).join('、'))}</td><td>${esc((e.staffIds||[]).map(sName).join(','))}</td><td>${e.seriesName?`<a href="#" data-series="${e.seriesId}">${esc(e.seriesName)}</a>`:''}</td><td class="c">${esc(e.status||'予定')}</td><td class="c nw">${recMarks(e,true)}</td><td class="c"><span class="tklegend">${tkBadge(e,true)}</span></td></tr>`}
@@ -3190,7 +3208,7 @@ function renderList(){
   $('#calBody').innerHTML=h;
 }
 function listCSV(){
-  const d=parseYmd(S.cur);const from=S.listFrom||ymd(new Date(d.getFullYear(),d.getMonth(),1)),to=S.listTo||ymd(new Date(d.getFullYear(),d.getMonth()+1,0));
+  const [from,to]=listRange();
   const rows=[['開始日','終了日','終日','開始','終了','種別','件名','顧客','場所','機種','担当者','一連作業','状態','メモ']];
   for(const e of eventsIn(from,to))rows.push([e.date,evEnd(e),e.allDay?'○':'',e.startTime||'',e.endTime||'',tagOf(e).name,e.title,e.customer||'',e.location||'',(e.modelIds||[]).map(mName).join('、'),(e.staffIds||[]).map(sName).join('、'),e.seriesName||'',e.status||'予定',e.memo||'']);
   download(`予定一覧_${from}_${to}.csv`,toCSV(rows));
@@ -6779,11 +6797,11 @@ document.addEventListener('click',async ev=>{
   if(x=cl('#viewSeg button')){S.view=x.dataset.v;localStorage.setItem(LS+'view',S.view);renderCal();return}
   if(x=cl('.tagchip')){const id=x.dataset.tag;if(id==='*')S.hiddenTags.clear();else S.hiddenTags.has(id)?S.hiddenTags.delete(id):S.hiddenTags.add(id);localStorage.setItem(LS+'hiddenTags',JSON.stringify([...S.hiddenTags]));renderCal();return}
   if(cl('#seriesClear')){S.series='';renderCal();return}
-  if(x=cl('[data-series]')){ev.preventDefault();ev.stopPropagation();S.series=x.dataset.series;S.view='list';S.listFrom='2000-01-01';S.listTo='2099-12-31';renderCal();return}
+  if(x=cl('[data-series]')){ev.preventDefault();ev.stopPropagation();S.series=x.dataset.series;S.view='list';S.listUnit='range';S.listFrom='2000-01-01';S.listTo='2099-12-31';renderCal();return}
   if(x=cl('[data-my]')){const e=byId('events',x.dataset.ev),type=x.dataset.my,me=meId();const st=assignState(e,me);const done=type==='ack'?st.ack:st.o.rec[type];if(done){toast('記録済みです');return}if(recordLog(e.id,me,type)){renderAll();toast(REC_TYPES[type]+'を記録しました')}return}
   if(x=cl('.chip')){openEvent(x.dataset.ev);return}
   if(x=cl('[data-open]')){$('#shPop').classList.add('hidden');openEvent(x.dataset.open);return}
-  if(x=cl('[data-moredate]')){ev.stopPropagation();S.cur=x.dataset.moredate;S.view='list';S.listFrom=S.listTo=x.dataset.moredate;renderCal();return}
+  if(x=cl('[data-moredate]')){ev.stopPropagation();S.cur=x.dataset.moredate;S.view='list';S.listUnit='day';S.listFrom=S.listTo='';renderCal();return}
   if(x=cl('#tab-cal .day')){openEvent(null,{date:x.dataset.date});return}
   if(x=cl('#tab-cal td.cell')){openEvent(null,{date:x.dataset.date,staffIds:x.dataset.staff?[x.dataset.staff]:[]});return}
   if(cl('#fMine')){if(!meId())return;S.mine=!S.mine;try{localStorage.setItem(LS+'calMine',S.mine?'1':'')}catch(_){}renderCal();return}
@@ -6824,7 +6842,8 @@ document.addEventListener('click',async ev=>{
   if(cl('#mRecRolesSave')){if(!(can('master')||can('staff'))){deny('master');return}setCfg({recLowRoles:$('#mRecRoles').value.trim()});renderRecMaster();toast('保存しました');return}
   if(x=cl('[data-undo]')){undoAudit(x.dataset.undo);return}
   if(cl('#btnNewEv')){openEvent(null,{staffIds:S.staff?[S.staff]:[]});return}
-  if(cl('#calPrev')||cl('#calNext')){const dir=cl('#calPrev')?-1:1;if(S.view==='week')S.cur=addDays(S.cur,7*dir);else{const d=parseYmd(S.cur);d.setDate(1);d.setMonth(d.getMonth()+dir);S.cur=ymd(d);S.listFrom=S.listTo=''}renderCal();return}
+  if(x=cl('[data-lu]')){S.listUnit=x.dataset.lu;try{localStorage.setItem(LS+'listUnit',S.listUnit)}catch(e){}if(S.listUnit!=='range'){S.listFrom=S.listTo=''}renderCal();return}
+  if(cl('#calPrev')||cl('#calNext')){const dir=cl('#calPrev')?-1:1;if(S.view==='list'){listMove(dir);renderCal();return}if(S.view==='week')S.cur=addDays(S.cur,7*dir);else{const d=parseYmd(S.cur);d.setDate(1);d.setMonth(d.getMonth()+dir);S.cur=ymd(d);S.listFrom=S.listTo=''}renderCal();return}
   if(cl('#calToday')){S.cur=today();S.listFrom=S.listTo='';renderCal();return}
   if(cl('#lCsv')){listCSV();return}
   /* dialog: event */
@@ -6846,7 +6865,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#evDup')){readEvForm();const c=JSON.parse(JSON.stringify(EV));c.id=uid();c._new=true;delete c.createdAt;c.tasks=[];EV=c;$('#evTitleH').textContent='予定の追加（複製）';$('#evMeta').textContent='';$('#evDel').classList.add('hidden');$('#evDup').classList.add('hidden');renderEvForm();toast('複製しました。日付などを変えて保存してください');return}
   if(cl('#n_addc')){readEvForm();const d=EV.date||today();EV.notify.custom.push(`${addDays(d,-2)}T09:00`);renderEvForm();return}
   if(x=cl('[data-rmc]')){readEvForm();EV.notify.custom.splice(Number(x.dataset.rmc),1);renderEvForm();return}
-  if(cl('#e_seriesShow')){S.series=EV.seriesId;S.view='list';S.listFrom='2000-01-01';S.listTo='2099-12-31';S.tab='cal';$('#evDlg').close();renderTab();return}
+  if(cl('#e_seriesShow')){S.series=EV.seriesId;S.view='list';S.listUnit='range';S.listFrom='2000-01-01';S.listTo='2099-12-31';S.tab='cal';$('#evDlg').close();renderTab();return}
   if(x=cl('[data-rec]')){const eid=x.dataset.ev||EV.id;if(recordLog(eid,x.dataset.sid,x.dataset.rec)){toast(REC_TYPES[x.dataset.rec]+'を記録しました');if($('#evDlg').open)renderEvRec();renderAll()}return}
   /* shift */
   if(SH_SUPPRESS&&Date.now()-SH_SUPPRESS<400){SH_SUPPRESS=0;if(cl('.sh'))return}
@@ -7106,7 +7125,7 @@ document.addEventListener('change',ev=>{
   if(t.id==='meSel'){localStorage.setItem(LS+'me',t.value);const s=byId('staff',t.value);if(s)localStorage.setItem(LS+'meName',s.name);renderAll();return}
   if(t.id==='fOffice'){S.office=t.value;S.staff='';renderCal();return}
   if(t.id==='fStaff'){S.staff=t.value;renderCal();return}
-  if(t.id==='lFrom'||t.id==='lTo'){S.listFrom=$('#lFrom').value;S.listTo=$('#lTo').value;renderList();return}
+  if(t.id==='lFrom'||t.id==='lTo'){S.listFrom=$('#lFrom').value;S.listTo=$('#lTo').value;if(S.listFrom&&S.listTo&&S.listTo<S.listFrom)S.listTo=S.listFrom;S.listUnit='range';try{localStorage.setItem(LS+'listUnit','range')}catch(e){}S.cur=S.listFrom||S.cur;renderList();return}
   if(t.id==='shOffice'){S.shOffice=t.value;S.reqOff=null;renderReqPanel();renderShift();return}
   if(['rFrom','rTo','rStaff','rTag','rState'].includes(t.id)){renderRec();return}
   if(t.id==='stOffice'){S.stOffice=t.value;renderStaff();return}

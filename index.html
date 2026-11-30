@@ -1797,11 +1797,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.22.5';
+const APP_VERSION='0.22.6';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=83;
+const APP_REL=84;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.22.6','2026-11-30','LINE WORKS で押した入出庫・確認記録が、ブラウザに届かなくなることがあったのを直した（ブラウザが覚えている「何行目まで受け取ったか」が、作り直したシートの行数より先になると、取りに行かなくなっていた）。GAS 側で行が減っていたら最初から渡す。「LINE WORKSの記録を取得」（車両・確認記録）を押したときは最初から取り直す（同じ記録は重ならない）。※GAS（calendar_notify.gs）の更新が必要'],
   ['0.22.5','2026-11-30','駐車場の入出庫：ブラウザで入庫・出庫したら、LINE WORKS の側へすぐ送る（今までは少し待ってから）。車両タブを開くたびと、開いている間は30秒ごとに、LINE WORKS で押された入出庫を取りに行く（今までは最初の1回と3分ごと）'],
   ['0.22.4','2026-11-30','カレンダーの種別の選び方を変えた：最初は何も選ばれていない（すべて表示）。押した種別だけが表示され、いくつか押すと押した順に番号が付いて前に並ぶ（もう一度押すと外れる）。種別のボタンには選んだ名前が出る。何か選んでいるときは「すべて表示」ボタンが出る。30分たつか、ログインしたらすべて表示に戻るのは今までどおり'],
   ['0.22.3','2026-11-30','カレンダー：予定を直して保存したあとなど、同じ表示を描き直すときはスクロールの位置をそのまま残す（一番上に戻らない）。カレンダーを開いたとき・表示（月・週・リスト）を切り替えたとき・「今日」を押したときは、今日が画面に入る位置まで自動でスクロール（月末でも下までスクロールしなくてよい）'],
@@ -4720,7 +4721,7 @@ function renderParkView(){
 }
 async function pkClick(x){const a=x.dataset.pk;
   if(a==='newlot'||a==='editlot'){openLot(x.dataset.lot);return}
-  if(a==='pull'){await pullGas(false);renderCars();return}
+  if(a==='pull'){await pullGas(false,true);renderCars();return}
   if(a==='csv'){const ym=S.pkYm;const L=live('parklogs').filter(l=>ymd(new Date(l.at)).slice(0,7)===ym).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));download(`駐車場入出庫_${ym}.csv`,toCSV([['日時','操作','駐車場','営業所','車両','ナンバー','区分','使用者','記録した人','方法'],...L.map(l=>{const v=byId('vehicles',l.vehicleId)||{},P=byId('parkings',l.lotId)||{};return[fmtAtFull(l.at),l.type==='in'?'入庫':'出庫',P.name||'',P.office||'',[v.maker,v.model].filter(Boolean).join(' '),v.plate||'',carKindLabel(v),carVal(v,'staff'),pkWho(l),l.via==='LINE WORKS'?'LINE WORKS':'カレンダー']})]));return}
   if(a==='dellog'){if(!can('car')){deny('car');return}const l=byId('parklogs',x.dataset.id);if(!l)return;if(!confirm(`この記録を削除しますか？\n${fmtAtFull(l.at)} ${l.type==='in'?'入庫':'出庫'} ${pkCarLabel(byId('vehicles',l.vehicleId)||{})}\n（記録だけを消します。今の「入庫中／出庫中」は変わりません。状況を直すときは、駐車場の画面で入庫・出庫の操作をしてください）`))return;remove('parklogs',l.id);renderCars();toast('削除しました');return}
   const v=byId('vehicles',x.dataset.v);if(!v)return;if(!pkCan(v)){deny('car');return}
@@ -6765,10 +6766,10 @@ async function syncGas(silent){
   try{if(ensureViewKeys())await saveAll();const p=gasPayload();const j=await gasFetch(p);const msg=`${fmtAt(nowISO())} 送信 ${p.events.length}件／通知 ${j.sent||0}件`;localStorage.setItem(LS+'gasLast',msg);if(j.quiet){localStorage.setItem(LS+'gasLast',msg+'（初回のため通知なしで登録）');toast('初回の送信のため、今ある予定は通知せずに登録しました。これ以降に追加・変更した予定から通知されます',6000)}else if(!silent)toast('通知データを送信しました（'+(j.sent||0)+'件通知）');if($('#gState'))$('#gState').textContent='前回：'+(localStorage.getItem(LS+'gasLast')||msg);if(j.sent)setTimeout(()=>pullGas(true),1500)}
   catch(e){console.warn(e);if(!silent)alert('送信に失敗しました：'+e.message)}
 }
-async function pullGas(silent){if(typeof MIG_RUN!=='undefined'&&MIG_RUN)return;if(storeMode==='gas'&&G_TARGET==='reh')return;
+async function pullGas(silent,full){if(typeof MIG_RUN!=='undefined'&&MIG_RUN)return;if(storeMode==='gas'&&G_TARGET==='reh')return;
   const c=cfg();if(!c.gasUrl)return silent?null:alert('GASのURLが未設定です');
   try{
-    const refetch=!localStorage.getItem(LS+'refetch292');if(refetch){localStorage.setItem(LS+'gasSeq','0');localStorage.setItem(LS+'gasPkSeq','0')}   /* 2.9.2：取り違えで読めなかった記録を、GAS から最初から取り込み直す（同じ記録は重ならない） */
+    const refetch=!!full||!localStorage.getItem(LS+'refetch292');if(refetch){   /* 0.22.6：full＝最初から取り直す（同じ記録は id で重ならない） */localStorage.setItem(LS+'gasSeq','0');localStorage.setItem(LS+'gasPkSeq','0')}   /* 2.9.2：取り違えで読めなかった記録を、GAS から最初から取り込み直す（同じ記録は重ならない） */
     const since=Number(localStorage.getItem(LS+'gasSeq')||0);
     const r=await fetch(`${c.gasUrl}?action=logs&token=${encodeURIComponent(c.gasToken)}&since=${since}`);const j=await r.json();if(j.error)throw new Error(j.error);
     const have=new Set(DB.logs.map(l=>l.id));let n=0;
@@ -7061,7 +7062,7 @@ document.addEventListener('click',async ev=>{
   if(x=cl('[data-rq]')){const t=today();let f=t,to=t;const q=x.dataset.rq;if(q==='tomorrow')f=to=addDays(t,1);if(q==='week'){f=weekStart(t);to=addDays(f,6)}if(q==='month'){const d=new Date();f=ymd(new Date(d.getFullYear(),d.getMonth(),1));to=ymd(new Date(d.getFullYear(),d.getMonth()+1,0))}if(q==='prev'||q==='next'){const b=parseYmd($('#rFrom').value||t);const d=new Date(b.getFullYear(),b.getMonth()+(q==='prev'?-1:1),1);f=ymd(d);to=ymd(new Date(d.getFullYear(),d.getMonth()+1,0))}$('#rFrom').value=f;$('#rTo').value=to;renderRec();return}
   if(x=cl('[data-exp]')){exportRec(x.dataset.exp);return}
   if(cl('#rPrint')){window.print();return}
-  if(cl('#rPull')||cl('#gPull')){pullGas(false);return}
+  if(cl('#rPull')||cl('#gPull')){pullGas(false,true);return}
   /* staff */
   if(cl('#btnNewStaff')){openStaff(null);return}
   if(x=cl('[data-mv]')){mvClick(x);return}

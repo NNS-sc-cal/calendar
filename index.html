@@ -168,6 +168,12 @@ body.mob #gBgBar{bottom:70px}
 #tagFilter .tagchip.sel{box-shadow:0 0 0 2px var(--c) inset;font-weight:800}
 #tagFilter .tagchip.off{opacity:.45;text-decoration:none}
 #tagFilter .tgno{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--c);color:var(--ci);font-size:10px;margin-right:4px}
+.msum .mstt{font-size:18px;font-weight:800;line-height:1.35;margin-bottom:6px;border-left:5px solid var(--c);padding-left:8px}
+.msum .mstags{margin-bottom:8px}
+.msr{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
+.msk{flex:0 0 3.2em;color:var(--sub);font-size:13px;padding-top:2px}.msv{flex:1;min-width:0;word-break:break-all}
+.msmap{color:#1d4ed8;text-decoration:underline}
+.msbtn{display:flex;gap:8px;margin-top:12px}.msbtn button{flex:1;padding:10px;font-size:16px}
 .gychip{display:inline-block;background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c);border:1px solid var(--c);border-radius:4px;padding:0 4px;font-size:11px;font-weight:700;line-height:1.5;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;margin:1px 0}
 .gychip.band{display:block;text-align:left}
 tr.gyr td{background:#fffbeb;border-bottom:2px solid #f59e0b;vertical-align:top;padding:1px 2px;height:22px}
@@ -1797,11 +1803,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.22.6';
+const APP_VERSION='0.22.7';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=84;
+const APP_REL=85;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.22.7','2026-11-30','スマホ：予定を押すと、まず要約（件名・種別・日時・担当・客先・住所・Task・メモ・記録）を出し、「編集」で今までの編集画面に。住所を押すと Google マップが開く。「日ごと」はその日だけを表示し、◀ ▶ で1日ずつ動く。Google版：通信が切れたとき（iPhone でメールアプリから戻った直後など）は、自動で2回までやり直す（確認コードを入れたのに「つながりませんでした」になっていた）'],
   ['0.22.6','2026-11-30','LINE WORKS で押した入出庫・確認記録が、ブラウザに届かなくなることがあったのを直した（ブラウザが覚えている「何行目まで受け取ったか」が、作り直したシートの行数より先になると、取りに行かなくなっていた）。GAS 側で行が減っていたら最初から渡す。「LINE WORKSの記録を取得」（車両・確認記録）を押したときは最初から取り直す（同じ記録は重ならない）。※GAS（calendar_notify.gs）の更新が必要'],
   ['0.22.5','2026-11-30','駐車場の入出庫：ブラウザで入庫・出庫したら、LINE WORKS の側へすぐ送る（今までは少し待ってから）。車両タブを開くたびと、開いている間は30秒ごとに、LINE WORKS で押された入出庫を取りに行く（今までは最初の1回と3分ごと）'],
   ['0.22.4','2026-11-30','カレンダーの種別の選び方を変えた：最初は何も選ばれていない（すべて表示）。押した種別だけが表示され、いくつか押すと押した順に番号が付いて前に並ぶ（もう一度押すと外れる）。種別のボタンには選んだ名前が出る。何か選んでいるときは「すべて表示」ボタンが出る。30分たつか、ログインしたらすべて表示に戻るのは今までどおり'],
@@ -6849,6 +6856,10 @@ function dragDone(kind,keys,grp){
 document.addEventListener('click',async ev=>{
   for(const id of ['slOptMenu','tplMenu','calLeg','tagMenu']){const m=document.getElementById(id);if(m&&!m.classList.contains('hidden')&&!ev.target.closest('.slopt'))m.classList.add('hidden')}
   const t=ev.target;const cl=s=>t.closest(s);let x;
+  /* 0.22.7：スマホは予定を押すと要約から */
+  if(isMob()&&(x=cl('.mev[data-open]'))){ev.stopPropagation();mobEvSummary(x.dataset.open);return}
+  if(x=cl('[data-mobedit]')){mobSheetClose();openEvent(x.dataset.mobedit);return}
+  if(cl('[data-mobsx]')){mobSheetClose();return}
   /* 0.22.0：行事・仮押さえ */
   if(x=cl('[data-gy]')){ev.stopPropagation();openGyoji(x.dataset.gy);return}
   if(x=cl('[data-gyadd]')){openGyoji(null,x.dataset.gyadd||'');return}
@@ -8765,7 +8776,9 @@ async function gUnzip(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(
 async function gParse(s,body){if(body.api==='boot'||body.boot)G_TIME.size=(s||'').length;let j;try{j=JSON.parse(s)}catch(e){throw new Error('サーバーから正しい返事が来ませんでした')}
   if(j&&typeof j.gz==='string'){try{const raw=await gUnzip(j.gz);if(body.api==='boot'||body.boot)G_TIME.raw=raw.length;j=JSON.parse(raw)}catch(e){throw new Error('サーバーの返事をほどけませんでした')}}
   if(j&&j.error){const e=new Error(j.error);e.auth=!!j.auth;e.retry=!!j.retry;throw e}return j}
-function gApi(body){const t=gTok();const payload=JSON.stringify(Object.assign({target:G_TARGET,auth:t&&t.token},G_GZ?{gz:1}:{},body));
+/* 0.22.7：通信が切れたとき（iPhone でほかのアプリから戻った直後など）は、少し待って2回までやり直す。メールを送る案内だけはやり直さない（二重に送らないため） */
+function gApi(body,_n){const n=_n||0;return gApi1(body).catch(e=>{if(e&&e.net&&n<2&&!/^invite/.test(String(body.api||'')))return new Promise(r=>setTimeout(r,800+n*1200)).then(()=>gApi(body,n+1));throw e})}
+function gApi1(body){const t=gTok();const payload=JSON.stringify(Object.assign({target:G_TARGET,auth:t&&t.token},G_GZ?{gz:1}:{},body));
   if(IS_WEB)return fetch(CAL_API,{method:'POST',body:payload}).then(r=>r.text(),e=>{const x=new Error('つながりませんでした（電波・回線を確かめてください）');x.net=true;throw x}).then(s=>gParse(s,body));
   return new Promise((res,rej)=>{
   google.script.run.withSuccessHandler(s=>{gParse(s,body).then(res,rej)})
@@ -9121,13 +9134,34 @@ function renderMobCal(){const box=$('#mobCal');if(!box)return;
     h=`<div class="mmon"><div class="mwk">${[...'日月火水木金土'].map((w,i)=>`<span class="${i===0?'sun':i===6?'sat':''}">${w}</span>`).join('')}</div><div class="mdays">`;
     for(let x=st;x<=addDays(ymd(last),6-last.getDay());x=addDays(x,1)){const L=evs.filter(e=>evOnDate(e,x)&&!evDead(e)),dd=parseYmd(x),w=dd.getDay(),out=dd.getMonth()!==m;
       h+=`<button type="button" class="mday ${out?'out':''} ${x===td?'td':''} ${holName(x)||w===0?'sun':w===6?'sat':''}" data-mobday="${x}"><span class="dn">${dd.getDate()}</span>${L.slice(0,3).map(e=>`<i style="background:${tagOf(e).color}"></i>`).join('')}${L.length>3?`<em>+${L.length-3}</em>`:''}</button>`}
-    h+='</div></div><div class="small muted" style="margin:6px 2px">日付を押すと、その日からの予定を出します</div>';
+    h+='</div></div><div class="small muted" style="margin:6px 2px">日付を押すと、その日の予定を出します</div>';
     box.innerHTML=top+h;$('#mobCalT').textContent=`${y}年${m+1}月`;return}
-  const from=S.mobFrom||today(),to=addDays(from,6);const evs=eventsIn(from,to);const td=today();
-  for(let x=from;x<=to;x=addDays(x,1)){const L=evs.filter(e=>evOnDate(e,x));if(!L.length&&x!==td&&x!==from)continue;const dd=parseYmd(x),w=dd.getDay();
+  const from=S.mobFrom||today(),to=from;const evs=eventsIn(from,to);const td=today();   /* 0.22.7：日ごと＝その日だけ。◀ ▶ で1日ずつ */
+  for(let x=from;x<=to;x=addDays(x,1)){const L=evs.filter(e=>evOnDate(e,x));const dd=parseYmd(x),w=dd.getDay();
     h+=`<div class="mdh ${x===td?'td':''} ${holName(x)||w===0?'sun':w===6?'sat':''}">${dd.getMonth()+1}/${dd.getDate()}（${WD[w]}）${x===td?' 今日':''} ${esc(holName(x)||'')}</div>${gyOn(x,S.office||'').map(g=>`<div class="mgy" data-gy="${g.id}">${gyChip(g)}${g.memo?' <span class="small muted">'+esc(g.memo.split('\n')[0])+'</span>':''}</div>`).join('')}${L.length?L.map(mobEvRow).join(''):'<div class="small muted" style="padding:4px 8px">予定なし</div>'}`}
-  box.innerHTML=top+h+`<div class="small muted" style="margin:10px 4px">${md(from)}〜${md(to)} の1週間を表示（◀ ▶ で1週間ずつ）</div>`+(can('ev')?'<button type="button" id="mobNewEv" aria-label="予定を追加">＋ 予定</button>':'');
-  $('#mobCalT').textContent=`${md(from)}〜${md(to)}`}
+  box.innerHTML=top+h+`<div class="small muted" style="margin:10px 4px">◀ ▶ で1日ずつ動きます。予定を押すと中身（要約）が出ます</div>`+(can('ev')?'<button type="button" id="mobNewEv" aria-label="予定を追加">＋ 予定</button>':'');
+  {const dd=parseYmd(from);$('#mobCalT').textContent=`${dd.getMonth()+1}/${dd.getDate()}（${WD[dd.getDay()]}）${from===td?' 今日':''}`}}
+/* 0.22.7：スマホで予定を押したら、まず要約（件名・日時・担当・客先・住所・メモなど）。住所は Google マップへ。「編集」で今までの編集画面 */
+function mapUrl(q){return 'https:\/\/www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
+function mobEvSummary(id){const e=byId('events',id)||byId('tksolo',id);if(!e)return;const t=tagOf(e),who=(e.staffIds||[]).map(sName).filter(Boolean);
+  const tk=(e.tasks||[]).filter(x=>x.taskNo&&x.st!=='del'&&x.st!=='skip').map(x=>String(x.taskNo));
+  const st=e.status&&e.status!=='予定'?e.status:'';const addr=String(e.location||'').trim(),cust=String(e.customer||'').trim();
+  const row=(k,v)=>v?`<div class="msr"><span class="msk">${k}</span><span class="msv">${v}</span></div>`:'';
+  const W=d=>{const x=parseYmd(d);return `${x.getMonth()+1}/${x.getDate()}（${WD[x.getDay()]}）`};
+  const dt=e.dateTbd?'日付未定':W(e.date)+(e.endDate&&e.endDate!==e.date?'〜'+W(e.endDate):'');
+  const rm=recMarks(e);
+  const h=`<div class="msum" style="--c:${t.color};--ci:${ink(t.color)}">
+    <div class="mstt">${esc(e.title||'（件名なし）')}</div>
+    <div class="mstags"><span class="tagname" style="--c:${t.color};--ci:${ink(t.color)}">${esc(t.name)}</span>${e.tentative?' <span class="pill wait">仮押さえ</span>':''}${st?` <span class="pill ${st==='中止'?'ng':''}">${esc(st)}</span>`:''}</div>
+    ${row('日時',esc(dt)+'　'+esc(evTime(e)))}
+    ${row('担当',who.length?esc(who.join('・')):'<span class="err">未割当</span>')}
+    ${row('客先',esc(cust))}
+    ${addr?row('住所',`<a href="${mapUrl(addr)}" target="_blank" rel="noopener" class="msmap">📍 ${esc(addr)}</a>`):cust?row('地図',`<a href="${mapUrl(cust)}" target="_blank" rel="noopener" class="msmap">📍 「${esc(cust)}」を地図で探す</a>`):''}
+    ${tk.length?row('Task',esc(tk.join('、'))):''}
+    ${row('メモ',esc(e.memo||'').replace(/\n/g,'<br>'))}
+    ${rm?row('記録',rm):''}
+    <div class="msbtn">${can('ev')?`<button type="button" class="primary" data-mobedit="${e.id}">✏ 編集</button>`:''}<button type="button" data-mobsx="1">閉じる</button></div></div>`;
+  mobSheet('予定',h)}
 /* ---- 出番表（日・週・人） ---- */
 function mobShCode(rec){const ci=rec&&rec.code?codeInfo(rec.code):null;return {ci,code:rec&&rec.code||'',color:ci&&ci.color||'#e5e7eb'}}
 function mobShStaff(){return staffSorted().filter(s=>!S.shOffice||officeMatch(s.office,S.shOffice))}
@@ -9170,7 +9204,7 @@ document.addEventListener('click',ev=>{if(!isMob())return;const cl=s=>ev.target.
     if(k==='mine'){$('#fMine')&&$('#fMine').click();return}
     if(k==='list'||k==='month'){S.mobCalMode=k;if(k==='list'&&!S.mobFrom)S.mobFrom=today();renderMobCal();return}
     if((S.mobCalMode||'list')==='month'){const d=parseYmd(S.cur);if(k==='today')S.cur=today();else{d.setDate(1);d.setMonth(d.getMonth()+(k==='prev'?-1:1));S.cur=ymd(d)}renderMobCal();setTimeout(gArcCheckSafe,30);return}
-    S.mobFrom=k==='today'?today():addDays(S.mobFrom||today(),k==='prev'?-7:7);S.cur=S.mobFrom;renderMobCal();setTimeout(gArcCheckSafe,30);return}
+    S.mobFrom=k==='today'?today():addDays(S.mobFrom||today(),k==='prev'?-1:1);S.cur=S.mobFrom;renderMobCal();setTimeout(gArcCheckSafe,30);return}
   if(x=cl('[data-mobday]')){S.mobCalMode='list';S.mobFrom=x.dataset.mobday;renderMobCal();window.scrollTo(0,0);return}
   if(cl('#mobNewEv')){const b=$('#btnNewEv');if(b)b.click();return}
   if(x=cl('[data-mobsh]')){S.mobShMode=x.dataset.mobsh;renderMobShift();return}

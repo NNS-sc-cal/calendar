@@ -162,6 +162,8 @@ body.mob #gBgBar{bottom:70px}
 .lrmine{background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:6px 10px;margin-bottom:8px}
 .lrmr{padding:2px 0}
 .lrpt{border-left:5px solid #16a34a}
+.dupgrp{border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin:6px 0}
+.duppick{display:block;margin:2px 0;color:inherit;cursor:pointer}
 .gychip{display:inline-block;background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c);border:1px solid var(--c);border-radius:4px;padding:0 4px;font-size:11px;font-weight:700;line-height:1.5;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;margin:1px 0}
 .gychip.band{display:block;text-align:left}
 tr.gyr td{background:#fffbeb;border-bottom:2px solid #f59e0b;vertical-align:top;padding:1px 2px;height:22px}
@@ -1099,7 +1101,7 @@ body.printRs .rsTree{display:block;column-count:4;column-gap:14px;max-height:non
           <h2>作業種別（タグ）</h2>
           <div class="small muted" style="margin-bottom:6px">色・出番表に出す記号（1〜2文字）を設定します。「出番に反映」を外した種別は出番表に出ません。</div>
           <div id="mTags"></div>
-          <button id="mTagAdd" style="margin-top:6px">＋ 種別を追加</button>
+          <button id="mTagAdd" style="margin-top:6px">＋ 種別を追加</button> <button id="mTagSeed" style="margin-top:6px" title="まだ無い初期の種別（点検作業・障害対応など）だけを入れます">初期の種別を入れる</button>
         </div>
         <div class="panel" id="mTplPanel">
           <h2>予定のひな形</h2>
@@ -1791,11 +1793,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.22.0';
+const APP_VERSION='0.22.1';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=78;
+const APP_REL=79;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.22.1','2026-11-30','種別が二重になるのを防ぐ：設定がまだ届いていない端末（同期の終わっていないPC、読み込み前など）で、初期の設定・初期の種別を自動で書かないように（あとで本物とまざって二重になったり、設定が初期値に戻ったりしていた）。初期の種別は「マスタ → 作業種別 → 初期の種別を入れる」（まだ無い名前だけ）。データ整理の「重複の点検」で、同じ名前の種別を「残す方を選んで」まとめられるように（色・記号・更新日時・使っている件数を見比べる）。付け替えは予定だけでなく、Task依頼・応援・案件・休みの申請・行事・ひな形など、種別を指しているすべてのデータと設定に'],
   ['0.22.0','2026-11-30','①仮押さえ：カレンダーの「日付未定」の右に「🔖 仮押さえ（件数）」。一覧（日付順・押すと予定が開く）と「カレンダーに仮押さえだけ表示」（30分たつか、ログインしたら元に戻す）。②行事：出番表の担当者の上に「行事」の段。「＋ 行事の追加」で名前・種類（会議／大型作業／その他）・日付（期間）・営業所・メモを入れる（出番表の編集権限がある人）。カレンダーの月・週・リスト・スマホにも帯で出す。LINE WORKS には知らせない。③休みの申請をわかりやすく：ボタンを緑で大きく（出番表・案内板）、申請の画面を「1 何の休み → 2 いつ → 3 確認」の3段に（種類に一言の説明、「明日」「来週の月曜」などのすぐ選べるボタン）、画面の上に自分の申請の状況（申請中は取り下げられる）。※GAS（calendar_notify.gs）の更新が必要（行事のデータを保存するため）'],
   ['0.21.8','2026-11-30','カレンダー：種別のボタンのすぐ右に「すべて表示」（種別を隠しているときだけ出る）。種別の絞り込みは、最後に変えてから30分たつか、ログインしたら、すべて表示に戻す。出番表：「空欄を自動入力」のボタンをなくした'],
   ['0.21.7','2026-11-30','Task依頼：削除依頼のメールを、どの画面（依頼待ち・依頼済・発行済・要連絡・すべて）のどの状態の行からでも作れるように。委託元に Task がある行（依頼済・発行済・削除依頼済、または Task番号がある行）はメールに入れる（削除依頼済は送り直し）。まだ依頼していない行は委託元に Task がないので、メールには入れず確かめてから「不要」にする。状態の変わり目は各行の履歴に残す'],
@@ -2259,8 +2262,14 @@ function migPhone(){for(const s of DB.staff){if(!s.phone)continue;const ph=s.pho
   if(!s.kphone)s.kphone=ph;else if(s.kphone!==ph)s.note=((s.note||'')+(s.note?'／':'')+'旧会社携帯：'+ph);
   put('staff',s)}}
 function seed0(){
-  if(!DB.settings.length&&!(storeMode==='folder'&&OWN_BAD.has('core'))) put('settings',{...DEF_SETTINGS});
-  const st=DB.settings.find(r=>r.id==='main');if(st&&(!Array.isArray(st.shiftCodes)||!st.shiftCodes.some(x=>x.cat)))setCfg({shiftCodes:defaultShiftCodes(),shiftCats:SHIFT_CATS.slice()});
+  /* 0.22.1：初期値を勝手に書かない。設定がまだ届いていない端末（別のPCの保存がまだ同期されていない、Google版で読み込み前など）で
+     初期値を書くと、あとで本物の設定とまざって、種別が二重になったり、設定が初期値に戻ったりするため。
+     設定が無いあいだは、画面は初期値（DEF_SETTINGS）で動く。初期の種別は「マスタ → 作業種別」のボタンで入れる */
+  const st=DB.settings.find(r=>r.id==='main'&&!r.deleted);
+  if(!st&&FRESH_STORE&&storeMode!=='gas'&&!READ_FAILS.length){   /* 本当に初めて：初期の設定と種別を入れる（id は決まった形にして、2台で同時に始めても二重にしない） */
+    put('settings',{...DEF_SETTINGS});if(!DB.tags.length)DEF_TAGS.forEach(([name,color,mark],i)=>put('tags',{id:'deftag'+i,name,color,mark,order:i,reflect:true,billable:['点検作業','障害対応','設置作業','一連作業'].includes(name)}));FRESH_STORE=false;return}
+  if(!st){live('tags').forEach(t=>{if(t.billable===undefined){t.billable=['点検作業','障害対応','設置作業','一連作業'].includes(t.name);put('tags',t)}});return}
+  if(st&&(!Array.isArray(st.shiftCodes)||!st.shiftCodes.some(x=>x.cat)))setCfg({shiftCodes:defaultShiftCodes(),shiftCats:SHIFT_CATS.slice()});
   const rawVer=()=>{const r=DB.settings.find(x=>x.id==='main'&&!x.deleted);return (r&&r.codesVer)||1};   /* 既定値で隠れないよう保存値で判定 */
   const c0=cfg();if(rawVer()<2){const add=defaultShiftCodes().filter(d=>['S2','S3','S4','待機'].includes(d.code)&&!c0.shiftCodes.some(x=>x.code===d.code));
     const rules=(c0.reqRules||[]).slice();defaultReqRules().forEach(d=>{if(!rules.some(x=>x.id===d.id))rules.push(d)});
@@ -2292,7 +2301,6 @@ function seed0(){
     const used=DB.shifts.some(r=>!r.deleted&&r.code==='振出');setCfg({shiftCodes:used?c7.shiftCodes:c7.shiftCodes.filter(x=>x.code!=='振出'),codesVer:9})}
   const c8=cfg();if(rawVer()<10){ /* 年休・半休・振休・代休・夏休は土日祝に入れない */
     setCfg({shiftCodes:c8.shiftCodes.map(x=>x.noHol==null&&(x.cat==='年次休暇'||x.cat==='振替休日'||x.code==='夏休')?{...x,noHol:true}:x),codesVer:10})}
-  if(!DB.tags.length&&!DB.events.length&&!DB.staff.length&&!(HAS_DIR&&storeMode!=='folder')&&!READ_FAILS.length) DEF_TAGS.forEach(([name,color,mark],i)=>put('tags',{id:uid(),name,color,mark,order:i,reflect:true,billable:['点検作業','障害対応','設置作業','一連作業'].includes(name)}));
   live('tags').forEach(t=>{if(t.billable===undefined){t.billable=['点検作業','障害対応','設置作業','一連作業'].includes(t.name);put('tags',t)}});
 }
 const cfg=()=>Object.assign({},DEF_SETTINGS,DB.settings.find(r=>r.id==='main'&&!r.deleted)||{});
@@ -2620,10 +2628,11 @@ async function saveAll(){
     setState('err','保存エラー');toast('保存に失敗しました：'+e.message,5000)}
   finally{saving=false}
 }
+let FRESH_STORE=false;   /* 0.22.1：本当に初めて（保存先にデータのファイルが1つもない）ときだけ true。初期の設定・種別を自動で入れてよいのはこのときだけ */
 async function loadAll(){
-  if(storeMode==='gas')return gBoot();
-  if(storeMode==='folder'){READ_FAILS=[];const files=await listDataFiles();const all=await readCols(COLS,files);COLS.forEach(c=>DB[c]=all[c]);migrateBundles(files);readFailWarn()}
-  else for(const c of COLS){try{DB[c]=JSON.parse(localStorage.getItem(LS+'db_'+c)||'[]')}catch{DB[c]=[]}}
+  if(storeMode==='gas'){FRESH_STORE=false;return gBoot()}
+  if(storeMode==='folder'){READ_FAILS=[];const files=await listDataFiles();FRESH_STORE=!files.length;const all=await readCols(COLS,files);COLS.forEach(c=>DB[c]=all[c]);migrateBundles(files);readFailWarn()}
+  else{for(const c of COLS){try{DB[c]=JSON.parse(localStorage.getItem(LS+'db_'+c)||'[]')}catch{DB[c]=[]}}FRESH_STORE=COLS.every(c=>!(DB[c]||[]).length)}
   snapAll();seed();AUD_LOADED.clear();Object.keys(AUD).forEach(k=>delete AUD[k]);await ensureAudit(ymd(new Date(new Date().getFullYear(),new Date().getMonth()-1,1)),today());
 }
 async function checkPerm(){if(storeMode!=='folder'||!dirHandle||LOST)return;let p='granted';try{p=await dirHandle.queryPermission({mode:'readwrite'})}catch(e){}if(p!=='granted')markLost()}
@@ -4386,15 +4395,25 @@ function dupFind(){
   return{tags,evs,st}}
 function renderDup(){if(!$('#dupBox'))return;const{tags,evs,st}=dupFind();let h='';
   if(!tags.length&&!evs.length&&!st.length){$('#dupBox').innerHTML='<span class="okc">重複は見つかりませんでした。</span>';return}
-  if(tags.length)h+=`<div style="margin-top:6px"><b>同じ名前の種別（${tags.length}組）</b>　<span class="muted">使っている予定が多い方に、もう片方の予定・応援・案件・ひな形をまとめ、もう片方を消します。</span>${tags.map((a,i)=>`<div class="row" style="margin:3px 0"><span class="tagname" style="--c:${esc(a[0].t.color||'#888')}">${esc(a[0].t.name)}</span><span class="muted">${a.map(x=>x.n+'件').join(' ／ ')}</span><button class="sm primary" data-dupmerge="${i}">1つにまとめる</button></div>`).join('')}</div>`;
+  if(tags.length)h+=`<div style="margin-top:6px"><b>同じ名前の種別（${tags.length}組）</b>　<span class="muted">残す方を選ぶと、もう片方を指しているもの（予定・Task依頼・応援・案件・ひな形・設定など）をすべて残す方に付け替え、もう片方を消します（消したものは90日以内なら戻せます）。</span>${tags.map((a,i)=>`<div class="dupgrp"><b>${esc(a[0].t.name)}</b>　<span class="small muted">残す方を選んでください（色・記号などは残す方のものになります）</span><div>${a.map((x,j)=>`<label class="duppick"><input type="radio" name="dupk${i}" value="${x.t.id}" ${j===0?'checked':''}> <span class="tagname" style="--c:${esc(x.t.color||'#888')};--ci:${ink(x.t.color||'#888')}">${esc(x.t.mark||'')} ${esc(x.t.name)}</span> <span class="small muted">予定 ${x.n}件・更新 ${x.t.updatedAt?fmtAt(x.t.updatedAt):'—'} ${esc(x.t.updatedBy||'')}</span></label>`).join('')}</div><button class="sm primary" data-dupmerge="${i}">選んだ方に1つにまとめる</button></div>`).join('')}</div>`;
   if(evs.length)h+=`<div style="margin-top:8px"><b>同じ日時・件名・担当・顧客の予定（${evs.length}組）</b>　<span class="muted">いちばん古いものを残し、ほかを消します。中身が違うこともあるので、開いて確かめてから押してください。</span>${evs.slice(0,200).map((a,i)=>`<div class="row" style="margin:3px 0"><span>${md(a[0].date)} ${esc(evTime(a[0]))}　${esc(a[0].title)}　${esc((a[0].staffIds||[]).map(sName).join('・'))}</span><span class="muted">${a.length}件</span>${a.map(e=>`<button class="sm" data-open="${e.id}">開く</button>`).join('')}<button class="sm danger" data-dupev="${i}">古い1件を残して消す</button></div>`).join('')}${evs.length>200?`<div class="muted">ほか ${evs.length-200} 組</div>`:''}</div>`;
   if(st.length)h+=`<div style="margin-top:8px"><b>同じ名前・営業所の従業員（${st.length}組）</b>　<span class="muted">従業員は予定・出番・ログインとつながっているので、自動ではまとめません。マスタで確かめてください。</span>${st.map(a=>`<div>${esc(a[0].name)}（${esc(a[0].office||'')}）× ${a.length}</div>`).join('')}</div>`;
   $('#dupBox').innerHTML=h;window.DUP=dupFind()}
-function dupMergeTag(i){if(!canAdmin()){toast('管理者モードで操作してください');return}const a=(window.DUP||dupFind()).tags[i];if(!a)return;const keep=a[0].t,drop=a.slice(1).map(x=>x.t);
-  const ids=new Set(drop.map(t=>t.id));const ev=live('events').filter(e=>ids.has(e.tagId)),hp=live('helps').filter(h=>ids.has(h.tagId)),pd=live('pends').filter(p=>ids.has(p.tagId));const tp=evTpls().filter(t=>ids.has(t.tagId));
-  if(!confirm(`種別「${keep.name}」を1つにまとめます。\n予定 ${ev.length} 件・応援 ${hp.length} 件・案件 ${pd.length} 件・ひな形 ${tp.length} 件の種別を付け替え、重複した種別 ${drop.length} 個を消します。よろしいですか？`))return;
-  ev.forEach(e=>{e.tagId=keep.id;put('events',e)});hp.forEach(h=>{h.tagId=keep.id;put('helps',h)});pd.forEach(p=>{p.tagId=keep.id;put('pends',p)});if(tp.length)setCfg({evTpls:evTpls().map(t=>ids.has(t.tagId)?Object.assign({},t,{tagId:keep.id}):t)});
-  drop.forEach(t=>remove('tags',t.id));toast(`種別「${keep.name}」を1つにまとめました`);renderAll();renderDup()}
+/* 0.22.1：種別をまとめる。残す方を選べる。付け替えは、すべての種類のデータと設定から「tag」を名前に含む項目を探して、消す方の id を残す方に置き換える */
+function tagRefWalk(o,ids,keepId,inTag){let ch=false;if(Array.isArray(o)){for(let i=0;i<o.length;i++){const v=o[i];if(inTag&&typeof v==='string'&&ids.has(v)){o[i]=keepId;ch=true}else if(v&&typeof v==='object'){if(tagRefWalk(v,ids,keepId,inTag))ch=true}}return ch}
+  for(const k of Object.keys(o)){const v=o[k],tk=/tag/i.test(k);if(typeof v==='string'&&tk&&ids.has(v)){o[k]=keepId;ch=true}else if(v&&typeof v==='object'){if(tagRefWalk(v,ids,keepId,tk))ch=true}}return ch}
+function dupMergeTag(i){if(!canAdmin()){toast('管理者モードで操作してください');return}const a=(window.DUP||dupFind()).tags[i];if(!a)return;
+  const kid=(document.querySelector(`input[name="dupk${i}"]:checked`)||{}).value||a[0].t.id;const keep=a.map(x=>x.t).find(t=>t.id===kid)||a[0].t,drop=a.map(x=>x.t).filter(t=>t.id!==keep.id);
+  const ids=new Set(drop.map(t=>t.id));const hits={};let total=0;
+  for(const c of COLS){if(c==='tags'||c==='settings'||c==='accounts')continue;for(const r of live(c)){const x=JSON.parse(JSON.stringify(r));if(tagRefWalk(x,ids,keep.id,false)){(hits[c]=hits[c]||[]).push(x);total++}}}
+  const st=DB.settings.find(r=>r.id==='main'&&!r.deleted);let stCh={};if(st){for(const k of Object.keys(st)){if(/^(_fu|id|updatedAt|updatedBy|_cid)$/.test(k))continue;const v=st[k];if(v&&typeof v==='object'){const x=JSON.parse(JSON.stringify(v));if(tagRefWalk(x,ids,keep.id,/tag/i.test(k)))stCh[k]=x}}}
+  const CN={events:'予定',tksolo:'Task依頼（予定なし）',helps:'応援',pends:'未対応案件',reqs:'休みの申請',gyoji:'行事'};
+  const lines=Object.entries(hits).map(([c,L])=>`・${CN[c]||c} ${L.length}件`).concat(Object.keys(stCh).length?[`・設定（${Object.keys(stCh).join('・')}）`]:[]);
+  if(!confirm(`種別「${keep.name}」（${keep.color||''}）を残して1つにまとめます。\n\n付け替えるもの：\n${lines.join('\n')||'（なし）'}\n\n消す種別：${drop.map(t=>`${t.name}（${t.color||''}）`).join('、')}\n（消した種別は90日以内なら戻せます）\n\nよろしいですか？`))return;
+  for(const [c,L] of Object.entries(hits))L.forEach(x=>put(c,x));if(Object.keys(stCh).length)setCfg(stCh);
+  drop.forEach(t=>remove('tags',t.id));S.hiddenTags&&drop.forEach(t=>S.hiddenTags.delete(t.id));
+  addAudit({id:uid(),at:nowISO(),by:meName()||'管理者',byId:meId(),cat:'master',action:'種別をまとめる',target:keep.name,detail:`残す：${keep.id}（${keep.color||''}）／消す：${drop.map(t=>t.id+'（'+(t.color||'')+'）').join('、')}／付け替え ${total}件`});
+  toast(`種別「${keep.name}」を1つにまとめました（付け替え ${total}件）`);renderAll();renderDup()}
 function dupDelEv(i){if(!canAdmin()){toast('管理者モードで操作してください');return}const a=(window.DUP||dupFind()).evs[i];if(!a)return;const keep=a[0],drop=a.slice(1);
   if(!confirm(`「${md(keep.date)} ${keep.title}」の重複 ${drop.length} 件を消し、いちばん古い1件を残します。よろしいですか？（90日以内なら戻せます）`))return;
   drop.forEach(e=>remove('events',e.id));toast(`${drop.length} 件を消しました`);renderAll();renderDup()}
@@ -7037,6 +7056,9 @@ document.addEventListener('click',async ev=>{
   /* master */
   if(cl('[data-furireset]')){if(!can('master')){deny('master');return}setCfg({furiDisp:{}});renderFlagMarks();renderShift();toast('初期値に戻しました');return}
   {const x=cl('[data-fmreset]');if(x){if(!can('master')){deny('master');return}const fm=JSON.parse(JSON.stringify(cfg().flagMarks||{}));delete fm[x.dataset.fmreset];setCfg({flagMarks:fm});renderFlagMarks();renderShift();toast('初期値に戻しました');return}}
+  if(cl('#mTagSeed')){if(!can('master')){deny('master');return}const have=new Set(live('tags').map(t=>String(t.name||'').trim()));const add=DEF_TAGS.map((x,i)=>[x,i]).filter(([x])=>!have.has(x[0]));
+    if(!add.length){toast('初期の種別はすべて入っています');return}if(!confirm(`まだ無い初期の種別 ${add.length} 個を入れます：\n${add.map(([x])=>x[0]).join('、')}`))return;
+    add.forEach(([[name,color,mark],i])=>{const id='deftag'+i,ex=byId('tags',id);if(ex&&!ex.deleted)return;put('tags',{id,name,color,mark,order:live('tags').length,reflect:true,billable:['点検作業','障害対応','設置作業','一連作業'].includes(name)})});renderMaster();return}
   if(cl('#mTagAdd')){put('tags',{id:uid(),name:'新しい種別',color:'#0891b2',mark:'新',order:live('tags').length,reflect:true});renderMaster();return}
   if(x=cl('[data-tagdel]')){const n=live('events').filter(e=>e.tagId===x.dataset.tagdel).length;if(confirm(n?`この種別の予定が ${n} 件あります。削除すると「未分類」表示になります。削除しますか？`:'削除しますか？')){remove('tags',x.dataset.tagdel);renderMaster()}return}
   if(cl('#mCodeAdd')){const c=cfg();let n=1;while(c.shiftCodes.some(x=>x.code==='新'+n))n++;const cat=$('#mCodeCat').value||'通常勤務';c.shiftCodes.push({cat,group:cat,code:'新'+n,label:'新しいコード',start:'',end:'',work:!/休/.test(cat),days:/休/.test(cat)?0:1,leave:cat==='年次休暇'?1:0,color:'#eeeeee',order:c.shiftCodes.length});setCfg({shiftCodes:c.shiftCodes});renderCodes();return}
@@ -8553,7 +8575,7 @@ function fgClick(x,el){const d=FG.date,ds=el.dataset;if(!fgCanIn()&&!['goday','g
     case 'redraft':FG.draft=fgMakeDraft();toast('ひな形から作り直しました');break;
     case 'saveaddr':fgSetCfg({to:FG.draft.to,cc:FG.draft.cc,bcc:FG.draft.bcc});toast('既定の宛先に保存しました');return;
     case 'itadd':if(!fgCanStamp()){deny('formgs');return}put('fgitems',{id:uid(),cat:'その他',name:'新しい品目',order:fgItems().length});break;
-    case 'itseed':if(!fgCanStamp()){deny('formgs');return}FG_SEED.forEach(([cat,name],i)=>put('fgitems',{id:uid(),cat,name,order:i}));fgAud('品目を登録','標準の11品目');break;
+    case 'itseed':if(!fgCanStamp()){deny('formgs');return}{const have=new Set(live('fgitems').map(x=>String(x.name||'').trim()));const add=FG_SEED.map((x,i)=>[x,i]).filter(([x])=>!have.has(x[1]));if(!add.length){toast('標準の品目はすべて入っています');break}add.forEach(([[cat,name],i])=>put('fgitems',{id:'fgseed'+i,cat,name,order:i}));fgAud('品目を登録',`標準の品目 ${add.length}件`)}break;   /* 0.22.1：同じ名前はとばす・id を決まった形にして、2人が押しても二重にしない */
     case 'pasteimp':fgPasteImport();break;
     default:return}
   renderFormG()}

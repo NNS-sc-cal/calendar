@@ -144,7 +144,7 @@ body.ro-ev #btnNewEv,body.ro-shift #shFill,body.ro-shift #shImp,body.ro-staff #b
 .permtbl td:first-child,.permtbl th:first-child{text-align:left}
 /* 0.21.0：権限のマトリクス */
 .pmwrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:6px}
-.pmx{border-collapse:separate;border-spacing:0;font-size:12px}
+.pmx{border-collapse:separate;border-spacing:0;font-size:12px;table-layout:fixed;width:max-content!important}
 .pmx th,.pmx td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 3px;text-align:center;white-space:nowrap;background:var(--panel)}
 .pmx thead th{position:sticky;top:0;z-index:2;background:var(--bg);font-weight:600}
 .pmx thead tr:nth-child(2) th{top:24px}
@@ -152,7 +152,14 @@ body.ro-ev #btnNewEv,body.ro-shift #shFill,body.ro-shift #shImp,body.ro-staff #b
 .pmx .pmn{position:sticky;left:0;z-index:1;text-align:left;min-width:90px}
 .pmx thead .pmn{z-index:3}
 .pmx th.pmeh,.pmx td.pme{border-left:2px solid #9ca3af}
-.pmx th.pmah{font-weight:500;font-size:11px}
+.pmx th.pmah{font-weight:500;font-size:10.5px;letter-spacing:-.02em}
+/* 幅をそろえる：権限のマスはどれも同じ幅、👁 の列も同じ幅。名前の長い見出しは小さい字で収める */
+.pmx th.pmah,.pmx td.pmc{width:38px;min-width:38px;max-width:38px;overflow:hidden;text-overflow:clip}
+.pmx th.pmeh,.pmx td.pme{width:26px;min-width:26px;max-width:26px;padding:2px 0}
+.pmx th.pmg{font-size:11px;overflow:hidden}
+.pmx select{width:104px;font-size:12px;padding:2px 4px}.pmx td.pmo{width:56px;min-width:56px;max-width:56px;overflow:hidden}
+.pmx td.pmn,.pmx th.pmn{overflow:hidden;text-overflow:ellipsis}
+.pmx input[type=text]{width:150px!important}
 .pmc{cursor:pointer;min-width:24px;user-select:none;font-weight:700}
 .pmc.l0{color:#9ca3af}.pmc.l1{background:#e0f2fe!important;color:#075985}.pmc.l2{background:#dcfce7!important;color:#166534}
 .pmc.lock{cursor:not-allowed;opacity:.75}
@@ -2866,9 +2873,10 @@ function renderAdmin(){
 }
 /* ---- 0.21.0：権限のマトリクス（行＝人、列＝タブごとの「タブの表示」と画面の権限）。マスを押すたびに －→閲→編 ---- */
 function pmSetRole(s,a){if(a==='custom'){if((s.access||'editor')!=='custom')s.lvFrom=s.access||'editor';s.lv=Object.assign({},staffLv(s));s.tabOff=Object.assign({},staffTabOff(s));s.tabOwn=false}else{delete s.lvFrom;s.tabOwn=false;delete s.tabOff}s.access=a}
-function pmHead(first){const g=PM_TABS.map(([t,ar])=>`<th colspan="${ar.length+1}" class="pmg">${esc(tabLabel(t))}</th>`).join('');
+function pmHead(first){const g=PM_TABS.map(([t,ar])=>{const full=tabLabel(t),cap=Math.max(2,Math.floor((26+38*ar.length-4)/11.5));const lab=full.length>cap?(t==='hist'?'履歴':full.slice(0,cap)):full;return `<th colspan="${ar.length+1}" class="pmg" title="${esc(full)}">${esc(lab)}</th>`}).join('');
   const sub=PM_TABS.map(([t,ar])=>`<th class="pmeh" title="${esc(tabLabel(t))}タブを出す・隠す">👁</th>`+ar.map(a=>`<th class="pmah ${featOn(a)?'':'pmstop'}" title="${esc(PERM_LABEL[a]||a)}${featOn(a)?'':'（機能設定で停止中）'}">${esc(PM_SHORT[a]||a)}</th>`).join('')).join('');
-  return `<thead><tr>${first.map(x=>`<th rowspan="2" class="${x[1]||''}">${x[0]}</th>`).join('')}${g}</tr><tr>${sub}</tr></thead>`}
+  const cols=first.map(x=>`<col style="width:${x[2]}px">`).join('')+PM_TABS.map(([t,ar])=>'<col style="width:26px">'+ar.map(()=>'<col style="width:38px">').join('')).join('');
+  return `<colgroup>${cols}</colgroup><thead><tr>${first.map(x=>`<th rowspan="2" class="${x[1]||''}">${x[0]}</th>`).join('')}${g}</tr><tr>${sub}</tr></thead>`}
 function pmCells(L,off,lock){return PM_TABS.map(([t,ar])=>{const any=t==='set'||t==='car'||t==='hist'||t==='portal'||ar.some(a=>Number(L[a]||0)>=1);
   const eye=t==='set'?'<td class="pme fix" title="設定タブは隠せません">🔒</td>':`<td class="pme ${off[t]?'off':''} ${any?'':'na'}" data-pmt="${t}" title="${off[t]?'隠している（押すと出す）':'出している（押すと隠す）'}${any?'':'／権限が「－」なので出ません'}">${off[t]?'<s>👁</s>':'👁'}</td>`;
   return eye+ar.map(a=>{const v=Number(L[a]||0);return `<td class="pmc l${v} ${lock?'lock':''} ${featOn(a)?'':'pmstop'}" ${lock?'':`data-pmk="${a}"`} title="${esc(PERM_LABEL[a]||a)}：${LV_LBL[v]}">${['－','閲','編'][v]}</td>`}).join('')}).join('')}
@@ -2877,11 +2885,11 @@ function pmHTML(list){const P=presets(),ed=S.pmDraft;let h='';
     <span class="grow"></span><button class="sm ${ed?'primary':''}" id="pmPresetBtn">⚙ プリセットの編集</button></div>`;
   if(ed){const K=Object.keys(ed),use=k=>live('staff').filter(x=>(x.access||'editor')===k).length;
     h+=`<div class="panel pmpanel"><h3 style="margin:0 0 4px">プリセットの編集</h3><div class="small muted" style="margin-bottom:6px">ここで変えた中身は、そのプリセットを使っている人みんなに効きます。管理者の権限はいつも全部「編集」です（タブの表示だけ変えられます）。保存を押すまでは変わりません。</div>
-    <div class="pmwrap"><table class="pmx">${pmHead([['プリセット名','pmn'],['使っている人','']])}<tbody>${K.map(k=>{const x=ed[k];return `<tr data-pp="${k}"><td class="pmn"><input type="text" data-ppl="${k}" value="${esc(x.label)}" maxlength="12" style="width:96px">${x.base?'':` <button class="sm" data-ppdel="${k}" title="このプリセットを消す">✕</button>`}</td><td class="c">${use(k)}人</td>${pmCells(x.lv,x.tabOff,k==='admin')}</tr>`}).join('')}</tbody></table></div>
+    <div class="pmwrap"><table class="pmx">${pmHead([['プリセット名','pmn',222],['使っている人','',84]])}<tbody>${K.map(k=>{const x=ed[k];return `<tr data-pp="${k}"><td class="pmn"><input type="text" data-ppl="${k}" value="${esc(x.label)}" maxlength="12" style="width:96px">${x.base?'':` <button class="sm" data-ppdel="${k}" title="このプリセットを消す">✕</button>`}</td><td class="c">${use(k)}人</td>${pmCells(x.lv,x.tabOff,k==='admin')}</tr>`}).join('')}</tbody></table></div>
     <div class="row" style="margin-top:6px;gap:6px"><button class="sm" id="ppAdd">＋ プリセットを足す</button><span class="grow"></span><button class="sm" id="ppCancel">やめる</button><button class="sm primary" id="ppSave">保存</button></div></div>`}
-  h+=`<div class="pmwrap"><table class="pmx">${pmHead([['<input type="checkbox" id="pmAll" title="全員を選ぶ">',''],['氏名','pmn'],['営業所',''],['プリセット','']])}<tbody>`;
+  h+=`<div class="pmwrap"><table class="pmx">${pmHead([['<input type="checkbox" id="pmAll" title="全員を選ぶ">','',28],['氏名','pmn',110],['営業所','',56],['プリセット','',112]])}<tbody>`;
   for(const st of list){const r=st.access||'editor',adm=r==='admin';
-    h+=`<tr data-pm="${st.id}"><td class="c"><input type="checkbox" data-pmsel="${st.id}"></td><td class="pmn"><b>${esc(st.name)}</b>${st.active===false?` <span class="muted small">${staffStatus(st)}</span>`:''}</td><td class="small nw">${esc(st.office||'')}</td>
+    h+=`<tr data-pm="${st.id}"><td class="c"><input type="checkbox" data-pmsel="${st.id}"></td><td class="pmn"><b>${esc(st.name)}</b>${st.active===false?` <span class="muted small">${staffStatus(st)}</span>`:''}</td><td class="small nw pmo" title="${esc(st.office||'')}">${esc(st.office||'')}</td>
     <td class="nw"><select data-pf="access">${roleOpts(r)}</select>${r==='custom'&&st.lvFrom&&P[st.lvFrom]?`<div class="small muted">元：${esc(P[st.lvFrom].label)}</div>`:''}${st.tabOwn?'<div class="small muted">タブは個別</div>':''}</td>${pmCells(staffLv(st),staffTabOff(st),adm)}</tr>`}
   h+='</tbody></table></div>';
   h+=`<div class="small muted" style="margin-top:6px"><span class="pmc l0 pmlg">－</span>画面を出さない　<span class="pmc l1 pmlg">閲</span>見るだけ　<span class="pmc l2 pmlg">編</span>入力・変更できる　👁 タブを出す／<s>👁</s> 隠す（権限は残るので、案内板などほかの画面には出ます）。<br>マスを押すと、その人は「個別設定」に変わります（プリセットを選び直すと戻ります）。管理者の人は権限のマスは変えられず、タブの表示だけ変えられます。管理者モード中は、隠したタブも全部出ます。</div>`;
@@ -6250,7 +6258,7 @@ async function readImportFile(f){
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''});
     $('#iText').value=rows.filter(r=>r.some(c=>String(c).trim())).map(r=>r.map(c=>String(c).replace(/\t|\n/g,' ')).join('\t')).join('\n');
   }else{
-    const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes(' '))t=new TextDecoder('shift_jis').decode(buf);
+    const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('�'))t=new TextDecoder('shift_jis').decode(buf);
     $('#iText').value=t.replace(/^﻿/,'');
   }
   parseImport();
@@ -7580,7 +7588,7 @@ function gcdbUrl(){return (cfg().gcdbUrl||'').trim()||GCDB_URL_DEF}
 function openGx(){if(!canAdmin()&&!can('master')){deny('master');return}$('#gxUrl').value=gcdbUrl();$('#gxOpenUrl').href=gcdbUrl();const code=$('#gxCode').textContent;const bm=$('#gxBm');bm.href='javascript:'+encodeURIComponent(code);
   bm.onclick=ev=>{ev.preventDefault();toast('このボタンは押さずに、ブックマークバーへドラッグしてください')};$('#gxCopy').onclick=async()=>{toast(await copyText(code)?'コードをコピーしました':'コピーできませんでした')};
   GX=null;$('#gxMsg').innerHTML=TKM?'':`<div class="warnTxt small">今は GCDB のデータが入っていません。取り込むと客先・店舗は入りますが、作業担当者と依頼フォーマット（Excel）は入らないため、Task依頼を作るには Task番号依頼ツールのHTMLの取り込みも必要です。</div>`;$('#gxDlg').showModal()}
-async function gxReadText(f){const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes(' '))t=new TextDecoder('shift_jis').decode(buf);return t.replace(/^﻿/,'')}
+async function gxReadText(f){const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('�'))t=new TextDecoder('shift_jis').decode(buf);return t.replace(/^﻿/,'')}
 function gxOld(mcn,no){const L=TKM&&TKM.byC.get(String(mcn))||[];const a=L.find(x=>String(x[1])===String(no));if(!a)return null;const[,,name='',addr='',tel='',nameO='',addrO='',zip='']=a;
   return{name,nameO,tel,addr:String(addr).startsWith('^')?'〒'+zip+' '+String(addr).slice(1):addr,addrO:String(addrO).startsWith('^')?zip+' '+String(addrO).slice(1):addrO}}
 async function gxRead(files){const box=$('#gxMsg');box.innerHTML='<div class="small muted">読み込み中…</div>';const N=x=>String(x??'').trim();

@@ -932,7 +932,7 @@ body.printRs .rsTree{display:block;column-count:4;column-gap:14px;max-height:non
         <select id="fOffice" title="営業所"></select><select id="fStaff" title="担当者"></select>
         <input type="search" id="fQ" placeholder="🔍 件名・顧客・場所で検索" style="width:190px">
       </div>
-      <span class="slopt cgTagW"><button type="button" id="tagBtn" class="tagBtn" title="表示する作業種別を選びます"><span class="cgl">種別</span><span id="tagSum">すべて</span> ▾</button>
+      <span class="slopt cgTagW"><button type="button" id="tagBtn" class="tagBtn" title="表示する作業種別を選びます"><span class="cgl">種別</span><span id="tagSum">すべて</span> ▾</button><button type="button" id="tagAll" class="sm hidden" title="隠している種別をすべて出します">すべて表示</button>
         <span id="tagMenu" class="slmenu hidden"><span class="small muted">押すと、その種別を隠す／出す（外を押すと閉じます）</span><div class="tagchips" id="tagFilter"></div></span></span>
       <span class="grow"></span>
       <span class="slopt noprint cgLegW"><button type="button" id="calLegBtn" class="sm" title="予定に付く「T」や「認・前・発」の意味">ⓘ 記号の説明</button>
@@ -984,7 +984,6 @@ body.printRs .rsTree{display:block;column-count:4;column-gap:14px;max-height:non
       <select id="shOffice"></select>
       <button id="lrNew" title="休み（年休・希望休など）を申請します。承認されると出番表に入ります">📝 休みの申請</button><button id="lrListBtn" title="申請の一覧（承認・却下はここから）">📋 申請一覧 <span class="badge hidden" id="lrListBadge"></span></button><button id="reqBtn" title="必要体制（不足している日にサインを表示する条件）の設定">👥 必要体制 <span id="reqSummary" class="small" style="font-weight:400"></span></button>
       <span class="grow"></span>
-      <button id="shFill">空欄を自動入力</button>
       <button id="shImp">貼り付け取込</button>
       <button id="shCsv">CSV出力</button>
       <button id="shPrint">印刷</button>
@@ -1756,11 +1755,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.21.7';
+const APP_VERSION='0.21.8';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=76;
+const APP_REL=77;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.21.8','2026-11-30','カレンダー：種別のボタンのすぐ右に「すべて表示」（種別を隠しているときだけ出る）。種別の絞り込みは、最後に変えてから30分たつか、ログインしたら、すべて表示に戻す。出番表：「空欄を自動入力」のボタンをなくした'],
   ['0.21.7','2026-11-30','Task依頼：削除依頼のメールを、どの画面（依頼待ち・依頼済・発行済・要連絡・すべて）のどの状態の行からでも作れるように。委託元に Task がある行（依頼済・発行済・削除依頼済、または Task番号がある行）はメールに入れる（削除依頼済は送り直し）。まだ依頼していない行は委託元に Task がないので、メールには入れず確かめてから「不要」にする。状態の変わり目は各行の履歴に残す'],
   ['0.21.6','2026-11-30','カレンダーのリストに「日・週・月・期間」の切り替えを追加。◀▶ は、日なら1日、週なら1週、月なら1か月、期間なら同じ日数ずつ動く（日付を入れると「期間」になる）。最初は「日」、選んだ単位はこのPCに覚える。月表示は月、週表示は週で動く（今までどおり）'],
   ['0.21.5','2026-11-30','開くのを速く（続き）：「今見る分を先に、残りは裏で」。ログインしたとき（端末に覚えた分がないとき）は、予定・出番表・確認記録など日付のあるデータのうち最近40日より新しい分（と終わっていないもの）と、日付のないデータだけを先に受け取って画面を出し、古い分は裏で受け取って足す（下に「古いデータを裏で読み込んでいます」）。端末に覚えるのは全部そろってから。※GAS（calendar_notify.gs）の更新が必要'],
@@ -2031,7 +2031,7 @@ async function doLogin(id,pw,remember){
   if(a.lockUntil&&Date.parse(a.lockUntil)>Date.now())return `ロック中です（${fmtAt(a.lockUntil)} まで）。管理者に解除を依頼してください`;
   const st=byId('staff',a.id);if(!st)return 'この従業員は削除されています';
   if(await pwHash(pw,a.salt)!==a.hash){a.fails=(a.fails||0)+1;if(a.fails>=5){a.lockUntil=new Date(Date.now()+15*60000).toISOString();a.fails=0;audSecurity('ロック',sName(a.id),'5回連続でパスワード誤り（15分ロック）')}else audSecurity('ログイン失敗',sName(a.id),'ID：'+a.loginId);put('accounts',a);await saveAll();return a.lockUntil&&Date.parse(a.lockUntil)>Date.now()?'5回間違えたため15分ロックしました':'IDまたはパスワードが違います'}
-  a.fails=0;a.lockUntil='';a.lastLogin=nowISO();put('accounts',a);setSess(a.id,remember);audSecurity('ログイン',st.name,'ID：'+a.loginId+($('#lgRem')&&$('#lgRem').checked?'（ログイン保持）':''));localStorage.setItem(LS+'me',a.id);localStorage.setItem(LS+'meName',st.name);markSeen();
+  a.fails=0;a.lockUntil='';a.lastLogin=nowISO();put('accounts',a);setSess(a.id,remember);audSecurity('ログイン',st.name,'ID：'+a.loginId+($('#lgRem')&&$('#lgRem').checked?'（ログイン保持）':''));localStorage.setItem(LS+'me',a.id);localStorage.setItem(LS+'meName',st.name);tagShowAll();markSeen();
   return '';
 }
 function logout(){if(meId())audSecurity('ログアウト',meName());if(storeMode==='gas'){saveAll().finally(()=>{gCacheClear();gClearTok();clearInterval(G_POLL);COLS.forEach(c=>DB[c]=[]);localStorage.removeItem(LS+'me');showLogin();toast('ログアウトしました')});return}clearSess();localStorage.removeItem(LS+'me');checkLogin();toast('ログアウトしました')}
@@ -3104,10 +3104,16 @@ function chipHTML(ev,opts={}){
   const cls=(ev.status==='中止'?'cancel':ev.status==='延期'?'pp':ev.status==='完了'?'done':'')+(ev.tentative?' hold':'')+(evTkMissing(ev)?' tkng':'');const rm=recMarks(ev);
   return `<div class="chip ${cls} ${rm?'hasrm':''}" draggable="true" data-ev="${ev.id}" data-from="${opts.from||''}" style="--c:${t.color};--ci:${ink(t.color)}"><span class="chr">${rm}${tkBadge(ev)}</span>${ev.postponedFrom?'<span class="ppm" title="延期した予定">↪</span>':''}${ev.tentative?'<span class="holdb" title="仮押さえ（未確定）">仮</span>':''}<span class="t">${ev.allDay?'':ev.timeTbd?'未定':esc(ev.startTime||'')}</span>${who?`<span class="who">${esc(who)}</span><span class="col">:</span>`:''}<span class="ttl">${esc(ev.title)}</span>${ev.status==='延期'?`<span class="ppk">延期→${esc((ppDest(ev)||{}).txt||'').split(' ')[0]}</span>`:ev.status==='中止'?'<span class="ppk">中止</span>':''}</div>`;   /* 表示順：時刻 名前:件名 */
 }
-function renderTagFilter(){
+/* 0.21.8：種別の絞り込みは、最後に変えてから30分たつか、ログインしたら「すべて表示」に戻す */
+function tagShowAll(){S.hiddenTags.clear();try{localStorage.setItem(LS+'hiddenTags','[]');localStorage.removeItem(LS+'hiddenTagsAt')}catch(e){}}
+function tagAutoReset(){if(!S.hiddenTags||!S.hiddenTags.size)return false;let at=0;try{at=Number(localStorage.getItem(LS+'hiddenTagsAt')||0)}catch(e){}
+  if(!at){try{localStorage.setItem(LS+'hiddenTagsAt',String(Date.now()))}catch(e){}return false}
+  if(Date.now()-at>=30*60000){tagShowAll();return true}return false}
+setInterval(()=>{if(tagAutoReset()){try{renderCal();toast('種別の絞り込みから30分たったので、すべて表示に戻しました',3500)}catch(e){}}},60000);
+function renderTagFilter(){tagAutoReset();
   $('#tagFilter').innerHTML=tagsSorted().map(t=>`<span class="tagchip ${S.hiddenTags.has(t.id)?'off':''}" data-tag="${t.id}" style="--c:${t.color};--ci:${ink(t.color)}"><i></i>${esc(t.name)}</span>`).join('')+
    `<span class="tagchip muted" data-tag="*" title="隠した種別をすべて出す">全部</span>`;
-  {const T=tagsSorted(),h=T.filter(t=>S.hiddenTags.has(t.id));const e=$('#tagSum');if(e){e.textContent=!h.length?'すべて':h.length===T.length?'すべて隠し中':`${T.length-h.length}/${T.length}種別`;$('#tagBtn').classList.toggle('part',!!h.length);$('#tagBtn').title=h.length?'隠している種別：'+h.map(t=>t.name).join('、'):'表示する作業種別を選びます'}}
+  {const T=tagsSorted(),h=T.filter(t=>S.hiddenTags.has(t.id));const e=$('#tagSum');if(e){e.textContent=!h.length?'すべて':h.length===T.length?'すべて隠し中':`${T.length-h.length}/${T.length}種別`;$('#tagBtn').classList.toggle('part',!!h.length);{const ta=$('#tagAll');if(ta)ta.classList.toggle('hidden',!h.length)}$('#tagBtn').title=h.length?'隠している種別：'+h.map(t=>t.name).join('、'):'表示する作業種別を選びます'}}
 }
 function renderCal(){
   if(isMob()){try{renderMyStrip()}catch(e){}renderMobCal();return}
@@ -6796,7 +6802,8 @@ document.addEventListener('click',async ev=>{
   if(x=cl('#tabs button[data-tab]')){S.tab=x.dataset.tab;if(S.tab==='sales')S.tab=scFirst();renderTab();return}
   if(x=cl('#scSub [data-sc]')){S.tab=x.dataset.sc;S.scSub=S.tab;renderTab();return}
   if(x=cl('#viewSeg button')){S.view=x.dataset.v;localStorage.setItem(LS+'view',S.view);renderCal();return}
-  if(x=cl('.tagchip')){const id=x.dataset.tag;if(id==='*')S.hiddenTags.clear();else S.hiddenTags.has(id)?S.hiddenTags.delete(id):S.hiddenTags.add(id);localStorage.setItem(LS+'hiddenTags',JSON.stringify([...S.hiddenTags]));renderCal();return}
+  if(cl('#tagAll')){tagShowAll();renderCal();return}
+  if(x=cl('.tagchip')){const id=x.dataset.tag;if(id==='*')S.hiddenTags.clear();else S.hiddenTags.has(id)?S.hiddenTags.delete(id):S.hiddenTags.add(id);localStorage.setItem(LS+'hiddenTags',JSON.stringify([...S.hiddenTags]));try{localStorage.setItem(LS+'hiddenTagsAt',String(Date.now()))}catch(_){}renderCal();return}
   if(cl('#seriesClear')){S.series='';renderCal();return}
   if(x=cl('[data-series]')){ev.preventDefault();ev.stopPropagation();S.series=x.dataset.series;S.view='list';S.listUnit='range';S.listFrom='2000-01-01';S.listTo='2099-12-31';renderCal();return}
   if(x=cl('[data-my]')){const e=byId('events',x.dataset.ev),type=x.dataset.my,me=meId();const st=assignState(e,me);const done=type==='ack'?st.ack:st.o.rec[type];if(done){toast('記録済みです');return}if(recordLog(e.id,me,type)){renderAll();toast(REC_TYPES[type]+'を記録しました')}return}
@@ -8731,7 +8738,7 @@ async function gLogin(id,pw,remember){
     return await gLoginDone(j,remember)}
   catch(e){return e.message||String(e)}finally{gLoadingOff()}}
 async function gLoginDone(j,remember){
-  try{await gCacheClear();gSetTok(j,remember);if(j.devToken)gDevSet(j.devToken);
+  try{await gCacheClear();tagShowAll();gSetTok(j,remember);if(j.devToken)gDevSet(j.devToken);
     localStorage.setItem(LS+'me',j.sid);localStorage.setItem(LS+'meName',j.name||'');
     await gBoot(j.boot||null);setState('ok',gStateTxt());gStartPoll();
     if(!byId('staff',j.sid))return 'この従業員は登録がありません';markSeen();return ''}

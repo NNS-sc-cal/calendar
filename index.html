@@ -164,6 +164,10 @@ body.mob #gBgBar{bottom:70px}
 .lrpt{border-left:5px solid #16a34a}
 .dupgrp{border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin:6px 0}
 .duppick{display:block;margin:2px 0;color:inherit;cursor:pointer}
+#calBody .day.today,#calBody th.today,#calBody tr[data-date]{scroll-margin-top:170px;scroll-margin-bottom:16px}
+#tagFilter .tagchip.sel{box-shadow:0 0 0 2px var(--c) inset;font-weight:800}
+#tagFilter .tagchip.off{opacity:.45;text-decoration:none}
+#tagFilter .tgno{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--c);color:var(--ci);font-size:10px;margin-right:4px}
 .gychip{display:inline-block;background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c);border:1px solid var(--c);border-radius:4px;padding:0 4px;font-size:11px;font-weight:700;line-height:1.5;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;margin:1px 0}
 .gychip.band{display:block;text-align:left}
 tr.gyr td{background:#fffbeb;border-bottom:2px solid #f59e0b;vertical-align:top;padding:1px 2px;height:22px}
@@ -960,7 +964,7 @@ body.printRs .rsTree{display:block;column-count:4;column-gap:14px;max-height:non
         <input type="search" id="fQ" placeholder="🔍 件名・顧客・場所で検索" style="width:190px">
       </div>
       <span class="slopt cgTagW"><button type="button" id="tagBtn" class="tagBtn" title="表示する作業種別を選びます"><span class="cgl">種別</span><span id="tagSum">すべて</span> ▾</button><button type="button" id="tagAll" class="sm hidden" title="隠している種別をすべて出します">すべて表示</button>
-        <span id="tagMenu" class="slmenu hidden"><span class="small muted">押すと、その種別を隠す／出す（外を押すと閉じます）</span><div class="tagchips" id="tagFilter"></div></span></span>
+        <span id="tagMenu" class="slmenu hidden"><span class="small muted">押した種別だけを表示します。いくつか押すと、押した順に並びます（もう一度押すと外れます。外を押すと閉じます）</span><div class="tagchips" id="tagFilter"></div></span></span>
       <span class="grow"></span>
       <span class="slopt noprint cgLegW"><button type="button" id="calLegBtn" class="sm" title="予定に付く「T」や「認・前・発」の意味">ⓘ 記号の説明</button>
         <span id="calLeg" class="slmenu hidden">
@@ -1793,11 +1797,14 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.22.2';
+const APP_VERSION='0.22.5';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=80;
+const APP_REL=83;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.22.5','2026-11-30','駐車場の入出庫：ブラウザで入庫・出庫したら、LINE WORKS の側へすぐ送る（今までは少し待ってから）。車両タブを開くたびと、開いている間は30秒ごとに、LINE WORKS で押された入出庫を取りに行く（今までは最初の1回と3分ごと）'],
+  ['0.22.4','2026-11-30','カレンダーの種別の選び方を変えた：最初は何も選ばれていない（すべて表示）。押した種別だけが表示され、いくつか押すと押した順に番号が付いて前に並ぶ（もう一度押すと外れる）。種別のボタンには選んだ名前が出る。何か選んでいるときは「すべて表示」ボタンが出る。30分たつか、ログインしたらすべて表示に戻るのは今までどおり'],
+  ['0.22.3','2026-11-30','カレンダー：予定を直して保存したあとなど、同じ表示を描き直すときはスクロールの位置をそのまま残す（一番上に戻らない）。カレンダーを開いたとき・表示（月・週・リスト）を切り替えたとき・「今日」を押したときは、今日が画面に入る位置まで自動でスクロール（月末でも下までスクロールしなくてよい）'],
   ['0.22.2','2026-11-30','OneDrive版：「保存を止めました（○件 → ○件に減ります）」が、データが消えていないのに出ていたのを直した。今までは「このPCが保存した記録の数」だけを数えていたため、ほかのPCが同じ記録を直す（LINE WORKS の記録を受け取り直すなど）と減ったように見えていた。これからは、前に自分のファイルにあった記録が、どのPCのファイルにも無くなる（削除の印もない）ときだけ止める'],
   ['0.22.1','2026-11-30','種別が二重になるのを防ぐ：設定がまだ届いていない端末（同期の終わっていないPC、読み込み前など）で、初期の設定・初期の種別を自動で書かないように（あとで本物とまざって二重になったり、設定が初期値に戻ったりしていた）。初期の種別は「マスタ → 作業種別 → 初期の種別を入れる」（まだ無い名前だけ）。データ整理の「重複の点検」で、同じ名前の種別を「残す方を選んで」まとめられるように（色・記号・更新日時・使っている件数を見比べる）。付け替えは予定だけでなく、Task依頼・応援・案件・休みの申請・行事・ひな形など、種別を指しているすべてのデータと設定に'],
   ['0.22.0','2026-11-30','①仮押さえ：カレンダーの「日付未定」の右に「🔖 仮押さえ（件数）」。一覧（日付順・押すと予定が開く）と「カレンダーに仮押さえだけ表示」（30分たつか、ログインしたら元に戻す）。②行事：出番表の担当者の上に「行事」の段。「＋ 行事の追加」で名前・種類（会議／大型作業／その他）・日付（期間）・営業所・メモを入れる（出番表の編集権限がある人）。カレンダーの月・週・リスト・スマホにも帯で出す。LINE WORKS には知らせない。③休みの申請をわかりやすく：ボタンを緑で大きく（出番表・案内板）、申請の画面を「1 何の休み → 2 いつ → 3 確認」の3段に（種類に一言の説明、「明日」「来週の月曜」などのすぐ選べるボタン）、画面の上に自分の申請の状況（申請中は取り下げられる）。※GAS（calendar_notify.gs）の更新が必要（行事のデータを保存するため）'],
@@ -2845,7 +2852,8 @@ function evAckMark(ev){
 }
 
 /* ================= 状態 ================= */
-const S={tab:'portal',view:localStorage.getItem(LS+'view')||'month',cur:today(),hiddenTags:new Set(JSON.parse(localStorage.getItem(LS+'hiddenTags')||'[]')),
+const S={tab:'portal',view:localStorage.getItem(LS+'view')||'month',cur:today(),hiddenTags:new Set(),selTags:(()=>{try{const a=JSON.parse(localStorage.getItem(LS+'selTags')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}})(),   /* 0.22.4：種別は「選んだものだけ表示」。空＝すべて。選んだ順に並ぶ */
+  
   office:'',staff:'',mine:(()=>{try{return localStorage.getItem(LS+'calMine')==='1'}catch(_){return false}})(),q:'',series:'',shiftYM:'',shOffice:'',staffView:'list',stOffice:''};
 try{const v=localStorage.getItem(LS+'staffView');if(v==='list'||v==='skill')S.staffView=v}catch(e){}
 
@@ -3109,6 +3117,7 @@ async function admOk(){
   audSecurity('管理者モード開始',meName());sessionStorage.setItem(LS+'admin',String(Date.now()+60*60000));$('#admDlg').close();S.tab='admin';renderAll();toast('管理者モードに入りました');
 }
 function renderTab(){
+  if(S.tab==='cal'&&LAST_TAB!=='cal')S.calJump=true;LAST_TAB=S.tab;   /* 0.22.3：カレンダーを開いたときは今日の位置へ */
   if(isMob())setTimeout(mobNavSync,0);
   if(storeMode==='gas')setTimeout(gArcCheck,50);
   if(S.tab==='admin'){S.tab='set';try{localStorage.setItem(LS+'side_set','管理者')}catch(e){}}
@@ -3139,7 +3148,7 @@ function evOffice(e){if(e.office)return e.office;const s=live('staff').find(x=>x
 function evInScope(e,sc){if(!sc)return true;const ids=e.staffIds||[];if(ids.length)return ids.some(id=>officeMatch((byId('staff',id)||{}).office,sc));const o=evOffice(e);return !o||officeMatch(o,sc)}
 function passFilter(ev){
   if(!evInScope(ev,myScope()))return false;
-  if(S.hiddenTags.has(ev.tagId||''))return false;
+  if(S.selTags.length&&!S.selTags.includes(ev.tagId||''))return false;
   if(S.holdOnly&&!ev.tentative)return false;   /* 0.22.0：仮押さえだけ表示 */
   if(S.series&&ev.seriesId!==S.series)return false;
   const ids=ev.staffIds||[];
@@ -3157,16 +3166,18 @@ function chipHTML(ev,opts={}){
   return `<div class="chip ${cls} ${rm?'hasrm':''}" draggable="true" data-ev="${ev.id}" data-from="${opts.from||''}" style="--c:${t.color};--ci:${ink(t.color)}"><span class="chr">${rm}${tkBadge(ev)}</span>${ev.postponedFrom?'<span class="ppm" title="延期した予定">↪</span>':''}${ev.tentative?'<span class="holdb" title="仮押さえ（未確定）">仮</span>':''}<span class="t">${ev.allDay?'':ev.timeTbd?'未定':esc(ev.startTime||'')}</span>${who?`<span class="who">${esc(who)}</span><span class="col">:</span>`:''}<span class="ttl">${esc(ev.title)}</span>${ev.status==='延期'?`<span class="ppk">延期→${esc((ppDest(ev)||{}).txt||'').split(' ')[0]}</span>`:ev.status==='中止'?'<span class="ppk">中止</span>':''}</div>`;   /* 表示順：時刻 名前:件名 */
 }
 /* 0.21.8：種別の絞り込みは、最後に変えてから30分たつか、ログインしたら「すべて表示」に戻す */
-function tagShowAll(){holdOnlySet(false);S.hiddenTags.clear();try{localStorage.setItem(LS+'hiddenTags','[]');localStorage.removeItem(LS+'hiddenTagsAt')}catch(e){}}
-function tagAutoReset(){if(!S.hiddenTags||!S.hiddenTags.size)return false;let at=0;try{at=Number(localStorage.getItem(LS+'hiddenTagsAt')||0)}catch(e){}
+function tagShowAll(){holdOnlySet(false);S.hiddenTags.clear();S.selTags=[];try{localStorage.setItem(LS+'selTags','[]');localStorage.removeItem(LS+'hiddenTags');localStorage.removeItem(LS+'hiddenTagsAt')}catch(e){}}
+function tagAutoReset(){if(!S.selTags||!S.selTags.length)return false;let at=0;try{at=Number(localStorage.getItem(LS+'hiddenTagsAt')||0)}catch(e){}
   if(!at){try{localStorage.setItem(LS+'hiddenTagsAt',String(Date.now()))}catch(e){}return false}
   if(Date.now()-at>=30*60000){tagShowAll();return true}return false}
 setInterval(()=>{if(holdAutoReset()){try{renderCal();toast('仮押さえだけの表示から30分たったので、元に戻しました',3500)}catch(e){}}if(tagAutoReset()){try{renderCal();toast('種別の絞り込みから30分たったので、すべて表示に戻しました',3500)}catch(e){}}},60000);
 function renderTagFilter(){tagAutoReset();holdAutoReset();renderHoldBar();
-  $('#tagFilter').innerHTML=tagsSorted().map(t=>`<span class="tagchip ${S.hiddenTags.has(t.id)?'off':''}" data-tag="${t.id}" style="--c:${t.color};--ci:${ink(t.color)}"><i></i>${esc(t.name)}</span>`).join('')+
-   `<span class="tagchip muted" data-tag="*" title="隠した種別をすべて出す">全部</span>`;
-  {const T=tagsSorted(),h=T.filter(t=>S.hiddenTags.has(t.id));const e=$('#tagSum');if(e){e.textContent=!h.length?'すべて':h.length===T.length?'すべて隠し中':`${T.length-h.length}/${T.length}種別`;$('#tagBtn').classList.toggle('part',!!h.length);{const ta=$('#tagAll');if(ta)ta.classList.toggle('hidden',!h.length)}$('#tagBtn').title=h.length?'隠している種別：'+h.map(t=>t.name).join('、'):'表示する作業種別を選びます'}}
-}
+  const T=tagsSorted();S.selTags=S.selTags.filter(id=>T.some(t=>t.id===id));const sel=S.selTags,on=sel.length>0;
+  const ord=sel.map(id=>T.find(t=>t.id===id)).concat(T.filter(t=>!sel.includes(t.id)));
+  $('#tagFilter').innerHTML=ord.map(t=>{const k=sel.indexOf(t.id);return `<span class="tagchip ${k>=0?'sel':on?'off':''}" data-tag="${t.id}" style="--c:${t.color};--ci:${ink(t.color)}">${k>=0?`<b class="tgno">${k+1}</b>`:'<i></i>'}${esc(t.name)}</span>`}).join('');
+  const e=$('#tagSum');if(e){const nm=sel.map(id=>(T.find(t=>t.id===id)||{}).name||'');e.textContent=!on?'すべて':nm.length<=2?nm.join('・'):`${nm.slice(0,2).join('・')} ほか${nm.length-2}`}
+  $('#tagBtn').classList.toggle('part',on);$('#tagBtn').title=on?'表示中の種別（選んだ順）：'+sel.map(id=>(T.find(t=>t.id===id)||{}).name).join('、'):'表示する作業種別を選びます';
+  {const ta=$('#tagAll');if(ta)ta.classList.toggle('hidden',!on)}}
 function renderCal(){
   if(isMob()){try{renderMyStrip()}catch(e){}renderMobCal();return}
   renderTagFilter();renderTbdBadge();
@@ -3176,8 +3187,25 @@ function renderCal(){
   const sb=$('#seriesBar');
   if(S.series){const e=live('events').find(x=>x.seriesId===S.series);sb.innerHTML=`<span class="pill sent">一連作業：${esc(e?e.seriesName:'')}</span><button class="sm" id="seriesClear">解除</button>`;sb.classList.remove('hidden')}else sb.classList.add('hidden');
   renderMyStrip();
+  /* 0.22.3：同じ表示（同じ月・週・リストの範囲）を描き直すときは、スクロールの位置をそのまま残す。
+     カレンダーを開いた・表示を切り替えた・「今日」を押したときは、今日が画面に入る位置へ */
+  const key=S.view+'|'+(S.view==='list'?listRange().join('~'):S.view==='week'?weekStart(S.cur):String(S.cur).slice(0,7))+'|'+(S.series||'')+'|'+(S.holdOnly?1:0);
+  const old=$('#calBody .scroll'),keep=CAL_SK===key&&!S.calJump?{st:old?old.scrollTop:0,sl:old?old.scrollLeft:0,wy:window.scrollY}:null;
+  if(keep&&old){const ot=old.getBoundingClientRect().top;const a=[...old.querySelectorAll('tr[data-open]')].find(t=>t.getBoundingClientRect().bottom>ot+1);if(a){keep.aid=a.dataset.open;keep.aoff=a.getBoundingClientRect().top-ot}}   /* 一番上に見えていた行を目印にする */
   if(S.view==='month')renderMonth();else if(S.view==='week')renderWeek();else renderList();
+  CAL_SK=key;
+  if(S.calJump){S.calJump=false;requestAnimationFrame(()=>requestAnimationFrame(calScrollToday))}
+  else if(keep)requestAnimationFrame(()=>requestAnimationFrame(()=>{const n=$('#calBody .scroll');if(Math.abs(window.scrollY-keep.wy)>2)window.scrollTo(0,keep.wy);if(n){n.scrollTop=keep.st;n.scrollLeft=keep.sl;const a=keep.aid&&n.querySelector(`tr[data-open="${CSS.escape(keep.aid)}"]`);if(a)n.scrollTop+=a.getBoundingClientRect().top-n.getBoundingClientRect().top-keep.aoff}}));
 }
+let CAL_SK='',LAST_TAB='';
+function calScrollToday(){if(S.tab!=='cal'||isMob())return;const t=today();let el=null;
+  if(S.view==='month')el=$('#calBody .day.today');
+  else if(S.view==='week')el=$('#calBody th.today');
+  else{const rows=$$('#calBody tr[data-date]');el=rows.find(r=>r.dataset.date>=t)||null}
+  if(!el)return;const r=el.getBoundingClientRect(),vh=window.innerHeight;
+  const sc=el.closest('.scroll'),sr=sc?sc.getBoundingClientRect():null;
+  const inView=r.top>=(sr?Math.max(sr.top,0):150)&&r.bottom<=(sr?Math.min(sr.bottom,vh):vh);
+  if(!inView)el.scrollIntoView({block:S.view==='list'?'start':'nearest',inline:'nearest'})}
 /* 日付未定・時間未定の予定（生きているもの） */
 function tbdList(){return live('events').filter(e=>!evDead(e)&&(e.dateTbd||(e.timeTbd&&e.date>=today()))).sort((a,b)=>(a.dateTbd?0:1)-(b.dateTbd?0:1)||String(a.date).localeCompare(String(b.date))||String(a.createdAt||'').localeCompare(String(b.createdAt||'')))}
 /* ---- 0.22.0：行事（営業所全体の会議・大型作業など）。出番表の担当者の上の段と、カレンダーに帯で出す。追加・変更は出番表の編集権限がある人 ---- */
@@ -3296,7 +3324,7 @@ function renderList(){
   if(gys.length)h+=`<div class="gylist"><b>行事</b>${gys.map(g=>`<span class="gyrow" data-gy="${g.id}"><span class="small">${md(g.from)}${g.to&&g.to!==g.from?'〜'+md(g.to):''}</span>${gyChip(g)}${g.office?'<span class="small muted">'+esc(officeDisp(g.office))+'</span>':''}</span>`).join('')}</div>`;
   h+='<div class="scroll"><table class="tbl"><thead><tr><th>日付</th><th>時間</th><th>種別</th><th>件名</th><th>顧客</th><th>場所</th><th>機種</th><th>担当</th><th>一連作業</th><th class="c">状態</th><th class="c">認・前・発</th><th class="c">Task</th></tr></thead><tbody>';
   for(const e of evs){const t=tagOf(e);
-    h+=`<tr data-open="${e.id}" style="cursor:pointer"><td>${md(e.date)}${e.endDate&&e.endDate!==e.date?'〜'+md(e.endDate):''}</td><td>${esc(evTime(e))}</td><td><span class="tagname" style="--c:${t.color};--ci:${ink(t.color)}">${esc(t.name)}</span></td><td>${esc(e.title)}</td><td>${esc(e.customer||'')}</td><td>${esc(e.location||'')}</td><td>${esc((e.modelIds||[]).map(mName).join('、'))}</td><td>${esc((e.staffIds||[]).map(sName).join(','))}</td><td>${e.seriesName?`<a href="#" data-series="${e.seriesId}">${esc(e.seriesName)}</a>`:''}</td><td class="c">${esc(e.status||'予定')}</td><td class="c nw">${recMarks(e,true)}</td><td class="c"><span class="tklegend">${tkBadge(e,true)}</span></td></tr>`}
+    h+=`<tr data-open="${e.id}" data-date="${e.date}" style="cursor:pointer"><td>${md(e.date)}${e.endDate&&e.endDate!==e.date?'〜'+md(e.endDate):''}</td><td>${esc(evTime(e))}</td><td><span class="tagname" style="--c:${t.color};--ci:${ink(t.color)}">${esc(t.name)}</span></td><td>${esc(e.title)}</td><td>${esc(e.customer||'')}</td><td>${esc(e.location||'')}</td><td>${esc((e.modelIds||[]).map(mName).join('、'))}</td><td>${esc((e.staffIds||[]).map(sName).join(','))}</td><td>${e.seriesName?`<a href="#" data-series="${e.seriesId}">${esc(e.seriesName)}</a>`:''}</td><td class="c">${esc(e.status||'予定')}</td><td class="c nw">${recMarks(e,true)}</td><td class="c"><span class="tklegend">${tkBadge(e,true)}</span></td></tr>`}
   h+='</tbody></table></div>';
   $('#calBody').innerHTML=h;
 }
@@ -4416,7 +4444,7 @@ function dupMergeTag(i){if(!canAdmin()){toast('管理者モードで操作して
   const lines=Object.entries(hits).map(([c,L])=>`・${CN[c]||c} ${L.length}件`).concat(Object.keys(stCh).length?[`・設定（${Object.keys(stCh).join('・')}）`]:[]);
   if(!confirm(`種別「${keep.name}」（${keep.color||''}）を残して1つにまとめます。\n\n付け替えるもの：\n${lines.join('\n')||'（なし）'}\n\n消す種別：${drop.map(t=>`${t.name}（${t.color||''}）`).join('、')}\n（消した種別は90日以内なら戻せます）\n\nよろしいですか？`))return;
   for(const [c,L] of Object.entries(hits))L.forEach(x=>put(c,x));if(Object.keys(stCh).length)setCfg(stCh);
-  drop.forEach(t=>remove('tags',t.id));S.hiddenTags&&drop.forEach(t=>S.hiddenTags.delete(t.id));
+  drop.forEach(t=>remove('tags',t.id));S.selTags=S.selTags.filter(id=>!drop.some(t=>t.id===id));
   addAudit({id:uid(),at:nowISO(),by:meName()||'管理者',byId:meId(),cat:'master',action:'種別をまとめる',target:keep.name,detail:`残す：${keep.id}（${keep.color||''}）／消す：${drop.map(t=>t.id+'（'+(t.color||'')+'）').join('、')}／付け替え ${total}件`});
   toast(`種別「${keep.name}」を1つにまとめました（付け替え ${total}件）`);renderAll();renderDup()}
 function dupDelEv(i){if(!canAdmin()){toast('管理者モードで操作してください');return}const a=(window.DUP||dupFind()).evs[i];if(!a)return;const keep=a[0],drop=a.slice(1);
@@ -4652,7 +4680,10 @@ function pkCars(){return live('vehicles').filter(v=>v.status!=='廃車・手放�
 function pkParked(lotId,st){st=st||pkState();return pkCars().filter(v=>{const l=st.get(v.id);return l&&l.type==='in'&&l.lotId===lotId})}
 function pkFree(lot,st){return Math.max(0,(Number(lot.capacity)||0)-pkParked(lot.id,st).length)}
 function pkCan(v){if(can('car'))return true;const me=meId();if(!me)return !loginOn();if(v.staffId===me)return true;const s=byId('staff',me);return v.kind==='社有車'&&carAssign(v)==='共用'&&!!s&&(officeMatch(carStaffOffice(v),s.office)||officeMatch(carStaffOffice(v),staffAffil(s)))}
-function pkRecord(v,type,lotId){const l=put('parklogs',{id:uid(),vehicleId:v.id,lotId:lotId||'',type,at:nowISO(),staffId:meId()||'',via:'web',by:meName()||''});pkSetState(v.id,type,lotId,l.at,l.by,'web',l.id)}
+function pkRecord(v,type,lotId){const l=put('parklogs',{id:uid(),vehicleId:v.id,lotId:lotId||'',type,at:nowISO(),staffId:meId()||'',via:'web',by:meName()||''});pkSetState(v.id,type,lotId,l.at,l.by,'web',l.id);pkPushNow()}
+/* 0.22.5：ブラウザで入出庫したら、LINE WORKS の側（GAS）へすぐ送る（今までは4秒ほど待ってから）。車両タブを開いている間は、LINE WORKS で押された分を30秒ごとに取りに行く */
+function pkPushNow(){const c=cfg();if(!c.gasUrl||c.gasAuto===false||(storeMode==='gas'&&G_TARGET==='reh'))return;clearTimeout(gasTimer);gasTimer=setTimeout(()=>{saveAll().finally(()=>syncGas(true))},300)}
+setInterval(()=>{if(S.tab==='car'&&document.visibilityState==='visible'&&cfg().gasUrl&&!(storeMode==='gas'&&G_TARGET==='reh')){S.pkPullAt=Date.now();pullGas(true).then(()=>{if(S.tab==='car')renderCars()})}},30000);
 /* 車両タブのどの画面でも上部に出す、駐車場の空き（自分の営業所を先頭） */
 function renderCarParkStrip(){const el=$('#carParkStrip');if(!el)return;const lots=pkLots('');el.classList.toggle('hidden',!lots.length);if(!lots.length){el.innerHTML='';return}
   const st=pkState(),me=byId('staff',meId()),myOff=me?[me.office,staffAffil(me)]:[];const isMine=L=>myOff.some(o=>o&&officeMatch(L.office,o));
@@ -4661,7 +4692,7 @@ function renderCarParkStrip(){const el=$('#carParkStrip');if(!el)return;const lo
     return `<span class="pkchip ${isMine(L)?'mine':''}" title="${esc(L.office||'')}　入庫中 ${n}台 / 収容 ${cap}台">${esc(L.name)} <span class="pkmk ${f?'ok':'ng'}">${f?'〇':'×'}</span><span class="muted">${f?`空き${f}`:'満車'}/${cap}</span></span>`}).join('')}
 function renderParkView(){
   const f=S.carF;const st=pkState();const lots=pkLots(f.office);const mgr=can('car');const gas=!!cfg().gasUrl;
-  if(gas&&!S.pkPulled){S.pkPulled=1;pullGas(true)}
+  if(gas&&Date.now()-(S.pkPullAt||0)>20000){S.pkPullAt=Date.now();pullGas(true).then(()=>{if(S.tab==='car')renderCars()})}
   let h=`<div class="row" style="padding:8px 10px;gap:8px">${mgr?'<button class="sm primary" data-pk="newlot">＋ 駐車場を追加</button>':''}${gas?'<button class="sm" data-pk="pull" title="LINE WORKS で押された入出庫を取り込みます">LINE WORKSの記録を取得</button>':''}<span class="small muted">入庫中の台数から空きを出しています。LINE WORKS では Bot のメニュー「出庫」「入庫」「空き状況」から操作できます。</span></div>`;
   if(!lots.length)h+=`<p class="muted" style="padding:0 10px">${live('parkings').length?'この営業所の駐車場はありません。':'駐車場が登録されていません。'}${mgr?'「＋ 駐車場を追加」から登録してください。':''}</p>`;
   h+='<div class="pkgrid">';
@@ -6923,9 +6954,9 @@ document.addEventListener('click',async ev=>{
   if(!cl('#shPop')&&!cl('.sh td.c'))$('#shPop').classList.add('hidden');
   if(x=cl('#tabs button[data-tab]')){S.tab=x.dataset.tab;if(S.tab==='sales')S.tab=scFirst();renderTab();return}
   if(x=cl('#scSub [data-sc]')){S.tab=x.dataset.sc;S.scSub=S.tab;renderTab();return}
-  if(x=cl('#viewSeg button')){S.view=x.dataset.v;localStorage.setItem(LS+'view',S.view);renderCal();return}
+  if(x=cl('#viewSeg button')){S.view=x.dataset.v;S.calJump=true;localStorage.setItem(LS+'view',S.view);renderCal();return}
   if(cl('#tagAll')){tagShowAll();renderCal();return}
-  if(x=cl('.tagchip')){const id=x.dataset.tag;if(id==='*')S.hiddenTags.clear();else S.hiddenTags.has(id)?S.hiddenTags.delete(id):S.hiddenTags.add(id);localStorage.setItem(LS+'hiddenTags',JSON.stringify([...S.hiddenTags]));try{localStorage.setItem(LS+'hiddenTagsAt',String(Date.now()))}catch(_){}renderCal();return}
+  if(x=cl('#tagFilter .tagchip')){const id=x.dataset.tag;if(id==='*')S.selTags=[];else{const k=S.selTags.indexOf(id);if(k>=0)S.selTags.splice(k,1);else S.selTags.push(id)}localStorage.setItem(LS+'selTags',JSON.stringify(S.selTags));try{localStorage.setItem(LS+'hiddenTagsAt',String(Date.now()))}catch(_){}renderCal();return}
   if(cl('#seriesClear')){S.series='';renderCal();return}
   if(x=cl('[data-series]')){ev.preventDefault();ev.stopPropagation();S.series=x.dataset.series;S.view='list';S.listUnit='range';S.listFrom='2000-01-01';S.listTo='2099-12-31';renderCal();return}
   if(x=cl('[data-my]')){const e=byId('events',x.dataset.ev),type=x.dataset.my,me=meId();const st=assignState(e,me);const done=type==='ack'?st.ack:st.o.rec[type];if(done){toast('記録済みです');return}if(recordLog(e.id,me,type)){renderAll();toast(REC_TYPES[type]+'を記録しました')}return}
@@ -6975,7 +7006,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#btnNewEv')){openEvent(null,{staffIds:S.staff?[S.staff]:[]});return}
   if(x=cl('[data-lu]')){S.listUnit=x.dataset.lu;try{localStorage.setItem(LS+'listUnit',S.listUnit)}catch(e){}if(S.listUnit!=='range'){S.listFrom=S.listTo=''}renderCal();return}
   if(cl('#calPrev')||cl('#calNext')){const dir=cl('#calPrev')?-1:1;if(S.view==='list'){listMove(dir);renderCal();return}if(S.view==='week')S.cur=addDays(S.cur,7*dir);else{const d=parseYmd(S.cur);d.setDate(1);d.setMonth(d.getMonth()+dir);S.cur=ymd(d);S.listFrom=S.listTo=''}renderCal();return}
-  if(cl('#calToday')){S.cur=today();S.listFrom=S.listTo='';renderCal();return}
+  if(cl('#calToday')){S.cur=today();S.calJump=true;S.listFrom=S.listTo='';renderCal();return}
   if(cl('#lCsv')){listCSV();return}
   /* dialog: event */
   if(cl('#evClose')||cl('#evCancel')){$('#evDlg').close();return}

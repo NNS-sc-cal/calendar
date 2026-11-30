@@ -1752,11 +1752,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.21.0';
+const APP_VERSION='0.21.1';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=69;
+const APP_REL=70;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.21.1','2026-11-30','管理者の「Googleの使用量」に「メールの送信」を追加：今日送った数と1日の上限（100通）、あと何通送れるか（Google が数えている残り）を表示。これまでの記録にもメールの列。2段階認証の「新しい端末を登録しました」のメールはやめた（確認コードだけ送る）。※GAS（calendar_notify.gs）の更新が必要'],
   ['0.21.0','2026-11-30','権限付与一覧をマトリクスに：行が人、列がタブごとの「タブの表示（👁）」と画面の権限。マスを押すたびに －→閲→編。マスを押した人は「個別設定（元：〇〇）」になる。チェックした人をまとめて同じプリセットにできる。タブの表示・非表示を人ごとに決められる（隠すのはタブだけで権限は残る。設定タブは隠せない。管理者モード中は全部出る。スマホ版も同じ）。「プリセットの編集」で管理者・編集者・閲覧者などの中身（権限とタブの表示）と名前を変えられ、プリセットを足す・消すこともできる（管理者の権限はいつも全部編集）。管理者モード中は、上の帯を赤のしま模様にし、画面のまわりを赤い枠で囲み、「管理者モード中」の帯（残り時間と終了ボタン）を出す。※GAS（calendar_notify.gs）の更新が必要（プリセットの中身で権限を判断するため）'],
   ['0.20.0','2026-11-29','Google版を速く：①一度読み込んだデータをその端末に覚えておき、次からは覚えたデータですぐに画面を出して、前回からの変更だけを受け取る（ログアウトすると消す。移行で中身が入れ替わったときは全部読み直す）。②画面を GAS 以外の置き場（GitHub Pages など）からも出せるように：同じフォルダの config.js に GAS のURLを書くと、そこからデータを読み書きする（「Google Apps Script のユーザーによって作成されたものです」の帯が出ない・画面がブラウザに保存される）。設定に「画面の置き場のURL」（案内メール・LINE WORKS のボタン・Google版を開く に使う）'],
   ['0.19.4','2026-11-29','Google版：読み込み中の表示に「最初の取り込みに時間がかかっています」（その端末で初めて読み込むとき）を出す。読み込みにかかった時間（画面の読み込み・データの取り込み）を記録し、☰ メニューと設定の「Google版」の欄に出す（遅い原因を調べるため）'],
@@ -8812,11 +8813,11 @@ async function renderGUsage(){const m=$('#admMain');if(!m)return;
   const days=Object.keys(j.hist||{}).sort().reverse();
   m.innerHTML=`<h3 style="margin-top:0">今日の使用量</h3>
    <table class="tbl" style="width:auto"><thead><tr><th>上限があるもの</th><th>今日</th><th>1日の上限</th><th>割合</th><th>中身</th></tr></thead><tbody>
-    ${row('外部への送信',t.fetch||0,L.fetch,'回','LINE WORKS への通知・送信など')}${row('時刻で動く処理の時間',fm,L.trigMin,'分','5分ごとの通知判定・毎晩の書庫とバックアップ')}</tbody></table>
+    ${row('外部への送信',t.fetch||0,L.fetch,'回','LINE WORKS への通知・送信など')}${row('時刻で動く処理の時間',fm,L.trigMin,'分','5分ごとの通知判定・毎晩の書庫とバックアップ')}${(()=>{const sent=t.mail||0,left=j.mailLeft;const max=left!=null?Math.max(100,sent+left):100;return row('メールの送信',left!=null?max-left:sent,max,'通','確認コード・案内メール'+(left!=null?`（あと <b>${left}</b> 通送れます）`:''))})()}</tbody></table>
    <div class="small muted" style="margin:4px 0 12px">上限は Google（gmail.com の個人アカウント）の1日の決まりです。超えると、その日の残りの通知などが止まり、翌日に戻ります。${cfg().usageAlert===false?'<b>使用量のお知らせは止めています。</b>':'70%・90% を超えると、管理者全員に LINE WORKS で知らせます。'}</div>
    <h3>画面からの利用（今日）</h3><div class="small">開く・読み込み ${(t.read||0).toLocaleString()} 回／保存 ${(t.save||0).toLocaleString()} 回／変更の受け取り ${(t.poll||0).toLocaleString()} 回／ログイン ${t.login||0} 回（まちがい ${t.loginNg||0} 回）／混み合い ${t.busy||0} 回／エラー ${t.err||0} 回／呼び出しの合計 ${(t.api||0).toLocaleString()} 回</div>
    <div class="small muted" style="margin-bottom:12px">画面からの利用は、上の上限とは別です（同時に動ける数などの決まりはありますが、営業所の人数なら余裕があります）。</div>
-   <h3>これまで（毎晩の記録・60日分）</h3>${days.length?`<table class="tbl" style="width:auto"><thead><tr><th>日付</th><th>外部への送信</th><th>時刻の処理</th><th>読み込み</th><th>保存</th><th>受け取り</th><th>ログイン</th><th>エラー</th></tr></thead><tbody>${days.map(d=>{const x=j.hist[d],f=x.fetch||0,tm=Math.round((x.trigMs||0)/60000);return `<tr><td class="nw">${d}</td><td class="r ${pct(f,L.fetch)>=70?'err':''}">${f.toLocaleString()}（${pct(f,L.fetch)}%）</td><td class="r ${pct(tm,L.trigMin)>=70?'err':''}">${tm}分（${pct(tm,L.trigMin)}%）</td><td class="r">${x.read||0}</td><td class="r">${x.save||0}</td><td class="r">${x.poll||0}</td><td class="r">${x.login||0}</td><td class="r">${x.err||0}</td></tr>`}).join('')}</tbody></table>`:'<p class="small muted">まだ記録がありません（本番に移って毎晩の処理を動かすと、1日1行ずつたまります）。</p>'}
+   <h3>これまで（毎晩の記録・60日分）</h3>${days.length?`<table class="tbl" style="width:auto"><thead><tr><th>日付</th><th>外部への送信</th><th>時刻の処理</th><th>読み込み</th><th>保存</th><th>受け取り</th><th>ログイン</th><th>メール</th><th>エラー</th></tr></thead><tbody>${days.map(d=>{const x=j.hist[d],f=x.fetch||0,tm=Math.round((x.trigMs||0)/60000);return `<tr><td class="nw">${d}</td><td class="r ${pct(f,L.fetch)>=70?'err':''}">${f.toLocaleString()}（${pct(f,L.fetch)}%）</td><td class="r ${pct(tm,L.trigMin)>=70?'err':''}">${tm}分（${pct(tm,L.trigMin)}%）</td><td class="r">${x.read||0}</td><td class="r">${x.save||0}</td><td class="r">${x.poll||0}</td><td class="r">${x.login||0}</td><td class="r">${x.mail||0}</td><td class="r">${x.err||0}</td></tr>`}).join('')}</tbody></table>`:'<p class="small muted">まだ記録がありません（本番に移って毎晩の処理を動かすと、1日1行ずつたまります）。</p>'}
    <div class="row" style="margin-top:8px"><button id="guReload">読み直す</button></div>`}
 
 /* ================= スマホ版（0.18.0〜）：画面幅760px以下で自動。☰ →「PC版で見る」で切り替え =================

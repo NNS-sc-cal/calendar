@@ -148,6 +148,30 @@ body.ro-ev #btnNewEv,body.ro-shift #shFill,body.ro-shift #shImp,body.ro-staff #b
 #gBgBar .spin{width:12px;height:12px;border:2px solid #9ca3af;border-top-color:#fff;border-radius:50%;animation:gbspin .8s linear infinite;display:inline-block}
 @keyframes gbspin{to{transform:rotate(360deg)}}
 body.mob #gBgBar{bottom:70px}
+.lrbig{background:#16a34a!important;border-color:#15803d!important;color:#fff!important;font-weight:800;padding:6px 14px}
+.lrbig:hover{background:#15803d!important}
+.lrstep{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--panel)}
+.lrsh{font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.lrn{display:inline-flex;width:20px;height:20px;border-radius:50%;background:#16a34a;color:#fff;font-size:12px;align-items:center;justify-content:center}
+.lrkinds.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.lrkinds.big button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 8px;white-space:normal;line-height:1.3}
+.lrkinds.big button small{font-size:11px;color:var(--sub);font-weight:400}
+.lrkinds.big button.on{border-color:#16a34a!important;background:#dcfce7!important;color:#14532d!important;box-shadow:0 0 0 2px #16a34a inset}
+.lrkinds.big button.on small{color:#166534!important}
+.lrquick{display:flex;flex-wrap:wrap;gap:6px}
+.lrmine{background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.lrmr{padding:2px 0}
+.lrpt{border-left:5px solid #16a34a}
+.gychip{display:inline-block;background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c);border:1px solid var(--c);border-radius:4px;padding:0 4px;font-size:11px;font-weight:700;line-height:1.5;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;margin:1px 0}
+.gychip.band{display:block;text-align:left}
+tr.gyr td{background:#fffbeb;border-bottom:2px solid #f59e0b;vertical-align:top;padding:1px 2px;height:22px}
+tr.gyr td.nm{font-weight:700;color:#92400e;white-space:nowrap}
+tr.gyr td.gyc{cursor:pointer}tr.gyr td.gyc:hover{outline:2px solid #f59e0b;outline-offset:-2px}
+.gylist{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:6px 10px;margin-bottom:8px}
+.gyrow{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.mgy{padding:2px 8px}
+.holdbar{background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:6px 10px;margin:4px 0;gap:8px}
+body.ro-shift #gyAdd{display:none}
 .pmx{border-collapse:separate;border-spacing:0;font-size:12px;table-layout:fixed;width:max-content!important}
 .pmx th,.pmx td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 3px;text-align:center;white-space:nowrap;background:var(--panel)}
 .pmx thead th{position:sticky;top:0;z-index:2;background:var(--bg);font-weight:600}
@@ -905,6 +929,7 @@ body.printRs .rsTree{display:block;column-count:4;column-gap:14px;max-height:non
           <div id="ptList"></div></div>
       </div>
       <div>
+        <div class="panel lrpt"><div class="row"><h2 style="margin:0">📝 休みの申請</h2><span class="grow"></span><button class="lrbig" id="lrNewPt">申請する</button></div><div id="ptLr" class="small" style="margin-top:6px"></div></div>
         <div class="panel"><h2>今日のメンバー</h2><div id="ptShift" class="small"></div></div>
         <div class="panel hidden" id="ptBoardP" style="border-left:5px solid #f59e0b"><div class="row"><h2 style="margin:0">📋 管理ボード</h2><span class="grow"></span><button class="primary" data-board="1">開く</button></div><div class="small muted" style="margin-top:4px">承認待ちの申請、返事のない通知など「まだ終わっていないもの」の一覧です（管理者だけに表示）。</div></div>
         <div class="panel hidden" id="ptPendP" style="border-left:5px solid #3b82f6"><div class="row"><h2 style="margin:0">📨 未対応・途中案件</h2><span class="grow"></span><button class="sm" data-tabgo="pend">一覧</button></div><div id="ptPend" class="small" style="margin-top:6px"></div></div>
@@ -924,7 +949,7 @@ body.printRs .rsTree{display:block;column-count:4;column-gap:14px;max-height:non
         <button data-v="month">月</button><button data-v="week">週（担当者別）</button><button data-v="list">リスト</button>
       </div>
       <span class="grow"></span>
-      <span class="slopt"><button id="tplBtn" title="よく使う作業のひな形から予定を作ります">📑 ひな形から ▾</button><span id="tplMenu" class="slmenu hidden"></span></span><button id="tbdBtn" title="日付未定の予定の一覧（カレンダーには出ません）">📌 日付未定 <span id="tbdN" class="badge2">0</span></button><button id="btnImpEv" title="Excel・CSVの予定の表を貼り付けて、まとめて登録します">📥 一括取込</button><button class="primary" id="btnNewEv">＋ 予定追加</button>
+      <span class="slopt"><button id="tplBtn" title="よく使う作業のひな形から予定を作ります">📑 ひな形から ▾</button><span id="tplMenu" class="slmenu hidden"></span></span><button id="tbdBtn" title="日付未定の予定の一覧（カレンダーには出ません）">📌 日付未定 <span id="tbdN" class="badge2">0</span></button><button id="holdBtn" title="仮押さえの予定の一覧。仮押さえだけをカレンダーに出すこともできます">🔖 仮押さえ <span id="holdN" class="badge2">0</span></button><button id="btnImpEv" title="Excel・CSVの予定の表を貼り付けて、まとめて登録します">📥 一括取込</button><button class="primary" id="btnNewEv">＋ 予定追加</button>
     </div>
     <div class="toolbar calf">
       <div class="cgrp" title="カレンダーに出す予定の範囲"><span class="cgl">表示</span>
@@ -945,6 +970,7 @@ body.printRs .rsTree{display:block;column-count:4;column-gap:14px;max-height:non
     </div>
     </div>
     <div id="seriesBar" class="hidden toolbar"></div>
+    <div id="holdBar" class="hidden toolbar holdbar"></div>
     <div id="calBody"></div>
   </section>
 
@@ -982,7 +1008,7 @@ body.printRs .rsTree{display:block;column-count:4;column-gap:14px;max-height:non
       <button id="shPrev">◀</button><button id="shNow">今月度</button><button id="shNext">▶</button>
       <span class="title" id="shTitle"></span>
       <select id="shOffice"></select>
-      <button id="lrNew" title="休み（年休・希望休など）を申請します。承認されると出番表に入ります">📝 休みの申請</button><button id="lrListBtn" title="申請の一覧（承認・却下はここから）">📋 申請一覧 <span class="badge hidden" id="lrListBadge"></span></button><button id="reqBtn" title="必要体制（不足している日にサインを表示する条件）の設定">👥 必要体制 <span id="reqSummary" class="small" style="font-weight:400"></span></button>
+      <button id="lrNew" class="lrbig" title="休み（年休・振休・午前休・定時など）を申請します。承認されると出番表に入ります">📝 休みを申請する</button><button id="gyAdd" title="営業所全体の行事（ミーティング・大型作業など）を、出番表の担当者の上の段に入れます">＋ 行事の追加</button><button id="lrListBtn" title="申請の一覧（承認・却下はここから）">📋 申請一覧 <span class="badge hidden" id="lrListBadge"></span></button><button id="reqBtn" title="必要体制（不足している日にサインを表示する条件）の設定">👥 必要体制 <span id="reqSummary" class="small" style="font-weight:400"></span></button>
       <span class="grow"></span>
       <button id="shImp">貼り付け取込</button>
       <button id="shCsv">CSV出力</button>
@@ -1545,6 +1571,16 @@ body.printRs .rsTree{display:block;column-count:4;column-gap:14px;max-height:non
   <div class="db"><div class="small muted" style="margin-bottom:6px">日付未定の予定はカレンダー・出番表・通知の対象外です。決まったら行を押して予定を開き、日付・時間を入れて保存してください。NCR委託の予定は、そのとき Task依頼の確認が出ます。</div><div id="tbdBody"></div></div>
   <div class="df"><span class="grow"></span><button data-xdlg="tbdDlg">閉じる</button></div>
 </div></dialog>
+<dialog id="holdDlg"><div class="dlg" style="width:min(1000px,96vw)">
+  <div class="dh"><h2>🔖 仮押さえの予定</h2><span class="grow"></span><button data-xdlg="holdDlg">✕</button></div>
+  <div class="db"><div class="row" style="margin-bottom:8px;gap:8px"><button class="primary" id="holdOnlyBtn"></button><label class="small"><input type="checkbox" id="holdPast"> 過ぎたものも出す</label><span class="grow"></span><span class="small muted">仮押さえは、確定するまで LINE WORKS には通知しません。行を押すと予定が開きます。</span></div><div id="holdBody"></div></div>
+  <div class="df"><span class="grow"></span><button data-xdlg="holdDlg">閉じる</button></div>
+</div></dialog>
+<dialog id="gyDlg"><div class="dlg narrow" style="width:560px">
+  <div class="dh"><h2 id="gyTitle">行事</h2><span class="grow"></span><button data-xdlg="gyDlg">✕</button></div>
+  <div class="db" id="gyBody"></div>
+  <div class="df"><button class="danger" id="gyDel">削除</button><span class="grow"></span><button data-xdlg="gyDlg">キャンセル</button><button class="primary" id="gySave">保存</button></div>
+</div></dialog>
 <dialog id="gxDlg"><div class="dlg" style="width:min(980px,96vw)">
   <div class="dh"><h2>🔄 GCDBから更新</h2><span class="small muted">Task番号依頼ツールの「GCDBから更新」と同じ手順です</span><span class="grow"></span><button data-xdlg="gxDlg">✕</button></div>
   <div class="db">
@@ -1660,7 +1696,7 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
   <div class="db" id="tkSetBody"></div>
   <div class="df"><span class="grow"></span><button data-tkx="tkSetDlg">閉じる</button><button class="primary" id="tkSetSave">保存</button></div>
 </div></dialog>
-<dialog id="lrDlg"><div class="dlg narrow" style="width:520px">
+<dialog id="lrDlg"><div class="dlg narrow" style="width:min(680px,96vw)">
   <div class="dh"><h2>休みの申請</h2><span class="grow"></span><button data-lr="close">✕</button></div>
   <div class="db" id="lrDlgBody"></div>
   <div class="df"><span class="grow"></span><button data-lr="close">キャンセル</button><button class="primary" data-lr="submit">申請する</button></div>
@@ -1755,11 +1791,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.21.8';
+const APP_VERSION='0.22.0';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=77;
+const APP_REL=78;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.22.0','2026-11-30','①仮押さえ：カレンダーの「日付未定」の右に「🔖 仮押さえ（件数）」。一覧（日付順・押すと予定が開く）と「カレンダーに仮押さえだけ表示」（30分たつか、ログインしたら元に戻す）。②行事：出番表の担当者の上に「行事」の段。「＋ 行事の追加」で名前・種類（会議／大型作業／その他）・日付（期間）・営業所・メモを入れる（出番表の編集権限がある人）。カレンダーの月・週・リスト・スマホにも帯で出す。LINE WORKS には知らせない。③休みの申請をわかりやすく：ボタンを緑で大きく（出番表・案内板）、申請の画面を「1 何の休み → 2 いつ → 3 確認」の3段に（種類に一言の説明、「明日」「来週の月曜」などのすぐ選べるボタン）、画面の上に自分の申請の状況（申請中は取り下げられる）。※GAS（calendar_notify.gs）の更新が必要（行事のデータを保存するため）'],
   ['0.21.8','2026-11-30','カレンダー：種別のボタンのすぐ右に「すべて表示」（種別を隠しているときだけ出る）。種別の絞り込みは、最後に変えてから30分たつか、ログインしたら、すべて表示に戻す。出番表：「空欄を自動入力」のボタンをなくした'],
   ['0.21.7','2026-11-30','Task依頼：削除依頼のメールを、どの画面（依頼待ち・依頼済・発行済・要連絡・すべて）のどの状態の行からでも作れるように。委託元に Task がある行（依頼済・発行済・削除依頼済、または Task番号がある行）はメールに入れる（削除依頼済は送り直し）。まだ依頼していない行は委託元に Task がないので、メールには入れず確かめてから「不要」にする。状態の変わり目は各行の履歴に残す'],
   ['0.21.6','2026-11-30','カレンダーのリストに「日・週・月・期間」の切り替えを追加。◀▶ は、日なら1日、週なら1週、月なら1か月、期間なら同じ日数ずつ動く（日付を入れると「期間」になる）。最初は「日」、選んだ単位はこのPCに覚える。月表示は月、週表示は週で動く（今までどおり）'],
@@ -2093,7 +2130,7 @@ async function hashPass(pw,salt){
   try{if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return 'sha256:'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
   let h1=0x811c9dc5,h2=5381;for(let i=0;i<s.length;i++){h1=Math.imul(h1^s.charCodeAt(i),16777619);h2=((h2<<5)+h2+s.charCodeAt(i))|0}return 'fnv:'+(h1>>>0).toString(16)+(h2>>>0).toString(16);
 }
-const COLS=['fgitems','fghold','fgrecs','settings','tags','models','staff','events','shifts','logs','leaves','accounts','customers','notices','acks','comments','vehicles','licenses','parkings','parklogs','helps','sites','reqs','reports','pkstate','pends','tksolo','seen'];
+const COLS=['fgitems','fghold','fgrecs','settings','tags','models','staff','events','shifts','logs','leaves','accounts','customers','notices','acks','comments','vehicles','licenses','parkings','parklogs','helps','sites','reqs','reports','pkstate','pends','tksolo','seen','gyoji'];
 const DB={}; COLS.forEach(c=>DB[c]=[]);
 const dirty=new Set();
 let dirHandle=null, storeMode='local', lastMod={}, saveTimer=null, gasTimer=null, saving=false;
@@ -2495,7 +2532,7 @@ async function kvGet(k){const db=await idb();return new Promise((res,rej)=>{cons
 const CID=(()=>{let c='';try{c=localStorage.getItem(LS+'cid')||''}catch(e){}if(!/^[a-z0-9]{6}$/.test(c)){c=Math.random().toString(36).slice(2,8).padEnd(6,'0');try{localStorage.setItem(LS+'cid',c)}catch(e){}}return c})();
 const FILE=c=>`cal_${c}__${CID}.json`;   /* 旧形式（〜2.8）：データの種類ごとに1ファイル。2.9.0〜は読むだけ */
 /* 2.9.0〜：PCごとに3つのまとめファイルへ書く（core＝設定・マスター／work＝予定・出番など／logs＝記録）。ファイル数を減らすため */
-const BUNDLES={core:['settings','tags','models','staff','accounts','customers','parkings','sites','fgitems','fghold'],work:['events','shifts','leaves','helps','vehicles','licenses','notices','comments','acks','reqs','reports','pends','tksolo'],records:['logs','parklogs','pkstate','seen','fgrecs']};
+const BUNDLES={core:['settings','tags','models','staff','accounts','customers','parkings','sites','fgitems','fghold'],work:['events','shifts','leaves','helps','vehicles','licenses','notices','comments','acks','reqs','reports','pends','tksolo','gyoji'],records:['logs','parklogs','pkstate','seen','fgrecs']};
 /* ※ 2.9.0〜2.9.1 は記録を cal_logs__○○.json（旧形式の「確認・出発記録」と同じ名前）に書いていたため、cal_logs… は中身を見て判断する */
 const COL_BUNDLE={};Object.entries(BUNDLES).forEach(([b,cs])=>cs.forEach(c=>COL_BUNDLE[c]=b));
 const BFILE=b=>`cal_${b}__${CID}.json`;
@@ -3089,6 +3126,7 @@ function evInScope(e,sc){if(!sc)return true;const ids=e.staffIds||[];if(ids.leng
 function passFilter(ev){
   if(!evInScope(ev,myScope()))return false;
   if(S.hiddenTags.has(ev.tagId||''))return false;
+  if(S.holdOnly&&!ev.tentative)return false;   /* 0.22.0：仮押さえだけ表示 */
   if(S.series&&ev.seriesId!==S.series)return false;
   const ids=ev.staffIds||[];
   if(S.mine&&!ids.includes(meId()))return false;
@@ -3105,12 +3143,12 @@ function chipHTML(ev,opts={}){
   return `<div class="chip ${cls} ${rm?'hasrm':''}" draggable="true" data-ev="${ev.id}" data-from="${opts.from||''}" style="--c:${t.color};--ci:${ink(t.color)}"><span class="chr">${rm}${tkBadge(ev)}</span>${ev.postponedFrom?'<span class="ppm" title="延期した予定">↪</span>':''}${ev.tentative?'<span class="holdb" title="仮押さえ（未確定）">仮</span>':''}<span class="t">${ev.allDay?'':ev.timeTbd?'未定':esc(ev.startTime||'')}</span>${who?`<span class="who">${esc(who)}</span><span class="col">:</span>`:''}<span class="ttl">${esc(ev.title)}</span>${ev.status==='延期'?`<span class="ppk">延期→${esc((ppDest(ev)||{}).txt||'').split(' ')[0]}</span>`:ev.status==='中止'?'<span class="ppk">中止</span>':''}</div>`;   /* 表示順：時刻 名前:件名 */
 }
 /* 0.21.8：種別の絞り込みは、最後に変えてから30分たつか、ログインしたら「すべて表示」に戻す */
-function tagShowAll(){S.hiddenTags.clear();try{localStorage.setItem(LS+'hiddenTags','[]');localStorage.removeItem(LS+'hiddenTagsAt')}catch(e){}}
+function tagShowAll(){holdOnlySet(false);S.hiddenTags.clear();try{localStorage.setItem(LS+'hiddenTags','[]');localStorage.removeItem(LS+'hiddenTagsAt')}catch(e){}}
 function tagAutoReset(){if(!S.hiddenTags||!S.hiddenTags.size)return false;let at=0;try{at=Number(localStorage.getItem(LS+'hiddenTagsAt')||0)}catch(e){}
   if(!at){try{localStorage.setItem(LS+'hiddenTagsAt',String(Date.now()))}catch(e){}return false}
   if(Date.now()-at>=30*60000){tagShowAll();return true}return false}
-setInterval(()=>{if(tagAutoReset()){try{renderCal();toast('種別の絞り込みから30分たったので、すべて表示に戻しました',3500)}catch(e){}}},60000);
-function renderTagFilter(){tagAutoReset();
+setInterval(()=>{if(holdAutoReset()){try{renderCal();toast('仮押さえだけの表示から30分たったので、元に戻しました',3500)}catch(e){}}if(tagAutoReset()){try{renderCal();toast('種別の絞り込みから30分たったので、すべて表示に戻しました',3500)}catch(e){}}},60000);
+function renderTagFilter(){tagAutoReset();holdAutoReset();renderHoldBar();
   $('#tagFilter').innerHTML=tagsSorted().map(t=>`<span class="tagchip ${S.hiddenTags.has(t.id)?'off':''}" data-tag="${t.id}" style="--c:${t.color};--ci:${ink(t.color)}"><i></i>${esc(t.name)}</span>`).join('')+
    `<span class="tagchip muted" data-tag="*" title="隠した種別をすべて出す">全部</span>`;
   {const T=tagsSorted(),h=T.filter(t=>S.hiddenTags.has(t.id));const e=$('#tagSum');if(e){e.textContent=!h.length?'すべて':h.length===T.length?'すべて隠し中':`${T.length-h.length}/${T.length}種別`;$('#tagBtn').classList.toggle('part',!!h.length);{const ta=$('#tagAll');if(ta)ta.classList.toggle('hidden',!h.length)}$('#tagBtn').title=h.length?'隠している種別：'+h.map(t=>t.name).join('、'):'表示する作業種別を選びます'}}
@@ -3128,6 +3166,39 @@ function renderCal(){
 }
 /* 日付未定・時間未定の予定（生きているもの） */
 function tbdList(){return live('events').filter(e=>!evDead(e)&&(e.dateTbd||(e.timeTbd&&e.date>=today()))).sort((a,b)=>(a.dateTbd?0:1)-(b.dateTbd?0:1)||String(a.date).localeCompare(String(b.date))||String(a.createdAt||'').localeCompare(String(b.createdAt||'')))}
+/* ---- 0.22.0：行事（営業所全体の会議・大型作業など）。出番表の担当者の上の段と、カレンダーに帯で出す。追加・変更は出番表の編集権限がある人 ---- */
+const GY_KINDS=[['会議','#7c3aed'],['大型作業','#ea580c'],['その他','#0891b2']];
+function gyColor(k){return (GY_KINDS.find(x=>x[0]===k)||GY_KINDS[2])[1]}
+function gyIn(from,to,office){return live('gyoji').filter(g=>g.from&&g.from<=to&&(g.to||g.from)>=from&&(!office||!g.office||officeMatch(g.office,office)||g.office===office)).sort((a,b)=>a.from.localeCompare(b.from)||String(a.name).localeCompare(String(b.name),'ja'))}
+function gyOn(d,office){return gyIn(d,d,office)}
+function gyTip(g){return `【行事】${g.name}（${g.kind||'その他'}）\n${md(g.from)}${g.to&&g.to!==g.from?'〜'+md(g.to):''}${g.office?'　'+officeDisp(g.office):'　全営業所'}${g.memo?'\n'+g.memo:''}`}
+function gyChip(g,cls){return `<span class="gychip ${cls||''}" data-gy="${g.id}" style="--c:${gyColor(g.kind)}" title="${esc(gyTip(g))}">${esc(g.name)}</span>`}
+let GY=null;
+function openGyoji(id,date){if(!id&&!date){const[f,t2]=shiftRange(S.shiftYM||currentShiftYM());const td=today();date=S.tab==='shift'&&(td<f||td>t2)?f:td}const ed=can('shift');const g=id?Object.assign({},byId('gyoji',id)||{}):{id:uid(),_new:true,from:date||today(),to:date||today(),kind:'会議',office:S.shOffice||'',name:'',memo:''};if(!g.id)return;GY=g;
+  if(!ed&&g._new){deny('shift');return}
+  const offs=(cfg().offices||[]);$('#gyTitle').textContent=g._new?'行事の追加':'行事';
+  $('#gyBody').innerHTML=`<div class="form">
+   <label>名前</label><input type="text" id="gy_name" value="${esc(g.name||'')}" placeholder="例：営業所ミーティング、○○店 大型入替" maxlength="40" style="width:100%" ${ed?'':'disabled'}>
+   <label>種類</label><div class="gykinds">${GY_KINDS.map(([k,c])=>`<label style="color:inherit;margin-right:12px"><input type="radio" name="gy_kind" value="${k}" ${(g.kind||'会議')===k?'checked':''} ${ed?'':'disabled'}> <span class="gychip" style="--c:${c}">${k}</span></label>`).join('')}</div>
+   <label>日付</label><span class="row"><input type="date" id="gy_from" value="${g.from}" ${ed?'':'disabled'}> 〜 <input type="date" id="gy_to" value="${g.to||g.from}" ${ed?'':'disabled'}><span class="small muted">1日だけなら同じ日</span></span>
+   <label>営業所</label><select id="gy_office" ${ed?'':'disabled'}><option value="">全営業所</option>${offs.map(o=>`<option value="${esc(o)}" ${g.office===o?'selected':''}>${esc(officeDisp(o))}</option>`).join('')}</select>
+   <label>メモ</label><textarea id="gy_memo" rows="3" style="width:100%" placeholder="場所・時間・持ち物など（任意）" ${ed?'':'disabled'}>${esc(g.memo||'')}</textarea>
+  </div>${ed?'':'<div class="small muted" style="margin-top:6px">見るだけです（直すには出番表の編集権限が要ります）。</div>'}${g.updatedAt?`<div class="small muted" style="margin-top:6px">更新：${fmtAt(g.updatedAt)} ${esc(g.updatedBy||'')}</div>`:''}`;
+  $('#gyDel').classList.toggle('hidden',!!g._new||!ed);$('#gySave').classList.toggle('hidden',!ed);$('#gyDlg').showModal();setTimeout(()=>{const n=$('#gy_name');if(n&&ed&&g._new)n.focus()},50)}
+function gySave(){if(!GY||!can('shift')){deny('shift');return}const name=$('#gy_name').value.trim(),from=$('#gy_from').value,to=$('#gy_to').value||from;
+  if(!name){alert('名前を入れてください');return}if(!from){alert('日付を入れてください');return}if(to<from){alert('終わりの日付が始まりより前です');return}
+  const g=Object.assign({},GY,{name,from,to,kind:(document.querySelector('input[name=gy_kind]:checked')||{}).value||'会議',office:$('#gy_office').value,memo:$('#gy_memo').value.trim()});
+  const isNew=!!g._new;delete g._new;if(isNew){g.createdAt=nowISO();g.createdBy=meName()||''}put('gyoji',g);$('#gyDlg').close();GY=null;renderAll();toast(isNew?'行事を追加しました':'行事を直しました')}
+function gyDelete(){if(!GY||!can('shift'))return;if(!confirm(`行事「${GY.name}」を削除しますか？`))return;remove('gyoji',GY.id);$('#gyDlg').close();GY=null;renderAll();toast('行事を削除しました')}
+/* ---- 0.22.0：仮押さえの一覧と「仮押さえだけ表示」（30分たつか、ログインしたら元に戻す） ---- */
+function holdList(past){const t=today();return live('events').filter(e=>!evDead(e)&&e.tentative&&!e.dateTbd&&(past||evEnd(e)>=t)).sort(evSort)}
+function holdOnlySet(on){S.holdOnly=!!on;try{if(on)localStorage.setItem(LS+'holdOnlyAt',String(Date.now()));else localStorage.removeItem(LS+'holdOnlyAt')}catch(e){}}
+function holdAutoReset(){if(!S.holdOnly)return false;let at=0;try{at=Number(localStorage.getItem(LS+'holdOnlyAt')||0)}catch(e){}if(at&&Date.now()-at>=30*60000){holdOnlySet(false);return true}return false}
+function renderHoldBar(){const b=$('#holdBar');if(!b)return;b.classList.toggle('hidden',!S.holdOnly);if(S.holdOnly)b.innerHTML=`<b>🔖 仮押さえだけ表示中</b><span class="small muted">（30分たつと元に戻ります）</span><span class="grow"></span><button class="sm" id="holdOff">元に戻す（すべての予定を表示）</button>`;
+  const n=$('#holdN');if(n){const k=holdList(false).length;n.textContent=k;n.classList.toggle('zero',!k)}}
+function renderHold(){const L=holdList($('#holdPast')&&$('#holdPast').checked);$('#holdOnlyBtn').textContent=S.holdOnly?'元に戻す（すべての予定を表示）':'カレンダーに仮押さえだけ表示';
+  $('#holdBody').innerHTML=L.length?`<table class="tbl"><thead><tr><th>日付</th><th>時間</th><th>種別</th><th>件名</th><th>顧客・場所</th><th>担当</th><th>営業所</th><th>登録</th></tr></thead><tbody>${L.map(e=>{const t=tagOf(e),ids=e.staffIds||[],ofs=[...new Set(ids.map(id=>(byId('staff',id)||{}).office).filter(Boolean))];
+    return `<tr data-open="${e.id}" style="cursor:pointer"><td class="nw">${esc(evDateTxt(e))}</td><td class="nw">${esc(evTime(e))}</td><td><span class="tagname" style="--c:${t.color};--ci:${ink(t.color)}">${esc(t.name)}</span></td><td><b>${esc(e.title)}</b></td><td class="small">${esc([e.customer,e.location].filter(Boolean).join(' / '))}</td><td class="small">${esc(ids.map(sName).join('・'))||'<span class="err">未割当</span>'}</td><td class="small">${esc(ofs.map(officeDisp).join('・'))}</td><td class="small muted nw">${e.createdAt?fmtAt(e.createdAt):''} ${esc(e.createdBy||'')}</td></tr>`}).join('')}</tbody></table>`:'<p class="muted">仮押さえの予定はありません。</p>'}
 function renderTbdBadge(){const el=$('#tbdN');if(!el)return;const n=live('events').filter(e=>!evDead(e)&&e.dateTbd).length;el.textContent=n;el.classList.toggle('zero',!n)}
 function renderTbd(){const L=tbdList();
   $('#tbdBody').innerHTML=L.length?`<table class="tbl"><thead><tr><th>日付</th><th>時間</th><th>種別</th><th>件名</th><th>顧客・場所</th><th>担当</th><th class="c">Task</th><th>登録</th></tr></thead><tbody>${L.map(e=>{const t=tagOf(e);return `<tr data-open="${e.id}" style="cursor:pointer"><td class="nw ${e.dateTbd?'warnTxt':''}">${esc(evDateTxt(e))}</td><td class="nw ${e.timeTbd?'warnTxt':''}">${esc(evTime(e))}</td><td><span class="tagname" style="--c:${t.color};--ci:${ink(t.color)}">${esc(t.name)}</span></td><td><b>${esc(e.title)}</b></td><td class="small">${esc([e.customer,e.location].filter(Boolean).join(' / '))}</td><td class="small">${esc((e.staffIds||[]).map(sName).join('・'))||'<span class="err">未割当</span>'}</td><td class="c"><span class="tklegend">${tkBadge(e,true)}</span></td><td class="small muted nw">${e.createdAt?fmtAt(e.createdAt):''} ${esc(e.createdBy||'')}</td></tr>`}).join('')}</tbody></table>`:'<p class="muted">日付・時間が未定の予定はありません。</p>'}
@@ -3157,7 +3228,7 @@ function renderMonth(){
   for(let i=0;i<42;i++){
     const d=addDays(from,i),dd=parseYmd(d),wd=dd.getDay(),hn=holName(d);
     const list=evs.filter(e=>evOnDate(e,d));const max=5;
-    h+=`<div class="day ${dd.getMonth()!==a.getMonth()?'other':''} ${wd==0?'sun':wd==6?'sat':''} ${hn?'hol':''} ${d===t?'today':''}" data-date="${d}"><div class="dnum"><span>${dd.getDate()}</span><span class="hn">${esc(hn)}</span><span class="grow"></span>${reqBadges(reqCheck(d,shiftMapM,staffAllM,'cal'))}</div>`+
+    h+=`<div class="day ${dd.getMonth()!==a.getMonth()?'other':''} ${wd==0?'sun':wd==6?'sat':''} ${hn?'hol':''} ${d===t?'today':''}" data-date="${d}"><div class="dnum"><span>${dd.getDate()}</span><span class="hn">${esc(hn)}</span><span class="grow"></span>${reqBadges(reqCheck(d,shiftMapM,staffAllM,'cal'))}</div>`+gyOn(d,S.office||'').map(g=>gyChip(g,'band')).join('')+
       list.slice(0,max).map(e=>chipHTML(e)).join('')+(list.length>max?`<div class="more" data-moredate="${d}">他 ${list.length-max} 件</div>`:'')+'</div>';
   }
   $('#calBody').innerHTML=h+'</div>';
@@ -3170,7 +3241,7 @@ function renderWeek(){
   const shiftMap=new Map(live('shifts').map(r=>[r.staffId+'_'+r.date,r]));
   const cls=d=>{const w=parseYmd(d).getDay();return `${w==0?'sun':w==6?'sat':''} ${holName(d)?'hol':''} ${d===t?'today':''}`};
   const staffAll=staffSorted();
-  let h='<div class="scroll"><table class="wk"><thead><tr><th class="sname">担当者</th>'+days.map(d=>{const rq=reqCheck(d,shiftMap,staffAll,'cal');return `<th class="${cls(d)}" title="${esc(reqTip(rq))}">${md(d)}<div class="small" style="font-weight:400">${esc(holName(d))}</div>${reqBadges(rq)}</th>`}).join('')+'</tr></thead><tbody>';
+  let h='<div class="scroll"><table class="wk"><thead><tr><th class="sname">担当者</th>'+days.map(d=>{const rq=reqCheck(d,shiftMap,staffAll,'cal');return `<th class="${cls(d)}" title="${esc(reqTip(rq))}">${md(d)}<div class="small" style="font-weight:400">${esc(holName(d))}</div>${reqBadges(rq)}${gyOn(d,S.office||'').map(g=>gyChip(g,'band')).join('')}</th>`}).join('')+'</tr></thead><tbody>';
   let lastOff=null;
   for(const st of staff){
     if(st.office!==lastOff){lastOff=st.office;h+=`<tr><td colspan="8" style="background:#f3f4f6;font-weight:700;font-size:11.5px;padding:3px 8px">${esc(officeDisp(st.office))}</td></tr>`}
@@ -3205,9 +3276,10 @@ function listMove(dir){const u=listUnit();
 function renderList(){
   const [from,to]=listRange(),u=listUnit();
   $('#calTitle').textContent=calTitle();
-  const evs=eventsIn(from,to);
+  const evs=eventsIn(from,to);const gys=S.holdOnly?[]:gyIn(from,to,S.office||'');
   let h=`<div class="row noprint" style="margin-bottom:8px;gap:8px"><div class="seg" id="listSeg">${[['day','日'],['week','週'],['month','月'],['range','期間']].map(([k,l])=>`<button data-lu="${k}" class="${u===k?'on':''}">${l}</button>`).join('')}</div>
     <label>期間 <input type="date" id="lFrom" value="${from}"> 〜 <input type="date" id="lTo" value="${to}"></label><span class="muted">${evs.length} 件</span><span class="grow"></span><button id="lCsv">CSV出力</button></div>`;
+  if(gys.length)h+=`<div class="gylist"><b>行事</b>${gys.map(g=>`<span class="gyrow" data-gy="${g.id}"><span class="small">${md(g.from)}${g.to&&g.to!==g.from?'〜'+md(g.to):''}</span>${gyChip(g)}${g.office?'<span class="small muted">'+esc(officeDisp(g.office))+'</span>':''}</span>`).join('')}</div>`;
   h+='<div class="scroll"><table class="tbl"><thead><tr><th>日付</th><th>時間</th><th>種別</th><th>件名</th><th>顧客</th><th>場所</th><th>機種</th><th>担当</th><th>一連作業</th><th class="c">状態</th><th class="c">認・前・発</th><th class="c">Task</th></tr></thead><tbody>';
   for(const e of evs){const t=tagOf(e);
     h+=`<tr data-open="${e.id}" style="cursor:pointer"><td>${md(e.date)}${e.endDate&&e.endDate!==e.date?'〜'+md(e.endDate):''}</td><td>${esc(evTime(e))}</td><td><span class="tagname" style="--c:${t.color};--ci:${ink(t.color)}">${esc(t.name)}</span></td><td>${esc(e.title)}</td><td>${esc(e.customer||'')}</td><td>${esc(e.location||'')}</td><td>${esc((e.modelIds||[]).map(mName).join('、'))}</td><td>${esc((e.staffIds||[]).map(sName).join(','))}</td><td>${e.seriesName?`<a href="#" data-series="${e.seriesId}">${esc(e.seriesName)}</a>`:''}</td><td class="c">${esc(e.status||'予定')}</td><td class="c nw">${recMarks(e,true)}</td><td class="c"><span class="tklegend">${tkBadge(e,true)}</span></td></tr>`}
@@ -3589,16 +3661,31 @@ function renderLrBadge(){const b=$('#lrBadge');if(!b)return;const n=lrCanDecide(
 let LR_K='off';
 function openLeaveReq(){const me=meId();if(!me&&!can('shift')){alert('申請するには、ログイン（または使用者の選択）が必要です');return}
   const d=addDays(today(),1);LR_K='off';const other=lrCodes().filter(c=>!LR_HOW.some(h=>h[0]===c.code)&&!['夏休','年末','休'].includes(c.code));
-  $('#lrDlgBody').innerHTML=`<div class="form">
-   <label>申請者</label>${can('shift')?`<select id="lr_sid">${staffSorted().map(s=>`<option value="${s.id}" ${s.id===me?'selected':''}>${esc(s.name)}（${esc(s.office||'')}）</option>`).join('')}</select>`:`<b>${esc(sName(me))}</b><input type="hidden" id="lr_sid" value="${me}">`}
-   <label>種類</label><div><div class="lrkinds">${LR_KINDS.filter(x=>!x.hide).map(x=>`<button type="button" data-lrk="${x.k}" class="${x.k===LR_K?'on':''}">${x.l}</button>`).join('')}</div><div class="small muted" id="lr_kd" style="margin-top:4px"></div></div>
-   <label class="lrhow">取得方法</label><div class="lrhow">${LR_HOW.filter(h=>codeInfo(h[0])).map((h,i)=>`<label style="color:inherit;margin-right:10px;display:inline-block"><input type="radio" name="lr_how" value="${esc(h[0])}" ${i===0?'checked':''}> ${esc(h[1])}</label>`).join('')}${other.length?`<label style="color:inherit;display:inline-block"><input type="radio" name="lr_how" value="__other"> その他 <select id="lr_other">${other.map(c=>`<option value="${esc(c.code)}">${esc(c.code)}　${esc(c.label)}</option>`).join('')}</select></label>`:''}</div>
-   <label></label><div class="small" id="lr_bal"></div>
-   <label>日付</label><span class="row"><input type="date" id="lr_from" value="${d}"> 〜 <input type="date" id="lr_to" value="${d}"><span class="small muted">1日だけなら同じ日</span></span>
-   <label></label><div class="small" id="lr_days"></div>
-   <label>理由・メモ</label><input type="text" id="lr_note" placeholder="例：私用、通院、子どもの行事など（任意）" style="width:100%">
-  </div><div class="small muted" style="margin-top:6px">出番表の権限がある人が承認すると、出番表に入ります（定時・必休は目印が付きます）。却下・取り下げの場合は何も変わりません。</div>`;
+  const KS={off:'年休・振休などで1日休む',am:'午前だけ休む（年休0.5日）',pm:'午後だけ休む（年休0.5日）',teiji:'出勤して、定時で帰る',hikyu:'土日祝に必ず休みたい日',summer:'7〜9月、1年に2日まで',yearend:'会社の年末年始の休み'};
+  $('#lrDlgBody').innerHTML=`<div id="lrMine">${lrMineHTML(me)}</div>
+   ${can('shift')?`<div class="lrstep"><div class="lrsh">申請する人</div><select id="lr_sid">${staffSorted().map(s=>`<option value="${s.id}" ${s.id===me?'selected':''}>${esc(s.name)}（${esc(s.office||'')}）</option>`).join('')}</select></div>`:`<input type="hidden" id="lr_sid" value="${me}">`}
+   <div class="lrstep"><div class="lrsh"><span class="lrn">1</span>何の休みですか？</div>
+    <div class="lrkinds big">${LR_KINDS.filter(x=>!x.hide).map(x=>`<button type="button" data-lrk="${x.k}" class="${x.k===LR_K?'on':''}"><b>${x.l}</b><small>${esc(KS[x.k]||'')}</small></button>`).join('')}</div>
+    <div class="small muted" id="lr_kd" style="margin-top:6px"></div>
+    <div class="lrhow" style="margin-top:6px"><b class="small">取り方：</b>${LR_HOW.filter(h=>codeInfo(h[0])).map((h,i)=>`<label style="color:inherit;margin-right:10px;display:inline-block"><input type="radio" name="lr_how" value="${esc(h[0])}" ${i===0?'checked':''}> ${esc(h[1])}</label>`).join('')}${other.length?`<label style="color:inherit;display:inline-block"><input type="radio" name="lr_how" value="__other"> その他 <select id="lr_other">${other.map(c=>`<option value="${esc(c.code)}">${esc(c.code)}　${esc(c.label)}</option>`).join('')}</select></label>`:''}</div>
+    <div class="small" id="lr_bal" style="margin-top:6px"></div></div>
+   <div class="lrstep"><div class="lrsh"><span class="lrn">2</span>いつですか？</div>
+    <div class="lrquick">${[['1','明日'],['2','あさって'],['mon','来週の月曜'],['wk','来週（月〜金）']].map(([k,l])=>`<button type="button" class="sm" data-lrq="${k}">${l}</button>`).join('')}</div>
+    <span class="row" style="margin-top:6px"><input type="date" id="lr_from" value="${d}"> 〜 <input type="date" id="lr_to" value="${d}"><span class="small muted">1日だけなら同じ日</span></span>
+    <input type="text" id="lr_note" placeholder="理由・メモ（任意）例：私用、通院、子どもの行事など" style="width:100%;margin-top:6px"></div>
+   <div class="lrstep"><div class="lrsh"><span class="lrn">3</span>確認（出番表にはこう入ります）</div><div class="small" id="lr_days"></div></div>
+   <div class="small muted" style="margin-top:6px">「申請する」を押すと、出番表の権限がある人（管理者など）が確認します。承認されると出番表に入り、却下・取り下げのときは何も変わりません。</div>`;
   lrRefresh();$('#lrDlg').showModal()}
+/* 0.22.0：自分の申請の状況（申請中と、最近30日に決まったもの）。申請中は取り下げられる */
+function lrMineHTML(sid){if(!sid)return '';const lim=new Date(Date.now()-30*864e5).toISOString();
+  const L=live('reqs').filter(r=>r.staffId===sid&&(r.status==='申請中'||(r.decidedAt||r.createdAt||'')>=lim)).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,6);
+  if(!L.length)return '';const pc={'申請中':'wait','承認':'ok','却下':'ng','取下げ':''};
+  return `<div class="lrmine"><div class="lrsh" style="margin-bottom:4px">あなたの申請</div>${L.map(r=>`<div class="lrmr"><span class="pill ${pc[r.status]||''}">${esc(r.status)}</span> <b>${md(r.from)}${r.to&&r.to!==r.from?'〜'+md(r.to):''}</b> ${esc(lrLabel(r))}${r.comment?` <span class="small muted">返答：${esc(r.comment)}</span>`:''}${r.status==='申請中'?` <button type="button" class="sm" data-lr="cancel" data-id="${r.id}">取り下げる</button>`:''}</div>`).join('')}</div>`}
+function lrQuick(k){const t=today(),w=parseYmd(t).getDay();let f,to;
+  if(k==='1')f=to=addDays(t,1);else if(k==='2')f=to=addDays(t,2);
+  else{const mon=addDays(t,((8-w)%7)||7);f=mon;to=k==='wk'?addDays(mon,4):mon}
+  $('#lr_from').value=f;$('#lr_to').value=to;lrRefresh()}
+function renderPtLr(){const b=$('#ptLr');if(!b)return;const me=meId();const h=lrMineHTML(me);b.innerHTML=h||'<span class="muted">年休・振休・午前休・定時なども、ここから申請できます。</span>'}
 function lrSel(){const k=LR_KINDS.find(x=>x.k===LR_K);if(k.flag)return{kind:k.k,flag:k.flag,code:''};if(k.code)return{kind:k.k,code:k.code};
   const how=(document.querySelector('input[name=lr_how]:checked')||{}).value||'年休';return{kind:'off',code:how==='__other'?$('#lr_other').value:how}}
 function lrRefresh(){if(!$('#lr_kd'))return;const k=LR_KINDS.find(x=>x.k===LR_K);
@@ -3627,10 +3714,10 @@ async function lrClick(x){const a=x.dataset.lr;
       if(ci.max){const y=from.slice(0,4);const used=codeYearCount(sid,ci.code,y,'');if(used+cd.length>Number(ci.max)){alert(`${ci.label} は1年に${ci.max}日までです（${y}年は取得済み・予定 ${used}日）`);return}}
       if(sel.code==='振休'){const f=fkBal(sid);if(f.bal<cd.length&&!confirm(`振休の残りが ${fmtDay(f.bal)} です（申請は ${cd.length}日）。このまま申請しますか？`))return}}
     if(sel.flag==='hikyu'&&!days.some(isHolDay)){alert('選んだ期間に土日祝がありません。平日を休むときは「休み（1日）」で申請してください');return}
-    const r=put('reqs',{id:uid(),staffId:sid,from,to,kind:sel.kind,code:sel.code,flag:sel.flag||'',note:$('#lr_note').value.trim(),status:'申請中',createdAt:nowISO(),createdBy:meName()||''});$('#lrDlg').close();renderLeaveReqs();renderLrBadge();toast('申請しました。承認されると出番表に入ります');
+    const r=put('reqs',{id:uid(),staffId:sid,from,to,kind:sel.kind,code:sel.code,flag:sel.flag||'',note:$('#lr_note').value.trim(),status:'申請中',createdAt:nowISO(),createdBy:meName()||''});$('#lrDlg').close();renderLeaveReqs();renderLrBadge();toast('申請しました。承認されると出番表に入ります');try{renderPtLr()}catch(e){}
     lrNotify(r);return}
   const r=byId('reqs',x.dataset.id);if(!r)return;
-  if(a==='cancel'){if(r.staffId!==meId()&&!can('shift'))return;if(!confirm('この申請を取り下げますか？'))return;r.status='取下げ';r.decidedAt=nowISO();r.decidedBy=meName()||'';put('reqs',r);renderLeaveReqs();return}
+  if(a==='cancel'){if(r.staffId!==meId()&&!can('shift'))return;if(!confirm('この申請を取り下げますか？'))return;r.status='取下げ';r.decidedAt=nowISO();r.decidedBy=meName()||'';put('reqs',r);renderLeaveReqs();try{if($('#lrMine'))$('#lrMine').innerHTML=lrMineHTML(($('#lr_sid')||{}).value||meId());renderPtLr()}catch(e){}return}
   if(!lrCanDecide()){deny('shift');return}
   if(a==='ng'){const c=prompt(`${sName(r.staffId)} さんの申請（${md(r.from)}${r.to!==r.from?'〜'+md(r.to):''} ${r.code}）を却下します。理由があれば入れてください（空欄でも可）`,'');if(c===null)return;r.status='却下';r.comment=c.trim();r.decidedAt=nowISO();r.decidedBy=meName()||'';put('reqs',r);renderLeaveReqs();toast('却下しました');return}
   if(a==='ok'){const days=lrDays(r);
@@ -4728,7 +4815,7 @@ function ptMyWork(me){
 }
 function renderPortal(){
   const keep={};let foc=null;document.querySelectorAll('[data-cmin]').forEach(t=>{keep[t.dataset.cmin]=t.value;if(document.activeElement===t)foc=t.dataset.cmin});
-  renderPortal0();
+  renderPortal0();try{renderPtLr()}catch(e){}
   for(const[k,v] of Object.entries(keep)){const t=document.querySelector(`[data-cmin="${k}"]`);if(t&&v)t.value=v}if(foc){const t=document.querySelector(`[data-cmin="${foc}"]`);if(t){t.focus();t.selectionStart=t.selectionEnd=t.value.length}}
 }
 function renderPortal0(){
@@ -4997,6 +5084,7 @@ function renderShift(){
   const dcls=d=>{const w=parseYmd(d).getDay();return holName(d)||w==0?'sun':w==6?'sat':''};const tdy=today();const xcls=d=>`${dcls(d)} ${parseYmd(d).getDay()===6||d===to?'wke':''} ${d===tdy?'today':''}`;   /* 0.14.21：週（日〜土）の終わり＝土曜と期間の最後の日に太線 */
   const FK=fkMap(to);
   let h='<table class="sh"><thead><tr><th class="nm">担当者</th>'+days.map(d=>{const dd=parseYmd(d);const i=days.indexOf(d),rq=reqs[i],ng=rq.some(x=>x.ng);return `<th class="${xcls(d)} ${holName(d)?'hol':''} ${ng?'reqng':''}" title="${esc([holName(d),reqTip(rq)].filter(Boolean).join('\n'))}">${dd.getDate()}<div class="small">${WD[dd.getDay()]}</div>${ng?'<div class="reqmk">⚠</div>':''}</th>`}).join('')+sumCols.map(c=>`<th class="small">${esc(c.l)}</th>`).join('')+'</tr></thead><tbody>';
+  {const ed=can('shift');h+=`<tr class="gyr"><td class="nm">行事${ed?' <button type="button" class="sm" data-gyadd="" title="行事を追加">＋</button>':''}</td>`+days.map(d=>`<td class="gyc ${xcls(d)}" data-gyday="${d}" ${ed?'title="押すと、この日に行事を追加"':''}>${gyOn(d,S.shOffice||'').map(g=>gyChip(g)).join('')}</td>`).join('')+(sumCols.length?`<td colspan="${sumCols.length}"></td>`:'')+'</tr>'}   /* 0.22.0：行事の段 */
   const dayWork=days.map(()=>0),dayGroup={};shiftGroups.forEach(g=>dayGroup[g]=days.map(()=>0));let lastOff=null,rowN=0;
   for(const s of staff){
     if(s.office!==lastOff){lastOff=s.office;h+=`<tr class="ofc"><td class="nm">${esc(officeDisp(s.office))}</td><td colspan="${days.length+sumCols.length}"></td></tr>`;rowN=0}
@@ -6705,6 +6793,16 @@ function dragDone(kind,keys,grp){
 document.addEventListener('click',async ev=>{
   for(const id of ['slOptMenu','tplMenu','calLeg','tagMenu']){const m=document.getElementById(id);if(m&&!m.classList.contains('hidden')&&!ev.target.closest('.slopt'))m.classList.add('hidden')}
   const t=ev.target;const cl=s=>t.closest(s);let x;
+  /* 0.22.0：行事・仮押さえ */
+  if(x=cl('[data-gy]')){ev.stopPropagation();openGyoji(x.dataset.gy);return}
+  if(x=cl('[data-gyadd]')){openGyoji(null,x.dataset.gyadd||'');return}
+  if(x=cl('[data-gyday]')){if(can('shift'))openGyoji(null,x.dataset.gyday);return}
+  if(cl('#gyAdd')){openGyoji(null,'');return}
+  if(cl('#gySave')){gySave();return}
+  if(cl('#gyDel')){gyDelete();return}
+  if(cl('#holdBtn')){renderHold();$('#holdDlg').showModal();return}
+  if(cl('#holdOnlyBtn')){holdOnlySet(!S.holdOnly);if(S.holdOnly){$('#holdDlg').close();S.tab='cal';renderAll();toast('仮押さえの予定だけを表示しています（「元に戻す」で全部に戻ります）',3500)}else{renderHold();renderCal()}return}
+  if(cl('#holdOff')){holdOnlySet(false);renderCal();return}
   touchAdmin();
   for(const [k,f] of CLICK_GUARDS){if(f(cl)&&!can(k)){ev.preventDefault();deny(k);return}}
   if((cl('#gSave')||cl('#gSave2')||cl('#gTest')||cl('#gSync')||cl('#gLinks')||cl('#sSave1'))&&!canAdmin()){toast('この設定は管理者モードで行ってください');return}
@@ -6833,7 +6931,8 @@ document.addEventListener('click',async ev=>{
   if(x=cl('[data-repopen]')){ev.preventDefault();repOpen(x.dataset.repopen);return}
   if(x=cl('[data-repdel]')){if(!can('ev')){deny('ev');return}const r=byId('reports',x.dataset.repdel);if(r&&confirm(`「${r.fileName}」を一覧から外しますか？\n（ファイルは共有フォルダの「${r.path}」に残ります）`)){remove('reports',r.id);renderTab()}return}
   if(x=cl('[data-repna]')){if(!can('ev')){deny('ev');return}const e=byId('events',x.dataset.repna);if(e){e.reportNA=!e.reportNA;put('events',e);renderTab()}return}
-  if(cl('#lrNew')||cl('#lrNew2')){openLeaveReq();return}
+  if(x=cl('[data-lrq]')){lrQuick(x.dataset.lrq);return}
+  if(cl('#lrNew')||cl('#lrNew2')||cl('#lrNewPt')){openLeaveReq();return}
   if(cl('#lrListBtn')){renderLeaveReqs();$('#lrListDlg').showModal();return}
   if(cl('#reqBtn')){renderReqPanel();$('#reqDlg').showModal();return}
   if(x=cl('[data-xdlg]')){$('#'+x.dataset.xdlg).close();return}
@@ -7133,6 +7232,7 @@ document.addEventListener('change',ev=>{
   if(t.id==='meSel'){localStorage.setItem(LS+'me',t.value);const s=byId('staff',t.value);if(s)localStorage.setItem(LS+'meName',s.name);renderAll();return}
   if(t.id==='fOffice'){S.office=t.value;S.staff='';renderCal();return}
   if(t.id==='fStaff'){S.staff=t.value;renderCal();return}
+  if(t.id==='holdPast'){renderHold();return}
   if(t.id==='lFrom'||t.id==='lTo'){S.listFrom=$('#lFrom').value;S.listTo=$('#lTo').value;if(S.listFrom&&S.listTo&&S.listTo<S.listFrom)S.listTo=S.listFrom;S.listUnit='range';try{localStorage.setItem(LS+'listUnit','range')}catch(e){}S.cur=S.listFrom||S.cur;renderList();return}
   if(t.id==='shOffice'){S.shOffice=t.value;S.reqOff=null;renderReqPanel();renderShift();return}
   if(['rFrom','rTo','rStaff','rTag','rState'].includes(t.id)){renderRec();return}
@@ -8934,7 +9034,7 @@ function mobGo(k){const b=$(`#tabs button[data-tab="${k}"]`);if(b)b.click();else
 function mobSheet(t,html){$('#mobSheetT').textContent=t;$('#mobSheetB').innerHTML=html;$('#mobSheet').classList.remove('hidden')}
 function mobSheetClose(){const s=$('#mobSheet');if(s)s.classList.add('hidden')}
 function mobMore(){const L=$$('#tabs button[data-tab]').filter(b=>!['cal','shift','portal','task','master','set','admin'].includes(b.dataset.tab)&&!b.classList.contains('hidden')&&getComputedStyle(b).display!=='none');
-  mobSheet('ほかの画面',`<div class="mgrid">${L.map(b=>{const ic=(b.querySelector('.ti')||{}).textContent||'',bd=b.querySelector('.badge'),n=bd&&!bd.classList.contains('hidden')?bd.textContent:'';const lb=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+  mobSheet('ほかの画面',`<button type="button" class="lrbig" data-mobclick="#lrNew" style="width:100%;margin-bottom:10px">📝 休みを申請する</button><div class="mgrid">${L.map(b=>{const ic=(b.querySelector('.ti')||{}).textContent||'',bd=b.querySelector('.badge'),n=bd&&!bd.classList.contains('hidden')?bd.textContent:'';const lb=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
     return `<button type="button" data-mobgo="${b.dataset.tab}"><span class="mi">${esc(ic)}</span>${esc(lb)}${n?`<span class="mb">${esc(n)}</span>`:''}</button>`}).join('')}</div>`)}
 function mobMenu(){const sel=id=>{const o=$('#'+id);return o?`<select data-mobsel="${id}">${[...o.options].map(x=>`<option value="${esc(x.value)}" ${x.value===o.value?'selected':''}>${esc(x.textContent)}</option>`).join('')}</select>`:''};
   const me=meName();
@@ -8966,7 +9066,7 @@ function renderMobCal(){const box=$('#mobCal');if(!box)return;
     box.innerHTML=top+h;$('#mobCalT').textContent=`${y}年${m+1}月`;return}
   const from=S.mobFrom||today(),to=addDays(from,6);const evs=eventsIn(from,to);const td=today();
   for(let x=from;x<=to;x=addDays(x,1)){const L=evs.filter(e=>evOnDate(e,x));if(!L.length&&x!==td&&x!==from)continue;const dd=parseYmd(x),w=dd.getDay();
-    h+=`<div class="mdh ${x===td?'td':''} ${holName(x)||w===0?'sun':w===6?'sat':''}">${dd.getMonth()+1}/${dd.getDate()}（${WD[w]}）${x===td?' 今日':''} ${esc(holName(x)||'')}</div>${L.length?L.map(mobEvRow).join(''):'<div class="small muted" style="padding:4px 8px">予定なし</div>'}`}
+    h+=`<div class="mdh ${x===td?'td':''} ${holName(x)||w===0?'sun':w===6?'sat':''}">${dd.getMonth()+1}/${dd.getDate()}（${WD[w]}）${x===td?' 今日':''} ${esc(holName(x)||'')}</div>${gyOn(x,S.office||'').map(g=>`<div class="mgy" data-gy="${g.id}">${gyChip(g)}${g.memo?' <span class="small muted">'+esc(g.memo.split('\n')[0])+'</span>':''}</div>`).join('')}${L.length?L.map(mobEvRow).join(''):'<div class="small muted" style="padding:4px 8px">予定なし</div>'}`}
   box.innerHTML=top+h+`<div class="small muted" style="margin:10px 4px">${md(from)}〜${md(to)} の1週間を表示（◀ ▶ で1週間ずつ）</div>`+(can('ev')?'<button type="button" id="mobNewEv" aria-label="予定を追加">＋ 予定</button>':'');
   $('#mobCalT').textContent=`${md(from)}〜${md(to)}`}
 /* ---- 出番表（日・週・人） ---- */

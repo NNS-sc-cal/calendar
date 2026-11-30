@@ -142,6 +142,35 @@ body.mob #shPop{left:2vw!important;width:96vw!important;top:8vh!important;max-he
 body.ro-ev #btnNewEv,body.ro-shift #shFill,body.ro-shift #shImp,body.ro-staff #btnNewStaff{display:none}
 .permtbl td,.permtbl th{text-align:center}
 .permtbl td:first-child,.permtbl th:first-child{text-align:left}
+/* 0.21.0：権限のマトリクス */
+.pmwrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:6px}
+.pmx{border-collapse:separate;border-spacing:0;font-size:12px}
+.pmx th,.pmx td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 3px;text-align:center;white-space:nowrap;background:var(--panel)}
+.pmx thead th{position:sticky;top:0;z-index:2;background:var(--bg);font-weight:600}
+.pmx thead tr:nth-child(2) th{top:24px}
+.pmx th.pmg{border-left:2px solid #9ca3af}
+.pmx .pmn{position:sticky;left:0;z-index:1;text-align:left;min-width:90px}
+.pmx thead .pmn{z-index:3}
+.pmx th.pmeh,.pmx td.pme{border-left:2px solid #9ca3af}
+.pmx th.pmah{font-weight:500;font-size:11px}
+.pmc{cursor:pointer;min-width:24px;user-select:none;font-weight:700}
+.pmc.l0{color:#9ca3af}.pmc.l1{background:#e0f2fe!important;color:#075985}.pmc.l2{background:#dcfce7!important;color:#166534}
+.pmc.lock{cursor:not-allowed;opacity:.75}
+.pmc:not(.lock):hover{outline:2px solid #2563eb;outline-offset:-2px}
+.pme{cursor:pointer;font-size:14px}.pme.off{background:#fee2e2!important;color:#991b1b}.pme.na{opacity:.35}.pme.fix{cursor:default;font-size:11px;opacity:.6}
+.pme:not(.fix):hover{outline:2px solid #2563eb;outline-offset:-2px}
+.pmstop{background-image:repeating-linear-gradient(135deg,transparent 0 4px,rgba(220,38,38,.12) 4px 8px)!important}
+.pmlg{display:inline-block;padding:0 4px;border-radius:3px;margin:0 2px}
+.pmpanel{border:2px solid #2563eb;margin-bottom:10px}
+/* 0.21.0：管理者モード中は、画面の色を変えて、はっきり分かるように */
+body.admMode header{background:repeating-linear-gradient(135deg,#991b1b 0 16px,#b91c1c 16px 32px)!important;color:#fff!important}
+body.admMode header select,body.admMode header button{background:#7f1d1d!important;color:#fff!important;border-color:#fca5a5!important}
+body.admMode #btnAdmin{background:#fff!important;color:#b91c1c!important;font-weight:800}
+body.admMode::after{content:'';position:fixed;inset:0;border:5px solid #dc2626;pointer-events:none;z-index:9998}
+#admBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fee2e2;color:#7f1d1d;border-bottom:3px solid #dc2626;padding:6px 14px;font-size:14px}
+#admBar .ab-i{font-size:18px}#admBar b{font-size:15px}#admBar .ab-l{font-size:12px;opacity:.85}
+#admBar button{background:#dc2626;color:#fff;border-color:#dc2626;font-weight:700}
+body.mob #admBar{padding:4px 8px;font-size:12px;gap:6px}body.mob #admBar .ab-t{display:none}
 .ropill{display:inline-block;padding:1px 8px;border-radius:9px;background:#fef3c7;color:#92400e;font-size:11.5px;font-weight:700}
 #saveState.ok{background:#14532d}#saveState.busy{background:#78350f}#saveState.err{background:#7f1d1d}
 nav{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;gap:2px 2px;padding:4px 14px 0;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:var(--hdrH,46px);z-index:39;box-shadow:0 2px 4px rgba(0,0,0,.04)}
@@ -1716,11 +1745,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.20.0';
+const APP_VERSION='0.21.0';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=68;
+const APP_REL=69;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.21.0','2026-11-30','権限付与一覧をマトリクスに：行が人、列がタブごとの「タブの表示（👁）」と画面の権限。マスを押すたびに －→閲→編。マスを押した人は「個別設定（元：〇〇）」になる。チェックした人をまとめて同じプリセットにできる。タブの表示・非表示を人ごとに決められる（隠すのはタブだけで権限は残る。設定タブは隠せない。管理者モード中は全部出る。スマホ版も同じ）。「プリセットの編集」で管理者・編集者・閲覧者などの中身（権限とタブの表示）と名前を変えられ、プリセットを足す・消すこともできる（管理者の権限はいつも全部編集）。管理者モード中は、上の帯を赤のしま模様にし、画面のまわりを赤い枠で囲み、「管理者モード中」の帯（残り時間と終了ボタン）を出す。※GAS（calendar_notify.gs）の更新が必要（プリセットの中身で権限を判断するため）'],
   ['0.20.0','2026-11-29','Google版を速く：①一度読み込んだデータをその端末に覚えておき、次からは覚えたデータですぐに画面を出して、前回からの変更だけを受け取る（ログアウトすると消す。移行で中身が入れ替わったときは全部読み直す）。②画面を GAS 以外の置き場（GitHub Pages など）からも出せるように：同じフォルダの config.js に GAS のURLを書くと、そこからデータを読み書きする（「Google Apps Script のユーザーによって作成されたものです」の帯が出ない・画面がブラウザに保存される）。設定に「画面の置き場のURL」（案内メール・LINE WORKS のボタン・Google版を開く に使う）'],
   ['0.19.4','2026-11-29','Google版：読み込み中の表示に「最初の取り込みに時間がかかっています」（その端末で初めて読み込むとき）を出す。読み込みにかかった時間（画面の読み込み・データの取り込み）を記録し、☰ メニューと設定の「Google版」の欄に出す（遅い原因を調べるため）'],
   ['0.19.3','2026-11-29','移行の案内メール：送る人を選びやすく。「最後に開いた」（今までカレンダーを開いたことがあるか）と「案内」（送った日）の列を追加。最初は「開いたことがあり、まだ案内していない人」にだけチェック。「開いたことのある人」「まだ案内していない人」「全員」「全部外す」で選び直せる。送った人には案内した日を残すので、あとから追加で招待するときは、まだの人だけ選べる。LINE WORKS でも、チェックした人にだけ案内を送れる（文は画面で直せる。パスワードは書かない）'],
@@ -1933,7 +1963,21 @@ function isAdminMode(){const v=sessionStorage.getItem(LS+'admin');if(!(!!v&&Numb
 function touchAdmin(){if(isAdminMode())sessionStorage.setItem(LS+'admin',String(Date.now()+60*60000))}
 function hasPassword(){return loginOn()}
 function migrateLv(s){const p=s.perms||{};return{cal:p.ev?2:1,shift:p.shift?2:1,rec:p.rec?2:1,leave:p.leave?2:1,staff:p.staff?2:0,skill:p.staff?2:1,master:p.master?2:0,import:p.import?2:0,settings:p.settings?2:0,sales:0}}
-function staffLv(s){if(!s)return{};const r=s.access||'editor';if(r==='custom')return s.lv||migrateLv(s);return ROLE_LV[r]||{}}
+/* 0.21.0：プリセット（ひな形）は設定の rolePresets＝{key:{label,lv,tabOff}} で編集できる。管理者・編集者・閲覧者の3つは消せない。管理者の権限はいつも全部「編集」
+   タブの表示（tabOff＝{tab:true} で隠す）は権限とは別。隠すのはタブだけで、権限は残る。管理者モード中は全部出す。「設定」タブは隠せない */
+const PRESET_BASE=['admin','editor','viewer'];
+const PM_TABS=[['portal',['portal']],['cal',['cal']],['pend',['pend']],['task',['task']],['shift',['shift']],['sales',['sales','rec','formg','formgs']],['master',['staff','skill','master','import']],['leave',['leave']],['parts',['parts']],['car',['car']],['hist',[]],['set',['settings']]];
+const PM_SHORT={portal:'案内板',car:'車両',cal:'予定',pend:'未対応',task:'Task',shift:'出番',sales:'売上',staff:'従業員',skill:'機種',rec:'確認',parts:'部品',leave:'年休',formg:'FG入力',formgs:'FG押印',import:'取込',master:'種別',settings:'設定'};
+let _pmC,_pmV;
+function presets(){const c=cfg().rolePresets||{};if(c===_pmC&&_pmV)return _pmV;const o={};
+  for(const k of PRESET_BASE){const x=c[k]||{};o[k]={label:String(x.label||'').trim()||ROLES[k].label,lv:k==='admin'?Object.assign({},ROLE_LV.admin):Object.assign({},x.lv||ROLE_LV[k]),tabOff:Object.assign({},x.tabOff||{}),base:true}}
+  for(const k of Object.keys(c)){if(o[k]||k==='custom'||!c[k]||c[k].deleted)continue;o[k]={label:String(c[k].label||'').trim()||k,lv:Object.assign({},c[k].lv||{}),tabOff:Object.assign({},c[k].tabOff||{})}}
+  _pmC=c;_pmV=o;return o}
+function roleLabel(k){k=k||'editor';if(k==='custom')return '個別設定';const p=presets()[k];return p?p.label:'（消えたプリセット）'}
+function staffRoleTxt(s){const r=s.access||'editor';if(r==='custom')return '個別'+(s.lvFrom&&presets()[s.lvFrom]?'（元：'+roleLabel(s.lvFrom)+'）':'');return roleLabel(r)+(s.tabOwn?'（タブは個別）':'')}
+function roleOpts(cur){const P=presets();return Object.keys(P).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${esc(P[k].label)}</option>`).join('')+`<option value="custom" ${cur==='custom'?'selected':''}>個別設定</option>`}
+function staffLv(s){if(!s)return{};const r=s.access||'editor';if(r==='custom')return s.lv||migrateLv(s);const p=presets()[r];return p?p.lv:{}}
+function staffTabOff(s){if(!s)return{};const r=s.access||'editor';if(r==='custom'||s.tabOwn)return s.tabOff||{};const p=presets()[r];return p?p.tabOff:{}}
 function staffPerms(s){const l=staffLv(s);return AREAS.map(a=>a[0]).filter(k=>Number(l[k]||0)>=2)}
 /* 0.14.40：機能の使用（cfg().featOff＝{area:true}）。止めた機能は、管理者も含めて全員「権限なし」と同じ扱い（タブ・案内板の欄・ボタンが消える。データは残る） */
 const FEAT_AREAS=[['portal','案内板'],['pend','未対応案件'],['task','Task依頼'],['rec','確認記録'],['sales','売上管理'],['formg','Form-G'],['leave','年次休暇'],['parts','部品持出'],['car','車両・駐車場']];
@@ -2272,7 +2316,8 @@ function auditOther(c,cat,act,p,r,d,ch){
   if(c==='staff'){const x=r.deleted?p:r;const target=x.name;
     if(act!=='変更')return{cat,action:act,target,detail:`${x.office||''} ${x.role||''}`};
     for(const k of Object.keys(STAFF_LBL))ch(STAFF_LBL[k],p[k],r[k]);
-    if(!same(p.access,r.access))d.push(`権限 ${(ROLES[p.access||'editor']||{}).label}→${(ROLES[r.access||'editor']||{}).label}`);
+    if(!same(p.access,r.access))d.push(`権限 ${roleLabel(p.access)}→${roleLabel(r.access)}`);
+    if(!same(p.tabOff,r.tabOff)||!same(p.tabOwn,r.tabOwn))d.push('タブの表示を変更'+(r.tabOff?'（隠す：'+(Object.keys(r.tabOff).filter(k=>r.tabOff[k]).map(k=>tabLabel(k)).join('・')||'なし')+'）':''));
     if(!same(p.perms,r.perms)||!same(p.lv,r.lv))d.push('個別権限を変更'+(r.lv?'（'+AREAS.map(a=>a[1]+':'+LV_LBL[r.lv[a[0]]||0]).join(' ')+'）':''));
     if(!same(p.histMode,r.histMode)||!same(p.hist,r.hist))d.push('変更履歴の範囲 '+(r.histMode==='custom'?((r.hist||[]).map(c=>AUD_CATS[c]).join('・')||'なし'):'画面の権限に合わせる'));
     const ps=p.skills||{},rs=r.skills||{};for(const m of new Set([...Object.keys(ps),...Object.keys(rs)]))if((ps[m]||0)!==(rs[m]||0))d.push(`機種 ${mName(m)} ${LV[ps[m]]||'－'}→${LV[rs[m]]||'－'}`);
@@ -2769,6 +2814,8 @@ function applyPermUI(){
   $('#verTag').textContent='v'+APP_VERSION;try{applyTabNames()}catch(e){console.warn(e)}
   $('#tabAdmin').classList.add('hidden');if(S.tab==='admin'&&!canAdmin())S.tab='cal';   /* 0.14.5〜：管理者は「設定」の中 */
   const vis={task:canView('task'),pend:canView('pend'),portal:canView('portal'),car:featOn('car')&&(canView('car')||!loginOn()||!!meId()),cal:canView('cal'),shift:canView('shift'),rec:canView('rec'),master:canView('master')||canView('staff')||canView('skill')||can('import'),leave:canView('leave'),parts:canView('parts'),hist:histCats().length>0,sales:canView('sales'),formg:canView('formg'),set:true};
+  if(loginOn()&&!isAdminMode()){const off=staffTabOff(byId('staff',meId()));for(const k of Object.keys(off)){if(!off[k]||k==='set')continue;if(k==='sales')SC_GRP.forEach(x=>vis[x]=false);else vis[k]=false}}   /* 0.21.0：タブを隠す（管理者モード中は全部出す） */
+  admModeUI();
   /* 0.15.0：SC管理（売上管理・確認記録・Form-G）。タブは「SC管理」1つで、中で切り替える */
   {const g=SC_GRP.filter(k=>vis[k]);const sb=$('#tabs button[data-tab="sales"]');if(sb)sb.classList.toggle('hidden',!g.length);const rb=$('#tabs button[data-tab="rec"]');if(rb)rb.classList.add('hidden')}
   $$('#tabs button[data-tab]').forEach(b=>{const k=b.dataset.tab;if(k==='rec'){b.classList.add('hidden');return}if(k==='sales'){b.classList.toggle('hidden',!SC_GRP.some(x=>vis[x]));return}if(k in vis)b.classList.toggle('hidden',!vis[k])});
@@ -2800,7 +2847,7 @@ function renderAdmin(){
   S.admView=S.admView||(loginOn()?'perm':'login');$$('#admSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.admView));
   officeOptions($('#admOffice'),S.admOffice||'');
   const list=staffSorted($('#admInactive').checked).filter(s=>!S.admOffice||officeMatch(s.office,S.admOffice));
-  $('#admHint').textContent={gdev:'2段階認証で登録した端末の一覧です。なくした端末・使わなくなった端末は「外す」で止められます。',gusage:'Google の1日の上限に対して、今日どれだけ使ったか、これまでの記録を見られます（Google版で開いたとき）。',tidy:'テスト運用で入れたデータなどを、種類・期間・人で絞り込んで、選んだものだけ削除できます。消したくないデータは選ばなければ残ります。',audit:'すべての変更（出番表・スケジュール・従業員・権限・アカウント・ログイン・設定・マスタ・年休）を記録しています。記録は保存先フォルダの cal_audit_年-月.json に月ごとに保存されます。',login:'ログインIDと初期パスワードを発行します。初期パスワードは発行時に一度だけ表示され、本人は初回ログイン時に変更します。アカウントは保存先フォルダの cal_accounts.json に保存され、パスワードは暗号化（ハッシュ化）して保管します。',perm:'権限（ひな形）を選ぶと、右の各画面の「－（非表示）／閲覧／編集」が決まります。「個別設定」にすると画面ごとに1つずつ選べます。役職とは関係なく設定できます。',staff:'行をクリックすると従業員情報（社員番号・営業所・LINE WORKS ID・対応機種など）を編集できます。',skill:'◎＝指導できる　〇＝習熟　△＝対応できる　－＝対応外。セルをクリックするたびに　－ → △ → 〇 → ◎ → － と切り替わります。'}[S.admView];
+  $('#admHint').textContent={gdev:'2段階認証で登録した端末の一覧です。なくした端末・使わなくなった端末は「外す」で止められます。',gusage:'Google の1日の上限に対して、今日どれだけ使ったか、これまでの記録を見られます（Google版で開いたとき）。',tidy:'テスト運用で入れたデータなどを、種類・期間・人で絞り込んで、選んだものだけ削除できます。消したくないデータは選ばなければ残ります。',audit:'すべての変更（出番表・スケジュール・従業員・権限・アカウント・ログイン・設定・マスタ・年休）を記録しています。記録は保存先フォルダの cal_audit_年-月.json に月ごとに保存されます。',login:'ログインIDと初期パスワードを発行します。初期パスワードは発行時に一度だけ表示され、本人は初回ログイン時に変更します。アカウントは保存先フォルダの cal_accounts.json に保存され、パスワードは暗号化（ハッシュ化）して保管します。',perm:'プリセット（管理者・編集者・閲覧者など）を選ぶと、右の権限とタブの表示が決まります。マスを押すと1つずつ変えられます（その人は「個別設定」になります）。プリセットの中身は「⚙ プリセットの編集」で変えられます。役職とは関係なく設定できます。',staff:'行をクリックすると従業員情報（社員番号・営業所・LINE WORKS ID・対応機種など）を編集できます。',skill:'◎＝指導できる　〇＝習熟　△＝対応できる　－＝対応外。セルをクリックするたびに　－ → △ → 〇 → ◎ → － と切り替わります。'}[S.admView];
   ['#admOffice','#admCsv'].forEach(s=>$(s).classList.toggle('hidden',S.admView==='audit'));$('#permPrevBtn').classList.toggle('hidden',S.admView!=='perm');$('#admInactive').parentElement.classList.toggle('hidden',S.admView==='audit');
   if(S.admView==='audit'){return renderAuditAdmin()}
   if(S.admView==='gdev'){['#admOffice','#admCsv'].forEach(x=>$(x).classList.add('hidden'));$('#admInactive').parentElement.classList.add('hidden');$('#permPrevBtn').classList.add('hidden');if(storeMode!=='gas'){$('#admMain').innerHTML='<p class="muted">端末の登録は、Google版（GAS から開いた画面）で見られます。</p>';return}return gDevRender()}
@@ -2808,13 +2855,7 @@ function renderAdmin(){
   if(S.admView==='tidy'){['#admOffice','#admCsv'].forEach(x=>$(x).classList.add('hidden'));$('#admInactive').parentElement.classList.add('hidden');return renderDataTidy()}
   if(S.admView==='login')return renderLogins(list);
   if(!['perm','login','audit','tidy'].includes(S.admView)){S.admView=loginOn()?'perm':'login';return renderAdmin()}
-  let h=`<table class="tbl permtbl"><thead><tr><th>氏名</th><th>営業所</th><th>役職・区分</th><th>権限</th>${PERMS.map(p=>`<th class="small" ${featOn(p[0])?'':'style="background:#fee2e2" title="「設定 → 機能設定」で止めています（全員に表示されません）"'}>${esc(p[1])}${featOn(p[0])?'':'<br><span style="color:#991b1b">停止中</span>'}</th>`).join('')}</tr></thead><tbody>`;
-  for(const s of list){const r=s.access||'editor',pp=staffPerms(s);
-    h+=`<tr data-perm="${s.id}"><td><b>${esc(s.name)}</b>${s.active===false?` <span class="muted small">${staffStatus(s)}</span>`:''}</td><td>${esc(s.office||'')}</td><td class="small">${esc(s.role||'')}</td>
-    <td><select data-pf="access">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${k===r?'selected':''}>${v.label}</option>`).join('')}</select></td>
-    ${AREAS.map(p=>{const v=Number(staffLv(s)[p[0]]||0);return `<td><select data-pk="${p[0]}" ${r==='custom'?'':'disabled'} style="${v===2?'background:#dcfce7':v===1?'background:#e0f2fe':''}">${LV_LBL.map((l,i)=>`<option value="${i}" ${i===v?'selected':''}>${l}</option>`).join('')}</select></td>`}).join('')}</tr>`}
-  h+='</tbody></table>';
-  h+=`<div class="small muted" style="margin-top:8px">「－」＝画面を表示しない／「閲覧」＝見るだけ／「編集」＝入力・変更できる。役職とは関係なく、ここで1人ずつ決めます。<br>ひな形：${Object.entries(ROLES).filter(([k])=>k!=='custom').map(([k,v])=>`<b>${v.label}</b>＝${AREAS.map(a=>[a[1],ROLE_LV[k][a[0]]||0]).filter(x=>x[1]).map(x=>x[0]+(x[1]===2?'編集':'閲覧')).join('・')}`).join('　／　')}</div>`;
+  let h=pmHTML(list);
   const HC=Object.keys(AUD_CATS);
   h+=`<h3 style="margin-top:18px">変更履歴で見られる範囲</h3><table class="tbl permtbl"><thead><tr><th>氏名</th><th>設定</th>${HC.map(c=>`<th class="small">${esc(AUD_CATS[c])}</th>`).join('')}</tr></thead><tbody>`;
   for(const s of list){const adm=(s.access||'editor')==='admin',mode=adm?'admin':s.histMode==='custom'?'custom':'auto',cur=histOf(s);
@@ -2823,15 +2864,83 @@ function renderAdmin(){
   h+=`</tbody></table><div class="small muted" style="margin-top:6px">「画面の権限に合わせる」＝上の表で閲覧以上の画面の変更履歴が見られます（アカウント・ログインは見えません）。「個別に選ぶ」にすると、画面の権限と関係なく種類ごとにチェックで決められます。管理者はすべて見られます。</div>`;
   $('#admMain').innerHTML=list.length?h:'<p class="muted">従業員が未登録です。「従業員マスター」から追加してください。</p>';
 }
+/* ---- 0.21.0：権限のマトリクス（行＝人、列＝タブごとの「タブの表示」と画面の権限）。マスを押すたびに －→閲→編 ---- */
+function pmSetRole(s,a){if(a==='custom'){if((s.access||'editor')!=='custom')s.lvFrom=s.access||'editor';s.lv=Object.assign({},staffLv(s));s.tabOff=Object.assign({},staffTabOff(s));s.tabOwn=false}else{delete s.lvFrom;s.tabOwn=false;delete s.tabOff}s.access=a}
+function pmHead(first){const g=PM_TABS.map(([t,ar])=>`<th colspan="${ar.length+1}" class="pmg">${esc(tabLabel(t))}</th>`).join('');
+  const sub=PM_TABS.map(([t,ar])=>`<th class="pmeh" title="${esc(tabLabel(t))}タブを出す・隠す">👁</th>`+ar.map(a=>`<th class="pmah ${featOn(a)?'':'pmstop'}" title="${esc(PERM_LABEL[a]||a)}${featOn(a)?'':'（機能設定で停止中）'}">${esc(PM_SHORT[a]||a)}</th>`).join('')).join('');
+  return `<thead><tr>${first.map(x=>`<th rowspan="2" class="${x[1]||''}">${x[0]}</th>`).join('')}${g}</tr><tr>${sub}</tr></thead>`}
+function pmCells(L,off,lock){return PM_TABS.map(([t,ar])=>{const any=t==='set'||t==='car'||t==='hist'||t==='portal'||ar.some(a=>Number(L[a]||0)>=1);
+  const eye=t==='set'?'<td class="pme fix" title="設定タブは隠せません">🔒</td>':`<td class="pme ${off[t]?'off':''} ${any?'':'na'}" data-pmt="${t}" title="${off[t]?'隠している（押すと出す）':'出している（押すと隠す）'}${any?'':'／権限が「－」なので出ません'}">${off[t]?'<s>👁</s>':'👁'}</td>`;
+  return eye+ar.map(a=>{const v=Number(L[a]||0);return `<td class="pmc l${v} ${lock?'lock':''} ${featOn(a)?'':'pmstop'}" ${lock?'':`data-pmk="${a}"`} title="${esc(PERM_LABEL[a]||a)}：${LV_LBL[v]}">${['－','閲','編'][v]}</td>`}).join('')}).join('')}
+function pmHTML(list){const P=presets(),ed=S.pmDraft;let h='';
+  h+=`<div class="row pmbar" style="gap:6px;margin-bottom:6px"><span class="small">チェックした人を</span><select id="pmBulkRole">${Object.keys(P).map(k=>`<option value="${k}">${esc(P[k].label)}</option>`).join('')}</select><button class="sm" id="pmBulkGo">にする</button>
+    <span class="grow"></span><button class="sm ${ed?'primary':''}" id="pmPresetBtn">⚙ プリセットの編集</button></div>`;
+  if(ed){const K=Object.keys(ed),use=k=>live('staff').filter(x=>(x.access||'editor')===k).length;
+    h+=`<div class="panel pmpanel"><h3 style="margin:0 0 4px">プリセットの編集</h3><div class="small muted" style="margin-bottom:6px">ここで変えた中身は、そのプリセットを使っている人みんなに効きます。管理者の権限はいつも全部「編集」です（タブの表示だけ変えられます）。保存を押すまでは変わりません。</div>
+    <div class="pmwrap"><table class="pmx">${pmHead([['プリセット名','pmn'],['使っている人','']])}<tbody>${K.map(k=>{const x=ed[k];return `<tr data-pp="${k}"><td class="pmn"><input type="text" data-ppl="${k}" value="${esc(x.label)}" maxlength="12" style="width:96px">${x.base?'':` <button class="sm" data-ppdel="${k}" title="このプリセットを消す">✕</button>`}</td><td class="c">${use(k)}人</td>${pmCells(x.lv,x.tabOff,k==='admin')}</tr>`}).join('')}</tbody></table></div>
+    <div class="row" style="margin-top:6px;gap:6px"><button class="sm" id="ppAdd">＋ プリセットを足す</button><span class="grow"></span><button class="sm" id="ppCancel">やめる</button><button class="sm primary" id="ppSave">保存</button></div></div>`}
+  h+=`<div class="pmwrap"><table class="pmx">${pmHead([['<input type="checkbox" id="pmAll" title="全員を選ぶ">',''],['氏名','pmn'],['営業所',''],['プリセット','']])}<tbody>`;
+  for(const st of list){const r=st.access||'editor',adm=r==='admin';
+    h+=`<tr data-pm="${st.id}"><td class="c"><input type="checkbox" data-pmsel="${st.id}"></td><td class="pmn"><b>${esc(st.name)}</b>${st.active===false?` <span class="muted small">${staffStatus(st)}</span>`:''}</td><td class="small nw">${esc(st.office||'')}</td>
+    <td class="nw"><select data-pf="access">${roleOpts(r)}</select>${r==='custom'&&st.lvFrom&&P[st.lvFrom]?`<div class="small muted">元：${esc(P[st.lvFrom].label)}</div>`:''}${st.tabOwn?'<div class="small muted">タブは個別</div>':''}</td>${pmCells(staffLv(st),staffTabOff(st),adm)}</tr>`}
+  h+='</tbody></table></div>';
+  h+=`<div class="small muted" style="margin-top:6px"><span class="pmc l0 pmlg">－</span>画面を出さない　<span class="pmc l1 pmlg">閲</span>見るだけ　<span class="pmc l2 pmlg">編</span>入力・変更できる　👁 タブを出す／<s>👁</s> 隠す（権限は残るので、案内板などほかの画面には出ます）。<br>マスを押すと、その人は「個別設定」に変わります（プリセットを選び直すと戻ります）。管理者の人は権限のマスは変えられず、タブの表示だけ変えられます。管理者モード中は、隠したタブも全部出ます。</div>`;
+  return h}
+function pmDraftInit(){const P=presets(),o={};for(const k of Object.keys(P))o[k]={label:P[k].label,lv:Object.assign({},P[k].lv),tabOff:Object.assign({},P[k].tabOff),base:!!P[k].base};S.pmDraft=o}
+function pmClick(t){
+  if(t.closest('#pmPresetBtn')){if(S.pmDraft)S.pmDraft=null;else pmDraftInit();renderAdmin();return true}
+  if(t.id==='pmAll'){$$('[data-pmsel]').forEach(c=>c.checked=t.checked);return true}
+  const pp=t.closest('[data-pp]');
+  if(pp&&S.pmDraft){const k=pp.dataset.pp,x=S.pmDraft[k];if(!x)return true;
+    const del=t.closest('[data-ppdel]');if(del){const n=live('staff').filter(z=>(z.access||'editor')===k).length;if(n){alert(`「${x.label}」は ${n} 人が使っているので消せません。\n先にその人たちを別のプリセットに変えてください。`);return true}if(confirm(`プリセット「${x.label}」を消しますか？（保存を押すと確定します）`)){delete S.pmDraft[k];renderAdmin()}return true}
+    const c=t.closest('[data-pmk]');if(c){const a=c.dataset.pmk;x.lv[a]=(Number(x.lv[a]||0)+1)%3;renderAdmin();return true}
+    const e=t.closest('[data-pmt]');if(e){const tb=e.dataset.pmt;if(x.tabOff[tb])delete x.tabOff[tb];else x.tabOff[tb]=true;renderAdmin();return true}
+    return false}
+  if(t.closest('#ppAdd')){const nm=(prompt('新しいプリセットの名前（例：事務）')||'').trim();if(!nm)return true;let k='p'+Date.now().toString(36);S.pmDraft[k]={label:nm.slice(0,12),lv:Object.assign({},S.pmDraft.viewer.lv),tabOff:{}};renderAdmin();toast('閲覧者と同じ中身で足しました。マスを押して変えてください');return true}
+  if(t.closest('#ppCancel')){S.pmDraft=null;renderAdmin();return true}
+  if(t.closest('#ppSave')){pmSavePresets();return true}
+  if(t.closest('#pmBulkGo')){if(!canAdmin()){toast('権限の変更は管理者モードで行ってください');return true}const role=$('#pmBulkRole').value,ids=$$('[data-pmsel]:checked').map(c=>c.dataset.pmsel);
+    if(!ids.length){toast('左のチェックで人を選んでください');return true}
+    const skip=ids.filter(id=>id===meId()&&loginOn()&&role!=='admin'),go=ids.filter(id=>!skip.includes(id));
+    if(!go.length){alert('自分の管理者権限は外せません');return true}
+    if(!confirm(`${go.length} 人を「${roleLabel(role)}」にします。\n\n${go.map(id=>(byId('staff',id)||{}).name).join('、')}${skip.length?'\n\n（自分は管理者のままにします）':''}\n\nよろしいですか？`))return true;
+    for(const id of go){const z=byId('staff',id);if(!z)continue;pmSetRole(z,role);put('staff',z)}renderAdmin();applyPermUI();toast(`${go.length} 人を変えました`);return true}
+  const pr=t.closest('[data-pm]');if(!pr)return false;
+  const c=t.closest('[data-pmk]'),e=t.closest('[data-pmt]');if(!c&&!e)return false;
+  if(!canAdmin()){toast('権限の変更は管理者モードで行ってください');return true}
+  const z=byId('staff',pr.dataset.pm);if(!z)return true;const r=z.access||'editor';
+  if(e){const off=Object.assign({},staffTabOff(z)),tb=e.dataset.pmt;if(off[tb])delete off[tb];else off[tb]=true;
+    if(r==='custom'){z.tabOff=off}else{z.tabOff=off;z.tabOwn=!same(off,(presets()[r]||{}).tabOff||{})}
+    put('staff',z);renderAdmin();applyPermUI();return true}
+  if(r==='admin'){toast('管理者は全部の画面が「編集」です。変えるときは、先にプリセットを管理者以外にしてください',4000);return true}
+  if(r!=='custom')pmSetRole(z,'custom');const a=c.dataset.pmk;z.lv[a]=(Number(z.lv[a]||0)+1)%3;put('staff',z);renderAdmin();applyPermUI();return true}
+function pmSavePresets(){if(!canAdmin()){toast('プリセットの変更は管理者モードで行ってください');return}
+  const D=S.pmDraft,P=presets(),out={},msg=[];
+  for(const k of Object.keys(D)){const x=D[k],lab=String(x.label||'').trim()||(ROLES[k]||{}).label||'名前なし';out[k]={label:lab,lv:k==='admin'?Object.assign({},ROLE_LV.admin):x.lv,tabOff:x.tabOff};
+    const o=P[k];const n=live('staff').filter(z=>(z.access||'editor')===k).length;
+    if(!o)msg.push(`・「${lab}」を足す`);else if(!same(o.lv,out[k].lv)||!same(o.tabOff,out[k].tabOff)||o.label!==lab)msg.push(`・「${lab}」を変える（使っている人 ${n} 人に効きます）`)}
+  for(const k of Object.keys(P))if(!D[k])msg.push(`・「${P[k].label}」を消す`);
+  if(!msg.length){S.pmDraft=null;renderAdmin();toast('変わったところはありません');return}
+  if(!confirm('プリセットを次のように保存します。\n\n'+msg.join('\n')+'\n\nよろしいですか？'))return;
+  setCfg({rolePresets:out});S.pmDraft=null;renderAdmin();applyPermUI();toast('プリセットを保存しました')}
+/* 管理者モード中は、画面の色を変えて、上に帯を出す（残り時間の表示は30秒ごとに書き直すだけ。時間が来たら普段の表示に戻す） */
+let _admTimer=null;
+function admModeUI(){const on=loginOn()&&isAdminMode();document.body.classList.toggle('admMode',on);let b=$('#admBar');
+  if(on&&!b){b=document.createElement('div');b.id='admBar';b.className='noprint';b.innerHTML='<span class="ab-i">🔓</span><b>管理者モード中</b><span class="ab-t">すべての画面を見る・直すことができます（隠したタブも出ています）。</span><span class="ab-l" id="admLeft"></span><span class="grow"></span><button type="button" data-adm="off">管理者モードを終了</button>';$('header').after(b)}
+  if(b)b.classList.toggle('hidden',!on);
+  if(on){admLeftTxt();if(!_admTimer)_admTimer=setInterval(()=>{if(!isAdminMode()){clearInterval(_admTimer);_admTimer=null;try{renderAll()}catch(e){}return}admLeftTxt()},30000)}
+  else if(_admTimer){clearInterval(_admTimer);_admTimer=null}}
+function admLeftTxt(){const v=Number(sessionStorage.getItem(LS+'admin')||0),m=Math.max(0,Math.ceil((v-Date.now())/60000));const e=$('#admLeft');if(e)e.textContent=`操作がないと あと${m}分 で終わります`}
 /* ---- 権限付与一覧：付与者ごとのタブの画面イメージ ---- */
-const PV_TAB={portal:['portal'],cal:['cal'],pend:['pend'],task:['task'],shift:['shift'],rec:['rec'],sales:['sales'],master:['staff','skill','master','import'],leave:['leave'],car:['car'],hist:[],set:['settings']};
+const PV_TAB={portal:['portal'],cal:['cal'],pend:['pend'],task:['task'],shift:['shift'],rec:['rec'],sales:['sales','rec','formg','formgs'],parts:['parts'],master:['staff','skill','master','import'],leave:['leave'],car:['car'],hist:[],set:['settings']};
 function lvFor(s,k){if(!s)return 0;const v=staffLv(s)[k];if(v==null&&k==='portal')return 1;return Number(v||0)}
 /* applyPermUI と同じ判定を、指定した人で行う（ログインしている前提） */
-function pvVis(s){const L=k=>lvFor(s,k);return{task:L('task')>=1,pend:L('pend')>=1,portal:L('portal')>=1,car:true,cal:L('cal')>=1,shift:L('shift')>=1,rec:L('rec')>=1,master:L('master')>=1||L('staff')>=1||L('skill')>=1||L('import')>=2,leave:L('leave')>=1,hist:histOf(s).length>0,sales:L('sales')>=1,set:true}}
+function pvVis(s){const L=k=>lvFor(s,k);const v={task:L('task')>=1,pend:L('pend')>=1,portal:L('portal')>=1,car:true,cal:L('cal')>=1,shift:L('shift')>=1,rec:L('rec')>=1,master:L('master')>=1||L('staff')>=1||L('skill')>=1||L('import')>=2,leave:L('leave')>=1,parts:L('parts')>=1,hist:histOf(s).length>0,sales:L('sales')>=1||L('rec')>=1||L('formg')>=1,set:true};v.rec=false;
+  const off=staffTabOff(s);for(const k of Object.keys(off))if(off[k]&&k!=='set'){if(k==='sales'){v.sales=false;v.rec=false}else v[k]=false}return v}
 function pvList(){return staffSorted($('#admInactive')&&$('#admInactive').checked).filter(s=>!S.admOffice||officeMatch(s.office,S.admOffice))}
 function openPermPreview(id){
   const L=pvList();if(!L.length){toast('対象の従業員がいません');return}
-  const sel=$('#pvWho');sel.innerHTML=L.map(s=>`<option value="${s.id}">${esc(s.name)}（${esc((ROLES[s.access||'editor']||{}).label||'')}）</option>`).join('');
+  const sel=$('#pvWho');sel.innerHTML=L.map(s=>`<option value="${s.id}">${esc(s.name)}（${esc(staffRoleTxt(s))}）</option>`).join('');
   sel.value=id&&L.some(s=>s.id===id)?id:(S.pvWho&&L.some(s=>s.id===S.pvWho)?S.pvWho:L[0].id);
   sel.onchange=()=>{S.pvWho=sel.value;renderPermPreview()};
   S.pvWho=sel.value;renderPermPreview();$('#permPrevDlg').showModal()}
@@ -2843,7 +2952,7 @@ function renderPermPreview(){
   const shown=tabs.filter(t=>vis[t.k]),hidden=tabs.filter(t=>t.k in vis&&!vis[t.k]);
   const editOf=k=>k==='hist'?false:k==='set'?true:k==='car'?true:(PV_TAB[k]||[]).some(x=>lvFor(s,x)>=2);
   if(!S.pvTab||!(shown.some(t=>t.k===S.pvTab)||(S.pvTab==='admin'&&isAdm)))S.pvTab=(shown.find(t=>t.k==='cal')||shown[0]||{}).k;
-  let h=`<div class="pvInfo"><b style="font-size:16px">${esc(s.name)}</b><span class="small">${esc(s.office||'')}${s.role?'・'+esc(s.role):''}</span><span class="pill">${esc((ROLES[role]||{}).label||role)}</span>${a&&a.hash?`<span class="small muted">ログインID：${esc(a.loginId||'')}${a.disabled?'（無効）':''}</span>`:'<span class="pill ng">ログインID未発行（ログインできません）</span>'}</div>`;
+  let h=`<div class="pvInfo"><b style="font-size:16px">${esc(s.name)}</b><span class="small">${esc(s.office||'')}${s.role?'・'+esc(s.role):''}</span><span class="pill">${esc(staffRoleTxt(s))}</span>${a&&a.hash?`<span class="small muted">ログインID：${esc(a.loginId||'')}${a.disabled?'（無効）':''}</span>`:'<span class="pill ng">ログインID未発行（ログインできません）</span>'}</div>`;
   if(!loginOn())h+=`<div class="err small" style="margin-bottom:6px">今はログイン管理が始まっていないため、全員がすべての画面を使えます。下は、ログイン管理を始めた後のこの人の画面です。</div>`;
   h+=`<div class="pvFrame"><div class="pvHdr">${esc(cfg().officeName||'営業所カレンダー')}<span class="pvMe">👤 ${esc(s.name)}</span>${isAdm?'<span class="small" style="font-weight:400;color:#b91c1c">🔒 管理者</span>':''}</div>
    <div class="pvTabs">${isAdm?`<button data-pvtab="admin" class="adm ${S.pvTab==='admin'?'active':''}" title="管理者モードに入ったときだけ表示"><span class="ti">🔓</span>管理者</button>`:''}${shown.map(t=>`<button data-pvtab="${t.k}" class="${editOf(t.k)?'':'ro'} ${S.pvTab===t.k?'active':''}">${t.html}</button>`).join('')}</div>
@@ -2877,7 +2986,7 @@ function renderLogins(list){
    <table class="tbl"><thead><tr><th>氏名</th><th>営業所</th><th>権限</th><th>ログインID</th><th>状態</th><th>最終ログイン</th><th>最後に開いた版</th><th>パスワード変更日時</th><th>携帯用リンク</th><th>操作</th></tr></thead><tbody>`;
   for(const s of list){const a=acct(s.id);const locked=a&&a.lockUntil&&Date.parse(a.lockUntil)>Date.now();
     const st=!a||!a.hash?'<span class="muted">未発行</span>':a.disabled?'<span class="pill">無効</span>':locked?'<span class="pill ng">ロック中</span>':a.mustChange?'<span class="pill wait">初回変更待ち</span>':'<span class="pill ok">有効</span>';
-    h+=`<tr data-acc="${s.id}"><td><b>${esc(s.name)}</b>${s.active===false?` <span class="muted small">${staffStatus(s)}</span>`:''}</td><td>${esc(s.office||'')}</td><td class="small">${esc((ROLES[s.access||'editor']||{}).label)}</td>
+    h+=`<tr data-acc="${s.id}"><td><b>${esc(s.name)}</b>${s.active===false?` <span class="muted small">${staffStatus(s)}</span>`:''}</td><td>${esc(s.office||'')}</td><td class="small">${esc(staffRoleTxt(s))}</td>
      <td><input type="text" data-accid="1" value="${esc(a&&a.loginId||'')}" placeholder="${esc(s.empNo||'')}" style="width:130px"></td><td>${st}</td><td class="small">${a&&a.lastLogin?fmtAtFull(a.lastLogin):''}</td><td class="small" style="white-space:nowrap">${seenCell(s.id)}</td><td class="small" style="white-space:nowrap">${a&&a.pwChangedAt?fmtAtFull(a.pwChangedAt)+`<div class="muted">${a.mustChange?'管理者が発行':'本人が変更'}</div>`:''}</td><td>${cfg().gasUrl?`<button class="sm" data-vk="copy">コピー</button> <button class="sm" data-vk="reissue" title="今のリンクを無効にして作り直します">再発行</button>`:'<span class="muted small">GAS未設定</span>'}</td>
      <td><button class="sm" data-accop="issue">${a&&a.hash?'パスワード再発行':'ID・初期パスワード発行'}</button>${locked?' <button class="sm" data-accop="unlock">ロック解除</button>':''}${a&&a.hash?` <button class="sm ${a.disabled?'':'danger'}" data-accop="toggle">${a.disabled?'有効にする':'無効にする'}</button>`:''}</td></tr>`}
   if(storeMode==='gas'&&loginOn())h='<div class="row" style="margin-bottom:8px"><button id="invOpen" class="primary">✉ 移行の案内メールを送る</button><span class="small muted">全員の会社メールに、新しいURL（とパスワードの案内）を送ります</span></div>'+h;
@@ -2915,7 +3024,7 @@ async function issueFor(sid,silent){
 function adminCSV(){
   const list=staffSorted(true);
   const rows=[['所属営業所','在籍営業所','社員番号','CSRコード','氏名','ふりがな','表示名','役職・区分','社有携帯','個人携帯','会社メールアドレス','社有携帯メールアドレス','入社年月日','勤続','生年月日','年齢','LINE WORKS ID','状態','ログインID','権限',...PERMS.map(p=>p[1]),...modelsSorted().map(m=>'機種:'+m.name)]];
-  list.forEach(s=>{const pp=staffPerms(s);rows.push([staffAffil(s),s.office||'',s.empNo||'',s.csr?String(s.csr).toUpperCase():'',s.name,s.kana||'',s.short||'',s.role||'',s.kphone||'',s.mobile||'',s.email||'',s.kmail||'',ymdSlash(s.hireDate),tenureOf(s.hireDate),ymdSlash(s.birthDate),ageOf(s.birthDate),s.lwId||'',staffStatus(s),(acct(s.id)||{}).loginId||'',(ROLES[s.access||'editor']||{}).label,...AREAS.map(p=>LV_LBL[Number(staffLv(s)[p[0]]||0)]),...modelsSorted().map(m=>LV[(s.skills||{})[m.id]]||'')])});
+  list.forEach(s=>{const pp=staffPerms(s);rows.push([staffAffil(s),s.office||'',s.empNo||'',s.csr?String(s.csr).toUpperCase():'',s.name,s.kana||'',s.short||'',s.role||'',s.kphone||'',s.mobile||'',s.email||'',s.kmail||'',ymdSlash(s.hireDate),tenureOf(s.hireDate),ymdSlash(s.birthDate),ageOf(s.birthDate),s.lwId||'',staffStatus(s),(acct(s.id)||{}).loginId||'',staffRoleTxt(s),...AREAS.map(p=>LV_LBL[Number(staffLv(s)[p[0]]||0)]),...modelsSorted().map(m=>LV[(s.skills||{})[m.id]]||'')])});
   download(`従業員マスター_権限_${today()}.csv`,toCSV(rows));
 }
 let ADM_MODE='';
@@ -5917,7 +6026,7 @@ function renderStaff(target,listIn){
   if(S.staffView==='skill')return renderSkill(list,'#staffBody');}
   const sdrag=can('staff');let h='<table class="tbl"><thead><tr>'+(sdrag?'<th class="dhh" title="↑↓で並び替えます">並び替え</th>':'')+'<th>所属</th><th>在籍</th><th>社員番号</th><th>CSRコード</th><th>氏名</th><th>表示名</th><th>役職・区分</th><th>社有携帯</th><th>個人携帯</th><th>会社メールアドレス</th><th>社有携帯メールアドレス</th><th>入社年月日</th><th>生年月日</th><th>LINE WORKS ID</th><th>権限</th><th class="c">対応機種</th><th class="c">状態</th></tr></thead><tbody data-drag="staff">';
   for(const s of list){const n=Object.values(s.skills||{}).filter(v=>v>0).length;
-    const stt=staffStatus(s);h+=`<tr data-staff="${s.id}" data-dk="${s.id}" data-dg="${esc(s.office||'')}" style="cursor:pointer">${sdrag?'<td class="mv"><button type="button" class="sm" data-mv="-1" title="上へ">↑</button><button type="button" class="sm" data-mv="1" title="下へ">↓</button></td>':''}<td>${esc(staffAffil(s))}</td><td>${esc(s.office||'')}${officeParent(s.office)?'<div class="small muted">サブ</div>':''}</td><td>${esc(s.empNo||'')}</td><td>${esc(s.csr?String(s.csr).toUpperCase():'')}</td><td><b>${esc(s.name)}</b><div class="small muted">${esc(s.kana||'')}</div></td><td>${esc(s.short||'')}</td><td>${esc(s.role||'')}</td><td>${esc(s.kphone||'')}</td><td>${esc(s.mobile||'')}</td><td class="small">${esc(s.email||'')}</td><td class="small">${esc(s.kmail||'')}</td><td class="small">${ymdSlash(s.hireDate)}${s.hireDate?`<div class="muted">${tenureOf(s.hireDate)}</div>`:''}</td><td class="small">${ymdSlash(s.birthDate)}${s.birthDate?`<div class="muted">${ageOf(s.birthDate)}</div>`:''}</td><td>${s.lwId?esc(s.lwId):'<span class="muted small">未登録（通知なし）</span>'}</td><td class="small">${esc((ROLES[s.access||'editor']||{}).label||'')}</td><td class="c">${n}</td><td class="c"><span class="pill ${stt==='在職'?'ok':stt==='休職'?'wait':''}">${stt}</span></td></tr>`}
+    const stt=staffStatus(s);h+=`<tr data-staff="${s.id}" data-dk="${s.id}" data-dg="${esc(s.office||'')}" style="cursor:pointer">${sdrag?'<td class="mv"><button type="button" class="sm" data-mv="-1" title="上へ">↑</button><button type="button" class="sm" data-mv="1" title="下へ">↓</button></td>':''}<td>${esc(staffAffil(s))}</td><td>${esc(s.office||'')}${officeParent(s.office)?'<div class="small muted">サブ</div>':''}</td><td>${esc(s.empNo||'')}</td><td>${esc(s.csr?String(s.csr).toUpperCase():'')}</td><td><b>${esc(s.name)}</b><div class="small muted">${esc(s.kana||'')}</div></td><td>${esc(s.short||'')}</td><td>${esc(s.role||'')}</td><td>${esc(s.kphone||'')}</td><td>${esc(s.mobile||'')}</td><td class="small">${esc(s.email||'')}</td><td class="small">${esc(s.kmail||'')}</td><td class="small">${ymdSlash(s.hireDate)}${s.hireDate?`<div class="muted">${tenureOf(s.hireDate)}</div>`:''}</td><td class="small">${ymdSlash(s.birthDate)}${s.birthDate?`<div class="muted">${ageOf(s.birthDate)}</div>`:''}</td><td>${s.lwId?esc(s.lwId):'<span class="muted small">未登録（通知なし）</span>'}</td><td class="small">${esc(staffRoleTxt(s)||'')}</td><td class="c">${n}</td><td class="c"><span class="pill ${stt==='在職'?'ok':stt==='休職'?'wait':''}">${stt}</span></td></tr>`}
   $(target||'#staffBody').innerHTML=h+'</tbody></table>'+(list.length?'':'<p class="muted">従業員が未登録です。「＋ 従業員追加」かインポートで登録してください。</p>');mvMark();
 }
 function renderSkill(list,target='#staffBody'){
@@ -5953,7 +6062,7 @@ function openStaff(id){
     <label>出発連絡の期限</label><span class="row">作業開始の <input type="number" id="s_depMin" value="${ST.departMin??''}" min="0" max="600" step="5" style="width:72px" placeholder="${escDepCfg().min}"> 分前<span class="small muted">までに出発連絡（「出発しました」）が無ければ管理者へ知らせる。空欄＝既定（${escDepCfg().min}分前）。遠方から出る人は大きめに。※「設定 → 追加の通知 → 出発連絡がないとき」がオンのときだけ</span></span>
     <label>並び順</label><input type="number" id="s_order" value="${ST.order??''}" style="width:90px">
     <label>状態</label><span class="row"><select id="s_status">${['在職','休職','退職'].map(v=>`<option ${v===staffStatus(ST)?'selected':''}>${v}</option>`).join('')}</select><span class="small muted">休職・退職は一覧・割当から非表示</span></span>
-    ${canAdmin()?`<label>権限</label><select id="s_access">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${k===(ST.access||'editor')?'selected':''}>${v.label}</option>`).join('')}</select>`:`<label>権限</label><span class="small">${esc((ROLES[ST.access||'editor']||{}).label)}（変更は管理者モードで）</span>`}
+    ${canAdmin()?`<label>権限</label><select id="s_access">${roleOpts(ST.access||'editor')}</select>`:`<label>権限</label><span class="small">${esc(staffRoleTxt(ST))}（変更は管理者モードで）</span>`}
     <label>メモ</label><textarea id="s_note" rows="2">${esc(ST.note||'')}</textarea>
   </div><div class="box"><h4>対応可能機種</h4>
     ${models.length?`<div style="max-height:420px;overflow:auto"><table class="recgrid">${cats.map(cat=>`<tr><th colspan="2" style="text-align:left">${esc(cat)}</th></tr>`+models.filter(m=>(m.category||'その他')===cat).map(m=>`<tr><td>${esc(m.name)} <span class="muted small">${esc(m.maker||'')}</span></td><td><select data-skm="${m.id}">${[0,1,2,3].map(v=>`<option value="${v}" ${((ST.skills||{})[m.id]||0)==v?'selected':''}>${v?LV[v]+' '+LV_DESC[v]:'－ 対応外'}</option>`).join('')}</select></td></tr>`).join('')).join('')}</table></div>`:'<span class="muted small">機種マスタが未登録です</span>'}
@@ -5965,7 +6074,7 @@ function saveStaff(){
   const s=ST;s.empNo=$('#s_no').value.trim();s.name=$('#s_name').value.trim();if(!s.name){alert('氏名を入力してください');return}
   s.kana=$('#s_kana').value.trim();s.short=$('#s_short').value.trim();s.affil=$('#s_affil').value;s.office=$('#s_office').value;s.csr=(($('#s_csr')||{}).value||'').trim().toUpperCase();s.mobile=$('#s_mobile').value.trim();s.kphone=$('#s_kphone').value.trim();s.hireDate=$('#s_hire').value;s.birthDate=$('#s_birth').value;s.role=$('#s_role').value.trim();{const rp=$('#s_recPri')&&$('#s_recPri').value;if(rp)s.recPri=rp;else delete s.recPri}s.email=$('#s_email').value.trim();s.kmail=$('#s_kmail').value.trim();s.lwId=$('#s_lw').value.trim();if($('#s_depMin')){const v=$('#s_depMin').value.trim();s.departMin=v===''?'':Math.max(0,Math.min(600,Number(v)||0))}
   s.order=$('#s_order').value===''?undefined:Number($('#s_order').value);s.status=$('#s_status').value;
-  if(s.status==='在職'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(s.email||'').trim())){alert('会社メールアドレスを入れてください。\n（Google版で、初めての端末からログインするときの確認コードの送り先になります）');const f=$('#s_email');if(f)f.focus();return}s.active=s.status==='在職';s.note=$('#s_note').value;if($('#s_access')&&canAdmin()){const a=$('#s_access').value;if(a!==(s.access||'editor')){if(a==='custom')s.lv=Object.assign({},staffLv(s));s.access=a}}
+  if(s.status==='在職'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(s.email||'').trim())){alert('会社メールアドレスを入れてください。\n（Google版で、初めての端末からログインするときの確認コードの送り先になります）');const f=$('#s_email');if(f)f.focus();return}s.active=s.status==='在職';s.note=$('#s_note').value;if($('#s_access')&&canAdmin()){const a=$('#s_access').value;if(a!==(s.access||'editor'))pmSetRole(s,a)}
   s.skills={};$$('[data-skm]').forEach(sel=>{const v=Number(sel.value);if(v)s.skills[sel.dataset.skm]=v});
   delete s._new;put('staff',s);$('#stDlg').close();renderAll();toast('保存しました');
 }
@@ -6141,7 +6250,7 @@ async function readImportFile(f){
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''});
     $('#iText').value=rows.filter(r=>r.some(c=>String(c).trim())).map(r=>r.map(c=>String(c).replace(/\t|\n/g,' ')).join('\t')).join('\n');
   }else{
-    const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('�'))t=new TextDecoder('shift_jis').decode(buf);
+    const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes(' '))t=new TextDecoder('shift_jis').decode(buf);
     $('#iText').value=t.replace(/^﻿/,'');
   }
   parseImport();
@@ -6640,6 +6749,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#admCsv')){adminCSV();return}
   if(cl('#carParkStrip')){S.carView='park';renderCars();return}
   if(cl('#permPrevBtn')){openPermPreview();return}
+  if(cl('#admMain')&&S.admView==='perm'&&pmClick(t))return;
   if(cl('#pvPrev')){pvStep(-1);return}
   if(cl('#pvNext')){pvStep(1);return}
   if(x=cl('[data-pvtab]')){S.pvTab=x.dataset.pvtab;renderPermPreview();return}
@@ -6971,9 +7081,10 @@ document.addEventListener('change',ev=>{
     if(t.dataset.hm2==='mode'){if(t.value==='custom'){s.hist=histOf(s);s.histMode='custom'}else{s.histMode='auto'}}
     else if(t.dataset.hc){const set=new Set(histOf(s));t.checked?set.add(t.dataset.hc):set.delete(t.dataset.hc);s.hist=Object.keys(AUD_CATS).filter(c=>set.has(c));s.histMode='custom'}
     put('staff',s);renderAdmin();return}
-  const pr=t.closest('[data-perm]');if(pr){if(!canAdmin()){toast('権限の変更は管理者モードで行ってください');renderTab();return}const s=byId('staff',pr.dataset.perm);if(!s)return;
+  if(t.dataset.ppl&&S.pmDraft&&S.pmDraft[t.dataset.ppl]){S.pmDraft[t.dataset.ppl].label=t.value.trim();return}
+  const pr=t.dataset.pf==='access'&&t.closest('[data-pm]');if(pr){if(!canAdmin()){toast('権限の変更は管理者モードで行ってください');renderTab();return}const s=byId('staff',pr.dataset.pm);if(!s)return;
     if(t.dataset.pf==='access'&&s.id===meId()&&loginOn()&&t.value!=='admin'){alert('自分の管理者権限は外せません（ほかの管理者に依頼してください）');renderTab();return}
-    if(t.dataset.pf==='access'){const prev=Object.assign({},staffLv(s));s.access=t.value;if(t.value==='custom')s.lv=prev}else if(t.dataset.pk){s.lv=Object.assign({},staffLv(s));s.lv[t.dataset.pk]=Number(t.value)}
+    pmSetRole(s,t.value);
     put('staff',s);renderAdmin();applyPermUI();return}
   if(t.id==='meSel'){localStorage.setItem(LS+'me',t.value);const s=byId('staff',t.value);if(s)localStorage.setItem(LS+'meName',s.name);renderAll();return}
   if(t.id==='fOffice'){S.office=t.value;S.staff='';renderCal();return}
@@ -7469,7 +7580,7 @@ function gcdbUrl(){return (cfg().gcdbUrl||'').trim()||GCDB_URL_DEF}
 function openGx(){if(!canAdmin()&&!can('master')){deny('master');return}$('#gxUrl').value=gcdbUrl();$('#gxOpenUrl').href=gcdbUrl();const code=$('#gxCode').textContent;const bm=$('#gxBm');bm.href='javascript:'+encodeURIComponent(code);
   bm.onclick=ev=>{ev.preventDefault();toast('このボタンは押さずに、ブックマークバーへドラッグしてください')};$('#gxCopy').onclick=async()=>{toast(await copyText(code)?'コードをコピーしました':'コピーできませんでした')};
   GX=null;$('#gxMsg').innerHTML=TKM?'':`<div class="warnTxt small">今は GCDB のデータが入っていません。取り込むと客先・店舗は入りますが、作業担当者と依頼フォーマット（Excel）は入らないため、Task依頼を作るには Task番号依頼ツールのHTMLの取り込みも必要です。</div>`;$('#gxDlg').showModal()}
-async function gxReadText(f){const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('�'))t=new TextDecoder('shift_jis').decode(buf);return t.replace(/^﻿/,'')}
+async function gxReadText(f){const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes(' '))t=new TextDecoder('shift_jis').decode(buf);return t.replace(/^﻿/,'')}
 function gxOld(mcn,no){const L=TKM&&TKM.byC.get(String(mcn))||[];const a=L.find(x=>String(x[1])===String(no));if(!a)return null;const[,,name='',addr='',tel='',nameO='',addrO='',zip='']=a;
   return{name,nameO,tel,addr:String(addr).startsWith('^')?'〒'+zip+' '+String(addr).slice(1):addr,addrO:String(addrO).startsWith('^')?zip+' '+String(addrO).slice(1):addrO}}
 async function gxRead(files){const box=$('#gxMsg');box.innerHTML='<div class="small muted">読み込み中…</div>';const N=x=>String(x??'').trim();
@@ -8714,7 +8825,7 @@ function mobMount(){if($('#mobNav'))return;
   const c=document.createElement('div');c.id='mobCal';c.className='mobOnly';$('#tab-cal').prepend(c);
   const s=document.createElement('div');s.id='mobShift';s.className='mobOnly';$('#tab-shift').prepend(s);
 }
-function mobNavSync(){if(!isMob())return;$$('#mobNav [data-mobtab]').forEach(b=>{const k=b.dataset.mobtab;b.classList.toggle('on',k===S.tab||(k==='_more'&&!['cal','shift','portal'].includes(S.tab)))});
+function mobNavSync(){if(!isMob())return;$$('#mobNav [data-mobtab]').forEach(b=>{const k=b.dataset.mobtab;if(k!=='_more'){const tb=$(`#tabs button[data-tab="${k}"]`);b.classList.toggle('hidden',!!tb&&tb.classList.contains('hidden'))}b.classList.toggle('on',k===S.tab||(k==='_more'&&!['cal','shift','portal'].includes(S.tab)))});
   const bd={portal:'#ptBadge',shift:'#lrBadge'};Object.keys(bd).forEach(k=>{const src=$(bd[k]),dst=$(`[data-mobbadge="${k}"]`);if(dst)dst.textContent=src&&!src.classList.contains('hidden')?src.textContent:''});
   const more=$$('#tabs button[data-tab]').filter(b=>!['cal','shift','portal'].includes(b.dataset.tab)&&!b.classList.contains('hidden')&&b.offsetParent!==null||false).length;}
 function mobGo(k){const b=$(`#tabs button[data-tab="${k}"]`);if(b)b.click();else{S.tab=k;renderTab()}window.scrollTo(0,0)}

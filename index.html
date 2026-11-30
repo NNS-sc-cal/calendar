@@ -1756,11 +1756,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.21.2';
+const APP_VERSION='0.21.4';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=71;
+const APP_REL=73;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.21.4','2026-11-30','開くのを速く（続き）：大きな返事（開くときの全部のデータなど）を Google 側で圧縮して送るように（やり取りの量が数分の1に）。読み込みの時間に圧縮前の大きさも表示。管理者モードに入るときのパスワードの確かめを1回の問い合わせに（今までは2回＋ログインの記録）。※GAS（calendar_notify.gs）の更新が必要'],
+  ['0.21.3','2026-11-30','直し：管理者モードに入るときと、自分のパスワードを変えたあとの入り直しで、確認コードのメールが届いていたのを直した（この端末の合言葉を付けずに確かめていたため）'],
   ['0.21.2','2026-11-30','開くのを速く：①全部を読み直すとき、変更履歴は裏で読む（今までは読み終わるまで待たせていた）②しばらく開かなかったなどで全部の読み直しが要るときも、今のデータのまま使えるようにして裏で読み直し、終わったら入れ替える（その間の入力は残して送る）③Google 側に古い変更の控え（journal_old、6000件）を残し、遅れている画面も変更分だけで追いつく ④Google 側で、まとめたデータを一時置き場（メモリ）に置き、ドライブを毎回読まない ⑤読み込みの時間を「Google 側」「やり取り」に分けて表示。※GAS（calendar_notify.gs）の更新が必要'],
   ['0.21.1','2026-11-30','管理者の「Googleの使用量」に「メールの送信」を追加：今日送った数と1日の上限（100通）、あと何通送れるか（Google が数えている残り）を表示。これまでの記録にもメールの列。2段階認証の「新しい端末を登録しました」のメールはやめた（確認コードだけ送る）。※GAS（calendar_notify.gs）の更新が必要'],
   ['0.21.0','2026-11-30','権限付与一覧をマトリクスに：行が人、列がタブごとの「タブの表示（👁）」と画面の権限。マスを押すたびに －→閲→編。マスを押した人は「個別設定（元：〇〇）」になる。チェックした人をまとめて同じプリセットにできる。タブの表示・非表示を人ごとに決められる（隠すのはタブだけで権限は残る。設定タブは隠せない。管理者モード中は全部出る。スマホ版も同じ）。「プリセットの編集」で管理者・編集者・閲覧者などの中身（権限とタブの表示）と名前を変えられ、プリセットを足す・消すこともできる（管理者の権限はいつも全部編集）。管理者モード中は、上の帯を赤のしま模様にし、画面のまわりを赤い枠で囲み、「管理者モード中」の帯（残り時間と終了ボタン）を出す。※GAS（calendar_notify.gs）の更新が必要（プリセットの中身で権限を判断するため）'],
@@ -8554,12 +8556,17 @@ const gOutKey=()=>LS+'gout'+(G_TARGET?'_'+G_TARGET:'');
 function gTok(){for(const st of [sessionStorage,localStorage]){try{const s=JSON.parse(st.getItem(gKey())||'null');if(s&&s.exp>Date.now()&&s.token)return s}catch(e){}}return null}
 function gSetTok(j,remember){const s={token:j.token,exp:j.exp,sid:j.sid,name:j.name};sessionStorage.setItem(gKey(),JSON.stringify(s));if(remember)localStorage.setItem(gKey(),JSON.stringify(s));else localStorage.removeItem(gKey())}
 function gClearTok(){sessionStorage.removeItem(gKey());localStorage.removeItem(gKey());sessionStorage.removeItem(LS+'admin')}
-function gApi(body){const t=gTok();const payload=JSON.stringify(Object.assign({target:G_TARGET,auth:t&&t.token},body));
-  if(IS_WEB)return fetch(CAL_API,{method:'POST',body:payload}).then(r=>r.text(),e=>{const x=new Error('つながりませんでした（電波・回線を確かめてください）');x.net=true;throw x}).then(s=>{if(body.api==='boot'||body.boot)G_TIME.size=(s||'').length;let j;try{j=JSON.parse(s)}catch(e){throw new Error('サーバーから正しい返事が来ませんでした')}
-    if(j&&j.error){const e=new Error(j.error);e.auth=!!j.auth;e.retry=!!j.retry;throw e}return j});
+/* 0.21.4：大きな返事は Google 側で圧縮して送ってもらい、ここでほどく（ブラウザが対応していれば） */
+const G_GZ=typeof DecompressionStream==='function';
+async function gUnzip(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+async function gParse(s,body){if(body.api==='boot'||body.boot)G_TIME.size=(s||'').length;let j;try{j=JSON.parse(s)}catch(e){throw new Error('サーバーから正しい返事が来ませんでした')}
+  if(j&&typeof j.gz==='string'){try{const raw=await gUnzip(j.gz);if(body.api==='boot'||body.boot)G_TIME.raw=raw.length;j=JSON.parse(raw)}catch(e){throw new Error('サーバーの返事をほどけませんでした')}}
+  if(j&&j.error){const e=new Error(j.error);e.auth=!!j.auth;e.retry=!!j.retry;throw e}return j}
+function gApi(body){const t=gTok();const payload=JSON.stringify(Object.assign({target:G_TARGET,auth:t&&t.token},G_GZ?{gz:1}:{},body));
+  if(IS_WEB)return fetch(CAL_API,{method:'POST',body:payload}).then(r=>r.text(),e=>{const x=new Error('つながりませんでした（電波・回線を確かめてください）');x.net=true;throw x}).then(s=>gParse(s,body));
   return new Promise((res,rej)=>{
-  google.script.run.withSuccessHandler(s=>{if(body.api==='boot'||body.boot)G_TIME.size=(s||'').length;let j;try{j=JSON.parse(s)}catch(e){return rej(new Error('サーバーから正しい返事が来ませんでした'))}
-    if(j&&j.error){const e=new Error(j.error);e.auth=!!j.auth;e.retry=!!j.retry;return rej(e)}res(j)})
+  google.script.run.withSuccessHandler(s=>{gParse(s,body).then(res,rej)})
    .withFailureHandler(e=>{const x=new Error((e&&e.message)||String(e));x.net=true;rej(x)})
    .apiRun(payload)})}
 function gLoc(){if(IS_WEB){const p={};new URLSearchParams(location.search).forEach((v,k)=>p[k]=v);return Promise.resolve({parameter:p})}return new Promise(res=>{try{google.script.url.getLocation(l=>res(l||{}))}catch(e){res({})}})}
@@ -8592,7 +8599,7 @@ async function gBoot(pre,force){const tb=Date.now();
   ensureAudit(ymd(new Date(new Date().getFullYear(),new Date().getMonth()-1,1)),today()).then(()=>Object.values(AUD).forEach(L=>L.forEach(e=>G_AUD_SENT.add(e.id)))).catch(()=>{});
   G_TIME.srv=j.srv||null;
   gCacheSave();
-  G_TIME.total=Date.now()-tb+(pre?G_TIME.data:0);G_TIME.page=Math.round(performance.now()-(G_TIME.dataStart||0));try{localStorage.setItem(LS+'gBootMs',JSON.stringify({at:nowISO(),data:G_TIME.data,total:G_TIME.total,page:G_TIME.pageLoad,size:G_TIME.size,cache:!!G_TIME.cache,srv:G_TIME.srv,bg:!!G_TIME.bg}))}catch(e){}
+  G_TIME.total=Date.now()-tb+(pre?G_TIME.data:0);G_TIME.page=Math.round(performance.now()-(G_TIME.dataStart||0));try{localStorage.setItem(LS+'gBootMs',JSON.stringify({at:nowISO(),data:G_TIME.data,total:G_TIME.total,page:G_TIME.pageLoad,size:G_TIME.size,cache:!!G_TIME.cache,srv:G_TIME.srv,bg:!!G_TIME.bg,raw:G_TIME.raw||0}))}catch(e){}
 }
 function gOutLoad(){try{return JSON.parse(localStorage.getItem(gOutKey())||'{}')||{}}catch(e){return {}}}
 function gOutSave(o){try{if(Object.keys(o).some(c=>Object.keys(o[c]||{}).length))localStorage.setItem(gOutKey(),JSON.stringify(o));else localStorage.removeItem(gOutKey())}catch(e){console.warn(e)}}
@@ -8668,7 +8675,7 @@ function gLoading(msg){let o=$('#gLoad');if(!o){o=document.createElement('div');
   G_LOAD_T=setInterval(()=>{const n=Math.round((Date.now()-t0)/1000);const first=!localStorage.getItem(LS+'gBootMs');if(n>=3)o.querySelector('.sec').textContent=n+' 秒'+(first&&n>=5?'（最初の取り込みに時間がかかっています。そのままお待ちください）':n>=20?'（混み合っているかもしれません。もう少しお待ちください）':'')},1000)}
 function gLoadingOff(){clearInterval(G_LOAD_T);const o=$('#gLoad');if(o)o.classList.add('hidden')}
 async function gLogin(id,pw,remember){
-  try{gLoading('ログインしています…');const s=await gApi({api:'salt',loginId:id});const hash=await pwHash(pw,s.salt);
+  try{gLoading('ログインしています…');const s=await gApi({api:'salt',loginId:id});const hash=await pwHash(pw,s.salt);try{localStorage.setItem(LS+'salt|'+String(id).trim().toLowerCase(),s.salt)}catch(e){}
     gLoading('ログインして、データを読み込んでいます…');const tl=Date.now();const j=await gApi({api:'login',loginId:id,hash,remember:!!remember,boot:true,dev:gDevTok(),ua:gUa()});G_TIME.data=Date.now()-tl;
     if(j.mfa){G_MFA={nonce:j.nonce,to:j.to,remember:!!remember,id};return 'MFA'}
     return await gLoginDone(j,remember)}
@@ -8710,10 +8717,18 @@ async function gSetPw(sid,pw,mustChange,curPw){const salt=uid()+uid(),hash=await
   const j=await gApi(body);const r=gAcctLocal(Object.assign({},a,{hasPw:true,mustChange:!!mustChange,fails:0,lockUntil:'',pwChangedAt:nowISO()}));
   const L=DB.accounts,i=L.findIndex(x=>x.id===sid);r.updatedAt=nowISO();if(i>=0)L[i]=r;else L.push(r);
   if(j.rev)G_REV=Math.max(G_REV,j.rev);
-  if(sid===meId()){const t=gTok();if(t){/* 自分のパスワードを変えると通行証が変わるため、入り直す */const id=a.loginId;const s2=await gApi({api:'salt',loginId:id});const j2=await gApi({api:'login',loginId:id,hash:await pwHash(pw,s2.salt),remember:!!localStorage.getItem(gKey())});gSetTok(j2,!!localStorage.getItem(gKey()))}}
+  if(sid===meId()){const t=gTok();if(t){/* 自分のパスワードを変えると通行証が変わるため、入り直す */const id=a.loginId;const s2=await gApi({api:'salt',loginId:id});const j2=await gApi({api:'login',loginId:id,hash:await pwHash(pw,s2.salt),remember:!!localStorage.getItem(gKey()),dev:gDevTok(),ua:gUa()});   /* 0.21.3：この端末の合言葉を付ける（付けないと確認コードが送られる） */gSetTok(j2,!!localStorage.getItem(gKey()))}}
   /* サーバーの版に合わせる（次の受け取りで届く。ここでは送り直さないよう印を合わせる） */
   gSnapSet('accounts',r);return r}
-async function gCheckPw(pw){const a=acct(meId());if(!a)return false;try{const s=await gApi({api:'salt',loginId:a.loginId});await gApi({api:'login',loginId:a.loginId,hash:await pwHash(pw,s.salt),remember:false});return true}catch(e){return false}}
+async function gCheckPw(pw){const a=acct(meId());if(!a)return false;   /* 0.21.4：管理者モードに入るときの確かめは1回の問い合わせ（塩はログインのときに覚えた分を使う）。確認コードも送らない */
+  try{const k=LS+'salt|'+String(a.loginId||'').trim().toLowerCase();let salt='';try{salt=localStorage.getItem(k)||''}catch(e){}
+    if(!salt){const s=await gApi({api:'salt',loginId:a.loginId});salt=s.salt;try{localStorage.setItem(k,salt)}catch(e){}}
+    try{await gApi({api:'pwCheck',hash:await pwHash(pw,salt)});return true}
+    catch(e){if(/知らない操作/.test(e.message||'')){await gApi({api:'login',loginId:a.loginId,hash:await pwHash(pw,salt),remember:false,dev:gDevTok(),ua:gUa()});return true}   /* GAS がまだ古いとき */
+      if(!/違います/.test(e.message||''))throw e;
+      const s2=await gApi({api:'salt',loginId:a.loginId});if(s2.salt===salt)throw e;try{localStorage.setItem(k,s2.salt)}catch(x){}   /* パスワードを変えて塩が変わっていたら、取り直してもう一度 */
+      await gApi({api:'pwCheck',hash:await pwHash(pw,s2.salt)});return true}}
+  catch(e){if(/5回/.test(e.message||''))toast(e.message,5000);return false}}
 function gStartPoll(){clearInterval(G_POLL);G_POLL=setInterval(gPoll,30000)}
 document.addEventListener('visibilitychange',()=>{if(storeMode==='gas'&&document.visibilityState==='visible')setTimeout(gPoll,300)});
 /* ---- 小さな保存箱（GCDB の客先・店舗マスタ） ---- */
@@ -8783,7 +8798,7 @@ const ARC_DEF=[['events','予定',6,'Task依頼待ち・売上が未消込の予
 function arcWin(){const w=cfg().arcWin||{},o={};ARC_DEF.forEach(([k,,m])=>{const v=w[k];o[k]=v==null||v===''?m:Number(v)});return o}
 function gTimeTxt(){let t=null;try{t=JSON.parse(localStorage.getItem(LS+'gBootMs')||'null')}catch(e){}if(!t)return '';
   const sv=t.srv,brk=sv&&!t.cache?`：Google 側 ${(sv.all/1000).toFixed(1)}秒${sv.mem?'（一時置き場から）':'（ドライブから読む '+(sv.read/1000).toFixed(1)+'秒）'}・やり取り ${(Math.max(0,t.data-sv.all)/1000).toFixed(1)}秒`:'';
-  return `前回の読み込み：画面 ${(t.page/1000).toFixed(1)}秒・データ ${t.cache?'端末に覚えた分から（0秒）':(t.data/1000).toFixed(1)+'秒（'+Math.round((t.size||0)/1024)+'KB'+brk+'）'}${t.bg?'・裏で読み直し':''}`}
+  return `前回の読み込み：画面 ${(t.page/1000).toFixed(1)}秒・データ ${t.cache?'端末に覚えた分から（0秒）':(t.data/1000).toFixed(1)+'秒（'+Math.round((t.size||0)/1024)+'KB'+(t.raw?'・圧縮前 '+Math.round(t.raw/1024)+'KB':'')+brk+'）'}${t.bg?'・裏で読み直し':''}`}
 function gStoreCfgHTML(){const c=cfg(),w=arcWin(),ad=canAdmin(),dis=ad?'':'disabled';
   return `<h3>Google の保存の設定 ${ad?'':'<span class="small muted">（変えられるのは管理者モードの管理者だけ）</span>'}</h3>
    <div class="small muted" style="margin-bottom:6px">古いデータは「書庫」へ移して、ふだんの読み込みを軽くします（消えません。古い月を開くと自動で読み込みます）。0 にすると、その種類は書庫へ移しません。</div>

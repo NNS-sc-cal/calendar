@@ -1810,11 +1810,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.22.12';
+const APP_VERSION='0.22.14';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=90;
+const APP_REL=92;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.22.14','2026-12-01','出番表は、はじめは自分の営業所（従業員マスターの所属営業所）だけを表示（Web版・スマホ版とも）。Web版は最後に選んだ営業所（全営業所も含む）を、その人ごと・端末ごとに覚えて次も同じ表示に。スマホ版は毎回自分の営業所から'],
+  ['0.22.13','2026-12-01','移行の案内メールに「URLの訂正として送る」：前に案内した人へ新しいURL（GitHub）だけを知らせ直す。パスワードは発行し直さない（初期パスワードのままの人も、前の初期パスワードで入れる）。件名・本文・LINE WORKS の文面が訂正用に変わり、「案内済みの人」にチェックが入る。URL が GAS のアドレスのときは「画面の置き場」に入れるよう案内を出す'],
   ['0.22.12','2026-12-01','Google版：ログインID管理の「最終ログイン」が移行前のままだった（Google版のログインで記録していなかった）のを、ログインのたびに記録するように（GAS）。「最後に開いた版」を、画面に戻ったとき・開いたままでも1時間ごとに記録するように。新しい版が出たら「🆕 新しい版が出ています［最新にする］」を出す（開いたままの画面は古い版のまま動くため）'],
   ['0.22.11','2026-12-01','Google版では、OneDrive（共有フォルダ）方式のときだけ要った画面を出さないように：設定の「試験中：Power Apps（携帯で見る）」「データ：変更履歴（ログ）の保存期間」、通知の詳細設定の「出番表Excel（共有フォルダの自動更新）」、LINE WORKS連携の「共有フォルダの名前・データのフォルダ・携帯用ページの入口URL」、データ整理の「ファイルの整理（統合）」「PCごとの版と保存状況」。OneDrive版の画面は今まで通り'],
   ['0.22.10','2026-12-01','設定（営業所・出番コード・LINE WORKS など、管理者が決める全員共通の設定）が、ほかの管理者の端末から初期値で上書きされることがあった（営業所が「横浜・藤沢」から「本所」に戻っていた）のを防ぐ：設定をまだ受け取っていない端末からは保存しない／保存する中身は受け取った設定＋変えた項目だけ（初期値を混ぜない）／どちらも変えた時刻を持たない項目は保存箱の方を残す（GAS も同じ決まりに）'],
@@ -5207,6 +5209,7 @@ function renderShift(){
   if(!S.shiftYM)S.shiftYM=currentShiftYM();
   const[from,to]=shiftRange(S.shiftYM);const[y,m]=S.shiftYM.split('-');
   $('#shTitle').textContent=`${y}年${Number(m)}月度（${md(from)}〜${md(to)}）`;
+  shOffEnsure();
   {const sc=myScope();if(sc){if(!scopeOk(S.shOffice,sc))S.shOffice=sc;scopeOfficeOptions($('#shOffice'),S.shOffice,sc)}else officeOptions($('#shOffice'),S.shOffice)}
   const groups=codeGroups(true);const ps=$('#shPaint');const pv=ps.value;
   ps.innerHTML='<option value="">オフ（クリックで選択）</option>'+groups.map(g=>`<optgroup label="${esc(g.cat+'：'+g.group)}">${g.codes.map(c=>`<option value="${esc(c.code)}">${esc(c.code)}　${esc(c.start?shFmt(c.start)+'〜'+shFmt(c.end):c.label)}</option>`).join('')}</optgroup>`).join('')+'<option value="__taiki">＋待機（付ける／外す）</option><option value="__teiji">定時（付ける／外す）</option><option value="__hikyu">必休（付ける／外す）</option><option value="__clear">消去</option>';ps.value=pv;renderPaintBar();
@@ -7382,7 +7385,7 @@ document.addEventListener('change',ev=>{
   if(t.id==='fStaff'){S.staff=t.value;renderCal();return}
   if(t.id==='holdPast'){renderHold();return}
   if(t.id==='lFrom'||t.id==='lTo'){S.listFrom=$('#lFrom').value;S.listTo=$('#lTo').value;if(S.listFrom&&S.listTo&&S.listTo<S.listFrom)S.listTo=S.listFrom;S.listUnit='range';try{localStorage.setItem(LS+'listUnit','range')}catch(e){}S.cur=S.listFrom||S.cur;renderList();return}
-  if(t.id==='shOffice'){S.shOffice=t.value;S.reqOff=null;renderReqPanel();renderShift();return}
+  if(t.id==='shOffice'){S.shOffice=t.value;try{localStorage.setItem(shOffKey(),t.value)}catch(e){}S.reqOff=null;renderReqPanel();renderShift();return}
   if(['rFrom','rTo','rStaff','rTag','rState'].includes(t.id)){renderRec();return}
   if(t.id==='stOffice'){S.stOffice=t.value;renderStaff();return}
   if(t.id==='stInactive'){renderStaff();return}
@@ -9255,8 +9258,15 @@ function mobEvSummary(id){const e=byId('events',id)||byId('tksolo',id);if(!e)ret
   mobSheet('予定',h)}
 /* ---- 出番表（日・週・人） ---- */
 function mobShCode(rec){const ci=rec&&rec.code?codeInfo(rec.code):null;return {ci,code:rec&&rec.code||'',color:ci&&ci.color||'#e5e7eb'}}
+/* 0.22.14：出番表は、はじめは自分の営業所だけを出す（Web版・スマホ版とも）。
+   Web版は、最後に選んだ営業所（「全営業所」も含む）をその人・その端末に覚えておき、次に開いたときもそれで出す。スマホ版は毎回自分の営業所から */
+function shOffKey(){return LS+'shOff|'+(meId()||'')}
+function shOffDefault(){const me=byId('staff',meId());const o=me&&me.office;return o&&cfg().offices.includes(o)?o:''}
+function shOffEnsure(){const k=(meId()||'')+'|'+(isMob()?'m':'w');if(S.shOffInit===k)return;if(!meId()&&loginOn())return;S.shOffInit=k;
+  let v=null;if(!isMob()){try{v=localStorage.getItem(shOffKey())}catch(e){}}
+  if(v!=null&&(v===''||cfg().offices.includes(v.replace(/^@/,''))))S.shOffice=v;else S.shOffice=shOffDefault();S.reqOff=null}
 function mobShStaff(){return staffSorted().filter(s=>!S.shOffice||officeMatch(s.office,S.shOffice))}
-function renderMobShift(){const box=$('#mobShift');if(!box)return;
+function renderMobShift(){const box=$('#mobShift');if(!box)return;shOffEnsure();
   const mode=S.mobShMode||'week',day=S.mobShDay||today();const shiftMap=new Map(live('shifts').map(r=>[r.staffId+'_'+r.date,r]));const staff=mobShStaff();
   const offSel=(()=>{const s=document.createElement('select');officeOptions(s,S.shOffice||'');return s.options.length>1?`<select id="mobShOff">${s.innerHTML}</select>`:''})();
   let h=`<div class="mseg"><button type="button" data-mobsh="day" class="${mode==='day'?'on':''}">日</button><button type="button" data-mobsh="week" class="${mode==='week'?'on':''}">週</button><button type="button" data-mobsh="who" class="${mode==='who'?'on':''}">人</button>${offSel}</div>`;
@@ -9330,6 +9340,26 @@ const INV_BODY=`{名前} さん
 ・「ログインしたままにする」にチェックを入れると、次から入力しなくても開けます
 ・OneDriveのフォルダの営業所カレンダーは、もう使いません
 ・わからない場合は {送り主} まで連絡してください`;
+/* 0.22.13：URLの訂正（前に送った案内のURLが GAS のアドレスだったときなど）。パスワードは発行し直さない */
+const INV_SUBJ_FIX='【営業所カレンダー】URLの訂正（こちらのURLから開いてください）';
+const INV_BODY_FIX=`{名前} さん
+
+先日お送りした営業所カレンダーの案内メールのURLを訂正します。
+今後は次のURLから開いてください（前のURLでも開けますが、画面の上に Google の注意書きが出ます）。
+
+{URL}
+
+{ログイン}
+
+・スマホは、このURLをホーム画面に追加しておくと便利です（Safari の共有ボタン →「ホーム画面に追加」）
+・PCは、このURLをブックマークしてください
+
+わからないとき、何か問題のある際は{送り主}まで連絡ください`;
+const INV_LW_FIX=`【営業所カレンダー】URLの訂正
+
+先日ご案内した営業所カレンダーのURLを訂正しました。
+会社のメール（件名「【営業所カレンダー】URLの訂正」）に新しいURLを送ったので、今後はそちらから開いてください。
+ログインID・パスワードは変わりません。`;
 const INV_LW=`【営業所カレンダー】についてのご案内
 
 営業所カレンダーを、いまこのタイミングからURLで開く形で公開致します。
@@ -9357,7 +9387,12 @@ let INV=null;
 function invSeen(sid){const r=(DB.seen||[]).find(x=>x.id===sid&&!x.deleted);const a=acct(sid);const t=[r&&r.at,a&&a.lastLogin].filter(Boolean).sort().pop();return t||''}
 function invState(sid){const a=acct(sid);if(!a||!a.hash)return 'none';if(a.mustChange)return 'init';return 'set'}
 const INV_LBL={none:'未発行',init:'初期のまま',set:'変更済み'};
-function invLoginText(st,id,pw){return st==='set'?`ログインID：${id}\nパスワード：ご自身で変更したパスワードで入ってください（忘れた場合は連絡してください。再発行します）`:`ログインID：${id}\n初期パスワード：${pw||'（送るときに発行します）'}\n※ 初めてログインしたときに、自分のパスワードに変更してください（この初期パスワードは1回だけ使えます）`}
+function invLoginText(st,id,pw){if(st==='init'&&invFix())return `ログインID：${id}\nパスワード：変わりません（前の案内メールの初期パスワード、または自分で変えたパスワードで入ってください。わからない場合は連絡してください。再発行します）`;return st==='set'?`ログインID：${id}\nパスワード：ご自身で変更したパスワードで入ってください（忘れた場合は連絡してください。再発行します）`:`ログインID：${id}\n初期パスワード：${pw||'（送るときに発行します）'}\n※ 初めてログインしたときに、自分のパスワードに変更してください（この初期パスワードは1回だけ使えます）`}
+function invFix(){const c=$('#invFix');return !!(c&&c.checked)}
+function invNeedPw(id){const st=invState(id);return st==='none'||(st==='init'&&!invFix())}
+function invFixSync(){const f=invFix();$('#invSubj').value=f?INV_SUBJ_FIX:INV_SUBJ;$('#invBody').value=f?INV_BODY_FIX:INV_BODY;if($('#invLw'))$('#invLw').value=f?INV_LW_FIX:INV_LW;
+  $$('[data-invwhat]').forEach(td=>{td.textContent=invNeedPw(td.dataset.invwhat)?'URL＋新しい初期パスワード':'URLだけ'});
+  if(f)$$('[data-inv]').forEach(cb=>{if(!cb.disabled)cb.checked=cb.dataset.invd==='1'});invSum()}
 function invMail(x,pw){const a=acct(x.id);const id=(a&&a.loginId)||defaultLoginId(x);const st=invState(x.id);
   return $('#invBody').value.split('{名前}').join(x.name).split('{URL}').join($('#invUrl').value.trim()).split('{ログイン}').join(invLoginText(st,id,pw)).split('{送り主}').join(meName()||'管理者')}
 function invOpen(){if(!canAdmin()){toast('管理者モードで操作してください');return}
@@ -9367,27 +9402,29 @@ function invOpen(){if(!canAdmin()){toast('管理者モードで操作してく�
   d.innerHTML=`<div class="dlg" style="width:min(1100px,96vw)"><div class="dh"><b>移行の案内メールを送る</b><span class="grow"></span><button type="button" id="invX">✕</button></div><div class="db" style="max-height:78vh;overflow:auto">
    ${reh?'<div class="err small" style="margin-bottom:6px">予行演習の画面です。試すときは、自分だけにチェックを入れて送ってください（チェックを入れた人には本当にメールが届きます）。</div>':''}
    <div class="small muted" style="margin-bottom:6px">チェックを入れた人に、会社メールアドレスへ送ります。最初は「カレンダーを開いたことがあり、まだ案内していない人」にチェックが入っています。「未発行」「初期のまま」の人は、送るときに新しい初期パスワードを発行してメールに書きます（今の初期パスワードは使えなくなります）。「変更済み」の人には、自分のパスワードで入るよう案内します。</div>
+   <label class="row" style="gap:6px;margin-bottom:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fffbeb"><input type="checkbox" id="invFix"><b>URLの訂正として送る</b><span class="small muted">前に案内した人へ、新しいURLだけを知らせ直します。パスワードは発行し直しません（前の初期パスワードのまま使えます）。チェックすると、件名・本文が訂正用になり、「案内済み」の人にチェックが入ります</span></label>
+   ${/script\.google\.com/.test(gasAppUrl(false))?'<div class="err small" style="margin-bottom:6px">URL が GAS のアドレスになっています。設定 →「データ・バックアップ設定」の「画面の置き場」に GitHub のURL（例：https:\/\/nns-sc-cal.github.io/calendar/）を入れて保存すると、ここも LINE WORKS のボタンもそのURLになります。</div>':''}
    <div class="form"><label>URL</label><input type="url" id="invUrl" value="${esc(gasAppUrl(false))}" style="width:100%"><label>件名</label><input type="text" id="invSubj" value="${esc(INV_SUBJ)}" style="width:100%">
    <label>本文</label><div><textarea id="invBody" rows="12" style="width:100%">${esc(INV_BODY)}</textarea><div class="small muted">{名前}・{URL}・{ログイン}（IDとパスワードの案内）・{送り主} は、人ごとに入れ替わります</div></div>
    <label>LINE WORKS</label><div><label class="small"><input type="checkbox" id="invLwOn" checked> チェックした人に、LINE WORKS でも案内を送る（LINE WORKS ID がある人だけ）</label><textarea id="invLw" rows="8" style="width:100%">${esc(INV_LW)}</textarea><div class="small muted">{名前}・{送り主} は入れ替わります。パスワードは LINE WORKS には書きません</div></div></div>
-   <div class="row small" style="margin-top:8px;gap:6px"><span>選ぶ：</span><button type="button" class="sm" data-invsel="seen">開いたことのある人</button><button type="button" class="sm" data-invsel="new">まだ案内していない人</button><button type="button" class="sm" data-invsel="all">全員</button><button type="button" class="sm" data-invsel="none">全部外す</button></div>
+   <div class="row small" style="margin-top:8px;gap:6px"><span>選ぶ：</span><button type="button" class="sm" data-invsel="seen">開いたことのある人</button><button type="button" class="sm" data-invsel="new">まだ案内していない人</button><button type="button" class="sm" data-invsel="done">案内済みの人</button><button type="button" class="sm" data-invsel="all">全員</button><button type="button" class="sm" data-invsel="none">全部外す</button></div>
    <table class="tbl" style="margin-top:4px"><thead><tr><th></th><th>名前</th><th>会社メール</th><th>最後に開いた</th><th>案内</th><th>LINE WORKS</th><th>パスワード</th><th>送る内容</th><th></th><th>結果</th></tr></thead><tbody>
    ${L.map(x=>{const st=invState(x.id),ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(x.email||'')),sn=invSeen(x.id),iv=x.invitedAt||'';const def=ok&&(reh?x.id===meId():(!!sn&&!iv));return `<tr><td><input type="checkbox" data-inv="${x.id}" data-seen="${sn?1:0}" data-invd="${iv?1:0}" ${def?'checked':''} ${ok?'':'disabled'}></td><td>${esc(x.name)}</td><td class="small">${ok?esc(x.email):'<span class="err">未登録</span>'}</td>
      <td class="small nw">${sn?esc(fmtAt(sn)):'<span class="muted">なし</span>'}</td><td class="small nw" data-invat="${x.id}">${iv?'<span class="okc">'+esc(fmtAt(iv))+'</span>':'<span class="muted">まだ</span>'}</td><td class="small">${x.lwId?'あり':'<span class="muted">なし</span>'}</td>
-     <td><span class="pill ${st==='set'?'ok':''}">${INV_LBL[st]}</span></td><td class="small">${st==='set'?'URLだけ':'URL＋新しい初期パスワード'}</td><td><button type="button" class="sm" data-invpv="${x.id}">本文を見る</button></td><td class="small" data-invres="${x.id}"></td></tr>`}).join('')}</tbody></table>
+     <td><span class="pill ${st==='set'?'ok':''}">${INV_LBL[st]}</span></td><td class="small" data-invwhat="${x.id}">${st==='set'?'URLだけ':'URL＋新しい初期パスワード'}</td><td><button type="button" class="sm" data-invpv="${x.id}">本文を見る</button></td><td class="small" data-invres="${x.id}"></td></tr>`}).join('')}</tbody></table>
    <pre id="invPv" class="small" style="white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:8px;margin-top:8px;display:none"></pre></div>
    <div class="df"><span class="small muted" id="invSum"></span><span class="grow"></span><button type="button" id="invClose">閉じる</button><button type="button" class="primary" id="invSend">チェックした人に送る</button></div></div>`;
   d.showModal();invSum()}
 function invSum(){const n=$$('[data-inv]:checked').length;const s=$('#invSum');if(s)s.textContent=`${n} 人に送ります（Google から送れるのは1日100通まで）`}
 async function invSend(){const ids=$$('[data-inv]:checked').map(i=>i.dataset.inv);if(!ids.length){alert('送る人にチェックを入れてください');return}
   const url=$('#invUrl').value.trim();if(!/^https?:\/{2}\S+/.test(url)){alert('URL を確かめてください');return}
-  const np=ids.filter(id=>invState(id)!=='set').length;
+  const np=ids.filter(id=>invNeedPw(id)).length;
   const lwN=$('#invLwOn').checked?ids.filter(id=>(byId('staff',id)||{}).lwId).length:0;
   if(!confirm(`${ids.length} 人に案内メールを送ります。\n（うち ${np} 人は、新しい初期パスワードを発行して書きます）${lwN?`\nLINE WORKS でも ${lwN} 人に案内を送ります。`:''}\n\nチェックした人以外には送りません。送りますか？`))return;
   const lwOn=$('#invLwOn').checked,lwTxt=$('#invLw').value;
   $('#invSend').disabled=true;const okN=[],ng=[];
   for(const id of ids){const x=byId('staff',id),cell=$(`[data-invres="${id}"]`);if(cell)cell.textContent='送っています…';
-    try{let pw='';if(invState(id)!=='set'){const r=await issueFor(id,true);if(!r)throw new Error('IDを発行できませんでした');pw=r.pw}
+    try{let pw='';if(invNeedPw(id)){const r=await issueFor(id,true);if(!r)throw new Error('IDを発行できませんでした');pw=r.pw}
       const j=await gApi({api:'invite',sid:id,subject:$('#invSubj').value,body:invMail(x,pw)});let lw='';
       if(lwOn&&x.lwId){try{await gApi({api:'inviteLw',sid:id,text:lwTxt.split('{名前}').join(x.name).split('{送り主}').join(meName()||'管理者')});lw='・LINE WORKS ✓'}catch(e2){lw='・<span class="err">LINE WORKS ✗ '+esc(e2.message)+'</span>'}}
       if(cell)cell.innerHTML=`<span class="okc">✓ メール（${esc(j.to)}）</span>${lw}`;okN.push(x.name);
@@ -9397,11 +9434,12 @@ async function invSend(){const ids=$$('[data-inv]:checked').map(i=>i.dataset.inv
   $('#invSend').disabled=false;toast(`送りました ${okN.length} 人${ng.length?`／送れなかった人 ${ng.length} 人`:''}`,5000);try{renderTab()}catch(e){}}
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;let x;
   if(t.closest('#invOpen')){invOpen();return}
+  if(t.id==='invFix'){invFixSync();return}
   if(t.closest('#invX')||t.closest('#invClose')){$('#invDlg').close();return}
   if(t.closest('#invSend')){invSend();return}
   if(x=t.closest('[data-invpv]')){const p=$('#invPv');const s=byId('staff',x.dataset.invpv);p.style.display='block';p.textContent='件名：'+$('#invSubj').value+'\n宛先：'+(s.email||'')+'\n\n'+invMail(s,'');p.scrollIntoView({block:'nearest'});return}});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.inv)invSum()});
-document.addEventListener('click',ev=>{const x=ev.target.closest&&ev.target.closest('[data-invsel]');if(!x)return;const k=x.dataset.invsel;$$('[data-inv]:not(:disabled)').forEach(i=>{i.checked=k==='all'?true:k==='none'?false:k==='seen'?i.dataset.seen==='1':i.dataset.invd!=='1'});invSum()});
+document.addEventListener('click',ev=>{const x=ev.target.closest&&ev.target.closest('[data-invsel]');if(!x)return;const k=x.dataset.invsel;$$('[data-inv]:not(:disabled)').forEach(i=>{i.checked=k==='all'?true:k==='none'?false:k==='seen'?i.dataset.seen==='1':k==='done'?i.dataset.invd==='1':i.dataset.invd!=='1'});invSum()});
 
 /* GAS の画面の URL（設定の GAS ウェブアプリURL ＋ action=app、予行演習は reh=1） */
 function gasAppUrl(reh){const c=cfg();if(c.webUrl&&/^https?:/.test(c.webUrl)){try{const u=new URL(c.webUrl.trim());if(reh)u.searchParams.set('reh','1');return u.toString()}catch(e){}}if(!c.gasUrl)return '';try{const u=new URL(c.gasUrl.trim());u.search='';u.searchParams.set('action','app');if(reh)u.searchParams.set('reh','1');return u.toString()}catch(e){return ''}}

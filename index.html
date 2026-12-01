@@ -61,7 +61,7 @@ body.mob header #fsSel,body.mob header #denSel,body.mob header #themeSel,body.mo
 body.mob header #saveState{font-size:11px;padding:2px 6px;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.mob #mobMenuBtn{display:inline-block;font-size:20px;padding:2px 10px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
 body.mob nav#tabs{display:none!important}
-body.mob main{padding:8px 8px 76px}
+body.mob main,html[data-den] body.mob main{padding:8px 8px calc(var(--mobNavH,60px) + 84px)}   /* 0.22.9：下のボタン（メニュー・＋予定）の高さ分あける。文字を大きくしても隠れないよう、実際の高さで */
 body.mob #tab-cal>:not(.mobOnly):not(#myStrip),body.mob #tab-shift>:not(.mobOnly){display:none!important}
 body.mob #mobNav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--panel,#fff);border-top:1px solid var(--line);padding:4px 0 calc(4px + env(safe-area-inset-bottom))}
 #mobNav button{border:0;background:transparent;font-size:11px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--sub);position:relative}
@@ -97,7 +97,7 @@ body.mob #mobNav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed
 .mev .mtt{font-size:15px;font-weight:600;word-break:break-all}
 .mev .msub{font-size:12px;color:var(--sub);word-break:break-all}
 .mev .mtk{color:#1d4ed8;font-weight:600}
-#mobNewEv{position:fixed;right:14px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:61;background:var(--accent);color:#fff;border:0;border-radius:24px;padding:12px 18px;font-size:16px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#mobNewEv{position:fixed;right:14px;bottom:calc(var(--mobNavH,60px) + 10px);z-index:61;background:var(--accent);color:#fff;border:0;border-radius:24px;padding:12px 18px;font-size:16px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .mmon .mwk,.mmon .mdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .mmon .mwk span{text-align:center;font-size:12px;color:var(--sub)}
 .mday{min-height:52px;padding:2px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:6px;font-size:13px}
@@ -168,6 +168,9 @@ body.mob #gBgBar{bottom:70px}
 #tagFilter .tagchip.sel{box-shadow:0 0 0 2px var(--c) inset;font-weight:800}
 #tagFilter .tagchip.off{opacity:.45;text-decoration:none}
 #tagFilter .tgno{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--c);color:var(--ci);font-size:10px;margin-right:4px}
+.cfdlg{max-width:560px;border:1px solid var(--line);border-radius:12px;padding:16px 18px}.cfdlg h3{margin:0 0 8px;font-size:17px}
+.cftbl{border-collapse:collapse;margin:6px 0;font-size:14px;width:100%}.cftbl th,.cftbl td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.cftbl thead th{font-size:12px;color:var(--sub);font-weight:400}
+.cfbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.cfbtn button{flex:1 1 auto;padding:9px 12px}
 .msum .mstt{font-size:18px;font-weight:800;line-height:1.35;margin-bottom:6px;border-left:5px solid var(--c);padding-left:8px}
 .msum .mstags{margin-bottom:8px}
 .msr{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
@@ -217,7 +220,9 @@ body.admMode::after{content:'';position:fixed;inset:0;border:5px solid #dc2626;p
 #admBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fee2e2;color:#7f1d1d;border-bottom:3px solid #dc2626;padding:6px 14px;font-size:14px}
 #admBar .ab-i{font-size:18px}#admBar b{font-size:15px}#admBar .ab-l{font-size:12px;opacity:.85}
 #admBar button{background:#dc2626;color:#fff;border-color:#dc2626;font-weight:700}
-body.mob #admBar{padding:4px 8px;font-size:12px;gap:6px}body.mob #admBar .ab-t{display:none}
+body.mob #admBar{padding:4px 8px;font-size:12px;gap:6px;flex-wrap:nowrap}body.mob #admBar .ab-t{display:none}
+body.mob #admBar b{font-size:13px;white-space:nowrap}body.mob #admBar .ab-l{white-space:nowrap}body.mob #admBar .ab-i{font-size:15px}body.mob #admBar button{padding:3px 8px;font-size:12px;white-space:nowrap}
+body.mob .sidenav{position:static;max-height:none;overflow:visible}   /* 0.22.9：スマホでは設定の目次を上に固定しない（固定すると中身が見えなかった） */
 .ropill{display:inline-block;padding:1px 8px;border-radius:9px;background:#fef3c7;color:#92400e;font-size:11.5px;font-weight:700}
 #saveState.ok{background:#14532d}#saveState.busy{background:#78350f}#saveState.err{background:#7f1d1d}
 nav{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;gap:2px 2px;padding:4px 14px 0;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:var(--hdrH,46px);z-index:39;box-shadow:0 2px 4px rgba(0,0,0,.04)}
@@ -1803,11 +1808,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.22.7';
+const APP_VERSION='0.22.9';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=85;
+const APP_REL=87;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.22.9','2026-12-01','スマホ：管理者モードの設定画面で、上の目次（基本・LINE WORKS…）を固定しないように（固定されて中身がほとんど見えなかった）。管理者モードの帯を1行に。管理者モード中は「その他」に「設定・マスタ・管理者」を出し、予定などへ移っても戻れるように。目次の項目を押したら、その中身のところまで自動で下げる。下のメニューと「＋予定」の高さ分を、実際の高さに合わせてあけ（表示「コンパクト」のときは、この余白が消えていた）、いちばん下の予定（出発ボタンなど）まで押せるように（文字を大きくしていると隠れていた）'],
+  ['0.22.8','2026-11-30','同じ予定を2人が同時に直したときの確認：編集画面を開いてから保存するまでに、ほかの人がその予定を変えていたら「○○さんが 10:01 に『担当』を変えています」と、開いたときと今の違いを出し、［相手の変更を取り込んで保存］（自分が変えた項目だけを最新に重ねる）／［自分の内容で上書き］／［やめる］を選べるように。ほかの人が削除していたときは［削除のままにする］／［自分の内容で復活させて保存］／［やめる］。保存の直前に最新を受け取ってから比べる'],
   ['0.22.7','2026-11-30','スマホ：予定を押すと、まず要約（件名・種別・日時・担当・客先・住所・Task・メモ・記録）を出し、「編集」で今までの編集画面に。住所を押すと Google マップが開く。「日ごと」はその日だけを表示し、◀ ▶ で1日ずつ動く。Google版：通信が切れたとき（iPhone でメールアプリから戻った直後など）は、自動で2回までやり直す（確認コードを入れたのに「つながりませんでした」になっていた）'],
   ['0.22.6','2026-11-30','LINE WORKS で押した入出庫・確認記録が、ブラウザに届かなくなることがあったのを直した（ブラウザが覚えている「何行目まで受け取ったか」が、作り直したシートの行数より先になると、取りに行かなくなっていた）。GAS 側で行が減っていたら最初から渡す。「LINE WORKSの記録を取得」（車両・確認記録）を押したときは最初から取り直す（同じ記録は重ならない）。※GAS（calendar_notify.gs）の更新が必要'],
   ['0.22.5','2026-11-30','駐車場の入出庫：ブラウザで入庫・出庫したら、LINE WORKS の側へすぐ送る（今までは少し待ってから）。車両タブを開くたびと、開いている間は30秒ごとに、LINE WORKS で押された入出庫を取りに行く（今までは最初の1回と3分ごと）'],
@@ -3016,7 +3023,7 @@ function admModeUI(){const on=loginOn()&&isAdminMode();document.body.classList.t
   if(b)b.classList.toggle('hidden',!on);
   if(on){admLeftTxt();if(!_admTimer)_admTimer=setInterval(()=>{if(!isAdminMode()){clearInterval(_admTimer);_admTimer=null;try{renderAll()}catch(e){}return}admLeftTxt()},30000)}
   else if(_admTimer){clearInterval(_admTimer);_admTimer=null}}
-function admLeftTxt(){const v=Number(sessionStorage.getItem(LS+'admin')||0),m=Math.max(0,Math.ceil((v-Date.now())/60000));const e=$('#admLeft');if(e)e.textContent=`操作がないと あと${m}分 で終わります`}
+function admLeftTxt(){const v=Number(sessionStorage.getItem(LS+'admin')||0),m=Math.max(0,Math.ceil((v-Date.now())/60000));const e=$('#admLeft');if(e)e.textContent=isMob()?`あと${m}分`:`操作がないと あと${m}分 で終わります`}
 /* ---- 権限付与一覧：付与者ごとのタブの画面イメージ ---- */
 const PV_TAB={portal:['portal'],cal:['cal'],pend:['pend'],task:['task'],shift:['shift'],rec:['rec'],sales:['sales','rec','formg','formgs'],parts:['parts'],master:['staff','skill','master','import'],leave:['leave'],car:['car'],hist:[],set:['settings']};
 function lvFor(s,k){if(!s)return 0;const v=staffLv(s)[k];if(v==null&&k==='portal')return 1;return Number(v||0)}
@@ -3356,12 +3363,13 @@ function openEvent(id,preset){
   EV=src?JSON.parse(JSON.stringify(src)):newEvent(preset);
   if(!src&&!(preset&&preset.tagId)&&can('ev'))EV._grpAsk=true;else if(!src&&EV.tagId)EV._grp=tagGrp(byId('tags',EV.tagId));
   EV.notify=Object.assign({assign:true,dayBefore:true,dayBeforeTime:cfg().dayBeforeTime,before:true,beforeMin:cfg().beforeMin,custom:[]},EV.notify||{});
+  EV_BASE=src?{id:src.id,src:JSON.parse(JSON.stringify(src)),ev0:null}:null;   /* 0.22.8：開いたときの版（保存のときに、ほかの人が変えていないか比べる） */
   $('#evTitleH').textContent=src?'予定の編集':'予定の追加';
   $('#evMeta').textContent=src?`最終更新 ${fmtAt(src.updatedAt)} ${src.updatedBy||''}`:'';
   $('#evDel').classList.toggle('hidden',!src);$('#evDup').classList.toggle('hidden',!src);{const dead=!!src&&evDead(src);$('#evPp').classList.toggle('hidden',!src||dead);$('#evStop').classList.toggle('hidden',!src||dead);$('#evRevive').classList.toggle('hidden',!dead)}
   const ro=!can('ev');['#evSave','#evDel','#evDup','#evPp','#evStop','#evRevive'].forEach(s=>{if(ro)$(s).classList.add('hidden')});$('#evSave').classList.toggle('hidden',ro);
   if(ro)$('#evMeta').innerHTML='<span class="ropill">閲覧のみ</span> '+esc($('#evMeta').textContent);
-  renderEvForm();$('#evDlg').showModal();setTimeout(()=>{if(EV&&EV._grpAsk){const b=document.querySelector('[data-grpk]');if(b)b.focus()}else if($('#e_title'))$('#e_title').focus()},50);
+  renderEvForm();$('#evDlg').showModal();if(EV_BASE){try{readEvForm();EV_BASE.ev0=JSON.parse(JSON.stringify(EV))}catch(x){EV_BASE.ev0=null}}setTimeout(()=>{if(EV&&EV._grpAsk){const b=document.querySelector('[data-grpk]');if(b)b.focus()}else if($('#e_title'))$('#e_title').focus()},50);
 }
 function renderEvForm(){
   const e=EV,c=cfg();
@@ -3866,6 +3874,9 @@ function saveEvent(){
   if(!e.title){alert('件名を入力してください');return}
   if(!e.date&&!e.dateTbd){alert('日付を入力してください（未定なら「日付未定」にチェック）');return}
   if(!e.allDay&&e.startTime&&e.endTime&&!e.endDate&&e.endTime<e.startTime){alert('終了時刻が開始時刻より前です');return}
+  if(!e._new&&EV_BASE&&EV_BASE.id===e.id&&EV_BASE.ev0){const b=$('#evSave');b.disabled=true;evConflict(e).then(m=>{b.disabled=false;if(m)saveEventDo(m)},x=>{b.disabled=false;console.error('evConflict',x);saveEventDo(e)});return}
+  saveEventDo(e)}
+function saveEventDo(e){EV=e;EV_BASE=null;
   e.seriesId=e.seriesName?(e.seriesId&&live('events').some(x=>x.seriesId===e.seriesId&&x.seriesName===e.seriesName)?e.seriesId:seriesIdFor(e.seriesName)):'';
   const isNew=!!e._new;delete e._new;delete e._autoLoc;const prevEv=isNew?null:JSON.parse(JSON.stringify(byId('events',e.id)||null));
   {const s0=byId('staff',(e.staffIds||[])[0])||byId('staff',meId());if(s0&&s0.office&&(!e.office||(e.staffIds||[]).length))e.office=s0.office}
@@ -3873,6 +3884,49 @@ function saveEvent(){
   const tkr=tkBeforeSave(e);
   put('events',e);setTimeout(()=>seriesSyncAfterSave(e,prevEv),60);if(isNew&&PD_LINK)pdLinkSaved(e);$('#evDlg').close();renderAll();if($('#tbdDlg').open)renderTbd();renderTbdBadge();toast((isNew?'予定を追加しました':'予定を保存しました')+(e.dateTbd?'（日付未定：カレンダー上部の「📌 日付未定」に入っています）':''),e.dateTbd?4000:2500);tkAfterSave(e,tkr);
 }
+/* ================= 0.22.8：同じ予定を2人が同時に直したとき =================
+   編集画面を開いたときの版を覚えておき、保存の直前に最新を受け取って比べる。ほかの人が変えていたら、
+   ［相手の変更を取り込んで保存］（自分が変えた項目だけを最新に重ねる）／［自分の内容で上書き］／［やめる］を選んでもらう */
+let EV_BASE=null;
+const EVF_LABEL={title:'件名',tagId:'種別',date:'日付',endDate:'終了日',allDay:'終日',startTime:'開始時刻',endTime:'終了時刻',dateTbd:'日付未定',dateHint:'日付の見込み',timeTbd:'時間未定',
+  customer:'客先',location:'住所',seriesName:'シリーズ',seriesId:'シリーズ',status:'状態',memo:'メモ',bring:'持ち物',shiftReflect:'出番表への反映',tentative:'仮押さえ',modelIds:'機種',staffIds:'担当',
+  notify:'通知',tasks:'Task',deleted:'削除',office:'営業所',sales:'売上',postponedTo:'延期',postponedFrom:'延期元',ppReason:'延期・中止の理由'};
+function evfNz(v){return v==null||v===false||v===''||(Array.isArray(v)&&!v.length)||(v&&typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length)?'':v}
+function evfDiff(a,b){const ks=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);const out=[];
+  for(const k of ks){if(/^_|^(updatedAt|updatedBy|createdAt|createdBy|id)$/.test(k))continue;if(JSON.stringify(evfNz((a||{})[k]))!==JSON.stringify(evfNz((b||{})[k])))out.push(k)}return out}
+function evfVal(k,v){v=evfNz(v);if(v==='')return '（なし）';
+  if(k==='staffIds')return v.map(sName).join('・');if(k==='tagId')return (byId('tags',v)||{}).name||'？';if(k==='modelIds')return v.length+'機種';
+  if(k==='date'||k==='endDate')return md(v);if(v===true)return 'あり';if(Array.isArray(v)||typeof v==='object')return '（変更あり）';
+  const t=String(v).replace(/\s+/g,' ');return t.length>40?t.slice(0,40)+'…':t}
+function evfLabels(ks){return [...new Set(ks.map(k=>EVF_LABEL[k]||'その他'))]}
+async function evConflict(e){
+  if(storeMode==='gas'){try{await Promise.race([gPoll(true),new Promise(r=>setTimeout(r,6000))])}catch(x){}}   /* 保存の直前に最新を受け取る */
+  const base=EV_BASE.src,cur=(DB.events||[]).find(r=>r.id===e.id);   /* 削除済みも見る（byId は削除済みを返さない） */
+  if(cur&&tms(cur.updatedAt)===tms(base.updatedAt))return e;   /* 記録が無くなっている＝削除されて片付けられた */
+  const theirs=cur?evfDiff(base,cur):['deleted'];if(!theirs.length)return e;
+  const mine=evfDiff(EV_BASE.ev0,e),both=mine.filter(k=>theirs.includes(k));
+  const who=cur?(cur.updatedBy||'ほかの人')+(cur._cid===CID?'（この画面の別の操作）':'')+'さん':'ほかの人さん',at=cur?fmtAt(cur.updatedAt):'さきほど';
+  const merged=()=>{const m=JSON.parse(JSON.stringify(cur));for(const k of mine)m[k]=JSON.parse(JSON.stringify(e[k]??null));m.id=e.id;m.deleted=false;return m};
+  const del=!cur||(!!cur.deleted&&!base.deleted);
+  const rows=theirs.filter(k=>k!=='deleted').map(k=>`<tr><th>${esc(EVF_LABEL[k]||'その他')}</th><td>${esc(evfVal(k,base[k]))}</td><td>→</td><td><b>${esc(evfVal(k,cur[k]))}</b></td></tr>`).join('');
+  const msg=del?`<p><b>${esc(who.replace(/さん$/,''))}さん</b>が <b>${esc(at)}</b> に、この予定を<b class="err">削除</b>しています。</p>`
+    :`<p><b>${esc(who.replace(/さん$/,''))}さん</b>が <b>${esc(at)}</b> に『${esc(evfLabels(theirs).join('』『'))}』を変えています。</p>
+      <table class="cftbl"><thead><tr><th></th><th>開いたとき</th><th></th><th>今</th></tr></thead><tbody>${rows}</tbody></table>
+      ${mine.length?`<p class="small">あなたが変えた項目：『${esc(evfLabels(mine).join('』『'))}』</p>`:''}
+      ${both.length?`<p class="small err">両方が変えた項目『${esc(evfLabels(both).join('』『'))}』は、「取り込んで保存」でもあなたの内容になります。</p>`:''}`;
+  return new Promise(res=>{const d=document.createElement('dialog');d.className='cfdlg';
+    d.innerHTML=`<h3>⚠ ほかの人がこの予定を変えています</h3>${msg}<div class="cfbtn">${del
+      ?`<button type="button" class="primary" data-cf="keepdel">削除のままにする</button><button type="button" data-cf="revive">自分の内容で復活させて保存</button>`
+      :`<button type="button" class="primary" data-cf="merge">相手の変更を取り込んで保存</button><button type="button" data-cf="over">自分の内容で上書き</button>`}<button type="button" data-cf="cancel">やめる</button></div>`;
+    document.body.appendChild(d);
+    const fin=v=>{d.close();d.remove();res(v)};
+    d.addEventListener('cancel',ev=>{ev.preventDefault();fin(null)});
+    d.addEventListener('click',ev=>{const b=ev.target.closest('[data-cf]');if(!b)return;const k=b.dataset.cf;
+      if(k==='merge')fin(merged());else if(k==='over'){const x=JSON.parse(JSON.stringify(e));x.deleted=false;fin(x)}
+      else if(k==='revive'){const x=JSON.parse(JSON.stringify(e));x.deleted=false;fin(x)}
+      else if(k==='keepdel'){EV_BASE=null;$('#evDlg').close();renderAll();toast('削除されたままにしました');fin(null)}
+      else{toast('保存していません。編集画面はそのままです',3000);fin(null)}});
+    d.showModal()})}
 /* ================= 延期・中止 ================= */
 let PP=null;
 function ppBannerHTML(e){if(e._new)return '';let h='';
@@ -6927,7 +6981,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#verTag')){S.tab='set';renderTab();sideGo('set','バージョン情報');return}
   if(x=cl('[data-adm]')){const a=x.dataset.adm;if(a==='enter'){openAdm(a);return}
     if(a==='off'){sessionStorage.removeItem(LS+'admin');renderAll();toast('管理者モードを終了しました');return}}
-  if(x=cl('#admSeg button')){S.admView=x.dataset.v;renderAdmin();return}
+  if(x=cl('#admSeg button')){S.admView=x.dataset.v;renderAdmin();mobSideJump(x);return}
   if(cl('#cpRun')){runCompact();return}
   if(cl('#ckRun')){renderDataCheck();return}
   if(cl('#dupRun')){renderDup();return}
@@ -6949,7 +7003,7 @@ document.addEventListener('click',async ev=>{
   if(x=cl('[data-carcopy]')){carCopy(x.dataset.carcopy);return}
   if(cl('#carCsv')){carCSV();return}
   if(x=cl('.sidenav .sidegrp')){return}   /* 0.14.5〜：グループは開いたまま */
-  if(x=cl('[data-sidego]')){sideGo(x.dataset.sidesec,x.dataset.sidego,x.dataset.sv);return}
+  if(x=cl('[data-sidego]')){sideGo(x.dataset.sidesec,x.dataset.sidego,x.dataset.sv);mobSideJump(x);return}
   if(cl('#dzRun')){dzRun(false);return}
   if(cl('#dzRestore')){dzRun(true);return}
   if(cl('#dzBk')){if(!canAdmin()){toast('管理者モードで操作してください');return}if(storeMode!=='folder'){alert('共有フォルダに接続していないため、共有フォルダへのバックアップはできません（設定 →「JSONをダウンロード」で保存できます）');return}runBackup('manual').then(r=>{if(r)toast('バックアップしました：'+r)});return}
@@ -9099,15 +9153,24 @@ function mobMount(){if($('#mobNav'))return;
   const c=document.createElement('div');c.id='mobCal';c.className='mobOnly';$('#tab-cal').prepend(c);
   const s=document.createElement('div');s.id='mobShift';s.className='mobOnly';$('#tab-shift').prepend(s);
 }
-function mobNavSync(){if(!isMob())return;$$('#mobNav [data-mobtab]').forEach(b=>{const k=b.dataset.mobtab;if(k!=='_more'){const tb=$(`#tabs button[data-tab="${k}"]`);b.classList.toggle('hidden',!!tb&&tb.classList.contains('hidden'))}b.classList.toggle('on',k===S.tab||(k==='_more'&&!['cal','shift','portal'].includes(S.tab)))});
+function mobNavH(){const n=$('#mobNav');if(n&&n.offsetHeight)document.documentElement.style.setProperty('--mobNavH',n.offsetHeight+'px')}
+window.addEventListener('resize',()=>{try{mobNavH()}catch(e){}});
+function mobNavSync(){if(!isMob())return;mobNavH();$$('#mobNav [data-mobtab]').forEach(b=>{const k=b.dataset.mobtab;if(k!=='_more'){const tb=$(`#tabs button[data-tab="${k}"]`);b.classList.toggle('hidden',!!tb&&tb.classList.contains('hidden'))}b.classList.toggle('on',k===S.tab||(k==='_more'&&!['cal','shift','portal'].includes(S.tab)))});
   const bd={portal:'#ptBadge',shift:'#lrBadge'};Object.keys(bd).forEach(k=>{const src=$(bd[k]),dst=$(`[data-mobbadge="${k}"]`);if(dst)dst.textContent=src&&!src.classList.contains('hidden')?src.textContent:''});
   const more=$$('#tabs button[data-tab]').filter(b=>!['cal','shift','portal'].includes(b.dataset.tab)&&!b.classList.contains('hidden')&&b.offsetParent!==null||false).length;}
 function mobGo(k){const b=$(`#tabs button[data-tab="${k}"]`);if(b)b.click();else{S.tab=k;renderTab()}window.scrollTo(0,0)}
 function mobSheet(t,html){$('#mobSheetT').textContent=t;$('#mobSheetB').innerHTML=html;$('#mobSheet').classList.remove('hidden')}
 function mobSheetClose(){const s=$('#mobSheet');if(s)s.classList.add('hidden')}
 function mobMore(){const L=$$('#tabs button[data-tab]').filter(b=>!['cal','shift','portal','task','master','set','admin'].includes(b.dataset.tab)&&!b.classList.contains('hidden')&&getComputedStyle(b).display!=='none');
-  mobSheet('ほかの画面',`<button type="button" class="lrbig" data-mobclick="#lrNew" style="width:100%;margin-bottom:10px">📝 休みを申請する</button><div class="mgrid">${L.map(b=>{const ic=(b.querySelector('.ti')||{}).textContent||'',bd=b.querySelector('.badge'),n=bd&&!bd.classList.contains('hidden')?bd.textContent:'';const lb=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+  mobSheet('ほかの画面',`<button type="button" class="lrbig" data-mobclick="#lrNew" style="width:100%;margin-bottom:10px">📝 休みを申請する</button>${mobAdmTiles()}<div class="mgrid">${L.map(b=>{const ic=(b.querySelector('.ti')||{}).textContent||'',bd=b.querySelector('.badge'),n=bd&&!bd.classList.contains('hidden')?bd.textContent:'';const lb=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
     return `<button type="button" data-mobgo="${b.dataset.tab}"><span class="mi">${esc(ic)}</span>${esc(lb)}${n?`<span class="mb">${esc(n)}</span>`:''}</button>`}).join('')}</div>`)}
+/* 0.22.9：管理者モード中は「その他」に設定・マスタ・管理者の画面を出す（予定へ移ったあと戻れなかった） */
+/* 0.22.9：スマホで目次の項目を押したら、その中身のところまで下げる（目次の下に出るため、押しても変わっていないように見えた） */
+function mobSideJump(btn){if(!isMob())return;setTimeout(()=>{const nav=btn.closest('.sidenav');if(!nav)return;const r=nav.getBoundingClientRect();window.scrollTo({top:window.scrollY+r.bottom-(($('#admBar')&&!$('#admBar').classList.contains('hidden'))?$('#admBar').offsetHeight:0)-6,behavior:'smooth'})},60)}
+function mobAdmTiles(){if(!(typeof isAdminMode==='function'&&isAdminMode()))return '';
+  const L=$$('#tabs button[data-tab]').filter(b=>['set','master','admin'].includes(b.dataset.tab)&&!b.classList.contains('hidden'));if(!L.length)return '';
+  return `<div class="small" style="color:#b91c1c;font-weight:700;margin:2px 2px 4px">🔓 管理者モード中の画面</div><div class="mgrid" style="margin-bottom:10px">${L.map(b=>{const ic=(b.querySelector('.ti')||{}).textContent||'';const lb=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+    return `<button type="button" data-mobgo="${b.dataset.tab}" style="border-color:#fca5a5"><span class="mi">${esc(ic)}</span>${esc(lb)}</button>`}).join('')}</div>`}
 function mobMenu(){const sel=id=>{const o=$('#'+id);return o?`<select data-mobsel="${id}">${[...o.options].map(x=>`<option value="${esc(x.value)}" ${x.value===o.value?'selected':''}>${esc(x.textContent)}</option>`).join('')}</select>`:''};
   const me=meName();
   mobSheet('メニュー',`<div class="small muted" style="margin-bottom:8px">${esc(cfg().officeName||'')}　${me?esc(me)+' さん':''}　<span>${esc(($('#saveState')||{}).textContent||'')}</span></div>

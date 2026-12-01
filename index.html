@@ -458,10 +458,13 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 .evCols>div>.box:first-child{margin-top:0!important}
 #evDlg .form{grid-template-columns:78px 1fr;gap:6px 8px}
 #evDlg .tagpick label{padding:2px 9px}
+/* 0.22.21：マスタ → 作業種別（タグ）の表は、すべての列を中央揃え */
+#mTags th,#mTags td{text-align:center;vertical-align:middle}#mTags td>.row,#mTags td>span.row,#mTags td>div{justify-content:center}#mTags td input[type=text],#mTags td input[type=number]{text-align:center}#mTags td select{text-align:center;text-align-last:center}
 #e_titleLink:not(:empty){margin-top:3px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}#e_titleLink .tlpick{padding:1px 8px}#e_titleLink .tlok{color:#047857}
 .abbrline{margin-top:3px}
 #evDlg.asking .dlg{height:auto!important}.grpask{max-width:1100px;margin:10px auto}.grpask h3{margin:0 0 4px;font-size:18px}
-.grpbtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media(max-width:1000px){.grpbtns{grid-template-columns:1fr 1fr}}
+.grpbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:700px){.grpbtns{grid-template-columns:1fr 1fr}}   /* 0.22.21：2段（3つ＋2つ）に */
+.grpbtns button{min-height:118px!important}
 .grpbtns button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;min-height:150px}
 .grpbtns button:hover,.grpbtns button:focus{border-color:var(--accent);background:#eff6ff;outline:none}
 .grpbtns .gi{font-size:26px}.grpbtns b{font-size:16px}.grpbtns .gd{font-size:12px;color:var(--sub)}.grpbtns .gt{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
@@ -1814,11 +1817,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.22.19';
+const APP_VERSION='0.22.21';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=97;
+const APP_REL=99;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.22.21','2026-12-01','マスタ →「作業種別（タグ）」の表を、すべての列で中央揃えに（種別によって位置がずれていた）。予定を入れるときの「登録の区分」のボタンを2段（3つ＋2つ）に'],
+  ['0.22.20','2026-12-01','出番表：振出と待機は別ものに。振出で待機の日は、これまでの「振出待」の1語ではなく、「振出」の文字と待機の印（待）の両方を出す。マスタの「振出の表示」から「待機のとき」の文字をなくした。スマホの出番表も土日祝の日勤は「振出」と出す'],
   ['0.22.19','2026-12-01','案内板の書き込み：「対象」を［全員］［営業所を選ぶ］［人を選ぶ（個別案内）］の3つから1つ選ぶ形に（「全員」と「人を選んで送る」が同時に選べて矛盾していた）'],
   ['0.22.18','2026-12-01','案内板：人を選んで送る「個別案内」（選んだ人と管理者・書いた人だけに見える。Google 側でもほかの人には送らない。いつも確認を求める）。書き込むときに「LINE WORKS でも知らせる」を選べ、確認を求める案内には「確認しました」ボタンを付ける（押すと案内板の確認記録に入る）。未対応案件は営業所ごと：最初は自分の営業所の分、切り替えで相手の分も見られる。直せるのは自分の営業所の分（管理者は全部）。件数バッジは自分の営業所の分。スマホの出番表：押すとまず中身（出番・時刻・待機など・その日の予定）、「編集」で直す。スマホの予定：一覧は開始時刻だけ、押すと終わりの時刻と［認識］［前日確認］［出発］'],
   ['0.22.17','2026-12-01','マスタの設定（出番コードの色・並び・区分、営業所、必要体制など）を変えても、しばらくすると元に戻っていたのを直す（0.22.10 で入れた「時刻のない項目は保存箱の方を残す」決まりに、画面が「いつ変えたか」を付けずに送っていた変更が負けていた）。出番コードの「区分ごとの色」：直勤務・通常勤務などの区分ごと、休暇関連（休日・振替休日・年次休暇・特別休暇）はまとめて、色を選ぶとその区分のコードがすべてその色に。あとから入れた・区分を変えたコードもその色'],
@@ -5300,8 +5305,8 @@ function renderShift(){
       /* 見た目：日勤は白・文字なし／土日祝の休み（空欄・公休）は 土＝水色・日祝＝ピンクで文字なし／土日祝の日勤は白（＝出勤） */
       const wkd=dcls(d),isNikkin=c.code==='日',restWk=!!wkd&&(!c.code||c.code==='休')&&!c.auto;
       const furi=!!wkd&&(isNikkin||c.auto);   /* 土日祝の日勤（予定から自動の「出」も）＝振出 */
-      const furiTk=furi&&!!c.taiki;   /* 0.14.23：振出で待機＝「振出待」と表示し、待機の印は出さない */
-      const cdTxt=furi?(furiTk?furiCfg().tt:furiCfg().t):isNikkin||(restWk&&c.code==='休')?'':c.sd;
+      const furiTk=false;   /* 0.22.20：振出と待機は別もの。振出で待機の日は「振出」の文字と、待機の印の両方を出す（0.14.23〜の「振出待」1語にまとめる表示はやめた） */
+      const cdTxt=furi?furiCfg().t:isNikkin||(restWk&&c.code==='休')?'':c.sd;
       const bgStyle=furi||restWk?'':isNikkin?'--bgc:#fff':ci?`--bgc:${ci.color}`:'';   /* 振出は土日祝の色のまま */
       const holdEv=c.ev.find(e=>e.tentative);const holdC=holdEv?tagOf(holdEv).color:'';
       /* 0.14.25：待機・定時・必休の目印と、振出・振出待の文字を、設定で選んだ段（上・中・下）に出す。待機は右端、定時・必休は左端 */
@@ -6436,9 +6441,9 @@ function renderFlagMarks(){const box=$('#mFlagMarks');if(!box)return;const ed=ca
      <td><span class="fg" style="position:static;display:inline-flex"><i class="flg" style="font-style:normal;font-size:11px;line-height:15px;padding:0 3px;border-radius:3px;font-weight:700;${flagStyle(k)}">${esc(m.t)}</i></span></td>
      <td><button class="sm" data-fmreset="${k}" ${ed?'':'disabled'}>初期値に戻す</button></td></tr>`}).join('')}</tbody></table>
    ${(()=>{const f=furiCfg();return `<div style="margin-top:8px"><b class="small">振出（土日祝の日勤）の表示</b><span class="small muted">（土日祝に「日」を入れたときに出る文字。コードの一覧にはないので、ここで決めます）</span>
-    <table class="tbl" style="width:auto;margin-top:4px"><thead><tr><th>文字</th><th title="振出の日に待機も付いているとき（待機の印の代わりにこの文字を出します）">待機のとき</th><th>文字の色</th><th>文字の大きさ</th><th title="セルの上段（出番）・中段（午前）・下段（午後）のどこに出すか">段</th><th>見え方</th><th></th></tr></thead><tbody><tr>
-     <td><input type="text" data-furi="t" value="${esc(f.t)}" maxlength="3" style="width:58px" ${ed?'':'disabled'}></td><td><input type="text" data-furi="tt" value="${esc(f.tt)}" maxlength="4" style="width:66px" ${ed?'':'disabled'}></td><td>${swatchHTML('tag',f.c,'data-furi="c"')}</td><td>${fsSel('data-furi="fs"'+(ed?'':' disabled'),f.fs)}</td><td>${rowSel('data-furi="row"'+(ed?'':' disabled'),f.row)}</td>
-     <td><span style="display:inline-block;min-width:44px;text-align:center;font-weight:800;background:#dcebff;padding:3px 4px;color:${esc(f.c)};font-size:${f.fs?f.fs+'px':'11px'}">${esc(f.t)}</span> <span style="display:inline-block;min-width:44px;text-align:center;font-weight:800;background:#dcebff;padding:3px 4px;color:${esc(f.c)};font-size:${f.fs?f.fs+'px':'11px'}">${esc(f.tt)}</span></td>
+    <table class="tbl" style="width:auto;margin-top:4px"><thead><tr><th>文字</th><th>文字の色</th><th>文字の大きさ</th><th title="セルの上段（出番）・中段（午前）・下段（午後）のどこに出すか">段</th><th>見え方</th><th></th></tr></thead><tbody><tr>
+     <td><input type="text" data-furi="t" value="${esc(f.t)}" maxlength="3" style="width:58px" ${ed?'':'disabled'}></td><td>${swatchHTML('tag',f.c,'data-furi="c"')}</td><td>${fsSel('data-furi="fs"'+(ed?'':' disabled'),f.fs)}</td><td>${rowSel('data-furi="row"'+(ed?'':' disabled'),f.row)}</td>
+     <td><span style="display:inline-block;min-width:44px;text-align:center;font-weight:800;background:#dcebff;padding:3px 4px;color:${esc(f.c)};font-size:${f.fs?f.fs+'px':'11px'}">${esc(f.t)}</span><span class="small muted"> 待機の日は、これに待機の印（${esc(flagMark('taiki').t)}）が付きます</span></td>
      <td><button class="sm" data-furireset="1" ${ed?'':'disabled'}>初期値に戻す</button></td></tr></tbody></table></div>`})()}`}
 /* 0.15.15：よく使う勤務体系の目立たせ方（マスタの出番コードで選ぶ） */
 const CODE_FAV=[['','－'],['red','赤枠'],['bold','太枠'],['redbold','赤の太枠']];
@@ -9369,7 +9374,7 @@ function mobShSummary(sid,d){const s=byId('staff',sid);if(!s)return;const rec=by
   const row=(k,v)=>v?`<div class="msr"><span class="msk">${k}</span><span class="msv">${v}</span></div>`:'';
   const extra=[rec&&rec.taiki?'＋待機'+(rec.tkTime?'（'+esc(rec.tkTime)+'）':''):'',rec&&rec.teiji?'定時':'',rec&&rec.hikyu?'必休':''].filter(Boolean).join('・');
   const h=`<div class="msum"><div class="mstt" style="--c:${ci?ci.color:'#ccc'}">${dd.getMonth()+1}/${dd.getDate()}（${WD[dd.getDay()]}）${esc(s.name)}</div>
-    ${row('出番',ci?`<span class="mcd" style="--bgc:${ci.color};--ci:${ink(ci.color)}">${esc(rec.code)}</span> ${esc(ci.label||'')}<span class="muted small">（${esc(ci.cat||'')}）</span>`:'<span class="muted">未入力</span>')}
+    ${row('出番',ci?`<span class="mcd" style="--bgc:${ci.color};--ci:${ink(ci.color)}">${esc(furiDisp(rec.code,d))}</span> ${esc(isFuri(rec.code,d)?'振替出勤（土日祝の日勤）':ci.label||'')}<span class="muted small">（${esc(ci.cat||'')}）</span>`:'<span class="muted">未入力</span>')}
     ${row('時刻',tm?`<b style="font-size:18px">${esc(tm)}</b>${t.ov?' <span class="small muted">（この日だけ変更）</span>':''}`:'')}
     ${row('ほか',esc(extra))}${row('メモ',rec&&rec.note?esc(rec.note):'')}
     ${row('予定',evs.length?evs.map(e=>`<div>${esc(e.allDay?'終日':e.timeTbd?'時間未定':(e.startTime||''))}　${esc(e.title||'')}</div>`).join(''):'<span class="muted">なし</span>')}
@@ -9392,7 +9397,7 @@ function renderMobShift(){const box=$('#mobShift');if(!box)return;shOffEnsure();
   else if(mode==='week'){const ws=weekStart(day),days=[...Array(7)].map((_,i)=>addDays(ws,i));
     h+=`<div class="mbar"><button type="button" data-mobshd="-7" aria-label="前の週">◀</button><button type="button" data-mobshd="0">今週</button><button type="button" data-mobshd="7" aria-label="次の週">▶</button><b class="mtitle">${md(days[0])}〜${md(days[6])}</b></div>
      <div class="mwkt"><table><thead><tr><th class="nm"></th>${days.map(d=>{const w=parseYmd(d).getDay();return `<th class="${holName(d)||w===0?'sun':w===6?'sat':''} ${d===today()?'td':''}">${WD[w]}<br>${parseYmd(d).getDate()}</th>`}).join('')}</tr></thead>
-     <tbody>${staff.map(s=>`<tr><th class="nm"><button type="button" data-mobwho="${s.id}">${esc(s.short||s.name)}</button></th>${days.map(d=>{const r=shiftRec(shiftMap,s.id,d),c=mobShCode(r);return `<td class="mcell ${d===today()?'td':''}" data-sh="${s.id}" data-d="${d}" style="${c.code?`background:${c.color};color:${ink(c.color)}`:''}">${esc(c.code||'')}${r&&r.taiki?'<sup>待</sup>':''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+     <tbody>${staff.map(s=>`<tr><th class="nm"><button type="button" data-mobwho="${s.id}">${esc(s.short||s.name)}</button></th>${days.map(d=>{const r=shiftRec(shiftMap,s.id,d),c=mobShCode(r);return `<td class="mcell ${d===today()?'td':''}" data-sh="${s.id}" data-d="${d}" style="${c.code?`background:${c.color};color:${ink(c.color)}`:''}">${esc(c.code?furiDisp(c.code,d):'')}${r&&r.taiki?'<sup>待</sup>':''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
   else{const sid=S.mobShWho||meId()||(staff[0]||{}).id;const ym=S.mobShYM||currentShiftYM();const[from,to]=shiftRange(ym);const[y,m]=ym.split('-');
     h+=`<div class="mbar"><button type="button" data-mobshm="-1" aria-label="前の月度">◀</button><button type="button" data-mobshm="0">今月度</button><button type="button" data-mobshm="1" aria-label="次の月度">▶</button><b class="mtitle">${y}年${Number(m)}月度</b></div>
      <div style="margin:4px"><select id="mobShWho">${staff.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div><div class="mshl">`;

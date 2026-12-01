@@ -1186,6 +1186,7 @@ body.printRs .rsTree{display:block;column-count:4;column-gap:14px;max-height:non
         <div class="row" style="margin-top:4px"><span id="mCodePastePrev" class="small muted"></span><span class="grow"></span><button class="primary" id="mCodePasteRun">取込</button></div>
       </div>
       <div id="mFlagMarks" class="box" data-nodirty="1" style="margin-bottom:8px"></div>
+      <div id="mCatColors" class="box" data-nodirty="1" style="margin-bottom:8px"></div>
       <div class="scroll" style="max-height:520px" id="mCodes"></div>
     </div>
   </section>
@@ -1812,11 +1813,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.22.16';
+const APP_VERSION='0.22.17';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=94;
+const APP_REL=95;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.22.17','2026-12-01','マスタの設定（出番コードの色・並び・区分、営業所、必要体制など）を変えても、しばらくすると元に戻っていたのを直す（0.22.10 で入れた「時刻のない項目は保存箱の方を残す」決まりに、画面が「いつ変えたか」を付けずに送っていた変更が負けていた）。出番コードの「区分ごとの色」：直勤務・通常勤務などの区分ごと、休暇関連（休日・振替休日・年次休暇・特別休暇）はまとめて、色を選ぶとその区分のコードがすべてその色に。あとから入れた・区分を変えたコードもその色'],
   ['0.22.16','2026-12-01','予定に「開催：💻 Web／📍 会場／？ 未定」（会議・MTG・スクールなど。種別ごとに「開催場所」で選べる種別を決める）。Web は会議のURLも入れられ、スマホの要約から開ける。カレンダー・出番表・スマホに印、前日までに未定なら赤。送る量を減らす：GAS 1.1.0 以降は LINE WORKS の記録を画面が取り込み直さない／画面を閉じた瞬間に残りを送る（閉じても届く送り方）／次に開いたとき、もう届いている分は未送信から消す／「未送信 ○件」を押すと内訳。スマホの読み込みを減らす：予定・出番などは今月度〜来月度（と前後）だけ、客先・店舗・車両・駐車場・Form-G などは読まずに開き、ほかの画面を開いたとき・期間の外を見たとき・予定を編集するときに全部を読む'],
   ['0.22.15','2026-12-01','LINE WORKS で押した「出発」などが、ほかの端末の画面になかなか出なかったのを直す：GAS が押された記録をカレンダーのデータへ直接書く（本番のとき）。画面に戻ったとき・スマホの「最新を読み直す」でも LINE WORKS の記録を取りに行く'],
   ['0.22.14','2026-12-01','出番表は、はじめは自分の営業所（従業員マスターの所属営業所）だけを表示（Web版・スマホ版とも）。Web版は最後に選んだ営業所（全営業所も含む）を、その人ごと・端末ごとに覚えて次も同じ表示に。スマホ版は毎回自分の営業所から'],
@@ -2350,7 +2352,12 @@ function seed0(){
     setCfg({shiftCodes:c8.shiftCodes.map(x=>x.noHol==null&&(x.cat==='年次休暇'||x.cat==='振替休日'||x.code==='夏休')?{...x,noHol:true}:x),codesVer:10})}
   live('tags').forEach(t=>{if(t.billable===undefined){t.billable=['点検作業','障害対応','設置作業','一連作業'].includes(t.name);put('tags',t)}});
 }
-const cfg=()=>Object.assign({},DEF_SETTINGS,DB.settings.find(r=>r.id==='main'&&!r.deleted)||{});
+/* 0.22.17：cfg() は保存されている設定の「写し」を返す。これまでは中身（出番コードの一覧など）が保存されている設定そのものだったので、
+   画面で直接書き換えると setCfg が「変わっていない」と判断して「いつ変えたか」を付けず、0.22.10 の決まり（時刻のない項目は保存箱の方を残す）で
+   変更が捨てられて元に戻っていた（出番コードの色・並び・営業所など）。写しは設定が変わるまで使い回す */
+let CFG_C=null;
+const cfg=()=>{const r=DB.settings.find(x=>x.id==='main'&&!x.deleted)||null;if(CFG_C&&CFG_C.r===r&&CFG_C.at===(r&&r.updatedAt))return CFG_C.v;
+  const v=Object.assign({},JSON.parse(JSON.stringify(DEF_SETTINGS)),r?JSON.parse(JSON.stringify(r)):{});CFG_C={r,at:r&&r.updatedAt,v};return v};
 /* 0.16.2：設定は項目ごとに「いつ変えたか」（_fu）を持ち、合わせるときは項目ごとに新しい方を残す（mergeRecs → fuMerge） */
 const CFG_KEEP=[['gasUrl','GAS のURL'],['gasToken','連携トークン']];
 /* 0.22.10：設定（管理者が決める、全員共通のもの）は、その端末が持っている設定を丸ごと送らない。
@@ -2364,7 +2371,7 @@ function setCfg(p){p=Object.assign({},p);const prev=DB.settings.find(r=>r.id==='
 function setCfg1(p,prev){
   for(const [k,l] of CFG_KEEP){if(k in p&&String(prev[k]||'').trim()&&!String(p[k]||'').trim()&&!confirm(`「${l}」を空にして保存しようとしています。\n\n空にすると LINE WORKS への通知・連携が止まります。本当に空にしますか？\n（「キャンセル」なら、${l}は今のまま残して、ほかの項目だけ保存します）`))delete p[k]}
   const n=Object.assign(prev.id?JSON.parse(JSON.stringify(prev)):cfg(),p),fu=Object.assign({},prev._fu||{}),t=nowISO();for(const k of Object.keys(p)){if(!same(prev[k],p[k]))fu[k]=t}n._fu=fu;
-  put('settings',n);CODEMAP=null}
+  put('settings',n);CFG_C=null;CODEMAP=null}
 function fuEmpty(v){return v==null||v===''}
 function fuMerge(o,r){const fo=o._fu||{},fr=r._fu||{},nw=tms(r.updatedAt)>tms(o.updatedAt)?r:o,out={},fu={};
   const keys=new Set([...Object.keys(o),...Object.keys(r)]);['_fu','updatedAt','updatedBy','_cid','id'].forEach(k=>keys.delete(k));
@@ -2385,7 +2392,7 @@ function fmtAud(iso){const d=new Date(iso);return `${pad(d.getMonth()+1)}/${pad(
 function evWhen(e){if(!e)return'';return md(e.date)+(e.endDate&&e.endDate!==e.date?'〜'+md(e.endDate):'')+' '+(e.allDay?'終日':(e.startTime||'')+(e.endTime?'-'+e.endTime:''))}
 function shiftStr(r){if(!r||r.deleted)return'（なし）';return (r.code||'')+(r.start||r.end?`(${r.start||''}-${r.end||''})`:'')+(r.taiki?'＋待機':'')+(r.teiji?'＋定時':'')+(r.hikyu?'＋必休':'')||'（なし）'}
 const STAFF_LBL={recPri:'おすすめの優先度',empNo:'社員番号',ucsNo:'UCS番号',csr:'CSRコード',name:'氏名',kana:'ふりがな',short:'表示名',affil:'所属',office:'在籍',role:'役職',kphone:'社有携帯',mobile:'個人携帯',email:'会社メールアドレス',kmail:'社有携帯メールアドレス',lwId:'LINE WORKS ID',hireDate:'入社年月日',birthDate:'生年月日',status:'状態',note:'メモ',order:'並び順'};
-const SET_LBL={roomMenus:'ルームのボタン',partsLw:'部品持出のトークルーム',lwRooms:'トークルーム（チャンネルID）',notifyNotice:'重要なお知らせの通知',partsOd:'部品写真のOneDrive保存',notifyDest:'通知の送り先',notifyMainRoom:'営業所カレンダールーム',lwMenu:'LINE WORKSのメニュー',notifyClose:'締めのお知らせ',guideUrl:'手順書のURL',folderName:'共有フォルダの名前',dataFolder:'データのフォルダ',recLowRoles:'おすすめを後回しにする役職',notifyExp:'期限のお知らせ',notifyTeam:'明日の体制の通知',evTpls:'予定のひな形',helpRate:'応援単価',shiftCodes:'出番コード',shiftCats:'出番区分',reqRules:'必要体制',reqShow:'不足サイン表示',reqShowCal:'カレンダーのサイン表示',offices:'営業所',officeParent:'営業所の親子関係',officeType:'営業所区分',officeName:'営業所名',modelCats:'機種カテゴリ',gasUrl:'GAS URL',gasToken:'連携トークン',gasAuto:'自動送信',dayBeforeTime:'前日通知時刻',beforeMin:'作業前通知',allDayStart:'終日開始',shiftCutoff:'出番表の締め日',xlsxAuto:'Excel自動更新',backup:'バックアップ設定',backupLast:'バックアップ実行記録',backupLastAt:'バックアップ保存日時',leaveFyStart:'年休の換算開始日',leaveMinDefault:'年休の最低日数',leaveWarnDays:'年休の要対応日数',loginRequired:'ログイン管理',portalLinks:'案内板のリンク集',auditKeep:'変更履歴の保存期間'};
+const SET_LBL={roomMenus:'ルームのボタン',partsLw:'部品持出のトークルーム',lwRooms:'トークルーム（チャンネルID）',notifyNotice:'重要なお知らせの通知',partsOd:'部品写真のOneDrive保存',notifyDest:'通知の送り先',notifyMainRoom:'営業所カレンダールーム',lwMenu:'LINE WORKSのメニュー',notifyClose:'締めのお知らせ',guideUrl:'手順書のURL',folderName:'共有フォルダの名前',dataFolder:'データのフォルダ',recLowRoles:'おすすめを後回しにする役職',notifyExp:'期限のお知らせ',notifyTeam:'明日の体制の通知',evTpls:'予定のひな形',helpRate:'応援単価',shiftCodes:'出番コード',shiftCats:'出番区分',reqRules:'必要体制',reqShow:'不足サイン表示',reqShowCal:'カレンダーのサイン表示',offices:'営業所',officeParent:'営業所の親子関係',officeType:'営業所区分',officeName:'営業所名',catColors:'出番コードの区分ごとの色',modelCats:'機種カテゴリ',gasUrl:'GAS URL',gasToken:'連携トークン',gasAuto:'自動送信',dayBeforeTime:'前日通知時刻',beforeMin:'作業前通知',allDayStart:'終日開始',shiftCutoff:'出番表の締め日',xlsxAuto:'Excel自動更新',backup:'バックアップ設定',backupLast:'バックアップ実行記録',backupLastAt:'バックアップ保存日時',leaveFyStart:'年休の換算開始日',leaveMinDefault:'年休の最低日数',leaveWarnDays:'年休の要対応日数',loginRequired:'ログイン管理',portalLinks:'案内板のリンク集',auditKeep:'変更履歴の保存期間'};
 const same=(a,b)=>JSON.stringify(a??'')===JSON.stringify(b??'');
 function auditDesc(c,p,r){
   const cat=COL_CAT[c];if(!cat)return null;
@@ -6414,7 +6421,15 @@ function renderFlagMarks(){const box=$('#mFlagMarks');if(!box)return;const ed=ca
      <td><button class="sm" data-furireset="1" ${ed?'':'disabled'}>初期値に戻す</button></td></tr></tbody></table></div>`})()}`}
 /* 0.15.15：よく使う勤務体系の目立たせ方（マスタの出番コードで選ぶ） */
 const CODE_FAV=[['','－'],['red','赤枠'],['bold','太枠'],['redbold','赤の太枠']];
-function renderCodes(){renderFlagMarks();
+/* 0.22.17：出番コードの色を区分ごとにそろえる（直勤務はすべてこの色、など）。そろえたあとに入れたコード・区分を変えたコードも、その区分の色になる */
+const CAT_HOL=['休日','振替休日','年次休暇','特別休暇'];
+function renderCatColors(){const b=$('#mCatColors');if(!b)return;const c=cfg(),cc=c.catColors||{},ed=can('master');
+  const n=cat=>c.shiftCodes.filter(x=>x.cat===cat).length;
+  b.innerHTML=`<div class="row" style="gap:6px;margin-bottom:4px"><b>区分ごとの色</b><span class="small muted">色を選ぶと、その区分の出番コードがすべてその色になります（あとから入れたコード・区分を変えたコードも）。「休暇関連」は ${CAT_HOL.join('・')} をまとめて変えます</span></div>
+   <div class="row" style="gap:10px;flex-wrap:wrap">${['@hol',...c.shiftCats].map(k=>{const lb=k==='@hol'?'休暇関連（まとめて）':k;const col=k==='@hol'?(cc['@hol']||''):(cc[k]||'');const cnt=k==='@hol'?CAT_HOL.reduce((a,x)=>a+n(x),0):n(k);
+     return `<span class="row" style="gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px 8px${k==='@hol'?';background:#fef3c7':''}">${ed?swatchHTML('bg',col||'#ffffff',`data-catcol="${esc(k)}"`):`<i style="display:inline-block;width:14px;height:14px;background:${esc(col||'#fff')};border:1px solid #ccc"></i>`}<span class="small">${esc(lb)}（${cnt}）</span>${col&&ed?`<button type="button" class="sm" data-catcolx="${esc(k)}" title="区分の色をやめる（コードの色はそのまま）">×</button>`:''}</span>`}).join('')}</div>`}
+function catColorOf(cat){const cc=cfg().catColors||{};return cc[cat]||(CAT_HOL.includes(cat)?cc['@hol']:'')||''}
+function renderCodes(){renderFlagMarks();renderCatColors();
   const c=cfg();const sel=$('#mCodeCat');const cv=sel.value;sel.innerHTML='<option value="">すべての区分</option>'+c.shiftCats.map(x=>`<option ${x===cv?'selected':''}>${esc(x)}</option>`).join('');
   const list=c.shiftCodes.map((s,i)=>({s,i})).filter(x=>!cv||x.s.cat===cv).sort((a,b)=>{const ia=c.shiftCats.indexOf(a.s.cat),ib=c.shiftCats.indexOf(b.s.cat);return (ia<0?99:ia)-(ib<0?99:ib)||String(a.s.cat||'').localeCompare(String(b.s.cat||''),'ja')||(a.s.order??0)-(b.s.order??0)||a.i-b.i});
   const used=new Map();live('shifts').forEach(r=>used.set(r.code,(used.get(r.code)||0)+1));
@@ -7211,7 +7226,8 @@ document.addEventListener('click',async ev=>{
     add.forEach(([[name,color,mark],i])=>{const id='deftag'+i,ex=byId('tags',id);if(ex&&!ex.deleted)return;put('tags',{id,name,color,mark,order:live('tags').length,reflect:true,billable:['点検作業','障害対応','設置作業','一連作業'].includes(name)})});renderMaster();return}
   if(cl('#mTagAdd')){put('tags',{id:uid(),name:'新しい種別',color:'#0891b2',mark:'新',order:live('tags').length,reflect:true});renderMaster();return}
   if(x=cl('[data-tagdel]')){const n=live('events').filter(e=>e.tagId===x.dataset.tagdel).length;if(confirm(n?`この種別の予定が ${n} 件あります。削除すると「未分類」表示になります。削除しますか？`:'削除しますか？')){remove('tags',x.dataset.tagdel);renderMaster()}return}
-  if(cl('#mCodeAdd')){const c=cfg();let n=1;while(c.shiftCodes.some(x=>x.code==='新'+n))n++;const cat=$('#mCodeCat').value||'通常勤務';c.shiftCodes.push({cat,group:cat,code:'新'+n,label:'新しいコード',start:'',end:'',work:!/休/.test(cat),days:/休/.test(cat)?0:1,leave:cat==='年次休暇'?1:0,color:'#eeeeee',order:c.shiftCodes.length});setCfg({shiftCodes:c.shiftCodes});renderCodes();return}
+  {const x=cl('[data-catcolx]');if(x){if(!can('master')){deny('master');return}const cc=Object.assign({},cfg().catColors||{});delete cc[x.dataset.catcolx];setCfg({catColors:cc});renderCodes();return}}
+  if(cl('#mCodeAdd')){const c=cfg();let n=1;while(c.shiftCodes.some(x=>x.code==='新'+n))n++;const cat=$('#mCodeCat').value||'通常勤務';c.shiftCodes.push({cat,group:cat,code:'新'+n,label:'新しいコード',start:'',end:'',work:!/休/.test(cat),days:/休/.test(cat)?0:1,leave:cat==='年次休暇'?1:0,color:catColorOf(cat)||'#eeeeee',order:c.shiftCodes.length});setCfg({shiftCodes:c.shiftCodes});renderCodes();return}
   if(cl('#mCodePasteBtn')){$('#mCodePaste').classList.toggle('hidden');return}
   if(cl('#mCodePasteRun')){const list=parseCodeTable($('#mCodePasteText').value);if(!list.length){alert('勤務体系表を読み取れませんでした');return}const c=cfg();let add=0,upd=0;
     for(const o of list){const ex=c.shiftCodes.find(x=>x.code===o.code);const lab=`${o.group} ${shFmt(o.start)}〜${shFmt(o.end)}`;if(ex){Object.assign(ex,o,{label:ex.label&&!/〜/.test(ex.label)?ex.label:lab});upd++}else{c.shiftCodes.push({cat:'直勤務',...o,label:lab,work:true,days:1,leave:0,color:GROUP_COLORS[o.group]||'#eeeeee',order:c.shiftCodes.length});add++}}
@@ -7423,10 +7439,13 @@ document.addEventListener('change',ev=>{
   if(t.dataset&&t.dataset.fm){if(!can('master')){deny('master');renderFlagMarks();return}const[k,f]=t.dataset.fm.split('.');const fm=JSON.parse(JSON.stringify(cfg().flagMarks||{}));fm[k]=Object.assign({},fm[k]||{},{[f]:f==='t'?t.value.trim().slice(0,3):t.value});setCfg({flagMarks:fm});renderFlagMarks();renderShift();return}
   const tr=t.closest('[data-tagrow]');if(tr&&t.dataset.tf==='outChk'){const tg=byId('tags',tr.dataset.tagrow);tg.noOut=!t.checked;put('tags',tg);renderShift();return}
   if(tr&&t.dataset.tf){const tg=byId('tags',tr.dataset.tagrow);const f=t.dataset.tf;tg[f]=(f==='reflect'||f==='billable'||f==='needReport'||f==='ncr'||f==='venue')?t.checked:f==='order'?Number(t.value):t.value;put('tags',tg);if(f==='shDisp')renderShift();{const pv=tr.querySelector('.shmk');if(pv&&/^(frame|color|mark|name)$/.test(f)){pv.style.setProperty('--c',tg.color);pv.style.setProperty('--ci',ink(tg.color));if(tg.frame)pv.style.setProperty('--bd',tg.frame);else pv.style.removeProperty('--bd');pv.textContent=tg.mark||(tg.name||'')[0]||''}}return}
+  if(t.dataset&&t.dataset.catcol){if(!can('master')){deny('master');renderCodes();return}const k=t.dataset.catcol,col=t.value;const c=cfg();const cats=k==='@hol'?CAT_HOL:[k];
+    const L=c.shiftCodes.filter(x=>cats.includes(x.cat));const cc=Object.assign({},c.catColors||{},{[k]:col});if(k==='@hol')CAT_HOL.forEach(x=>delete cc[x]);
+    L.forEach(x=>x.color=col);setCfg({shiftCodes:c.shiftCodes,catColors:cc});CODEMAP=null;renderCodes();try{renderShift()}catch(e){}toast(`${k==='@hol'?'休暇関連':k} の出番コード ${L.length}件 をこの色にしました`);return}
   const cr=t.closest('[data-coderow]');if(cr&&t.dataset.cf){const c=cfg();const s=c.shiftCodes[Number(cr.dataset.coderow)];const f=t.dataset.cf;
     if((f==='start'||f==='end')&&t.value&&shMin(t.value)==null){alert('時刻は 9:00 や 25:30 の形で入力してください');t.value=s[f]||'';return}
     if(f==='code'){const v=t.value.trim();if(!v||c.shiftCodes.some((x,j)=>x.code===v&&j!==Number(cr.dataset.coderow))){alert('コードが空か、重複しています');t.value=s.code;return}}
-    s[f]=(f==='work'||f==='pair'||f==='noHol')?t.checked:(f==='order'||f==='days'||f==='leave')?Number(t.value||0):f==='shName'?t.value.trim().slice(0,4):t.value.trim();setCfg({shiftCodes:c.shiftCodes});if(f==='fs'||f==='shName')renderShift();if(f==='cat'||f==='color'||f==='order'||f==='fav')renderCodes();if(f==='fav')renderPaintBar();return}
+    s[f]=(f==='work'||f==='pair'||f==='noHol')?t.checked:(f==='order'||f==='days'||f==='leave')?Number(t.value||0):f==='shName'?t.value.trim().slice(0,4):t.value.trim();if(f==='cat'){const cc=catColorOf(s.cat);if(cc)s.color=cc}setCfg({shiftCodes:c.shiftCodes});if(f==='fs'||f==='shName')renderShift();if(f==='cat'||f==='color'||f==='order'||f==='fav')renderCodes();if(f==='fav')renderPaintBar();return}
   if(t.id==='mCodeCat'){renderCodes();return}
   if(t.id==='admOffice'){S.admOffice=t.value;renderAdmin();return}
   if(t.id==='admInactive'){renderAdmin();return}

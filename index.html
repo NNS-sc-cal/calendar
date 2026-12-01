@@ -1808,11 +1808,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.22.9';
+const APP_VERSION='0.22.10';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=87;
+const APP_REL=88;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.22.10','2026-12-01','設定（営業所・出番コード・LINE WORKS など、管理者が決める全員共通の設定）が、ほかの管理者の端末から初期値で上書きされることがあった（営業所が「横浜・藤沢」から「本所」に戻っていた）のを防ぐ：設定をまだ受け取っていない端末からは保存しない／保存する中身は受け取った設定＋変えた項目だけ（初期値を混ぜない）／どちらも変えた時刻を持たない項目は保存箱の方を残す（GAS も同じ決まりに）'],
   ['0.22.9','2026-12-01','スマホ：管理者モードの設定画面で、上の目次（基本・LINE WORKS…）を固定しないように（固定されて中身がほとんど見えなかった）。管理者モードの帯を1行に。管理者モード中は「その他」に「設定・マスタ・管理者」を出し、予定などへ移っても戻れるように。目次の項目を押したら、その中身のところまで自動で下げる。下のメニューと「＋予定」の高さ分を、実際の高さに合わせてあけ（表示「コンパクト」のときは、この余白が消えていた）、いちばん下の予定（出発ボタンなど）まで押せるように（文字を大きくしていると隠れていた）'],
   ['0.22.8','2026-11-30','同じ予定を2人が同時に直したときの確認：編集画面を開いてから保存するまでに、ほかの人がその予定を変えていたら「○○さんが 10:01 に『担当』を変えています」と、開いたときと今の違いを出し、［相手の変更を取り込んで保存］（自分が変えた項目だけを最新に重ねる）／［自分の内容で上書き］／［やめる］を選べるように。ほかの人が削除していたときは［削除のままにする］／［自分の内容で復活させて保存］／［やめる］。保存の直前に最新を受け取ってから比べる'],
   ['0.22.7','2026-11-30','スマホ：予定を押すと、まず要約（件名・種別・日時・担当・客先・住所・Task・メモ・記録）を出し、「編集」で今までの編集画面に。住所を押すと Google マップが開く。「日ごと」はその日だけを表示し、◀ ▶ で1日ずつ動く。Google版：通信が切れたとき（iPhone でメールアプリから戻った直後など）は、自動で2回までやり直す（確認コードを入れたのに「つながりませんでした」になっていた）'],
@@ -2329,15 +2330,23 @@ function seed0(){
 const cfg=()=>Object.assign({},DEF_SETTINGS,DB.settings.find(r=>r.id==='main'&&!r.deleted)||{});
 /* 0.16.2：設定は項目ごとに「いつ変えたか」（_fu）を持ち、合わせるときは項目ごとに新しい方を残す（mergeRecs → fuMerge） */
 const CFG_KEEP=[['gasUrl','GAS のURL'],['gasToken','連携トークン']];
-function setCfg(p){p=Object.assign({},p);const prev=DB.settings.find(r=>r.id==='main'&&!r.deleted)||{};
+/* 0.22.10：設定（管理者が決める、全員共通のもの）は、その端末が持っている設定を丸ごと送らない。
+   ・設定をまだ受け取っていない端末（Google版で、保存箱の設定が届く前）からは保存しない。届く前は初期値で動いているため、送ると全員の設定が初期値に戻る
+   ・保存する中身は「受け取った設定＋今変えた項目」だけ。初期値（DEF_SETTINGS）は混ぜない
+   ・合わせるとき、どちらも「いつ変えたか」を持たない項目は、保存箱にある方を残す（fuMerge・GAS の stFuMerge_） */
+let CFG_SKIP_TOAST=0;
+function setCfg(p){p=Object.assign({},p);const prev=DB.settings.find(r=>r.id==='main'&&!r.deleted)||null;
+  if(!prev&&storeMode==='gas'){if(Date.now()-CFG_SKIP_TOAST>10000){CFG_SKIP_TOAST=Date.now();try{toast('設定をまだ受け取っていないため、設定の変更は保存しませんでした。少し待ってからもう一度操作してください',4500)}catch(e){}}console.warn('setCfg skipped (settings not loaded)',Object.keys(p));return}
+  return setCfg1(p,prev||{})}
+function setCfg1(p,prev){
   for(const [k,l] of CFG_KEEP){if(k in p&&String(prev[k]||'').trim()&&!String(p[k]||'').trim()&&!confirm(`「${l}」を空にして保存しようとしています。\n\n空にすると LINE WORKS への通知・連携が止まります。本当に空にしますか？\n（「キャンセル」なら、${l}は今のまま残して、ほかの項目だけ保存します）`))delete p[k]}
-  const n=Object.assign(cfg(),p),fu=Object.assign({},prev._fu||{}),t=nowISO();for(const k of Object.keys(p)){if(!same(prev[k],p[k]))fu[k]=t}n._fu=fu;
+  const n=Object.assign(prev.id?JSON.parse(JSON.stringify(prev)):cfg(),p),fu=Object.assign({},prev._fu||{}),t=nowISO();for(const k of Object.keys(p)){if(!same(prev[k],p[k]))fu[k]=t}n._fu=fu;
   put('settings',n);CODEMAP=null}
 function fuEmpty(v){return v==null||v===''}
 function fuMerge(o,r){const fo=o._fu||{},fr=r._fu||{},nw=tms(r.updatedAt)>tms(o.updatedAt)?r:o,out={},fu={};
   const keys=new Set([...Object.keys(o),...Object.keys(r)]);['_fu','updatedAt','updatedBy','_cid','id'].forEach(k=>keys.delete(k));
   for(const k of [...keys].sort()){const ta=tms(fo[k]),tb=tms(fr[k]);let w;
-    if(ta!==tb)w=ta>tb?o:r;else{const ea=fuEmpty(o[k]),eb=fuEmpty(r[k]);w=ea&&!eb?r:!ea&&eb?o:nw}
+    if(ta!==tb)w=ta>tb?o:r;else{const ea=fuEmpty(o[k]),eb=fuEmpty(r[k]);w=ea&&!eb?r:!ea&&eb?o:o}   /* 0.22.10：どちらも変えた時刻を持たない項目は、先に持っていた方（o）を残す */
     if(k in w&&w[k]!==undefined)out[k]=w[k];const ft=w===o?fo[k]:fr[k];if(ft)fu[k]=ft}
   out.id=o.id;out.updatedAt=tms(o.updatedAt)>=tms(r.updatedAt)?o.updatedAt:r.updatedAt;if(nw.updatedBy!=null)out.updatedBy=nw.updatedBy;if(nw._cid!=null)out._cid=nw._cid;out._fu=fu;return out}
 
@@ -2548,7 +2557,7 @@ function remove(c,id){const r=DB[c].find(r=>r.id===id);if(r){r.deleted=true;put(
 function markDirty(c){dirty.add(c);setState('busy','保存待ち…');clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,700);if(['events','staff','shifts','settings','vehicles','parkings','parklogs','reqs'].includes(c))scheduleGas();if(['shifts','events','staff','settings'].includes(c))scheduleXlsx();if(['shifts','events','staff','settings','reqs','tags'].includes(c))schedulePaExport()}
 /* 更新日時は「文字」ではなく「時刻」で比べる（GAS から来た記録は 2026-11-02T20:00+09:00 の形、このツールは …Z の形。文字で比べると9時間ずれて、削除が負けて記録が戻ってしまうため） */
 function tms(s){const t=Date.parse(s||'');return isNaN(t)?0:t}
-function mergeRecs(a,b){const m=new Map();for(const r of a)m.set(r.id,r);for(const r of b){const o=m.get(r.id);if(o&&o!==r&&(o._fu||r._fu))m.set(r.id,fuMerge(o,r));else if(!o||tms(r.updatedAt)>tms(o.updatedAt))m.set(r.id,r)}return [...m.values()]}
+function mergeRecs(a,b){const m=new Map();for(const r of a)m.set(r.id,r);for(const r of b){const o=m.get(r.id);if(o&&o!==r&&(o._fu||r._fu||o.id==='main'))m.set(r.id,fuMerge(o,r));else if(!o||tms(r.updatedAt)>tms(o.updatedAt))m.set(r.id,r)}return [...m.values()]}
 function purge(arr){const lim=Date.now()-90*864e5;return arr.filter(r=>!(r.deleted&&tms(r.updatedAt)<lim))}
 
 /* ---- IndexedDB（フォルダの記憶） ---- */
@@ -8941,7 +8950,7 @@ async function gPoll(now){if(G_BUSY||(saving&&!now)||(!now&&document.visibilityS
       if(x.rec._arc){if(i>=0){L.splice(i,1);n++}G_SNAP[c]&&G_SNAP[c].delete(x.rec.id);continue}
       const r=c==='accounts'?gAcctLocal(x.rec):x.rec;const mine=i>=0?L[i]:null;
       const pending=mine&&(G_SNAP[c]||new Map()).get(mine.id)!==(mine.updatedAt||'');   /* こちらに送っていない変更がある */
-      if(mine&&pending&&(mine._fu||r._fu)){const m=fuMerge(r,mine);if(tms(m.updatedAt)<=tms(r.updatedAt))m.updatedAt=nowISO();L[i]=m;n++}   /* 設定：こちらの未送信の項目は残し、ほかの項目は受け取る */
+      if(mine&&pending&&(mine._fu||r._fu||c==='settings')){const m=fuMerge(r,mine);if(tms(m.updatedAt)<=tms(r.updatedAt))m.updatedAt=nowISO();L[i]=m;n++}   /* 設定：こちらの未送信の項目は残し、ほかの項目は受け取る */
       else if(!mine||!pending||tms(r.updatedAt)>tms(mine.updatedAt)){if(i>=0)L[i]=c==='accounts'?Object.assign(L[i],r):r;else L.push(r);n++}
       gSnapSet(c,r)}
     G_REV=Math.max(G_REV,j.rev||0);

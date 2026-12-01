@@ -1369,8 +1369,8 @@ body.printRs .rsTree{display:block;column-count:4;column-gap:14px;max-height:non
           <div id="gState" class="small muted" style="margin-top:6px"></div>
           <div class="form" style="margin-top:8px">
             <label>手順書のURL</label><input type="url" id="gGuide" placeholder="メンバー向けの使い始め手順書のリンク（ID を LINE WORKS で送るときに一緒に送ります）">
-            <label>共有フォルダの名前</label><span class="row"><input type="text" id="gFolder" placeholder="SCカレンダー" style="width:160px"><span class="small muted">その中のデータのフォルダ</span><input type="text" id="gDataF" placeholder="Tmp" style="width:100px"><span class="small muted">（案内文に使います）</span></span>
-            <label>携帯用ページの入口URL</label><div><input type="url" id="gViewBase" placeholder="空欄＝GAS のURLのまま（Google の注意の帯が出ます）" style="width:100%"><div class="small muted">入口ページ（同梱の「営業所カレンダー_入口.html」）を置いた場所のURL。入れると、携帯用ページ・管理ボードのリンクがこちらになり、Google の「このアプリケーションは Google Apps Script のユーザーによって作成されたものです」の帯が出なくなります。保存後「今すぐ通知データ送信」。</div></div>
+            <label class="gasHide">共有フォルダの名前</label><span class="row gasHide"><input type="text" id="gFolder" placeholder="SCカレンダー" style="width:160px"><span class="small muted">その中のデータのフォルダ</span><input type="text" id="gDataF" placeholder="Tmp" style="width:100px"><span class="small muted">（案内文に使います）</span></span>
+            <label class="gasHide">携帯用ページの入口URL</label><div class="gasHide"><input type="url" id="gViewBase" placeholder="空欄＝GAS のURLのまま（Google の注意の帯が出ます）" style="width:100%"><div class="small muted">入口ページ（同梱の「営業所カレンダー_入口.html」）を置いた場所のURL。入れると、携帯用ページ・管理ボードのリンクがこちらになり、Google の「このアプリケーションは Google Apps Script のユーザーによって作成されたものです」の帯が出なくなります。保存後「今すぐ通知データ送信」。</div></div>
           </div>
           </div>
         </div>
@@ -1390,7 +1390,7 @@ body.printRs .rsTree{display:block;column-count:4;column-gap:14px;max-height:non
             <label>前日通知の時刻</label><input type="time" id="sDayBefore">
             <label>作業前通知</label><span><input type="number" id="sBeforeMin" min="0" step="5" style="width:80px"> 分前</span>
             <label>終日予定の開始扱い</label><input type="time" id="sAllDayStart">
-            <label>出番表Excel</label><label style="text-align:left;color:inherit"><input type="checkbox" id="sXlsxAuto"> 出番・予定を変更したら共有フォルダの「出番表Excel」を自動更新（今月度・来月度）</label>
+            <label class="gasHide">出番表Excel</label><label class="gasHide" style="text-align:left;color:inherit"><input type="checkbox" id="sXlsxAuto"> 出番・予定を変更したら共有フォルダの「出番表Excel」を自動更新（今月度・来月度）</label>
             <label>出番表の締め日</label><span><select id="sCutoff"><option value="0">月末締め（1日〜末日）</option><option value="15">15日締め</option><option value="20">20日締め（21日〜20日）</option><option value="25">25日締め</option></select></span>
           </div>
           <div class="row" style="margin-top:8px"><span class="grow"></span><button class="primary" id="sSave1">保存</button></div>
@@ -1808,11 +1808,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.22.10';
+const APP_VERSION='0.22.11';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=88;
+const APP_REL=89;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.22.11','2026-12-01','Google版では、OneDrive（共有フォルダ）方式のときだけ要った画面を出さないように：設定の「試験中：Power Apps（携帯で見る）」「データ：変更履歴（ログ）の保存期間」、通知の詳細設定の「出番表Excel（共有フォルダの自動更新）」、LINE WORKS連携の「共有フォルダの名前・データのフォルダ・携帯用ページの入口URL」、データ整理の「ファイルの整理（統合）」「PCごとの版と保存状況」。OneDrive版の画面は今まで通り'],
   ['0.22.10','2026-12-01','設定（営業所・出番コード・LINE WORKS など、管理者が決める全員共通の設定）が、ほかの管理者の端末から初期値で上書きされることがあった（営業所が「横浜・藤沢」から「本所」に戻っていた）のを防ぐ：設定をまだ受け取っていない端末からは保存しない／保存する中身は受け取った設定＋変えた項目だけ（初期値を混ぜない）／どちらも変えた時刻を持たない項目は保存箱の方を残す（GAS も同じ決まりに）'],
   ['0.22.9','2026-12-01','スマホ：管理者モードの設定画面で、上の目次（基本・LINE WORKS…）を固定しないように（固定されて中身がほとんど見えなかった）。管理者モードの帯を1行に。管理者モード中は「その他」に「設定・マスタ・管理者」を出し、予定などへ移っても戻れるように。目次の項目を押したら、その中身のところまで自動で下げる。下のメニューと「＋予定」の高さ分を、実際の高さに合わせてあけ（表示「コンパクト」のときは、この余白が消えていた）、いちばん下の予定（出発ボタンなど）まで押せるように（文字を大きくしていると隠れていた）'],
   ['0.22.8','2026-11-30','同じ予定を2人が同時に直したときの確認：編集画面を開いてから保存するまでに、ほかの人がその予定を変えていたら「○○さんが 10:01 に『担当』を変えています」と、開いたときと今の違いを出し、［相手の変更を取り込んで保存］（自分が変えた項目だけを最新に重ねる）／［自分の内容で上書き］／［やめる］を選べるように。ほかの人が削除していたときは［削除のままにする］／［自分の内容で復活させて保存］／［やめる］。保存の直前に最新を受け取ってから比べる'],
@@ -4411,8 +4412,8 @@ function dzRows(){const z=dzState(),C=DZ_CATS[z.cat];const q=z.q.toLowerCase();
 function renderDataTidy(){
   const z=dzState(),C=DZ_CATS[z.cat];if(z.cat==='audit'){z.del=false;const{from,to}=dzAudRange();ensureAudit(from,to).then(ch=>{if(ch&&S.admView==='tidy'&&dzState().cat==='audit')renderDataTidy()})}const rows=dzRows();S.dzSel=S.dzSel||new Set();const sel=S.dzSel;[...sel].forEach(id=>{if(!rows.some(r=>r.id===id))sel.delete(id)});
   const cnt=k=>k==='audit'?Object.values(AUD).flat().length:(DB[k]||[]).filter(r=>!r.deleted).length;
-  let h=`<div class="panel"><div class="row"><b>ファイルの整理（統合）</b><span class="small muted">旧形式のファイル・先月以前のPC別の変更履歴・競合コピーを本体にまとめ、元のファイルはバックアップフォルダへ移します。</span><span class="grow"></span><button class="primary" id="cpRun">統合を実行</button></div><div id="cpBox" style="margin-top:4px"></div></div>
-   <div class="panel"><div class="row"><b>PCごとの版と保存状況</b><span class="small muted">共有フォルダに保存したPCごとに、使っている版と最後に保存した日時を出します。古い版のPCは赤で出ます。</span><span class="grow"></span><button id="pcRun">確認する</button></div><div id="pcBox" class="small" style="margin-top:4px"></div></div>
+  let h=`<div class="panel gasHide"><div class="row"><b>ファイルの整理（統合）</b><span class="small muted">旧形式のファイル・先月以前のPC別の変更履歴・競合コピーを本体にまとめ、元のファイルはバックアップフォルダへ移します。</span><span class="grow"></span><button class="primary" id="cpRun">統合を実行</button></div><div id="cpBox" style="margin-top:4px"></div></div>
+   <div class="panel gasHide"><div class="row"><b>PCごとの版と保存状況</b><span class="small muted">共有フォルダに保存したPCごとに、使っている版と最後に保存した日時を出します。古い版のPCは赤で出ます。</span><span class="grow"></span><button id="pcRun">確認する</button></div><div id="pcBox" class="small" style="margin-top:4px"></div></div>
    <div class="panel"><div class="row"><b>重複の点検</b><span class="small muted">同じ名前の種別、同じ人・同じ日時・同じ件名の予定、同じ名前の従業員が二重になっていないかを探します。まとめる・消すときは確認が出ます（消したものは90日以内なら戻せます）。</span><span class="grow"></span><button id="dupRun">点検する</button></div><div id="dupBox" class="small" style="margin-top:4px"></div></div>
    <div class="panel"><div class="row"><b>データの点検</b><span class="small muted">消えた人・種別・車などを指している記録がないかを確かめます（見るだけで、何も変更しません）。</span><span class="grow"></span><button id="ckRun">点検する</button></div><div id="ckBox" class="small" style="margin-top:4px"></div></div>
    <div class="panel" style="background:#fffbeb;border-color:#fcd34d"><b>テストで入れたデータを整理します。</b><span class="small">　消す前に <button class="sm" id="dzBk">今すぐバックアップ</button> を取っておくと安心です。削除したデータは90日以内なら「削除済みを表示」から戻せます（変更履歴にも残ります）。</span></div>
@@ -4607,7 +4608,7 @@ function setupSideNav(){
 function sideSync(){
   ['set','master'].forEach(k=>{
     const sec=$('#tab-'+k);const body=sec&&sec.querySelector('.sidebody');if(!body)return;
-    const ps=[...body.children].filter(p=>p.dataset.side);const ok=p=>!p.classList.contains('hidden')&&sideNeedOk(p.dataset.need);
+    const ps=[...body.children].filter(p=>p.dataset.side);const ok=p=>!p.classList.contains('hidden')&&sideNeedOk(p.dataset.need)&&!(storeMode==='gas'&&GAS_HIDE_SIDE.includes(p.dataset.side));
     let cur=null;try{cur=localStorage.getItem(LS+'side_'+k)}catch(e){}
     const sel=ps.find(p=>p.dataset.side===cur&&ok(p))||ps.find(ok);
     ps.forEach(p=>p.classList.toggle('sideoff',p!==sel));
@@ -9027,6 +9028,10 @@ document.addEventListener('visibilitychange',()=>{if(storeMode==='gas'&&document
 function gB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 function gUnB64(b){const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 /* ---- Google版で使わない画面の部品 ---- */
+/* 0.22.11：Google版では、OneDrive（共有フォルダ）方式のときだけ要った画面を出さない（OneDrive版の画面はそのまま）
+   Power Apps 用の書き出し（共有フォルダへ書く）／変更履歴の保存期間（Google版は「データ・バックアップ設定」の書庫の表で決める）／
+   出番表Excelの共有フォルダへの自動更新／共有フォルダの名前・データのフォルダ・入口ページのURL／ファイルの整理（統合）・PCごとの版 */
+const GAS_HIDE_SIDE=['Power Apps（携帯で見る）','変更履歴（ログ）の保存期間'];
 function gHideFolderUi(){document.body.classList.add('gasMode');
   ['#btnFolder','#setFolder','#setReconnect','#bkNow','#bkImport','#bkList','#bkSave','#akSave','#akNow'].forEach(s=>{const e=$(s);if(e)(e.closest('label.row')||e).classList.add('gasHide')});
   const f=$('#setFolder');if(f){const n=f.parentNode.nextElementSibling;if(n&&n.classList.contains('muted'))n.classList.add('gasHide')}

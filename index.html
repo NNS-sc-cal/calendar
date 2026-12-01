@@ -1810,11 +1810,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.22.14';
+const APP_VERSION='0.22.15';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=92;
+const APP_REL=93;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.22.15','2026-12-01','LINE WORKS で押した「出発」などが、ほかの端末の画面になかなか出なかったのを直す：GAS が押された記録をカレンダーのデータへ直接書く（本番のとき）。画面に戻ったとき・スマホの「最新を読み直す」でも LINE WORKS の記録を取りに行く'],
   ['0.22.14','2026-12-01','出番表は、はじめは自分の営業所（従業員マスターの所属営業所）だけを表示（Web版・スマホ版とも）。Web版は最後に選んだ営業所（全営業所も含む）を、その人ごと・端末ごとに覚えて次も同じ表示に。スマホ版は毎回自分の営業所から'],
   ['0.22.13','2026-12-01','移行の案内メールに「URLの訂正として送る」：前に案内した人へ新しいURL（GitHub）だけを知らせ直す。パスワードは発行し直さない（初期パスワードのままの人も、前の初期パスワードで入れる）。件名・本文・LINE WORKS の文面が訂正用に変わり、「案内済みの人」にチェックが入る。URL が GAS のアドレスのときは「画面の置き場」に入れるよう案内を出す'],
   ['0.22.12','2026-12-01','Google版：ログインID管理の「最終ログイン」が移行前のままだった（Google版のログインで記録していなかった）のを、ログインのたびに記録するように（GAS）。「最後に開いた版」を、画面に戻ったとき・開いたままでも1時間ごとに記録するように。新しい版が出たら「🆕 新しい版が出ています［最新にする］」を出す（開いたままの画面は古い版のまま動くため）'],
@@ -2111,7 +2112,9 @@ function markSeen(){try{const id=meId();if(!id||(storeMode!=='folder'&&storeMode
   put('seen',{id,ver:APP_VERSION,rel:APP_REL,at:nowISO(),pc:CID})}catch(e){}}
 /* 0.22.12：「最後に開いた版」を、開いたときだけでなく、画面に戻ったとき・開いたままでも1時間ごとに記録する
    （携帯はアプリを切り替えても読み込み直さず、PCはタブを開いたままのことが多く、記録が古いままになっていた） */
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{if(storeMode==='gas'&&gTok())markSeen()}catch(e){}try{newVerCheck()}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{if(storeMode==='gas'&&gTok())markSeen()}catch(e){}try{newVerCheck()}catch(e){}
+  /* 0.22.15：画面に戻ったら、LINE WORKS で押された記録（出発など）も取りに行く（1分に1回まで）。携帯は開いたままの画面に戻ることが多く、3分ごとの取り込みが止まっていた */
+  try{if(storeMode==='gas'&&gTok()&&cfg().gasUrl&&G_TARGET!=='reh'&&Date.now()-(window.__pullVisAt||0)>60000){window.__pullVisAt=Date.now();pullGas(true)}}catch(e){}}});
 setInterval(()=>{try{if(storeMode==='gas'&&gTok()&&document.visibilityState==='visible')markSeen()}catch(e){}},30*60000);
 /* 0.22.12：Google版で新しい版が出たら知らせる（だれかが新しい版で開くと、その記録が届く。開いたままの画面は古い版のまま動き続けるため） */
 let NEWVER_SHOWN=0;
@@ -9300,7 +9303,7 @@ document.addEventListener('click',ev=>{if(!isMob())return;const cl=s=>ev.target.
   if(cl('#mobMenuBtn')){mobMenu();return}
   if(x=cl('[data-mobclick]')){mobSheetClose();const t=$(x.dataset.mobclick);if(t)t.click();return}
   if(cl('#mobPc')){try{localStorage.setItem(LS+'mobOff','1')}catch(e){}mobSheetClose();mobApply();mobBackSync();toast('PC版の画面にしました。右下の「📱 スマホ版に戻す」で戻せます',4000);return}
-  if(cl('#mobReload')){mobSheetClose();if(storeMode==='gas')gPoll();else location.reload();return}
+  if(cl('#mobReload')){mobSheetClose();if(storeMode==='gas'){gPoll(true);if(cfg().gasUrl&&G_TARGET!=='reh')pullGas(true)}else location.reload();return}
   if(x=cl('[data-mobcal]')){const k=x.dataset.mobcal;
     if(k==='mine'){$('#fMine')&&$('#fMine').click();return}
     if(k==='list'||k==='month'){S.mobCalMode=k;if(k==='list'&&!S.mobFrom)S.mobFrom=today();renderMobCal();return}

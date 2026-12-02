@@ -133,6 +133,12 @@ body.mob #shPop{left:2vw!important;width:96vw!important;top:8vh!important;max-he
 #gLoad .spin{width:26px;height:26px;border:3px solid #cbd5e1;border-top-color:#2563eb;border-radius:50%;animation:gspin .8s linear infinite}
 #gLoad .sec{font-size:12px;color:#6b7280}
 @keyframes gspin{to{transform:rotate(360deg)}}
+/* 0.23.7：サーバーとのやり取りを待っている間の「読み込み中」 */
+#busyPill{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:99500;background:#0f172a;color:#fff;border-radius:999px;padding:9px 18px 9px 14px;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;pointer-events:none;max-width:92vw}
+#busyPill.hidden{display:none}#busyPill .sp{width:16px;height:16px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gspin .8s linear infinite;flex:0 0 auto}
+#busyPill .slow{font-weight:400;font-size:12px;opacity:.85}
+body.mob #busyPill{top:auto;bottom:calc(84px + env(safe-area-inset-bottom))}
+button.busyBtn{opacity:.6;cursor:progress}
 #loginOv{position:fixed;inset:0;z-index:300;background:linear-gradient(135deg,#1f2937,#334155);display:flex;align-items:center;justify-content:center}
 .lgbox{background:#fff;border-radius:14px;padding:28px 30px;width:380px;max-width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .lgttl{font-size:20px;font-weight:700;text-align:center;margin-bottom:4px}
@@ -1857,11 +1863,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.6';
+const APP_VERSION='0.23.7';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=108;
+const APP_REL=109;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.7','2026-12-02','サーバーの返事を待つ間、画面の上（スマホは下）に「〇〇しています…」を出す（0.4秒以上かかるとき。8秒たつと「時間がかかっています」も）。管理者ボタン・パスワード確認・変更履歴・使用量・端末一覧・案内の送信など。管理者ボタンの二度押しを止めた'],
   ['0.23.6','2026-12-02','管理者モード：一度に1人だけ（Google版。ほかの人が入っているときは「〇〇さんが管理者モード中です（最後の操作〇分前）」と出て、5分たつまで入れない）。5分操作がないと自動で終わる（これまでは1時間）。入った・終わった（自動も）を記録。GAS 1.2.0 が必要'],
   ['0.23.5','2026-12-02','出番の直す画面：右下の［保存して閉じる］の下に［閉じる］（保存せずに閉じる）を追加'],
   ['0.23.4','2026-12-02','出番の直す画面（PC）：［＋予定追加］［仮押さえ］［出番を消去］［保存して閉じる］を画面の右に大きなボタンで縦に並べた。その日の予定も約2倍の大きさのボタンにした（押すと予定が開く）'],
@@ -3243,7 +3250,10 @@ function adminCSV(){
   download(`従業員マスター_権限_${today()}.csv`,toCSV(rows));
 }
 let ADM_MODE='';
+let ADM_OPENING=false;
 async function openAdm(mode){
+  if(ADM_OPENING)return;ADM_OPENING=true;try{await openAdm_(mode)}finally{ADM_OPENING=false}}
+async function openAdm_(mode){
   if(admGas()){try{const j=await gApi({api:'admLock',op:'get'});if(j&&j.holder&&!j.mine){alert(admBusyMsg(j.holder));return}}catch(e){alert('管理者モードに入れるか確かめられませんでした：'+(e.message||e));return}}
   ADM_MODE=mode;$('#admH').textContent='管理者モードに入る';
   $('#admBody').innerHTML=`<div class="small" style="margin-bottom:6px">${esc(meName())} さんのパスワードを入力してください。</div><div class="form"><label>パスワード</label><input type="password" id="admPw" autocomplete="current-password"></div><div class="small muted" style="margin-top:6px">管理者モードは一度に1人だけです。5分操作がないか、ブラウザを閉じると終了します。</div>`;
@@ -7212,7 +7222,7 @@ document.addEventListener('click',async ev=>{
   if(x=cl('[data-pvtab]')){S.pvTab=x.dataset.pvtab;renderPermPreview();return}
   if(false&&cl('[data-adm="clear"]')){if(confirm('管理者パスワードを解除しますか？解除すると全員がすべての操作をできる状態に戻ります。')){setCfg({adminHash:'',adminSalt:''});sessionStorage.removeItem(LS+'admin');renderAll()}return}
   if(cl('#admClose')||cl('#admCancel')){$('#admDlg').close();return}
-  if(cl('#admOk')){admOk();return}
+  if(x=cl('#admOk')){busyRun(x,'管理者モードに入っています…',admOk);return}
   if(!cl('#shPop')&&!cl('.sh td.c'))$('#shPop').classList.add('hidden');
   if(x=cl('#tabs button[data-tab]')){S.tab=x.dataset.tab;if(S.tab==='sales')S.tab=scFirst();renderTab();return}
   if(x=cl('#scSub [data-sc]')){S.tab=x.dataset.sc;S.scSub=S.tab;renderTab();return}
@@ -9033,7 +9043,19 @@ async function gParse(s,body){if(body.api==='boot'||body.boot)G_TIME.size=(s||''
   if(j&&j.error){const e=new Error(j.error);e.auth=!!j.auth;e.retry=!!j.retry;throw e}return j}
 /* 0.22.7：通信が切れたとき（iPhone でほかのアプリから戻った直後など）は、少し待って2回までやり直す。メールを送る案内だけはやり直さない（二重に送らないため） */
 function gApi(body,_n){const n=_n||0;return gApi1(body).catch(e=>{if(e&&e.net&&n<2&&!/^invite/.test(String(body.api||'')))return new Promise(r=>setTimeout(r,800+n*1200)).then(()=>gApi(body,n+1));throw e})}
-function gApi1(body){const t=gTok();const payload=JSON.stringify(Object.assign({target:G_TARGET,auth:t&&t.token},G_GZ?{gz:1}:{},body));
+/* 0.23.7：画面の操作で待つやり取りは、0.4秒たっても返らなければ「〇〇中…」を出す（8秒たつと「時間がかかっています」も）。
+   裏で動くもの（定期の確認・保存・記録・起動時の読み込み・管理者モードの延長）は出さない */
+const BUSY_LBL={pwCheck:'パスワードを確かめています…',audGet:'変更履歴を読み込んでいます…',arc:'過去のデータを読み込んでいます…',setPw:'パスワードを保存しています…',acct:'ログインIDを処理しています…',devList:'端末の一覧を読み込んでいます…',devDel:'端末の登録を消しています…',invite:'メールを送っています…',inviteLw:'LINE WORKS に送っています…',kvGet:'読み込んでいます…',kvPut:'保存しています…',me:'確かめています…',usage:'使用量を読み込んでいます…',archiveNow:'古いデータを移しています…'};
+let BUSY_N=0,BUSY_T=null,BUSY_S=null;const BUSY_L=[];
+function busyLabel(b){if(!b||!b.api)return '';if(b.api==='admLock')return b.op==='get'||b.op==='take'?'管理者モードに入れるか確かめています…':'';return BUSY_LBL[b.api]||''}
+function busyOn(lbl){BUSY_N++;BUSY_L.push(lbl);if(BUSY_N===1){BUSY_T=setTimeout(busyShow,400);BUSY_S=setTimeout(()=>{const e=$('#busyPill .slow');if(e)e.textContent='サーバーの返事に時間がかかっています（数十秒かかることがあります）'},8000)}else busyShow(true)}
+function busyShow(upd){let e=$('#busyPill');if(upd&&(!e||e.classList.contains('hidden')))return;if(!e){e=document.createElement('div');e.id='busyPill';e.setAttribute('role','status');e.innerHTML='<span class="sp"></span><span><span class="lb"></span><br><span class="slow"></span></span>';document.body.appendChild(e)}
+  e.querySelector('.lb').textContent=BUSY_L[BUSY_L.length-1]||'読み込んでいます…';e.classList.remove('hidden')}
+function busyOff(lbl){const i=BUSY_L.lastIndexOf(lbl);if(i>=0)BUSY_L.splice(i,1);BUSY_N=Math.max(0,BUSY_N-1);if(BUSY_N)return busyShow(true);clearTimeout(BUSY_T);clearTimeout(BUSY_S);const e=$('#busyPill');if(e){e.classList.add('hidden');const s=e.querySelector('.slow');if(s)s.textContent=''}}
+/* ボタンを押してから終わるまで、そのボタンを押せなくする（二度押しの防止）＋「読み込み中」 */
+async function busyRun(btn,lbl,fn){if(btn&&btn.dataset.busy)return;if(btn){btn.dataset.busy='1';btn.classList.add('busyBtn')}busyOn(lbl);try{return await fn()}finally{busyOff(lbl);if(btn){delete btn.dataset.busy;btn.classList.remove('busyBtn')}}}
+function gApi1(body){const lbl=busyLabel(body);if(lbl){busyOn(lbl);return gApi1_(body).finally(()=>busyOff(lbl))}return gApi1_(body)}
+function gApi1_(body){const t=gTok();const payload=JSON.stringify(Object.assign({target:G_TARGET,auth:t&&t.token},G_GZ?{gz:1}:{},body));
   if(IS_WEB)return fetch(CAL_API,{method:'POST',body:payload}).then(r=>r.text(),e=>{const x=new Error('つながりませんでした（電波・回線を確かめてください）');x.net=true;throw x}).then(s=>gParse(s,body));
   return new Promise((res,rej)=>{
   google.script.run.withSuccessHandler(s=>{gParse(s,body).then(res,rej)})

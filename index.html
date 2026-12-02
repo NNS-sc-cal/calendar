@@ -15,7 +15,7 @@ body.gasMode .gasHide{display:none!important}
   --sun:#fdecec; --sat:#eaf2fd; --hol:#fdecec; --today:#fff7d6;
 }
 *{box-sizing:border-box}
-html,body{margin:0}html{height:100%}body{min-height:100%}   /* 0.23.0：body の高さを画面の高さに固定すると、上に固定した帯が画面1枚分スクロールしたところで外れて抜けていた */
+html,body{margin:0;height:100%}
 /* 書体（0.12.9〜）：画面・表・数字は BIZ UDPゴシック（数字や似た字が見分けやすい）、長い文章（案内板・返信・メモ・説明）はメイリオ（行が詰まっても読みやすい）。
    入っていないPCでは、もう一方 → 游ゴシック UI → iPhone/Mac のヒラギノ の順に自動で切り替わる */
 :root{--f-ui:"Yu Gothic UI","Meiryo UI","Hiragino Sans",system-ui,sans-serif;
@@ -58,13 +58,13 @@ header button:hover{background:#4b5563}
 body.mob .mobOnly{display:block}
 body.mob header{padding:6px 10px;gap:6px;flex-wrap:nowrap}
 body.mob header h1{font-size:15px;white-space:nowrap}
-body.mob header #uiBtn,body.mob header #verTag,body.mob header #btnFolder,body.mob header #btnAdmin,body.mob header #btnMe,body.mob header #hdrBoard,body.mob header #meSelWrap{display:none!important}
+body.mob header #fsSel,body.mob header #denSel,body.mob header #themeSel,body.mob header #verTag,body.mob header #btnFolder,body.mob header #btnAdmin,body.mob header #btnMe,body.mob header #hdrBoard,body.mob header #meSelWrap{display:none!important}
 body.mob header #saveState{font-size:11px;padding:2px 6px;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.mob #mobMenuBtn{display:inline-block;font-size:20px;padding:2px 10px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
 body.mob nav#tabs{display:none!important}
 body.mob main,html[data-den] body.mob main{padding:8px 8px calc(var(--mobNavH,60px) + 84px)}   /* 0.22.9：下のボタン（メニュー・＋予定）の高さ分あける。文字を大きくしても隠れないよう、実際の高さで */
 body.mob #tab-cal>:not(.mobOnly):not(#myStrip),body.mob #tab-shift>:not(.mobOnly){display:none!important}
-body.mob #mobNav{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--panel,#fff);border-top:1px solid var(--line);padding:4px 0 calc(4px + env(safe-area-inset-bottom))}
+body.mob #mobNav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--panel,#fff);border-top:1px solid var(--line);padding:4px 0 calc(4px + env(safe-area-inset-bottom))}
 #mobNav button{border:0;background:transparent;font-size:11px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--sub);position:relative}
 #mobNav button .mi{font-size:20px;line-height:1.1}
 #mobNav button.on{color:var(--accent);font-weight:700}
@@ -176,9 +176,6 @@ body.mob #gBgBar{bottom:70px}
 #newVerBar button{padding:5px 10px}body.mob #newVerBar{bottom:calc(var(--mobNavH,60px) + 10px)}
 .vnm{display:inline-block;font-size:.85em;margin-right:2px;line-height:1}.vnm.vnng{color:#dc2626;font-weight:800;outline:1px solid #dc2626;border-radius:3px;padding:0 1px}
 .sh .vnm{font-size:9px;margin:0 0 0 1px}.vnpick{border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer}.vnpick:has(input:checked){border-color:var(--accent);background:var(--accentBg,#eef2ff);font-weight:700}
-#mobRoBar{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:13px;font-weight:700}
-body.mob .mobro{opacity:.55}
-body.mob #ptNew,body.mob [data-ntedit],body.mob .cmtin,body.mob [data-cmdel]{display:none!important}
 .msum .mstt{font-size:18px;font-weight:800;line-height:1.35;margin-bottom:6px;border-left:5px solid var(--c);padding-left:8px}
 .msum .mstags{margin-bottom:8px}
 .msr{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
@@ -557,7 +554,7 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 #impDlg .itlabel,#impDlg #iTargetSeg{display:none}
 .sidebody>.panel.sideoff{display:none}
 .sidebody>.panel>h2{border-bottom:1px solid var(--line2);padding-bottom:6px}
-@media(max-width:760px){header,nav,.calhead,.stickhead{position:static!important}body.mob header{position:sticky!important;top:0;z-index:60}.evCols{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important}.evA,.evB,.evC{grid-area:auto!important}#evDlg .dlg{width:100vw!important;max-width:100vw}input,select,textarea{font-size:16px!important}.sidelay{grid-template-columns:1fr}.sidenav{position:static;flex-direction:row;flex-wrap:wrap;max-height:none}.sidenav button{width:auto;padding-left:12px}.sidenav .sidegrp{width:100%}}
+@media(max-width:760px){header,nav,.calhead,.stickhead{position:static!important}.evCols{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important}.evA,.evB,.evC{grid-area:auto!important}#evDlg .dlg{width:100vw!important;max-width:100vw}input,select,textarea{font-size:16px!important}.sidelay{grid-template-columns:1fr}.sidenav{position:static;flex-direction:row;flex-wrap:wrap;max-height:none}.sidenav button{width:auto;padding-left:12px}.sidenav .sidegrp{width:100%}}
 @media print{.sidelay{display:block}}
 /* ---- 案内板 ---- */
 .ptmem h4{margin:8px 0 3px;font-size:12px}.ptmem h4.off{color:var(--danger)}.ptmem h4.na{color:var(--sub)}
@@ -909,31 +906,6 @@ body.printRs .rsTree{display:block;column-count:4;column-gap:14px;max-height:non
 .fgmt th.vert{writing-mode:vertical-rl;white-space:nowrap;height:130px;font-weight:500;padding:4px 2px;vertical-align:bottom}
 .fghk{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:2px solid #d0261d;border-radius:50%;color:#d0261d;font-weight:700;writing-mode:vertical-rl;font-size:12px;line-height:1;letter-spacing:-1px;font-family:"Yu Mincho","YuMincho","MS Mincho","Hiragino Mincho ProN",serif;vertical-align:middle}
 .fghk.sm{width:19px;height:19px;border-width:1px;font-size:7px;letter-spacing:-.5px}
-
-/* ================= 0.23.0：デザイン（ホーム画面のアイコンの配色） =================
-   ベース（上の帯・背景・選択中の下線）はアイコンの青→緑。ボタン・選択中・印などの細かいところは、各自が選んだ1色（--accent） */
-:root{--brandA:#1453d6;--brandB:#0c9bb0;--brandC:#13b07e;--brandD:#22c55e;--brandG:linear-gradient(115deg,var(--brandA) 0%,var(--brandB) 28%,var(--brandC) 62%,var(--brandD) 100%)}
-header{background:var(--brandG);box-shadow:0 2px 10px rgba(16,80,120,.25)}
-header select,header button{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.38);color:#fff}
-header button:hover{background:rgba(255,255,255,.3)}
-header h1::before{content:'';display:inline-block;width:24px;height:24px;border-radius:6px;background:url(data:image/png;base64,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) center/cover;vertical-align:-6px;margin-right:7px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-body.mob header h1::before{width:22px;height:22px}
-body{background-color:#eef6f3;background-image:radial-gradient(circle at 8% 12%,rgba(20,83,214,.14) 0,rgba(20,83,214,0) 32%),radial-gradient(circle at 92% 18%,rgba(19,176,126,.2) 0,rgba(19,176,126,0) 35%),radial-gradient(circle at 75% 92%,rgba(34,197,94,.18) 0,rgba(34,197,94,0) 38%),radial-gradient(circle at 18% 88%,rgba(12,155,176,.14) 0,rgba(12,155,176,0) 34%),repeating-linear-gradient(135deg,rgba(19,176,126,.05) 0 2px,transparent 2px 26px);background-attachment:fixed}
-nav{background:rgba(255,255,255,.94)}
-nav button{position:relative}
-nav button.active{color:var(--accent);border-bottom-color:transparent;background:none}
-nav button.active::after{content:'';position:absolute;left:8px;right:8px;bottom:-1px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--brandA),var(--brandC) 60%,var(--brandD))}
-#mobNav{border-top:2px solid transparent;border-image:linear-gradient(90deg,var(--brandB),var(--brandD)) 1}
-#mobNav button.on::after{content:'';position:absolute;left:22%;right:22%;bottom:-1px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--brandA),var(--brandC))}
-#mobNewEv{background:linear-gradient(135deg,var(--brandB),var(--brandD))}
-#uiPop{position:fixed;top:48px;right:12px;width:min(370px,94vw);background:#fff;color:#1f2937;border-radius:14px;box-shadow:0 12px 40px rgba(15,40,90,.28);z-index:1500;font-size:13px;overflow:hidden}
-#uiPop .h{padding:10px 14px;color:#fff;font-weight:700;background:var(--brandG);display:flex;align-items:center}#uiPop .h button{margin-left:auto;background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.4)}
-.uip{padding:12px 14px;display:grid;gap:12px}.uip .k{font-weight:700;margin-bottom:4px;font-size:12px;color:#475569}
-.uip .seg2{display:flex;gap:6px}.uip .seg2 button{flex:1;border-radius:8px;padding:6px}.uip .seg2 button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.uip .sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.uip .sw button{width:28px;height:28px;border-radius:50%;padding:0;border:0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}.uip .sw button.on{outline:3px solid #0f172a;outline-offset:2px}
-.uip .sw label{width:28px;height:28px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;overflow:hidden;cursor:pointer}.uip .sw label input{position:absolute;inset:0;opacity:0;cursor:pointer}.uip .sw label.on{outline:3px solid #0f172a;outline-offset:2px}
-.uip .fs{display:flex;gap:4px}.uip .fs button{flex:1;padding:5px 0;border-radius:6px}.uip .fs button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
-.uip .note{font-size:11px;color:#64748b}
 </style>
 </head>
 <body>
@@ -945,7 +917,9 @@ nav button.active::after{content:'';position:absolute;left:8px;right:8px;bottom:
     <select id="meSel"></select>
   </label>
   <button id="btnMe" class="hidden" title="アカウント（パスワード変更・ログアウト）"></button>
-  <button type="button" id="uiBtn" title="配色・細かいところの色・文字の大きさ（あなたの分として保存。スマホと同じ配色になります）">🎨 表示</button>
+  <select id="fsSel" title="文字の大きさ（このPCに記憶）"><option value="s">文字：小さい</option><option value="m">文字：標準</option><option value="l">文字：大きい</option></select>
+  <select id="denSel" title="画面の詰め具合（このPCに記憶）"><option value="c">表示：コンパクト</option><option value="n">表示：ゆったり</option></select>
+  <select id="themeSel" title="画面の配色（このPCに記憶）"><option value="light">☀ ライト</option><option value="dark">🌙 ダーク</option><option value="color">🎨 カラフル</option></select>
   <span id="saveState">未接続</span>
   <button id="hdrBoard" class="hidden" data-board="1" title="通知・申請・返事の状況（管理ボード）を開きます" style="background:#f59e0b;border-color:#f59e0b;color:#fff;font-weight:700">📋 管理ボード</button>
   <button id="btnAdmin" title="管理者モード">🔒 管理者</button>
@@ -1846,12 +1820,11 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.0';
+const APP_VERSION='0.22.23';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=102;
+const APP_REL=101;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
-  ['0.23.0','2026-12-02','デザインを一新：上の帯・背景・選択中の下線をアイコンの配色（青→緑）に。細かいところ（ボタン・選択中・印など）の色は各自が1色選べる。「🎨 表示」に、配色（ライト／ダーク）・細かいところの色・文字の大きさ（1〜10、PC とスマホで別々）をまとめ、その人の分として PC・スマホで同じ配色に。表示の詰め具合はすべてコンパクトに（ゆったり・カラフルはなし）。スマホ版は 予定・出番・車両・案内板 と「休みを申請する」だけに。予定は入れる・直す・記録ができ、出番・車両・案内板は見るだけ（記録と「確認しました」は押せる）。管理者は管理者モードで、社員情報・ログインID管理・未対応案件・Googleの使用量・端末の登録・通知の詳細設定を見るだけで開ける。スマホは、選んだ画面に要るデータだけをそのときに読む。画面を下までスクロールすると上の帯が途中で抜けていたのを直す'],
   ['0.22.23','2026-12-02','iPhone のホーム画面に追加したときのアイコン（SCC の重ね文字・青→緑）。GitHub の画面と同じ場所に apple-touch-icon.png を置くと使われる。ブラウザのタブの小さなアイコンにも使う'],
   ['0.22.22','2026-12-01','出番表のセルに出す作業種別の記号を、すべて中央揃えに。会議などの開催の印（💻／📍／？）は、種別の記号の中に小さく入れて1つの記号にした（別の記号にしていたため、記号の並びがずれ、印にも記号の色が付いていた）'],
   ['0.22.21','2026-12-01','マスタ →「作業種別（タグ）」の表を、すべての列で中央揃えに（種別によって位置がずれていた）。予定を入れるときの「登録の区分」のボタンを2段（3つ＋2つ）に'],
@@ -2622,10 +2595,7 @@ const live=c=>DB[c].filter(r=>!r.deleted);
 const byId=(c,id)=>DB[c].find(r=>r.id===id&&!r.deleted);
 function meId(){if(loginOn()){const s=getSess();return s?s.sid:''}return localStorage.getItem(LS+'me')||''}
 function meName(){const s=byId('staff',meId());return s?s.name:(localStorage.getItem(LS+'meName')||'')}
-/* スマホで保存してよいもの：予定（入れる・直す）・Task・確認や出発の記録・案内板の確認・最後に開いた版や表示の設定・休みの申請 */
-const MOB_PUT_OK=['events','tksolo','logs','acks','seen','reqs'];let MOB_PUT_TOAST=0;
 function put(c,rec){if(!MOVED_OK&&typeof movedInfo==='function'&&movedInfo()){toast('Google版に移りました。この画面（OneDrive版）では入力できません',3500);return rec}
-  if(typeof isMob==='function'&&isMob()&&!MOB_PUT_OK.includes(c)){if(c!=='settings'&&Date.now()-MOB_PUT_TOAST>4000){MOB_PUT_TOAST=Date.now();toast('スマホでは見るだけです。直すときは PC（ブラウザ版）で',3500)}return rec}   /* 0.23.0 */
   if(c==='pends'&&typeof pdCanEdit==='function'){const o=DB.pends.find(r=>r.id===rec.id);if(o?!pdCanEdit(o):!pdCanEdit(rec)){toast(`${(o||rec).office||''}の案件は見るだけです（直せるのは自分の営業所の案件）`,3500);return rec}}rec.updatedAt=nowISO();rec.updatedBy=meName();rec._cid=CID;const a=DB[c];const i=a.findIndex(r=>r.id===rec.id);if(i>=0)a[i]=rec;else a.push(rec);audRecord(c,rec);pendAdd(c,rec);markDirty(c);if(HAS_DIR&&!folderOk()&&!(typeof AUD_SUSPEND!=='undefined'&&AUD_SUSPEND))nagReconnect();return rec}
 function remove(c,id){const r=DB[c].find(r=>r.id===id);if(r){r.deleted=true;put(c,r)}}
 function markDirty(c){dirty.add(c);setState('busy','保存待ち…');clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,700);if(['events','staff','shifts','settings','vehicles','parkings','parklogs','reqs'].includes(c))scheduleGas();if(['shifts','events','staff','settings'].includes(c))scheduleXlsx();if(['shifts','events','staff','settings','reqs','tags'].includes(c))schedulePaExport()}
@@ -2978,7 +2948,7 @@ function tabOrderSave(){const ord=[...$('#tabs').querySelectorAll(':scope>button
   document.addEventListener('dragover',e=>{if(!drag)return;const b=e.target.closest&&e.target.closest('#tabs>button[data-tab]');if(!b||b===drag)return;e.preventDefault();clr();const r=b.getBoundingClientRect();b.classList.add(e.clientX<r.left+r.width/2?'tdl':'tdr')});
   document.addEventListener('drop',e=>{if(!drag)return;const b=e.target.closest&&e.target.closest('#tabs>button[data-tab]');if(b&&b!==drag){e.preventDefault();const r=b.getBoundingClientRect();b.parentNode.insertBefore(drag,e.clientX<r.left+r.width/2?b:b.nextSibling);tabOrderSave()}clr()});
   document.addEventListener('dragend',()=>{if(drag)drag.classList.remove('tdrag');drag=null;clr()});})();
-function renderAll(fromPoll){try{uiSync()}catch(e){}
+function renderAll(fromPoll){
   LOGIX=null;CODEMAP=null;applyPermUI();try{applyTabOrder()}catch(e){console.warn(e)}
   $('#hdrOffice').textContent=cfg().officeName;
   renderMeSel();
@@ -3219,8 +3189,7 @@ async function admOk(){
   audSecurity('管理者モード開始',meName());sessionStorage.setItem(LS+'admin',String(Date.now()+60*60000));$('#admDlg').close();S.tab='admin';renderAll();toast('管理者モードに入りました');
 }
 function renderTab(){
-  if(G_MOBP){if(!isMob())gNeedAll();else if(MOB_TAB_COLS[S.tab])gNeedCols(MOB_TAB_COLS[S.tab])}   /* 0.23.0：スマホは画面に要る分だけ */
-  if(isMob())setTimeout(mobReadOnly,0);
+  if(G_MOBP&&(!isMob()||!['cal','shift','portal'].includes(S.tab)))gNeedAll();   /* 0.22.16 */
   if(S.tab==='cal'&&LAST_TAB!=='cal')S.calJump=true;LAST_TAB=S.tab;   /* 0.22.3：カレンダーを開いたときは今日の位置へ */
   if(isMob())setTimeout(mobNavSync,0);
   if(storeMode==='gas')setTimeout(gArcCheck,50);
@@ -3453,7 +3422,7 @@ function newEvent(preset={}){
     notify:{assign:true,dayBefore:true,dayBeforeTime:c.dayBeforeTime,before:true,beforeMin:c.beforeMin,custom:[]},_new:true},preset);
 }
 function openEvent(id,preset){
-  if(G_MOBP)gNeedCols(['sites','customers']);   /* 客先・店舗の候補のため、予定を入れるときだけ読む */
+  if(G_MOBP)gNeedAll();   /* 0.22.16：客先・店舗の候補などのため、編集するときは全部を読む */
   if(!canView('cal')){deny('cal');return}
   const src=id?byId('events',id):null;
   EV=src?JSON.parse(JSON.stringify(src)):newEvent(preset);
@@ -5145,45 +5114,15 @@ function ackCSV(){const n=byId('notices',ACKV);if(!n)return;const rows=[['お知
 function openLinks(){if(!can('portal')){deny('portal');return}$('#lkText').value=(cfg().portalLinks||[]).map(x=>x.head?'# '+x.head:(x.name?x.name+' | ':'')+x.url).join('\n');$('#lkDlg').showModal()}
 function saveLinks(){const L=$('#lkText').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{if(l.startsWith('#'))return{head:l.replace(/^#+\s*(?:)/,'')};const i=l.lastIndexOf('|');return i>=0?{name:l.slice(0,i).trim(),url:l.slice(i+1).trim()}:{name:'',url:l}});setCfg({portalLinks:L});$('#lkDlg').close();renderPortal();toast('リンク集を保存しました')}
 /* ---- 配色テーマ（PCごと） ---- */
-/* ================= 0.23.0：表示の設定（配色・細かいところの色・文字の大きさ 1〜10） =================
-   その人の分として、カレンダーのデータ（seen の「ui_従業員ID」）に保存し、PC・スマホで同じ配色・色にする。文字の大きさは PC とスマホで別々に覚える。
-   表示の詰め具合は、すべてコンパクトにそろえた（ゆったりは廃止）。ログイン前は、この端末に覚えている最後の設定で出す */
-const UI_COLORS=['#1661d8','#0c9bb0','#13b07e','#7c3aed','#db2777','#ea580c','#ca8a04','#475569'];
-const UI_DEF={theme:'light',accent:'#1661d8',fsPc:5,fsMob:5};
-let UIP=(()=>{try{return Object.assign({},UI_DEF,JSON.parse(localStorage.getItem(LS+'uip')||'{}'))}catch(e){return Object.assign({},UI_DEF)}})();
-(()=>{try{const t=localStorage.getItem(LS+'theme');if(t&&!localStorage.getItem(LS+'uip'))UIP.theme=t==='dark'?'dark':'light';const f=localStorage.getItem(LS+'fs');if(f&&!localStorage.getItem(LS+'uip')){const n={s:3,m:5,l:7}[f]||5;UIP.fsPc=n;UIP.fsMob=n}}catch(e){}})();
-function uiFsNow(){return Math.max(1,Math.min(10,Number((typeof isMob==='function'&&isMob())?UIP.fsMob:UIP.fsPc)||5))}
-function uiMix(hex,w){const h=String(hex).replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);const m=x=>Math.round(x+(255-x)*w);return `rgb(${m(r)},${m(g)},${m(b)})`}
-function uiApply(){const de=document.documentElement;de.dataset.theme=UIP.theme==='dark'?'dark':'light';de.dataset.fs='m';de.dataset.den='c';
-  const ac=/^#[0-9a-f]{6}$/i.test(UIP.accent||'')?UIP.accent:UI_DEF.accent;de.style.setProperty('--accent',ac);de.style.setProperty('--accent2',uiMix(ac,.86));
-  const z=0.8+(uiFsNow()-1)*0.05;de.style.zoom=Math.abs(z-1)<.001?'':String(z);
-  if(typeof fitHeader==='function')setTimeout(fitHeader,0)}
-function uiRecId(){return 'ui_'+(meId()||'')}
-function uiSet(p){Object.assign(UIP,p);try{localStorage.setItem(LS+'uip',JSON.stringify(UIP))}catch(e){}uiApply();
-  if(meId()&&DB.seen){const r={id:uiRecId(),staffId:meId(),ui:{theme:UIP.theme,accent:UIP.accent,fsPc:UIP.fsPc,fsMob:UIP.fsMob}};put('seen',r);UI_AT=r.updatedAt||''}
-  uiPanelRefresh()}
-let UI_AT='';
-function uiSync(){try{if(!meId()||!DB.seen)return;const r=DB.seen.find(x=>x.id===uiRecId()&&!x.deleted);if(!r||!r.ui||r.updatedAt===UI_AT)return;UI_AT=r.updatedAt||'';
-  Object.assign(UIP,UI_DEF,r.ui);try{localStorage.setItem(LS+'uip',JSON.stringify(UIP))}catch(e){}uiApply();uiPanelRefresh()}catch(e){}}
-function uiPanelHTML(){const fs=uiFsNow(),mob=typeof isMob==='function'&&isMob();
-  return `<div class="uip"><div><div class="k">配色</div><div class="seg2"><button type="button" data-ui="theme:light" class="${UIP.theme!=='dark'?'on':''}">☀ ライト</button><button type="button" data-ui="theme:dark" class="${UIP.theme==='dark'?'on':''}">🌙 ダーク</button></div></div>
-   <div><div class="k">細かいところの色（ボタン・選択中・印など）</div><div class="sw">${UI_COLORS.map(c=>`<button type="button" data-ui="accent:${c}" style="background:${c}" class="${UIP.accent===c?'on':''}" title="${c}"></button>`).join('')}<label class="${UI_COLORS.includes(UIP.accent)?'':'on'}" title="ほかの色を選ぶ"><input type="color" id="uiColor" value="${esc(UIP.accent)}"></label></div></div>
-   <div><div class="k">文字の大きさ（${mob?'スマホ':'PC'}）</div><div class="fs">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-ui="fs:${n}" class="${n===fs?'on':''}">${n}</button>`).join('')}</div><div class="note">5 が標準。1 で小さく、10 で大きく。文字の大きさは PC とスマホで別々に覚えます</div></div>
-   <div class="note">配色と色は${meId()?'あなたの分として保存され、PC・スマホで同じになります':'この端末に覚えます（ログインすると、あなたの分として PC・スマホで同じになります）'}</div></div>`}
-function uiPanelRefresh(){const p=$('#uiPop');if(p&&!p.classList.contains('hidden')){const b=p.querySelector('.uipb');if(b)b.innerHTML=uiPanelHTML()}const m=document.querySelector('#mobSheetB .uip');if(m)m.outerHTML=uiPanelHTML()}
-function uiOpen(){if(typeof isMob==='function'&&isMob()){mobSheet('表示の設定',uiPanelHTML());return}
-  let p=$('#uiPop');if(!p){p=document.createElement('div');p.id='uiPop';p.className='noprint hidden';p.innerHTML='<div class="h">🎨 表示の設定<button type="button" class="sm" data-ui="close">閉じる</button></div><div class="uipb"></div>';document.body.appendChild(p)}
-  p.classList.toggle('hidden');if(!p.classList.contains('hidden'))p.querySelector('.uipb').innerHTML=uiPanelHTML()}
-document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;if(t.closest('#uiBtn')||t.closest('#mobUi')){uiOpen();return}
-  const b=t.closest('[data-ui]');if(b){const[k,v]=b.dataset.ui.split(':');if(k==='close'){$('#uiPop').classList.add('hidden');return}
-    if(k==='theme')uiSet({theme:v});else if(k==='accent')uiSet({accent:v});else if(k==='fs')uiSet((typeof isMob==='function'&&isMob())?{fsMob:Number(v)}:{fsPc:Number(v)});return}
-  const p=$('#uiPop');if(p&&!p.classList.contains('hidden')&&!t.closest('#uiPop'))p.classList.add('hidden')});
-document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='uiColor')uiSet({accent:ev.target.value})});
-/* 今までの関数（ほかから呼ばれても動くように残す） */
-function applyFs(v){const n={s:3,m:5,l:7,xl:7}[v]||5;UIP.fsPc=n;UIP.fsMob=n;uiApply()}
-function applyTheme(t){uiSet({theme:t==='dark'?'dark':'light'})}
-function applyDen(){uiApply()}
-try{uiApply()}catch(e){}
+function applyFs(v){if(v==='xl')v='l';v=['s','m','l'].includes(v)?v:'m';document.documentElement.dataset.fs=v;try{localStorage.setItem(LS+'fs',v)}catch(e){}const sel=document.getElementById('fsSel');if(sel)sel.value=v}
+function applyTheme(t){t=['light','dark','color'].includes(t)?t:'light';document.documentElement.dataset.theme=t;try{localStorage.setItem(LS+'theme',t)}catch(e){}const sel=document.getElementById('themeSel');if(sel)sel.value=t}
+try{applyTheme(localStorage.getItem(LS+'theme')||'light')}catch(e){}
+try{applyFs(localStorage.getItem(LS+'fs')||'m')}catch(e){}
+/* 表示の詰め具合：自動（画面の高さ900以下か幅1440以下ならコンパクト）／コンパクト／ゆったり */
+/* 表示の詰め具合：コンパクト（最初の設定）／ゆったり。PCごとに記憶 */
+function applyDen(v){v=v==='n'?'n':'c';try{localStorage.setItem(LS+'den',v)}catch(e){}const sel=document.getElementById('denSel');if(sel)sel.value=v;
+  document.documentElement.dataset.den=v;if(typeof fitHeader==='function')setTimeout(fitHeader,0)}
+try{applyDen(localStorage.getItem(LS+'den')||'c')}catch(e){}
 /* ---- 出番表：セルのまとめて選択と一括操作 ---- */
 const SHSEL=new Set();let SH_ANCHOR=null,SH_DRAG=null,SH_SUPPRESS=0;
 const shKey=td=>td.dataset.sh+'|'+td.dataset.d;const shTd=k=>{const[s1,d1]=k.split('|');return document.querySelector(`.sh td.c[data-sh="${s1}"][data-d="${d1}"]`)};
@@ -7460,6 +7399,9 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='repFile'){i
 document.addEventListener('change',ev=>{
   const t=ev.target;
   for(const [k,f] of CHANGE_GUARDS){if(f(t)&&!can(k)){deny(k);renderTab();if(t.type==='file')t.value='';return}}
+  if(t.id==='themeSel'){applyTheme(t.value);return}
+  if(t.id==='fsSel'){applyFs(t.value);return}
+  if(t.id==='denSel'){applyDen(t.value);return}
   if(t.dataset&&t.dataset.rscol&&RS){t.checked?RS.sel.add(t.dataset.rscol):RS.sel.delete(t.dataset.rscol);renderRestore();return}
   if(t.dataset&&t.dataset.sumcol){if(!can('master')){deny('master');renderSumMaster();return}const h=new Set(cfg().sumHide||[]);t.checked?h.delete(t.dataset.sumcol):h.add(t.dataset.sumcol);setCfg({sumHide:[...h]});toast('出番表の集計列を変えました');return}
   if(t.id==='car_staff'&&t.value){const r=document.querySelector('[name=car_assign][value=専用]');if(r)r.checked=true;return}
@@ -9008,13 +8950,13 @@ function gAcctLocal(a){const x=Object.assign({},a);x.hash=a.hasPw?'(server)':'';
 let G_EPOCH='',G_CACHE_T=null;
 const gCacheKey=()=>'gcache'+(G_TARGET?'_'+G_TARGET:'');
 function gCacheSave(){if(G_PART&&!G_MOBP)return;clearTimeout(G_CACHE_T);G_CACHE_T=setTimeout(async()=>{const t=gTok();if(!t||!G_EPOCH||!G_SNAP.events)return;
-  try{const snap={};COLS.forEach(c=>snap[c]=[...(G_SNAP[c]||new Map()).entries()]);await kvSet(gCacheKey(),{v:1,epoch:G_EPOCH,rev:G_REV,sid:t.sid,at:nowISO(),part:G_MOBP?'mob':'',range:G_MOBR,lazy:[...G_LAZY],data:Object.fromEntries(COLS.map(c=>[c,DB[c]])),snap})}catch(e){console.warn('端末に覚えられませんでした',e)}},3000)}
+  try{const snap={};COLS.forEach(c=>snap[c]=[...(G_SNAP[c]||new Map()).entries()]);await kvSet(gCacheKey(),{v:1,epoch:G_EPOCH,rev:G_REV,sid:t.sid,at:nowISO(),part:G_MOBP?'mob':'',range:G_MOBR,data:Object.fromEntries(COLS.map(c=>[c,DB[c]])),snap})}catch(e){console.warn('端末に覚えられませんでした',e)}},3000)}
 async function gCacheClear(){clearTimeout(G_CACHE_T);try{await kvDelKey(gCacheKey())}catch(e){}}
 async function gBootCache(){const t=gTok();let c=null;try{c=await kvGet(gCacheKey())}catch(e){}
   if(!c||c.v!==1||!t||c.sid!==t.sid||!c.data||!c.epoch)return false;
   if(c.part==='mob'&&isMob()&&c.range){const[nf,nt]=gMobRange();if(!(c.range[0]<=nf&&c.range[1]>=nt))return false}   /* 覚えている期間が今の期間を覆っていなければ読み直す */
   COLS.forEach(k=>{DB[k]=c.data[k]||[];G_SNAP[k]=new Map((c.snap&&c.snap[k])||[])});G_REV=c.rev||0;G_EPOCH=c.epoch;
-  G_MOBP=c.part==='mob';G_PART=G_MOBP;G_MOBR=G_MOBP?c.range:null;G_LAZY=new Set(G_MOBP?(c.lazy||[]):[]);if(G_MOBP&&!isMob())setTimeout(gNeedAll,300);
+  G_MOBP=c.part==='mob';G_PART=G_MOBP;G_MOBR=G_MOBP?c.range:null;if(G_MOBP&&!isMob())setTimeout(gNeedAll,300);
   const out=gOutLoad();let no=0;for(const k in out){if(!DB[k])continue;const L=Object.values(out[k]||{});DB[k]=mergeRecs(DB[k],L);if(L.length){dirty.add(k);no+=L.length}}
   if(no){toast(`前回送れなかった変更 ${no} 件を送ります`,4000);clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,1500)}
   snapAll();seed();AUD_LOADED.clear();Object.keys(AUD).forEach(k=>delete AUD[k]);G_AUD_SENT.clear();
@@ -9025,7 +8967,7 @@ function gSverSet(v){if(v)try{localStorage.setItem(LS+'gSver',String(v))}catch(e
 function gSverNew(){let v='';try{v=localStorage.getItem(LS+'gSver')||''}catch(e){}const a=v.split('.').map(Number);return (a[0]||0)>1||((a[0]||0)===1&&(a[1]||0)>=1)}
 async function gBoot(pre,force){const tb=Date.now();
   if(!pre&&!force&&await gBootCache()){setTimeout(()=>gPoll(true),50);return}
-  const j=pre||await gApi(Object.assign({api:'boot'},force?{phase:''}:gBootArgs()));gSverSet(j.ver);G_EPOCH=j.epoch||'';G_PART=(j.phase==='first'&&j.rest>0)||(j.phase==='mob'&&(j.rest>0||(j.lazy||[]).length>0));G_MOBP=j.phase==='mob'&&G_PART;G_MOBR=G_MOBP?[j.from,j.to]:null;G_LAZY=new Set(G_MOBP?(j.lazy||[]):[]);G_TIME.cache=false;G_TIME.data=pre?G_TIME.data:(Date.now()-tb);G_REV=j.rev||0;
+  const j=pre||await gApi(Object.assign({api:'boot'},force?{phase:''}:gBootArgs()));gSverSet(j.ver);G_EPOCH=j.epoch||'';G_PART=(j.phase==='first'&&j.rest>0)||(j.phase==='mob'&&(j.rest>0||(j.lazy||[]).length>0));G_MOBP=j.phase==='mob'&&G_PART;G_MOBR=G_MOBP?[j.from,j.to]:null;G_TIME.cache=false;G_TIME.data=pre?G_TIME.data:(Date.now()-tb);G_REV=j.rev||0;
   COLS.forEach(c=>{DB[c]=(j.data[c]||[]).map(r=>c==='accounts'?gAcctLocal(r):r);G_SNAP[c]=new Map();DB[c].forEach(r=>gSnapSet(c,r))});
   /* 送れていなかった控えを戻す（新しい方を残す） */
   const out=gOutLoad();let n=0;for(const c in out){if(!DB[c]){delete out[c];continue}
@@ -9091,7 +9033,7 @@ let G_BG=false;
 async function gReloadBg(){if(G_BG)return;G_BG=true;G_BUSY=true;gBgBar(true);const tb=Date.now();
   try{const j=await gApi({api:'boot'});G_TIME.data=Date.now()-tb;
     const keep={};COLS.forEach(c=>{const sn=G_SNAP[c]||new Map();keep[c]=(DB[c]||[]).filter(r=>sn.get(r.id)!==(r.updatedAt||''))});   /* 送っていない変更 */
-    G_TIME.bg=true;await gBoot(j);G_TIME.bg=false;G_PART=false;G_MOBP=false;G_MOBR=null;G_LAZY=new Set();gCacheSave();
+    G_TIME.bg=true;await gBoot(j);G_TIME.bg=false;G_PART=false;G_MOBP=false;G_MOBR=null;gCacheSave();
     let n=0;COLS.forEach(c=>{if(keep[c]&&keep[c].length){DB[c]=mergeRecs(DB[c],keep[c]);dirty.add(c);n+=keep[c].length}});
     if(n){clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,800)}
     renderAll(true);toast('最新のデータに更新しました',2500)}
@@ -9103,14 +9045,7 @@ function gBgBar(on,msg){let b=$('#gBgBar');if(on&&!b){b=document.createElement('
 let G_PART=false,G_REST_TRY=0;
 /* 0.22.16：スマホは、予定・出番などを決まった期間だけ、すぐ使わない種類（客先・店舗・車両・駐車場・Form-G など）は読まずに開く（G_MOBP）。
    ほかの画面を開いたとき・期間の外を見たとき・予定を編集するとき・PC版の画面にしたときに、全部を裏で読み込む（gNeedAll） */
-let G_MOBP=false,G_MOBR=null,G_NEED_RUN=false,G_LAZY=new Set(),G_COLS_RUN=null;
-/* 0.23.0：スマホは、選んだ画面に要る種類だけを、そのときに取りに行く（全部は読まない） */
-const MOB_TAB_COLS={car:['vehicles','parkings','parklogs','pkstate','licenses'],pend:['pends']};
-async function gNeedCols(cols){const want=(cols||[]).filter(c=>G_LAZY.has(c));if(!want.length||!gTok())return;if(G_COLS_RUN)return G_COLS_RUN;
-  G_COLS_RUN=(async()=>{gBgBar(true,'この画面のデータを読み込んでいます…');try{const j=await gApi({api:'boot',phase:'cols',cols:want});
-    for(const c of (j.cols||want)){const L=((j.data||{})[c]||[]).map(r=>c==='accounts'?gAcctLocal(r):r);const sn=G_SNAP[c]=G_SNAP[c]||new Map();const pend=(DB[c]||[]).filter(r=>sn.get(r.id)!==(r.updatedAt||''));
-      DB[c]=mergeRecs(L,pend);L.forEach(r=>gSnapSet(c,r));G_LAZY.delete(c)}
-    snapAll();gCacheSave();renderAll(true)}catch(e){console.warn('この画面のデータを読み込めませんでした',e);toast('読み込めませんでした：'+e.message,4000)}finally{gBgBar(false);G_COLS_RUN=null}})();return G_COLS_RUN}
+let G_MOBP=false,G_MOBR=null,G_NEED_RUN=false;
 function gMobRange(){const td=today();let f=addDays(td,-35),t=addDays(td,65);   /* 締め日の設定がまだ無くても、今月度と来月度が入る幅 */try{const cy=currentShiftYM();const[a]=shiftRange(cy);if(a<f)f=a;const[y,m]=cy.split('-').map(Number);const nx=m===12?`${y+1}-01`:`${y}-${String(m+1).padStart(2,'0')}`;const[,b]=shiftRange(nx);if(b>t)t=b}catch(e){}return [f,t]}
 function gBootPhase(){return isMob()?'mob':'first'}
 function gBootArgs(){if(!isMob())return {phase:'first'};const[f,t]=gMobRange();return {phase:'mob',from:f,to:t}}
@@ -9345,7 +9280,7 @@ function isMob(){return document.body.classList.contains('mob')}
 function mobApply(){const on=mobOn(),was=isMob();document.body.classList.toggle('mob',on);if(on)mobMount();if(on!==was){try{fitHeader()}catch(e){}renderTab()}}
 function mobMount(){if($('#mobNav'))return;
   const nav=document.createElement('div');nav.id='mobNav';nav.className='noprint';
-  nav.innerHTML=[['cal','📅','予定'],['shift','🗓️','出番'],['car','🚗','車両'],['portal','📋','案内板'],['_more','☰','その他']].map(([k,i,l])=>`<button type="button" data-mobtab="${k}"><span class="mi">${i}</span>${l}<span class="mb" data-mobbadge="${k}"></span></button>`).join('');
+  nav.innerHTML=[['cal','📅','予定'],['shift','🗓️','出番'],['portal','📋','案内板'],['_more','☰','その他']].map(([k,i,l])=>`<button type="button" data-mobtab="${k}"><span class="mi">${i}</span>${l}<span class="mb" data-mobbadge="${k}"></span></button>`).join('');
   document.body.appendChild(nav);
   const sh=document.createElement('div');sh.id='mobSheet';sh.className='hidden noprint';sh.innerHTML='<div class="sh-in"><div class="sh-hd"><b id="mobSheetT"></b><button type="button" id="mobSheetX" aria-label="閉じる">✕</button></div><div id="mobSheetB"></div></div>';document.body.appendChild(sh);
   const mb=document.createElement('button');mb.type='button';mb.id='mobMenuBtn';mb.className='mobOnly';mb.setAttribute('aria-label','メニュー');mb.textContent='☰';$('header').appendChild(mb);
@@ -9354,42 +9289,29 @@ function mobMount(){if($('#mobNav'))return;
 }
 function mobNavH(){const n=$('#mobNav');if(n&&n.offsetHeight)document.documentElement.style.setProperty('--mobNavH',n.offsetHeight+'px')}
 window.addEventListener('resize',()=>{try{mobNavH()}catch(e){}});
-function mobNavSync(){if(!isMob())return;mobNavH();$$('#mobNav [data-mobtab]').forEach(b=>{const k=b.dataset.mobtab;if(k!=='_more'){const tb=$(`#tabs button[data-tab="${k}"]`);b.classList.toggle('hidden',!!tb&&tb.classList.contains('hidden'))}b.classList.toggle('on',k===S.tab||(k==='_more'&&!['cal','shift','portal','car'].includes(S.tab)))});
+function mobNavSync(){if(!isMob())return;mobNavH();$$('#mobNav [data-mobtab]').forEach(b=>{const k=b.dataset.mobtab;if(k!=='_more'){const tb=$(`#tabs button[data-tab="${k}"]`);b.classList.toggle('hidden',!!tb&&tb.classList.contains('hidden'))}b.classList.toggle('on',k===S.tab||(k==='_more'&&!['cal','shift','portal'].includes(S.tab)))});
   const bd={portal:'#ptBadge',shift:'#lrBadge'};Object.keys(bd).forEach(k=>{const src=$(bd[k]),dst=$(`[data-mobbadge="${k}"]`);if(dst)dst.textContent=src&&!src.classList.contains('hidden')?src.textContent:''});
   const more=$$('#tabs button[data-tab]').filter(b=>!['cal','shift','portal'].includes(b.dataset.tab)&&!b.classList.contains('hidden')&&b.offsetParent!==null||false).length;}
 function mobGo(k){const b=$(`#tabs button[data-tab="${k}"]`);if(b)b.click();else{S.tab=k;renderTab()}window.scrollTo(0,0)}
 function mobSheet(t,html){$('#mobSheetT').textContent=t;$('#mobSheetB').innerHTML=html;$('#mobSheet').classList.remove('hidden')}
 function mobSheetClose(){const s=$('#mobSheet');if(s)s.classList.add('hidden')}
-/* 0.23.0：スマホは 予定・出番・車両・案内板 と「休みを申請する」だけ。ほかの画面・設定は PC（ブラウザ版）から。
-   管理者（管理者モード中）は、社員情報・ログインID管理・未対応案件・Googleの使用量・端末の登録・通知の詳細設定を「見るだけ」で開ける（選んだときだけデータを読む） */
-function mobMore(){const adm=ntAdmin();
-  mobSheet('その他',`<button type="button" class="lrbig" data-mobclick="#lrNew" style="width:100%;margin-bottom:10px">📝 休みを申請する</button>${mobAdmTiles()}
-   ${adm&&!isAdminMode()?'<div class="small muted" style="margin:6px 2px">管理者の画面（見るだけ）は、メニュー（☰）の「管理者」で管理者モードにすると出ます。</div>':''}
-   <div class="small muted" style="margin:10px 2px 0">そのほかの画面・設定の変更は、PC（ブラウザ版）で行ってください。</div>`)}
+function mobMore(){const L=$$('#tabs button[data-tab]').filter(b=>!['cal','shift','portal','task','master','set','admin'].includes(b.dataset.tab)&&!b.classList.contains('hidden')&&getComputedStyle(b).display!=='none');
+  mobSheet('ほかの画面',`<button type="button" class="lrbig" data-mobclick="#lrNew" style="width:100%;margin-bottom:10px">📝 休みを申請する</button>${mobAdmTiles()}<div class="mgrid">${L.map(b=>{const ic=(b.querySelector('.ti')||{}).textContent||'',bd=b.querySelector('.badge'),n=bd&&!bd.classList.contains('hidden')?bd.textContent:'';const lb=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+    return `<button type="button" data-mobgo="${b.dataset.tab}"><span class="mi">${esc(ic)}</span>${esc(lb)}${n?`<span class="mb">${esc(n)}</span>`:''}</button>`}).join('')}</div>`)}
 /* 0.22.9：管理者モード中は「その他」に設定・マスタ・管理者の画面を出す（予定へ移ったあと戻れなかった） */
 /* 0.22.9：スマホで目次の項目を押したら、その中身のところまで下げる（目次の下に出るため、押しても変わっていないように見えた） */
 function mobSideJump(btn){if(!isMob())return;setTimeout(()=>{const nav=btn.closest('.sidenav');if(!nav)return;const r=nav.getBoundingClientRect();window.scrollTo({top:window.scrollY+r.bottom-(($('#admBar')&&!$('#admBar').classList.contains('hidden'))?$('#admBar').offsetHeight:0)-6,behavior:'smooth'})},60)}
-const MOB_ADM=[['staffinfo','👥','社員情報'],['login','🔑','ログインID管理'],['pend','📨','未対応案件'],['gusage','📊','Googleの使用量'],['gdev','📱','端末の登録'],['notify','🔔','通知の詳細設定']];
 function mobAdmTiles(){if(!(typeof isAdminMode==='function'&&isAdminMode()))return '';
-  return `<div class="small" style="color:#b91c1c;font-weight:700;margin:2px 2px 4px">🔓 管理者の画面（スマホでは見るだけ）</div><div class="mgrid" style="margin-bottom:10px">${MOB_ADM.map(([k,i,l])=>`<button type="button" data-mobadm="${k}" style="border-color:#fca5a5"><span class="mi">${i}</span>${l}</button>`).join('')}</div>`}
-function mobAdmGo(k){mobSheetClose();
-  if(k==='pend'){mobGo('pend');return}
-  if(k==='login'||k==='gusage'||k==='gdev'){S.admView=k;mobGo('admin');setTimeout(()=>{try{renderAdmin()}catch(e){}mobReadOnly()},30);return}
-  const side=k==='staffinfo'?['master','従業員一覧']:['set','通知の詳細設定'];mobGo(side[0]);
-  setTimeout(()=>{const b=[...document.querySelectorAll(`#tab-${side[0]} .sidenav button`)].find(x=>x.textContent.trim()===side[1]);if(b)b.click();setTimeout(mobReadOnly,30)},30)}
-/* スマホで、予定・出番・案内板以外の画面は「見るだけ」。入力欄とボタンを押せないようにする（画面の切り替え・目次は使える） */
-function mobReadOnly(){if(!isMob())return;const sec=$('#tab-'+S.tab);if(!sec)return;const ro=!['cal','shift','portal'].includes(S.tab);
-  let bn=$('#mobRoBar');if(ro&&!bn){bn=document.createElement('div');bn.id='mobRoBar';bn.className='noprint';bn.textContent='👀 スマホでは見るだけです。直すときは PC（ブラウザ版）で';}
-  if(bn){if(ro){if(bn.parentNode!==sec)sec.prepend(bn)}else bn.remove()}
-  if(!ro)return;
-  sec.querySelectorAll('input,select,textarea,button').forEach(el=>{if(el.closest('.sidenav,#admSeg,.seg,.mseg,.mbar,#mobRoBar')||el.matches('[data-sidego],[data-v],[data-pdview],[data-pv]')||/^(pdOffice|pdOwner|carOffice|carQ|carOld|fQ|pdQ)$/.test(el.id||''))return;el.disabled=true;el.classList.add('mobro')})}
+  const L=$$('#tabs button[data-tab]').filter(b=>['set','master','admin'].includes(b.dataset.tab)&&!b.classList.contains('hidden'));if(!L.length)return '';
+  return `<div class="small" style="color:#b91c1c;font-weight:700;margin:2px 2px 4px">🔓 管理者モード中の画面</div><div class="mgrid" style="margin-bottom:10px">${L.map(b=>{const ic=(b.querySelector('.ti')||{}).textContent||'';const lb=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+    return `<button type="button" data-mobgo="${b.dataset.tab}" style="border-color:#fca5a5"><span class="mi">${esc(ic)}</span>${esc(lb)}</button>`}).join('')}</div>`}
 function mobMenu(){const sel=id=>{const o=$('#'+id);return o?`<select data-mobsel="${id}">${[...o.options].map(x=>`<option value="${esc(x.value)}" ${x.value===o.value?'selected':''}>${esc(x.textContent)}</option>`).join('')}</select>`:''};
   const me=meName();
   mobSheet('メニュー',`<div class="small muted" style="margin-bottom:8px">${esc(cfg().officeName||'')}　${me?esc(me)+' さん':''}　<span>${esc(($('#saveState')||{}).textContent||'')}</span></div>
    <div class="mlist">${me?'<button type="button" data-mobclick="#btnMe">👤 パスワード変更・ログアウト</button>':''}
    ${$('#hdrBoard')&&!$('#hdrBoard').classList.contains('hidden')?'<button type="button" data-mobclick="#hdrBoard">📋 管理ボード</button>':''}
    <button type="button" data-mobclick="#btnAdmin">🔒 ${esc(($('#btnAdmin')||{}).textContent||'管理者').replace(/^[^\s]*\s/,'')}</button>
-   <button type="button" id="mobUi">🎨 表示の設定（配色・色・文字の大きさ）</button>
+   <label>文字の大きさ ${sel('fsSel')}</label><label>画面の配色 ${sel('themeSel')}</label>
    <button type="button" id="mobPc">🖥 PC版で見る（このスマホに記憶）</button>
    <button type="button" id="mobReload">🔄 最新を読み直す</button></div>
    <div class="small muted" style="margin-top:8px">v${APP_VERSION}　${gTimeTxt()}</div>`)}
@@ -9463,7 +9385,7 @@ function mobShSummary(sid,d){const s=byId('staff',sid);if(!s)return;const rec=by
     ${row('時刻',tm?`<b style="font-size:18px">${esc(tm)}</b>${t.ov?' <span class="small muted">（この日だけ変更）</span>':''}`:'')}
     ${row('ほか',esc(extra))}${row('メモ',rec&&rec.note?esc(rec.note):'')}
     ${row('予定',evs.length?evs.map(e=>`<div>${esc(e.allDay?'終日':e.timeTbd?'時間未定':(e.startTime||''))}　${esc(e.title||'')}</div>`).join(''):'<span class="muted">なし</span>')}
-    <div class="msbtn"><button type="button" data-mobsx="1">閉じる</button></div></div>`;
+    <div class="msbtn">${can('shift')?`<button type="button" class="primary" data-mobshed="${sid}|${d}">✏ 編集</button>`:''}<button type="button" data-mobsx="1">閉じる</button></div></div>`;
   mobSheet('出番',h)}
 function renderMobShift(){const box=$('#mobShift');if(!box)return;shOffEnsure();if(G_MOBP){try{const[a,b]=shiftRange(S.shiftYM||currentShiftYM());if(!gInMob(a,b))gNeedAll()}catch(e){}}
   const mode=S.mobShMode||'week',day=S.mobShDay||today();const shiftMap=new Map(live('shifts').map(r=>[r.staffId+'_'+r.date,r]));const staff=mobShStaff();
@@ -9494,7 +9416,6 @@ function renderMobShift(){const box=$('#mobShift');if(!box)return;shOffEnsure();
 /* ---- 押したとき ---- */
 document.addEventListener('click',ev=>{if(!isMob())return;const cl=s=>ev.target.closest&&ev.target.closest(s);let x;
   if(x=cl('[data-mobtab]')){const k=x.dataset.mobtab;if(k==='_more')mobMore();else mobGo(k);return}
-  if(x=cl('[data-mobadm]')){mobAdmGo(x.dataset.mobadm);return}
   if(x=cl('[data-mobgo]')){mobSheetClose();mobGo(x.dataset.mobgo);return}
   if(cl('#mobSheetX')||ev.target.id==='mobSheet'){mobSheetClose();return}
   if(cl('#mobMenuBtn')){mobMenu();return}

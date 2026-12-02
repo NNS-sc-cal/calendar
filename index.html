@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>営業所カレンダー</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="営業所カレンダー"><meta name="theme-color" content="#1453d6">
 <style>
 body.gasMode .gasHide{display:none!important}
@@ -1847,11 +1848,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.1';
+const APP_VERSION='0.23.2';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=103;
+const APP_REL=104;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.2','2026-12-02','Googleの使用量：毎晩の処理（storeNightly）が入っていないと昨日の分が残らなかったので、5分ごとの処理でも1時間に1回、昨日と今日の分を残すように（GAS）。毎晩の処理が入っていないときは、画面に入れ方を出す。スマホ：メニューに「⬆ 画面を新しい版にする」（ホーム画面のアイコンから開くと古い画面のままのことがあるため、必ず最新を取りに行って開き直す）。「新しい版が出ています」の［最新にする］も同じ開き直し方に。PC の LINE WORKS の記録の取り込みは、20日より前の記録を取り込まない（取り込んだ古い記録が「未送信」として大量にたまっていた）'],
   ['0.23.1','2026-12-02','出番表：押すとまず中身（出番・時刻・待機など・その日の予定）を出し、管理者だけ「✏ 編集」で直せる（連続入力・まとめて選択も管理者だけ）。スマホは見るだけ。車両：スマホでも入出庫ができる（車両・駐車場・免許の編集は PC から。管理者も同じ）。PC（ブラウザ版）は、LINE WORKS の記録・入出庫の取り込みを今まで通り続ける（PC は開きっぱなしでつながっているため。スマホとのずれを防ぐ）'],
   ['0.23.0','2026-12-02','デザインを一新：上の帯・背景・選択中の下線をアイコンの配色（青→緑）に。細かいところ（ボタン・選択中・印など）の色は各自が1色選べる。「🎨 表示」に、配色（ライト／ダーク）・細かいところの色・文字の大きさ（1〜10、PC とスマホで別々）をまとめ、その人の分として PC・スマホで同じ配色に。表示の詰め具合はすべてコンパクトに（ゆったり・カラフルはなし）。スマホ版は 予定・出番・車両・案内板 と「休みを申請する」だけに。予定は入れる・直す・記録ができ、出番・車両・案内板は見るだけ（記録と「確認しました」は押せる）。管理者は管理者モードで、社員情報・ログインID管理・未対応案件・Googleの使用量・端末の登録・通知の詳細設定を見るだけで開ける。スマホは、選んだ画面に要るデータだけをそのときに読む。画面を下までスクロールすると上の帯が途中で抜けていたのを直す'],
   ['0.22.23','2026-12-02','iPhone のホーム画面に追加したときのアイコン（SCC の重ね文字・青→緑）。GitHub の画面と同じ場所に apple-touch-icon.png を置くと使われる。ブラウザのタブの小さなアイコンにも使う'],
@@ -2169,7 +2171,11 @@ function newVerCheck(){if(storeMode!=='gas')return;const L=live('seen').filter(r
   const top=L.reduce((a,b)=>Number(b.rel)>Number(a.rel)?b:a);if(NEWVER_SHOWN>=Number(top.rel))return;NEWVER_SHOWN=Number(top.rel);
   let b=$('#newVerBar');if(!b){b=document.createElement('div');b.id='newVerBar';b.className='noprint';document.body.appendChild(b)}
   b.innerHTML=`<span>🆕 新しい版 <b>v${esc(top.ver||'')}</b> が出ています（この画面は v${APP_VERSION}）</span><button type="button" class="primary" data-newver="go">最新にする</button><button type="button" data-newver="x">あとで</button>`;b.classList.remove('hidden')}
-document.addEventListener('click',ev=>{const x=ev.target.closest&&ev.target.closest('[data-newver]');if(!x)return;if(x.dataset.newver==='go'){saveAll().finally(()=>location.reload())}else $('#newVerBar').classList.add('hidden')});
+/* 0.23.2：画面（index.html）を、ブラウザやホーム画面のアプリが覚えている古いものではなく、必ず最新を取りに行って開き直す。
+   URL に一度だけ ?v=時刻 を付けて開き直し、開いたあとで URL から消す（予行演習の ?reh=1 などはそのまま） */
+function hardReload(){const go=()=>{try{const u=new URL(location.href);u.searchParams.set('v',String(Date.now()));location.replace(u.toString())}catch(e){location.reload()}};try{Promise.resolve(saveAll()).finally(go)}catch(e){go()}}
+try{const u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}}catch(e){}
+document.addEventListener('click',ev=>{const x=ev.target.closest&&ev.target.closest('[data-newver]');if(!x)return;if(x.dataset.newver==='go'){hardReload()}else $('#newVerBar').classList.add('hidden')});
 async function checkLogin(){
   if(storeMode==='gas'){const s=getSess();const a=s&&acct(s.sid);if(!s||!a||a.disabled||!byId('staff',s.sid)){showLogin();return false}hideLogin();if(a.mustChange)openPw(true);markSeen();return true}
   if(storeMode==='folder'||loginOn())localStorage.setItem(LS+'loginReq',loginOn()?'1':'');
@@ -6993,12 +6999,12 @@ async function pullGas(silent,full){if(typeof MIG_RUN!=='undefined'&&MIG_RUN)ret
     const refetch=!!full||!localStorage.getItem(LS+'refetch292');if(refetch){   /* 0.22.6：full＝最初から取り直す（同じ記録は id で重ならない） */localStorage.setItem(LS+'gasSeq','0');localStorage.setItem(LS+'gasPkSeq','0')}   /* 2.9.2：取り違えで読めなかった記録を、GAS から最初から取り込み直す（同じ記録は重ならない） */
     const since=Number(localStorage.getItem(LS+'gasSeq')||0);
     const r=await fetch(`${c.gasUrl}?action=logs&token=${encodeURIComponent(c.gasToken)}&since=${since}`);const j=await r.json();if(j.error)throw new Error(j.error);
-    const have=new Set(DB.logs.map(l=>l.id));let n=0;
-    for(const l of j.logs||[]){if(have.has(l.id))continue;DB.logs.push({...l,updatedAt:new Date(tms(l.at)||Date.now()).toISOString(),_cid:CID});n++}
+    const have=new Set(DB.logs.map(l=>l.id));let n=0;const cut=Date.now()-20*864e5;   /* 0.23.2：20日より前の記録は取り込まない（もう Google 側にあるか書庫に移したもの。取り込むと「未送信」が大量にたまっていた） */
+    for(const l of j.logs||[]){if(have.has(l.id)||(tms(l.at)||0)<cut)continue;DB.logs.push({...l,updatedAt:new Date(tms(l.at)||Date.now()).toISOString(),_cid:CID});n++}
     if(n){markDirty('logs');LOGIX=null;renderAll()}
     localStorage.setItem(LS+'gasSeq',String(j.next||since));
     try{const ps=Number(localStorage.getItem(LS+'gasPkSeq')||0);const r2=await fetch(`${c.gasUrl}?action=parklogs&token=${encodeURIComponent(c.gasToken)}&since=${ps}`);const j2=await r2.json();
-      if(!j2.error){let m=0;const ix=new Map(DB.parklogs.map(l=>[l.id,l]));for(const l of j2.logs||[]){if(l.via!=='LINE WORKS')continue;const o=ix.get(l.id);if(o)continue;DB.parklogs.push({...l,deleted:!!l.deleted,updatedAt:new Date(tms(l.at)||Date.now()).toISOString(),_cid:CID});if(!l.deleted)pkSetState(l.vehicleId,l.type,l.lotId,l.at,l.by,'LINE WORKS',l.id);m++}
+      if(!j2.error){let m=0;const ix=new Map(DB.parklogs.map(l=>[l.id,l]));for(const l of j2.logs||[]){if(l.via!=='LINE WORKS'||(tms(l.at)||0)<cut)continue;const o=ix.get(l.id);if(o)continue;DB.parklogs.push({...l,deleted:!!l.deleted,updatedAt:new Date(tms(l.at)||Date.now()).toISOString(),_cid:CID});if(!l.deleted)pkSetState(l.vehicleId,l.type,l.lotId,l.at,l.by,'LINE WORKS',l.id);m++}
         if(m){markDirty('parklogs');n+=m;if(S.tab==='car')renderCars()}localStorage.setItem(LS+'gasPkSeq',String(j2.next||ps))}}catch(e){console.warn('parklogs',e)}
     if(refetch)localStorage.setItem(LS+'refetch292','1');
     if(!silent)toast(`記録を取得しました（新規 ${n} 件）`);
@@ -9338,7 +9344,7 @@ async function renderGUsage(){const m=$('#admMain');if(!m)return;
    <div class="small muted" style="margin:4px 0 12px">上限は Google（gmail.com の個人アカウント）の1日の決まりです。超えると、その日の残りの通知などが止まり、翌日に戻ります。${cfg().usageAlert===false?'<b>使用量のお知らせは止めています。</b>':'70%・90% を超えると、管理者全員に LINE WORKS で知らせます。'}</div>
    <h3>画面からの利用（今日）</h3><div class="small">開く・読み込み ${(t.read||0).toLocaleString()} 回／保存 ${(t.save||0).toLocaleString()} 回／変更の受け取り ${(t.poll||0).toLocaleString()} 回／ログイン ${t.login||0} 回（まちがい ${t.loginNg||0} 回）／混み合い ${t.busy||0} 回／エラー ${t.err||0} 回／呼び出しの合計 ${(t.api||0).toLocaleString()} 回</div>
    <div class="small muted" style="margin-bottom:12px">画面からの利用は、上の上限とは別です（同時に動ける数などの決まりはありますが、営業所の人数なら余裕があります）。</div>
-   <h3>これまで（毎晩の記録・60日分）</h3>${days.length?`<table class="tbl" style="width:auto"><thead><tr><th>日付</th><th>外部への送信</th><th>時刻の処理</th><th>読み込み</th><th>保存</th><th>受け取り</th><th>ログイン</th><th>メール</th><th>エラー</th></tr></thead><tbody>${days.map(d=>{const x=j.hist[d],f=x.fetch||0,tm=Math.round((x.trigMs||0)/60000);return `<tr><td class="nw">${d}</td><td class="r ${pct(f,L.fetch)>=70?'err':''}">${f.toLocaleString()}（${pct(f,L.fetch)}%）</td><td class="r ${pct(tm,L.trigMin)>=70?'err':''}">${tm}分（${pct(tm,L.trigMin)}%）</td><td class="r">${x.read||0}</td><td class="r">${x.save||0}</td><td class="r">${x.poll||0}</td><td class="r">${x.login||0}</td><td class="r">${x.mail||0}</td><td class="r">${x.err||0}</td></tr>`}).join('')}</tbody></table>`:'<p class="small muted">まだ記録がありません（本番に移って毎晩の処理を動かすと、1日1行ずつたまります）。</p>'}
+   <h3>これまで（毎晩の記録・60日分）</h3>${j.nightly===false?`<div class="err small" style="margin:4px 0 8px;padding:6px 10px;border:1px solid #fca5a5;border-radius:8px;background:#fef2f2"><b>毎晩の処理（storeNightly）が入っていません。</b>そのため昨日までの使用量が残らず、書庫・バックアップも動いていません。<br>専用アカウントの GAS の画面で、関数 <b>storeSetupNightly</b> を1回実行してください（毎晩2時台に1回動きます。止めるときは storeRemoveNightly）。</div>`:''}${j.tickOn===false?'<div class="err small" style="margin:0 0 8px">5分ごとの処理（tick）も入っていません。LINE WORKS の通知が動きません。</div>':''}${days.length?`<table class="tbl" style="width:auto"><thead><tr><th>日付</th><th>外部への送信</th><th>時刻の処理</th><th>読み込み</th><th>保存</th><th>受け取り</th><th>ログイン</th><th>メール</th><th>エラー</th></tr></thead><tbody>${days.map(d=>{const x=j.hist[d],f=x.fetch||0,tm=Math.round((x.trigMs||0)/60000);return `<tr><td class="nw">${d}</td><td class="r ${pct(f,L.fetch)>=70?'err':''}">${f.toLocaleString()}（${pct(f,L.fetch)}%）</td><td class="r ${pct(tm,L.trigMin)>=70?'err':''}">${tm}分（${pct(tm,L.trigMin)}%）</td><td class="r">${x.read||0}</td><td class="r">${x.save||0}</td><td class="r">${x.poll||0}</td><td class="r">${x.login||0}</td><td class="r">${x.mail||0}</td><td class="r">${x.err||0}</td></tr>`}).join('')}</tbody></table>`:'<p class="small muted">まだ記録がありません（本番に移って毎晩の処理を動かすと、1日1行ずつたまります）。</p>'}
    <div class="row" style="margin-top:8px"><button id="guReload">読み直す</button></div>`}
 
 /* ================= スマホ版（0.18.0〜）：画面幅760px以下で自動。☰ →「PC版で見る」で切り替え =================
@@ -9394,7 +9400,7 @@ function mobMenu(){const sel=id=>{const o=$('#'+id);return o?`<select data-mobse
    <button type="button" data-mobclick="#btnAdmin">🔒 ${esc(($('#btnAdmin')||{}).textContent||'管理者').replace(/^[^\s]*\s/,'')}</button>
    <button type="button" id="mobUi">🎨 表示の設定（配色・色・文字の大きさ）</button>
    <button type="button" id="mobPc">🖥 PC版で見る（このスマホに記憶）</button>
-   <button type="button" id="mobReload">🔄 最新を読み直す</button></div>
+   <button type="button" id="mobReload">🔄 最新を読み直す</button><button type="button" id="mobHard">⬆ 画面を新しい版にする（今 v${APP_VERSION}）</button></div>
    <div class="small muted" style="margin-top:8px">v${APP_VERSION}　${gTimeTxt()}</div>`)}
 /* ---- 予定（日ごとのリスト／月の一覧） ---- */
 function mobEvRow(e){const t=tagOf(e),who=(e.staffIds||[]).map(sName).join('・');const tk=(e.tasks||[]).filter(x=>x.taskNo&&x.st!=='del'&&x.st!=='skip').map(x=>String(x.taskNo));
@@ -9524,6 +9530,7 @@ document.addEventListener('click',ev=>{if(!isMob())return;const cl=s=>ev.target.
   if(cl('#mobMenuBtn')){mobMenu();return}
   if(x=cl('[data-mobclick]')){mobSheetClose();const t=$(x.dataset.mobclick);if(t)t.click();return}
   if(cl('#mobPc')){try{localStorage.setItem(LS+'mobOff','1')}catch(e){}mobSheetClose();mobApply();mobBackSync();toast('PC版の画面にしました。右下の「📱 スマホ版に戻す」で戻せます',4000);return}
+  if(cl('#mobHard')){mobSheetClose();toast('新しい版を読み込みます…',2000);hardReload();return}
   if(cl('#mobReload')){mobSheetClose();if(storeMode==='gas'){gPoll(true);if(cfg().gasUrl&&G_TARGET!=='reh')pullGas(true)}else location.reload();return}
   if(x=cl('[data-mobcal]')){const k=x.dataset.mobcal;
     if(k==='mine'){$('#fMine')&&$('#fMine').click();return}

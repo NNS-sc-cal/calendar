@@ -1886,11 +1886,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.13';
+const APP_VERSION='0.23.14';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=115;
+const APP_REL=116;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.14','2026-12-02','NCR委託の作業内容：「Task番号依頼ツールのマスタの値に戻す」ボタンを削除（誤って押しやすいため）。管理者の診断に「サーバーと照らし合わせる」を追加：GAS の版と、この画面とサーバーで権限が食い違う人を出し、この画面の内容で保存し直せる'],
   ['0.23.13','2026-12-02','マスタに「NCR委託の作業内容（ボタン）」を追加：予定・Task依頼の作業内容ボタン（新店作業・PM など）を、追加・修正・削除・並び替えできる（全員共通）。Task番号依頼ツールのマスタの値に戻すこともできる'],
   ['0.23.12','2026-12-02','管理者の診断に、ログインIDの確認を追加：同じログインIDが複数の記録に付いている／ログインIDが一覧にない・退職の記録に付いている／直近3日にログインした記録（どの従業員IDに入ったか）'],
   ['0.23.11','2026-12-02','予行演習（?reh=1）で開いているとき、画面の下に赤い「予行演習（本番ではありません）」をいつも出す（スマホも）。［👤］に保存先（本番／予行演習）を出し、予行演習なら本番のアドレスで開き直すよう案内。管理者の診断で「本番の版が古いまま」の人に予行演習の可能性を出す'],
@@ -3258,6 +3259,18 @@ function admAcctDiag(){const A=live('accounts').filter(a=>a.loginId);const by=ne
   const orphan=A.filter(a=>{const s=byId('staff',a.id);return !s||s.deleted||s.active===false});
   const recent=A.filter(a=>a.lastLogin&&Date.now()-Date.parse(a.lastLogin)<3*86400000).sort((a,b)=>String(b.lastLogin).localeCompare(String(a.lastLogin)));
   return {dup,orphan,recent}}
+/* 0.23.14：この画面とサーバー（共有）の従業員の記録を照らし合わせる。権限が食い違っていれば、どちらに合わせるかを選べる */
+let ADM_CMP=null;
+function verLt(a,b){const x=String(a||'0').split('.').map(Number),y=String(b||'0').split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)<(y[i]||0)}return false}
+async function admCompare(){const j=await gApi({api:'boot',phase:'cols',cols:['staff']});const L=((j.data||{}).staff)||[];const sv=new Map(L.map(r=>[r.id,r]));const diffs=[];
+  for(const loc of live('staff')){const r=sv.get(loc.id);if(!r){diffs.push({id:loc.id,name:loc.name,loc:staffRoleTxt(loc),srv:'（サーバーにない）'});continue}
+    if((loc.access||'editor')!==(r.access||'editor')||JSON.stringify(loc.lv||{})!==JSON.stringify(r.lv||{}))diffs.push({id:loc.id,name:loc.name,loc:staffRoleTxt(loc)+'（'+(loc.access||'editor')+'）',srv:staffRoleTxt(r)+'（'+(r.access||'editor')+'）'})}
+  ADM_CMP={ver:j.ver||'',at:Date.now(),diffs,sv};return ADM_CMP}
+function admCmpHTML(){const C=ADM_CMP;const old=C&&verLt(C.ver,'1.2.2');
+  return `<div class="box" style="margin-top:10px"><div class="row"><b>サーバーと照らし合わせる</b><span class="small muted">（この画面で見えている権限と、サーバーに保存されている権限を比べます）</span><span class="grow"></span><button type="button" class="sm primary" id="admCmpRun">照らし合わせる</button></div>
+   ${!C?'':`<div class="small" style="margin-top:6px">GAS の版：<b class="${old?'err':''}">${esc(C.ver||'不明')}</b>${old?' <span class="err">← 古いです。1.2.2 に差し替えてデプロイしてください（古い版では、保存しても古い内容に戻ることがあります）</span>':' ✓'}</div>
+   ${C.diffs.length?`<table class="tbl" style="margin-top:6px"><thead><tr><th>氏名</th><th>この画面</th><th>サーバー</th><th></th></tr></thead><tbody>${C.diffs.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td>${esc(d.loc)}</td><td class="err">${esc(d.srv)}</td><td class="nw"><button type="button" class="sm primary" data-cmpput="${esc(d.id)}" ${old?'disabled title="先に GAS を 1.2.2 にしてください"':''}>この画面の内容で保存し直す</button></td></tr>`).join('')}</tbody></table>
+     <div class="small muted" style="margin-top:4px">ログインの判定はサーバーの内容で行います。保存し直すと、本人が開き直したとき（最大5分後）に反映されます。</div>`:'<div class="small" style="margin-top:6px;color:var(--ok)">✓ 食い違いはありません（この画面とサーバーの権限は同じです）</div>'}`}</div>`}
 function admDiagHTML(){const R=admDiag();const AD=admAcctDiag();const accBad=AD.dup.length+AD.orphan.length;const bad=R.filter(r=>r.probs.length).length+accBad;
   const nm=id=>{const s=byId('staff',id);return s?esc(s.name)+(s.active===false?' <span class="muted small">'+esc(staffStatus(s))+'</span>':''):'<span class="err">（従業員の記録なし）</span>'};
   const role=id=>{const s=byId('staff',id);return s?(s.access==='admin'?'<b style="color:var(--ok)">管理者</b>':esc(staffRoleTxt(s))):''};
@@ -3266,11 +3279,11 @@ function admDiagHTML(){const R=admDiag();const AD=admAcctDiag();const accBad=AD.
    ${AD.orphan.length?`<div class="err small" style="margin-top:8px"><b>⚠ ログインIDが、従業員の一覧にない記録（または退職・休職の記録）に付いています。</b></div><table class="tbl"><tbody>${AD.orphan.map(a=>`<tr><td><b>${esc(a.loginId)}</b></td><td>${nm(a.id)}</td><td class="small">${esc(a.id)}</td><td class="small">${a.lastLogin?'最終ログイン '+fmtAtFull(a.lastLogin):''}</td></tr>`).join('')}</tbody></table>`:''}
    <div class="small" style="margin-top:10px"><b>直近3日にログインした記録</b> <span class="muted">（ボタンが出ない人が、どの記録に入っているかを確かめられます。本人の［👤］の「従業員ID」と見比べてください）</span></div>
    <table class="tbl"><thead><tr><th>氏名（入った記録）</th><th>従業員ID</th><th>ログインID</th><th>権限</th><th>最終ログイン</th></tr></thead><tbody>${AD.recent.map(a=>`<tr><td>${nm(a.id)}</td><td class="small">${esc(a.id)}</td><td>${esc(a.loginId)}</td><td>${role(a.id)}</td><td class="small">${fmtAtFull(a.lastLogin)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">なし</td></tr>'}</tbody></table>`;
-  if(!R.length&&!AD.recent.length&&!accBad)return '';
+  if(!R.length&&!AD.recent.length&&!accBad)return admCmpHTML();
   return `<details class="panel" style="margin-bottom:10px" ${bad?'open':''}><summary><b>🩺 管理者の診断</b> <span class="${bad?'err':'muted'} small">${bad?`気になる点が ${bad}件 あります`:'問題は見つかりません'}</span></summary>
    <table class="tbl" style="margin-top:6px"><thead><tr><th>氏名</th><th>従業員ID</th><th>在籍</th><th>権限（共有の記録）</th><th>ログインID</th><th>最後に開いた版</th></tr></thead><tbody>
    ${R.map(r=>r.grp.map((x,i)=>{const a=acct(x.id);return `<tr><td>${i?'':'<b>'+esc(x.name)+'</b>'}</td><td class="small">${esc(x.id)}</td><td>${esc(x.office||'')}${x.active===false?' <span class="muted small">'+esc(staffStatus(x))+'</span>':''}</td><td>${x.access==='admin'?'<b style="color:var(--ok)">管理者</b>':esc(staffRoleTxt(x))}<span class="muted small">（${esc(x.access||'editor')}）</span></td><td>${a&&a.loginId?esc(a.loginId):'<span class="muted">なし</span>'}</td><td class="small">${seenCell(x.id)}</td></tr>`}).join('')+(r.probs.length?`<tr><td colspan="6" class="small" style="background:#fff7ed">⚠ ${r.probs.map(esc).join('<br>⚠ ')}${r.fix?` <button class="sm primary" data-admfix="${esc(r.fix)}">ログインIDの付いている記録（${esc(r.fix)}）を管理者にする</button>`:''}</td></tr>`:'')).join('')}
-   </tbody></table>${accHTML}<div class="small muted" style="margin-top:4px">本人の画面では、［👤］（パスワード変更）を開くと「サーバーの判定」と「従業員ID」が出ます。</div></details>`}
+   </tbody></table>${accHTML}<div class="small muted" style="margin-top:4px">本人の画面では、［👤］（パスワード変更）を開くと「サーバーの判定」と「従業員ID」が出ます。</div></details>${admCmpHTML()}`}
 function seenCell(id){const o=live('seen').find(r=>r.id===id);if(!o||!o.ver)return '<span class="muted">記録なし</span>';
   const old=!o.rel||o.rel<APP_REL,newer=o.rel>APP_REL;
   return `<b class="${old?'err':''}">v${esc(o.ver)}</b>${old?' <span class="err">← 古い</span>':newer?' <span class="pill wait">新しい版</span>':' <span style="color:var(--ok)">✓</span>'}<div class="muted">${fmtAtFull(o.at)}${o.pc?'・PC '+esc(o.pc):''}</div>`}
@@ -7460,6 +7473,9 @@ document.addEventListener('click',async ev=>{
   if(cl('#mShiftCatsSave')){const cats=splitList($('#mShiftCats').value);if(!cats.length)return;setCfg({shiftCats:cats});renderCodes();toast('区分を保存しました');return}
   if(cl('#mCodeReset')){if(confirm('出番コードを初期値（勤務体系表の内容）に戻しますか？追加・変更したコードは消えます。'))setCfg({shiftCodes:defaultShiftCodes(),shiftCats:SHIFT_CATS.slice()});renderMaster();return}
   if(x=cl('[data-admfix]')){const st=JSON.parse(JSON.stringify(byId('staff',x.dataset.admfix)||null));if(!st)return;if(!confirm(`${st.name}（従業員ID：${st.id}）を管理者にします。よろしいですか？`))return;pmSetRole(st,'admin');put('staff',st);await saveAll();renderAdmin();toast(st.name+' さんを管理者にしました');return}
+  if(x=cl('#admCmpRun')){await busyRun(x,'サーバーの内容と照らし合わせています…',admCompare);renderAdmin();return}
+  if(x=cl('[data-cmpput]')){const st=JSON.parse(JSON.stringify(byId('staff',x.dataset.cmpput)||null));if(!st)return;if(!confirm(`${st.name} さんの権限を、この画面の内容（${staffRoleTxt(st)}）でサーバーに保存し直します。よろしいですか？`))return;
+    delete st.updatedAt;put('staff',st);await saveAll();await busyRun(x,'確かめています…',admCompare);renderAdmin();toast(ADM_CMP&&!ADM_CMP.diffs.some(d=>d.id===st.id)?st.name+' さんの権限をサーバーに保存しました':'まだ食い違っています。GAS の版を確かめてください',5000);return}
   if(cl('#yoinBtn')){openYoin();return}
   if(cl('#yoinDlg [data-yx]')){$('#yoinDlg').close();return}
   if(x=cl('#yoinDlg [data-yd]')){YOIN.d=addDays(YOIN.d,Number(x.dataset.yd));YOIN.mode='';renderYoin();return}
@@ -8214,7 +8230,7 @@ function ncrDescSave(L,msg){const out=[];for(const x of L){const t=String(x||'')
 function renderNcrDesc(){const el=$('#mNcrDesc');if(!el)return;const ed=can('master');const L=ncrDescBtns();const own=Array.isArray(cfg().ncrDescBtns);
   el.innerHTML=`<table class="tbl"><thead><tr>${ed?'<th class="dhh">並び替え</th>':''}<th>ボタンの文字（作業内容に入る文字）</th>${ed?'<th></th>':''}</tr></thead><tbody>${L.map((b,i)=>`<tr>${ed?`<td class="mv nw"><button type="button" class="sm" data-ncrmv="${i}|-1" ${i?'':'disabled'} title="上へ">↑</button><button type="button" class="sm" data-ncrmv="${i}|1" ${i<L.length-1?'':'disabled'} title="下へ">↓</button></td>`:''}<td>${ed?`<input type="text" data-ncred="${i}" value="${esc(b)}" maxlength="280" style="width:100%">`:esc(b)}</td>${ed?`<td><button type="button" class="sm danger" data-ncrdel="${i}">削除</button></td>`:''}</tr>`).join('')||`<tr><td colspan="3" class="muted">ボタンはありません</td></tr>`}</tbody></table>
    ${ed?`<div class="row" style="margin-top:6px"><input type="text" id="ncrNew" placeholder="例：PC入替作業" maxlength="280" style="flex:1"><button type="button" class="primary" id="ncrAdd">＋ 追加</button></div>
-   ${own?'<div class="row small" style="margin-top:6px"><button type="button" class="sm" id="ncrReset">Task番号依頼ツールのマスタの値に戻す</button></div>':'<div class="small muted" style="margin-top:6px">今は Task番号依頼ツールのマスタの値を使っています。直すと、ここの内容に切り替わります。</div>'}`:''}`}
+   ${own?'':'<div class="small muted" style="margin-top:6px">今は Task番号依頼ツールのマスタの値を表示しています。直すと、ここの内容に切り替わります。</div>'}`:''}`}
 const tkCF=k=>{const o=(cfg().tkMail||{})[k];if(o!=null&&String(o).trim()!=='')return o;return (TKM&&TKM.cfg||{})[k]};
 const tkMasterCF=k=>{const v=(TKM&&TKM.cfg||{})[k];return v!=null&&String(v)!==''?v:(TK_MAILDEF[k]||'')};
 /* よく使う客先・店舗（このPCで数える） */
@@ -8539,7 +8555,6 @@ document.addEventListener('click',async ev=>{const cl=s=>ev.target.closest&&ev.t
   if(cl('#ncrAdd')){const v=($('#ncrNew').value||'').trim();if(!v)return;const L=ncrDescBtns();if(L.includes(v)){toast('同じボタンがもうあります');return}ncrDescSave(L.concat([v]),'「'+v+'」を追加しました');return}
   if(x=cl('[data-ncrdel]')){const L=ncrDescBtns();const i=Number(x.dataset.ncrdel);if(!confirm(`「${L[i]}」のボタンを削除しますか？\n（これまでの予定に入っている作業内容は変わりません）`))return;L.splice(i,1);ncrDescSave(L,'削除しました');return}
   if(x=cl('[data-ncrmv]')){const L=ncrDescBtns();const[i,d]=x.dataset.ncrmv.split('|').map(Number);const j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];ncrDescSave(L);requestAnimationFrame(()=>{const b=document.querySelector(`[data-ncrmv="${j}|${d}"]`);if(b&&!b.disabled)b.focus()});return}
-  if(cl('#ncrReset')){if(confirm('ここで直した内容を消して、Task番号依頼ツールのマスタの値に戻しますか？')){setCfg({ncrDescBtns:null});renderNcrDesc();toast('マスタの値に戻しました')}return}
   if(x=cl('[data-tkdesc]')){$('#tk_desc').value=x.dataset.tkdesc;return}
 });
 document.addEventListener('focusin',ev=>{if(ev.target.id==='e_cust')cmSugShow(ev.target.value);if(ev.target.id==='e_title'&&EV&&EV._new&&!ev.target.value.trim())pastSugShow('')});

@@ -1863,11 +1863,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.7';
+const APP_VERSION='0.23.8';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=109;
+const APP_REL=110;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.8','2026-12-02','設定・従業員・作業種別が人や端末ごとにずれる原因を直した：①権限がなくて保存されなかった変更が、その端末にだけ残っていた（共有の内容に戻す。GAS 1.2.1）②端末の記憶から開いたとき、共有と違う内容があれば合わせ直す。管理者モードに入れないときに理由（GAS が古い・サーバーの記録で管理者でない・通信）をはっきり出す'],
   ['0.23.7','2026-12-02','サーバーの返事を待つ間、画面の上（スマホは下）に「〇〇しています…」を出す（0.4秒以上かかるとき。8秒たつと「時間がかかっています」も）。管理者ボタン・パスワード確認・変更履歴・使用量・端末一覧・案内の送信など。管理者ボタンの二度押しを止めた'],
   ['0.23.6','2026-12-02','管理者モード：一度に1人だけ（Google版。ほかの人が入っているときは「〇〇さんが管理者モード中です（最後の操作〇分前）」と出て、5分たつまで入れない）。5分操作がないと自動で終わる（これまでは1時間）。入った・終わった（自動も）を記録。GAS 1.2.0 が必要'],
   ['0.23.5','2026-12-02','出番の直す画面：右下の［保存して閉じる］の下に［閉じる］（保存せずに閉じる）を追加'],
@@ -2125,7 +2126,14 @@ function admGas(){return storeMode==='gas'&&loginOn()}
 function admSet(t){sessionStorage.setItem(LS+'admin',String((t||Date.now())+ADM_MS));ADM_WAS=true}
 function touchAdmin(){if(!isAdminMode())return;if(!admGas()){admSet();return}
   const t0=Date.now();if(ADM_TOUCHING||t0-ADM_TOUCH<30000)return;ADM_TOUCHING=true;
-  gApi({api:'admLock',op:'touch'}).then(j=>{if(j&&j.ok){ADM_TOUCH=t0;if(isAdminMode())admSet(t0);try{admLeftTxt()}catch(e){}}else if(j&&(j.lost||j.busy))admEnd('lost')}).catch(e=>{console.warn('admLock touch',e)}).finally(()=>{ADM_TOUCHING=false})}
+  if(ADM_NOLOCK){admSet();return}gApi({api:'admLock',op:'touch'}).then(j=>{if(j&&j.ok){ADM_TOUCH=t0;if(isAdminMode())admSet(t0);try{admLeftTxt()}catch(e){}}else if(j&&(j.lost||j.busy))admEnd('lost')}).catch(e=>{console.warn('admLock touch',e)}).finally(()=>{ADM_TOUCHING=false})}
+/* 管理者モードに入れないときの理由をはっきり出す。true＝そのまま入ってよい（GAS が古いとき） */
+let ADM_NOLOCK=false;
+async function admLockErr(e){const m=String(e&&e.message||e);
+  if(/知らない操作/.test(m)){ADM_NOLOCK=true;alert('GAS（calendar_notify.gs）が古いままです（1.2.0 より前）。\n今回は「一度に1人だけ」の確認なしで入ります。\nApps Script の差し替えとデプロイの更新をお願いします。');return true}
+  if(/管理者権限がありません/.test(m)){const me=byId('staff',meId());const n=await gHeal(['staff'],true);
+    alert(`サーバー（共有）の記録では、${me?me.name:'あなた'} さん（従業員ID：${meId()}）は管理者になっていません。\n${n?'この端末に残っていた古い従業員の内容を、共有の内容に合わせ直しました。\n':''}管理者にする必要がある場合は、ほかの管理者に「権限付与」で管理者にしてもらってください。`);return false}
+  alert('管理者モードに入れるか確かめられませんでした：'+m+'\n（電波・回線を確かめて、もう一度押してください）');return false}
 function admBusyMsg(h){const ago=Math.max(0,Math.round((Date.now()-tms(h.last))/60000)),left=Math.max(1,Math.ceil((tms(h.until)-Date.now())/60000));
   return `${h.name||'ほかの人'}さんが管理者モード中です（最後の操作 ${ago}分前）。\n\n管理者モードは一度に1人だけです。\n操作がないまま5分たつと自動で終わるので、そのあと入れます（あと約${left}分）。`}
 function admEnd(why){const was=isAdminMode()||ADM_WAS;sessionStorage.removeItem(LS+'admin');ADM_WAS=false;ADM_TOUCH=0;
@@ -3254,7 +3262,7 @@ let ADM_OPENING=false;
 async function openAdm(mode){
   if(ADM_OPENING)return;ADM_OPENING=true;try{await openAdm_(mode)}finally{ADM_OPENING=false}}
 async function openAdm_(mode){
-  if(admGas()){try{const j=await gApi({api:'admLock',op:'get'});if(j&&j.holder&&!j.mine){alert(admBusyMsg(j.holder));return}}catch(e){alert('管理者モードに入れるか確かめられませんでした：'+(e.message||e));return}}
+  if(admGas()){try{const j=await gApi({api:'admLock',op:'get'});if(j&&j.holder&&!j.mine){alert(admBusyMsg(j.holder));return}}catch(e){if(!(await admLockErr(e)))return}}
   ADM_MODE=mode;$('#admH').textContent='管理者モードに入る';
   $('#admBody').innerHTML=`<div class="small" style="margin-bottom:6px">${esc(meName())} さんのパスワードを入力してください。</div><div class="form"><label>パスワード</label><input type="password" id="admPw" autocomplete="current-password"></div><div class="small muted" style="margin-top:6px">管理者モードは一度に1人だけです。5分操作がないか、ブラウザを閉じると終了します。</div>`;
   $('#admDlg').showModal();setTimeout(()=>$('#admPw').focus(),50);
@@ -3262,7 +3270,7 @@ async function openAdm_(mode){
 async function admOk(){
   const a=acct(meId());if(!a||!isAdminUser()){alert('管理者権限がありません');return}
   if(storeMode==='gas'?!(await gCheckPw($('#admPw').value)):await pwHash($('#admPw').value,a.salt)!==a.hash){alert('パスワードが違います');return}
-  const t0=Date.now();if(admGas()){let j;try{j=await gApi({api:'admLock',op:'take'})}catch(e){alert('管理者モードに入れませんでした：'+(e.message||e));return}
+  const t0=Date.now();if(admGas()&&!ADM_NOLOCK){let j;try{j=await gApi({api:'admLock',op:'take'})}catch(e){if(!(await admLockErr(e))){$('#admDlg').close();return}j={ok:true}}
     if(!j||!j.ok){$('#admDlg').close();alert(j&&j.busy?admBusyMsg(j.busy):'管理者モードに入れませんでした');return}ADM_TOUCH=t0}
   audSecurity('管理者モード開始',meName());admSet(t0);$('#admDlg').close();S.tab='admin';renderAll();toast('管理者モードに入りました');
 }
@@ -9082,10 +9090,25 @@ async function gBootCache(){const t=gTok();let c=null;try{c=await kvGet(gCacheKe
   if(!isMob())ensureAudit(ymd(new Date(new Date().getFullYear(),new Date().getMonth()-1,1)),today()).then(()=>Object.values(AUD).forEach(L=>L.forEach(e=>G_AUD_SENT.add(e.id)))).catch(()=>{});
   G_TIME.data=0;G_TIME.cache=true;try{localStorage.setItem(LS+'gBootMs',JSON.stringify({at:nowISO(),data:0,page:G_TIME.pageLoad,size:0,cache:true}))}catch(e){}return true}
 /* 0.22.16：GAS の版。1.1.0 以降は LINE WORKS の記録を GAS が直接書くので、ブラウザが取り込み直さない */
+/* 0.23.8：この端末にだけ残っている「共有と違う設定・従業員・作業種別」を、共有の内容に合わせ直す。
+   （権限がなくて保存されなかった変更や、古い控えが端末の記憶（IndexedDB）に残り、その人・その端末だけ違って見えることがあったため）
+   まだ送っていない変更（送信待ち）は触らない。起動のとき（端末の記憶から開いたとき）と、管理者モードでサーバーと食い違ったときに行う */
+const HEAL_COLS=['settings','staff','tags'];
+const healStr=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+async function gHeal(cols,quiet){if(storeMode!=='gas'||!gTok())return 0;cols=(cols||HEAL_COLS).filter(c=>DB[c]);if(!cols.length)return 0;
+  let j;try{j=await gApi({api:'boot',phase:'cols',cols})}catch(e){console.warn('gHeal',e);return 0}
+  const out=gOutLoad();let n=0;const fixed=[];
+  for(const c of (j.cols||cols)){const L=((j.data||{})[c]||[]);const sv=new Map(L.map(r=>[r.id,r]));const sn=G_SNAP[c]=G_SNAP[c]||new Map();const ob=out[c]||{};
+    const pend=r=>sn.get(r.id)!==(r.updatedAt||'')||!!ob[r.id];
+    DB[c]=DB[c].filter(r=>{if(sv.has(r.id)||pend(r))return true;n++;fixed.push(c+':'+r.id+'（共有にない）');sn.delete(r.id);return false});
+    for(const r of L){const i=DB[c].findIndex(x=>x.id===r.id);if(i<0){DB[c].push(r);gSnapSet(c,r);n++;fixed.push(c+':'+r.id+'（足りない）');continue}
+      const mine=DB[c][i];if(pend(mine))continue;if(healStr(mine)!==healStr(r)){DB[c][i]=r;gSnapSet(c,r);n++;fixed.push(c+':'+r.id)}}}
+  if(n){console.warn('共有の内容に合わせ直しました',fixed);CODEMAP=null;CFG_C=null;try{snapAll()}catch(e){}gCacheSave();renderAll(true);if(!quiet)toast(`この端末にだけ残っていた古い内容 ${n}件 を、共有の内容に合わせ直しました`,5000)}
+  return n}
 function gSverSet(v){if(v)try{localStorage.setItem(LS+'gSver',String(v))}catch(e){}}
 function gSverNew(){let v='';try{v=localStorage.getItem(LS+'gSver')||''}catch(e){}const a=v.split('.').map(Number);return (a[0]||0)>1||((a[0]||0)===1&&(a[1]||0)>=1)}
 async function gBoot(pre,force){const tb=Date.now();
-  if(!pre&&!force&&await gBootCache()){setTimeout(()=>gPoll(true),50);return}
+  if(!pre&&!force&&await gBootCache()){setTimeout(()=>gPoll(true),50);setTimeout(()=>gHeal(),2500);return}
   const j=pre||await gApi(Object.assign({api:'boot'},force?{phase:''}:gBootArgs()));gSverSet(j.ver);G_EPOCH=j.epoch||'';G_PART=(j.phase==='first'&&j.rest>0)||(j.phase==='mob'&&(j.rest>0||(j.lazy||[]).length>0));G_MOBP=j.phase==='mob'&&G_PART;G_MOBR=G_MOBP?[j.from,j.to]:null;G_LAZY=new Set(G_MOBP?(j.lazy||[]):[]);G_TIME.cache=false;G_TIME.data=pre?G_TIME.data:(Date.now()-tb);G_REV=j.rev||0;
   COLS.forEach(c=>{DB[c]=(j.data[c]||[]).map(r=>c==='accounts'?gAcctLocal(r):r);G_SNAP[c]=new Map();DB[c].forEach(r=>gSnapSet(c,r))});
   /* 送れていなかった控えを戻す（新しい方を残す） */
@@ -9128,7 +9151,8 @@ async function gSave(cols){
       for(const c in recs)recs[c].forEach(r=>gSnapSet(c,r));
       let back=0;for(const c in (j.newer||{}))for(const r of j.newer[c]){const L=DB[c];const i=L.findIndex(x=>x.id===r.id);if(i>=0)L[i]=r;else L.push(r);gSnapSet(c,r);back++}
       if(back){toast(`ほかの人が先に変えた ${back} 件は、そちらの内容にしました`,4500);renderAll(true)}
-      if((j.denied||[]).length){toast(`権限がないため保存されなかったものがあります（${j.denied.length}件）`,5000);console.warn('denied',j.denied)}
+      for(const g of (j.gone||[])){const L=DB[g.col];if(!L)continue;const i=L.findIndex(x=>x.id===g.id);if(i>=0){L.splice(i,1);back++}G_SNAP[g.col]&&G_SNAP[g.col].delete(g.id)}
+      if((j.denied||[]).length){toast(`権限がないため保存されなかった変更が ${j.denied.length}件 あり、共有の内容に戻しました`,6000);console.warn('denied',j.denied);CODEMAP=null;CFG_C=null;renderAll(true)}
       if(j.rev)G_REV=Math.max(G_REV,j.rev);
       const o2=gOutLoad();for(const c in recs){if(!o2[c])continue;recs[c].forEach(r=>{if(o2[c][r.id]&&o2[c][r.id].updatedAt===r.updatedAt)delete o2[c][r.id]})}gOutSave(o2)}
     for(const a of acc)await gAcctPush(a);

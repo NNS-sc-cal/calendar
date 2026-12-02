@@ -177,6 +177,7 @@ body.mob #gBgBar{bottom:70px}
 #newVerBar button{padding:5px 10px}body.mob #newVerBar{bottom:calc(var(--mobNavH,60px) + 10px)}
 .vnm{display:inline-block;font-size:.85em;margin-right:2px;line-height:1}.vnm.vnng{color:#dc2626;font-weight:800;outline:1px solid #dc2626;border-radius:3px;padding:0 1px}
 .sh .vnm{font-size:9px;margin:0 0 0 1px}.vnpick{border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer}.vnpick:has(input:checked){border-color:var(--accent);background:var(--accentBg,#eef2ff);font-weight:700}
+#mobShift .mdef{opacity:.55}#mobShift .mcd.mdef{opacity:.6}
 #shSum{position:fixed;z-index:1400;width:320px;background:#fff;border-radius:12px;box-shadow:0 12px 36px rgba(15,40,90,.28);padding:12px 14px}#shSum.hidden{display:none}
 #mobRoBar{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:13px;font-weight:700}
 body.mob .mobro{opacity:.55}
@@ -1848,11 +1849,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.2';
+const APP_VERSION='0.23.3';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=104;
+const APP_REL=105;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.3','2026-12-02','出番表：PC は管理者なら今まで通り（押すとすぐ直す画面・連続入力・まとめて選択）。管理者でない人は、押すとその日の出番・時刻・予定が小さく出る（直せない）。スマホは押すと中身、管理者には［✏ 編集］。入力のない日は、平日は「日勤」、土日祝は「休」とみなして表示（スマホ・小さな画面。「未入力」とは出さない）'],
   ['0.23.2','2026-12-02','Googleの使用量：毎晩の処理（storeNightly）が入っていないと昨日の分が残らなかったので、5分ごとの処理でも1時間に1回、昨日と今日の分を残すように（GAS）。毎晩の処理が入っていないときは、画面に入れ方を出す。スマホ：メニューに「⬆ 画面を新しい版にする」（ホーム画面のアイコンから開くと古い画面のままのことがあるため、必ず最新を取りに行って開き直す）。「新しい版が出ています」の［最新にする］も同じ開き直し方に。PC の LINE WORKS の記録の取り込みは、20日より前の記録を取り込まない（取り込んだ古い記録が「未送信」として大量にたまっていた）'],
   ['0.23.1','2026-12-02','出番表：押すとまず中身（出番・時刻・待機など・その日の予定）を出し、管理者だけ「✏ 編集」で直せる（連続入力・まとめて選択も管理者だけ）。スマホは見るだけ。車両：スマホでも入出庫ができる（車両・駐車場・免許の編集は PC から。管理者も同じ）。PC（ブラウザ版）は、LINE WORKS の記録・入出庫の取り込みを今まで通り続ける（PC は開きっぱなしでつながっているため。スマホとのずれを防ぐ）'],
   ['0.23.0','2026-12-02','デザインを一新：上の帯・背景・選択中の下線をアイコンの配色（青→緑）に。細かいところ（ボタン・選択中・印など）の色は各自が1色選べる。「🎨 表示」に、配色（ライト／ダーク）・細かいところの色・文字の大きさ（1〜10、PC とスマホで別々）をまとめ、その人の分として PC・スマホで同じ配色に。表示の詰め具合はすべてコンパクトに（ゆったり・カラフルはなし）。スマホ版は 予定・出番・車両・案内板 と「休みを申請する」だけに。予定は入れる・直す・記録ができ、出番・車両・案内板は見るだけ（記録と「確認しました」は押せる）。管理者は管理者モードで、社員情報・ログインID管理・未対応案件・Googleの使用量・端末の登録・通知の詳細設定を見るだけで開ける。スマホは、選んだ画面に要るデータだけをそのときに読む。画面を下までスクロールすると上の帯が途中で抜けていたのを直す'],
@@ -2633,7 +2635,7 @@ function meName(){const s=byId('staff',meId());return s?s.name:(localStorage.get
 /* スマホで保存してよいもの：予定（入れる・直す）・Task・確認や出発の記録・案内板の確認・最後に開いた版や表示の設定・休みの申請 */
 const MOB_PUT_OK=['events','tksolo','logs','acks','seen','reqs','parklogs','pkstate'];   /* 0.23.1：駐車場の入出庫はスマホでもできる */let MOB_PUT_TOAST=0;
 function put(c,rec){if(!MOVED_OK&&typeof movedInfo==='function'&&movedInfo()){toast('Google版に移りました。この画面（OneDrive版）では入力できません',3500);return rec}
-  if(typeof isMob==='function'&&isMob()&&!MOB_PUT_OK.includes(c)){if(c!=='settings'&&Date.now()-MOB_PUT_TOAST>4000){MOB_PUT_TOAST=Date.now();toast('スマホでは見るだけです。直すときは PC（ブラウザ版）で',3500)}return rec}   /* 0.23.0 */
+  if(typeof isMob==='function'&&isMob()&&!MOB_PUT_OK.includes(c)&&!(c==='shifts'&&typeof shEditOk==='function'&&shEditOk())){if(c!=='settings'&&Date.now()-MOB_PUT_TOAST>4000){MOB_PUT_TOAST=Date.now();toast('スマホでは見るだけです。直すときは PC（ブラウザ版）で',3500)}return rec}   /* 0.23.0 */
   if(c==='pends'&&typeof pdCanEdit==='function'){const o=DB.pends.find(r=>r.id===rec.id);if(o?!pdCanEdit(o):!pdCanEdit(rec)){toast(`${(o||rec).office||''}の案件は見るだけです（直せるのは自分の営業所の案件）`,3500);return rec}}rec.updatedAt=nowISO();rec.updatedBy=meName();rec._cid=CID;const a=DB[c];const i=a.findIndex(r=>r.id===rec.id);if(i>=0)a[i]=rec;else a.push(rec);audRecord(c,rec);pendAdd(c,rec);markDirty(c);if(HAS_DIR&&!folderOk()&&!(typeof AUD_SUSPEND!=='undefined'&&AUD_SUSPEND))nagReconnect();return rec}
 function remove(c,id){const r=DB[c].find(r=>r.id===id);if(r){r.deleted=true;put(c,r)}}
 function markDirty(c){dirty.add(c);setState('busy','保存待ち…');clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,700);if(['events','staff','shifts','settings','vehicles','parkings','parklogs','reqs'].includes(c))scheduleGas();if(['shifts','events','staff','settings'].includes(c))scheduleXlsx();if(['shifts','events','staff','settings','reqs','tags'].includes(c))schedulePaExport()}
@@ -7265,7 +7267,7 @@ document.addEventListener('click',async ev=>{
   if(SH_SUPPRESS&&Date.now()-SH_SUPPRESS<400){SH_SUPPRESS=0;if(cl('.sh'))return}
   if(x=cl('#shBulk [data-sb]')){shBulk(x.dataset.sb);return}
   if(cl('.sh td.c')&&SHSEL.size&&!$('#shPaint').value){shSelClear()}
-  if(x=cl('.sh td.c')){const paint=$('#shPaint').value;if(!paint||!shEditOk()){shSumOpen(x);return}if(paint){if(['__taiki','__teiji','__hikyu'].includes(paint)){const k=paint.slice(2);const r0=byId('shifts',x.dataset.sh+'_'+x.dataset.d);setShift(x.dataset.sh,x.dataset.d,undefined,{[k]:!(r0&&r0[k])})}else if(paint!=='__clear'&&!codeAllowed(codeInfo(paint),x.dataset.d)){toast(`${paint}：${codeNg(codeInfo(paint),x.dataset.d)}`);return}else if(paint!=='__clear'&&(byId('shifts',x.dataset.sh+'_'+x.dataset.d)||{}).code!==paint&&codeOverMax(codeInfo(paint),x.dataset.sh,x.dataset.d)){toast(codeMaxMsg(codeInfo(paint),x.dataset.sh,x.dataset.d).replace('\n',' '),4000);return}else{const r0=byId('shifts',x.dataset.sh+'_'+x.dataset.d);setShift(x.dataset.sh,x.dataset.d,paint==='__clear'?null:paint,paint==='__clear'?undefined:{taiki:!!(r0&&r0.taiki),teiji:!!(r0&&r0.teiji),hikyu:!!(r0&&r0.hikyu)});fkRebalance(x.dataset.sh)}renderShift();return}openShPop(x);return}
+  if(x=cl('.sh td.c')){const paint=$('#shPaint').value;if(!shEditOk()){shSumOpen(x);return}if(paint){if(['__taiki','__teiji','__hikyu'].includes(paint)){const k=paint.slice(2);const r0=byId('shifts',x.dataset.sh+'_'+x.dataset.d);setShift(x.dataset.sh,x.dataset.d,undefined,{[k]:!(r0&&r0[k])})}else if(paint!=='__clear'&&!codeAllowed(codeInfo(paint),x.dataset.d)){toast(`${paint}：${codeNg(codeInfo(paint),x.dataset.d)}`);return}else if(paint!=='__clear'&&(byId('shifts',x.dataset.sh+'_'+x.dataset.d)||{}).code!==paint&&codeOverMax(codeInfo(paint),x.dataset.sh,x.dataset.d)){toast(codeMaxMsg(codeInfo(paint),x.dataset.sh,x.dataset.d).replace('\n',' '),4000);return}else{const r0=byId('shifts',x.dataset.sh+'_'+x.dataset.d);setShift(x.dataset.sh,x.dataset.d,paint==='__clear'?null:paint,paint==='__clear'?undefined:{taiki:!!(r0&&r0.taiki),teiji:!!(r0&&r0.teiji),hikyu:!!(r0&&r0.hikyu)});fkRebalance(x.dataset.sh)}renderShift();return}openShPop(x);return}
   if(cl('#shPop [data-shsave]')){if(shPopSave()){$('#shPop').classList.add('hidden');renderShift()}return}
   if(x=cl('#shPop [data-code]')){const p=$('#shPop');const sid=p.dataset.sid,d=p.dataset.d;const note=$('#shNote').value;if(x.dataset.code==='__clear'){setShift(sid,d,null);fkRebalance(sid);p.classList.add('hidden');renderShift();return}{const ci0=codeInfo(x.dataset.code);const pr0=byId('shifts',sid+'_'+d);if(ci0&&(!pr0||pr0.code!==ci0.code)&&codeOverMax(ci0,sid,d)){alert(codeMaxMsg(ci0,sid,d));return}}
     const tkc=x.dataset.tk!=null?x.dataset.tk==='1':!!($('#shTaiki')&&$('#shTaiki').checked);const prev=byId('shifts',sid+'_'+d),pci=prev&&codeInfo(prev.code),prevCode=prev&&!prev.deleted?prev.code:null;   /* setShift で同じ記録が書き換わるため、先に控える */
@@ -9464,43 +9466,35 @@ function mobShStaff(){return staffSorted().filter(s=>!S.shOffice||officeMatch(s.
 /* 0.22.18：スマホの出番表は、押すとまず中身（出番・時刻・待機など・その日の予定）。「編集」で今までの直す画面 */
 /* 0.23.1：出番表は、押すとまず中身。直せるのは管理者だけ（「✏ 編集」から）。スマホは見るだけ */
 function shEditOk(){return can('shift')&&ntAdmin()}
-function shSumHTML(sid,d,edit){const s=byId('staff',sid);if(!s)return '';const rec=byId('shifts',sid+'_'+d);const ci=rec&&rec.code?codeInfo(rec.code):null;const dd=parseYmd(d);
+/* 0.23.3：入力のない日は、平日なら「日勤」、土日祝なら「休」とみなして表示する（「未入力」とは出さない） */
+function shIsOff(d){const w=parseYmd(d).getDay();return !!holName(d)||w===0||w===6}
+function shDefCode(d){const c=shIsOff(d)?'休':'日';return codeInfo(c)?c:''}
+function shRecOrDef(rec,d){if(rec&&rec.code)return {rec,def:false};const c=shDefCode(d);return c?{rec:Object.assign({},rec||{},{code:c}),def:true}:{rec,def:false}}
+function shSumHTML(sid,d,edit){const s=byId('staff',sid);if(!s)return '';const rec=shRecOrDef(byId('shifts',sid+'_'+d),d).rec;const ci=rec&&rec.code?codeInfo(rec.code):null;const dd=parseYmd(d);
   const t=ci?shiftTimes(rec,ci):null;const tm=t&&t.s?shFmt(t.sm)+(t.e?'〜'+shFmt(t.em):''):'';
   const evs=live('events').filter(e=>!evDead(e)&&evOnDate(e,d)&&(e.staffIds||[]).includes(sid)).sort(evSort);
   const row=(k,v)=>v?`<div class="msr"><span class="msk">${k}</span><span class="msv">${v}</span></div>`:'';
   const extra=[rec&&rec.taiki?'＋待機'+(rec.tkTime?'（'+esc(rec.tkTime)+'）':''):'',rec&&rec.teiji?'定時':'',rec&&rec.hikyu?'必休':''].filter(Boolean).join('・');
   return `<div class="msum"><div class="mstt" style="--c:${ci?ci.color:'#ccc'}">${dd.getMonth()+1}/${dd.getDate()}（${WD[dd.getDay()]}）${esc(s.name)}</div>
-    ${row('出番',ci?`<span class="mcd" style="--bgc:${ci.color};--ci:${ink(ci.color)}">${esc(furiDisp(rec.code,d))}</span> ${esc(isFuri(rec.code,d)?'振替出勤（土日祝の日勤）':ci.label||'')}<span class="muted small">（${esc(ci.cat||'')}）</span>`:'<span class="muted">未入力</span>')}
+    ${row('出番',ci?`<span class="mcd" style="--bgc:${ci.color};--ci:${ink(ci.color)}">${esc(furiDisp(rec.code,d))}</span> ${esc(isFuri(rec.code,d)?'振替出勤（土日祝の日勤）':ci.label||'')}<span class="muted small">（${esc(ci.cat||'')}）</span>`:(shIsOff(d)?'休み':'日勤'))}
     ${row('時刻',tm?`<b style="font-size:18px">${esc(tm)}</b>${t.ov?' <span class="small muted">（この日だけ変更）</span>':''}`:'')}
     ${row('ほか',esc(extra))}${row('メモ',rec&&rec.note?esc(rec.note):'')}
     ${row('予定',evs.length?evs.map(e=>`<div>${esc(e.allDay?'終日':e.timeTbd?'時間未定':(e.startTime||''))}　${esc(e.title||'')}</div>`).join(''):'<span class="muted">なし</span>')}
-    <div class="msbtn">${edit?`<button type="button" class="primary" data-shsumed="${sid}|${d}">✏ 編集</button>`:''}<button type="button" data-shsumx="1">閉じる</button></div>${!edit&&!isMob()&&can('shift')?'<div class="small muted" style="margin-top:6px">出番表を直せるのは管理者だけです</div>':''}</div>`}
+    <div class="msbtn">${edit?`<button type="button" class="primary" data-shsumed="${sid}|${d}">✏ 編集</button>`:''}<button type="button" data-shsumx="1">閉じる</button></div></div>`}
 function shSumOpen(td){let p=$('#shSum');if(!p){p=document.createElement('div');p.id='shSum';p.className='noprint';document.body.appendChild(p)}
-  p.innerHTML=shSumHTML(td.dataset.sh,td.dataset.d,shEditOk());p.classList.remove('hidden');const r=td.getBoundingClientRect(),w=320;
+  p.innerHTML=shSumHTML(td.dataset.sh,td.dataset.d,false);p.classList.remove('hidden');const r=td.getBoundingClientRect(),w=320;
   let x=r.right+8,y=r.top;if(x+w>innerWidth-8)x=Math.max(8,r.left-w-8);p.style.left=x+'px';p.style.top=Math.max(8,Math.min(y,innerHeight-p.offsetHeight-8))+'px'}
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;const p=$('#shSum');
   const e=t.closest('[data-shsumed]');if(e){ev.stopPropagation();const[sid,d]=e.dataset.shsumed.split('|');p.classList.add('hidden');const td=document.querySelector(`#tab-shift .sh td.c[data-sh="${sid}"][data-d="${d}"]`);if(td&&shEditOk())openShPop(td);return}
   if(t.closest('[data-shsumx]')){p.classList.add('hidden');return}
   if(p&&!p.classList.contains('hidden')&&!t.closest('#shSum')&&!t.closest('.sh td.c'))p.classList.add('hidden')},true);
-function mobShSummary(sid,d){mobSheet('出番',shSumHTML(sid,d,false))}
-function mobShSummary_old(sid,d){const s=byId('staff',sid);if(!s)return;const rec=byId('shifts',sid+'_'+d);const ci=rec&&rec.code?codeInfo(rec.code):null;const dd=parseYmd(d);
-  const t=ci?shiftTimes(rec,ci):null;const tm=t&&t.s?shFmt(t.sm)+(t.e?'〜'+shFmt(t.em):''):'';
-  const evs=live('events').filter(e=>!evDead(e)&&evOnDate(e,d)&&(e.staffIds||[]).includes(sid)).sort(evSort);
-  const row=(k,v)=>v?`<div class="msr"><span class="msk">${k}</span><span class="msv">${v}</span></div>`:'';
-  const extra=[rec&&rec.taiki?'＋待機'+(rec.tkTime?'（'+esc(rec.tkTime)+'）':''):'',rec&&rec.teiji?'定時':'',rec&&rec.hikyu?'必休':''].filter(Boolean).join('・');
-  const h=`<div class="msum"><div class="mstt" style="--c:${ci?ci.color:'#ccc'}">${dd.getMonth()+1}/${dd.getDate()}（${WD[dd.getDay()]}）${esc(s.name)}</div>
-    ${row('出番',ci?`<span class="mcd" style="--bgc:${ci.color};--ci:${ink(ci.color)}">${esc(furiDisp(rec.code,d))}</span> ${esc(isFuri(rec.code,d)?'振替出勤（土日祝の日勤）':ci.label||'')}<span class="muted small">（${esc(ci.cat||'')}）</span>`:'<span class="muted">未入力</span>')}
-    ${row('時刻',tm?`<b style="font-size:18px">${esc(tm)}</b>${t.ov?' <span class="small muted">（この日だけ変更）</span>':''}`:'')}
-    ${row('ほか',esc(extra))}${row('メモ',rec&&rec.note?esc(rec.note):'')}
-    ${row('予定',evs.length?evs.map(e=>`<div>${esc(e.allDay?'終日':e.timeTbd?'時間未定':(e.startTime||''))}　${esc(e.title||'')}</div>`).join(''):'<span class="muted">なし</span>')}
-    <div class="msbtn"><button type="button" data-mobsx="1">閉じる</button></div></div>`;
-  mobSheet('出番',h)}   /* 使わない（shSumHTML に置き換え） */
+function mobShSummary(sid,d){mobSheet('出番',shSumHTML(sid,d,shEditOk()).replace('data-shsumed=','data-mobshed='))}
 function renderMobShift(){const box=$('#mobShift');if(!box)return;shOffEnsure();if(G_MOBP){try{const[a,b]=shiftRange(S.shiftYM||currentShiftYM());if(!gInMob(a,b))gNeedAll()}catch(e){}}
   const mode=S.mobShMode||'week',day=S.mobShDay||today();const shiftMap=new Map(live('shifts').map(r=>[r.staffId+'_'+r.date,r]));const staff=mobShStaff();
   const offSel=(()=>{const s=document.createElement('select');officeOptions(s,S.shOffice||'');return s.options.length>1?`<select id="mobShOff">${s.innerHTML}</select>`:''})();
   let h=`<div class="mseg"><button type="button" data-mobsh="day" class="${mode==='day'?'on':''}">日</button><button type="button" data-mobsh="week" class="${mode==='week'?'on':''}">週</button><button type="button" data-mobsh="who" class="${mode==='who'?'on':''}">人</button>${offSel}</div>`;
-  const chip=(rec)=>{const c=mobShCode(rec);if(!c.code)return '<span class="mcd none">—</span>';return `<span class="mcd" style="--bgc:${c.color};--ci:${ink(c.color)}">${esc(c.code)}</span>`};
-  const tm=(rec)=>{if(!rec||!rec.code)return '';const ci=codeInfo(rec.code);const t=shiftTimes(rec,ci);return (t.s?shFmt(t.s)+(t.e?'〜'+shFmt(t.e):''):'')+(rec.taiki?' ＋待機':'')+(rec.teiji?' 定時':'')+(rec.hikyu?' 必休':'')};
+  const chip=(rec0,dd)=>{const o=shRecOrDef(rec0,dd||day),rec=o.rec;const c=mobShCode(rec);if(!c.code)return '<span class="mcd none">—</span>';return `<span class="mcd ${o.def?'mdef':''}" style="--bgc:${c.color};--ci:${ink(c.color)}">${esc(furiDisp(c.code,dd||day))}</span>`};
+  const tm=(rec0,dd)=>{const rec=shRecOrDef(rec0,dd||day).rec;if(!rec||!rec.code)return '';const ci=codeInfo(rec.code);const t=shiftTimes(rec,ci);return (t.s?shFmt(t.s)+(t.e?'〜'+shFmt(t.e):''):'')+(rec.taiki?' ＋待機':'')+(rec.teiji?' 定時':'')+(rec.hikyu?' 必休':'')};
   if(mode==='day'){const dd=parseYmd(day),w=dd.getDay();
     const rows=staff.map(s=>({s,rec:shiftRec(shiftMap,s.id,day)}));const work=rows.filter(x=>{const t=x.rec&&x.rec.code&&shiftTimes(x.rec,codeInfo(x.rec.code));return t&&t.s}).length,tk=rows.filter(x=>x.rec&&x.rec.taiki).length;
     const evs=live('events').filter(e=>!evDead(e)&&evOnDate(e,day));
@@ -9512,7 +9506,7 @@ function renderMobShift(){const box=$('#mobShift');if(!box)return;shOffEnsure();
   else if(mode==='week'){const ws=weekStart(day),days=[...Array(7)].map((_,i)=>addDays(ws,i));
     h+=`<div class="mbar"><button type="button" data-mobshd="-7" aria-label="前の週">◀</button><button type="button" data-mobshd="0">今週</button><button type="button" data-mobshd="7" aria-label="次の週">▶</button><b class="mtitle">${md(days[0])}〜${md(days[6])}</b></div>
      <div class="mwkt"><table><thead><tr><th class="nm"></th>${days.map(d=>{const w=parseYmd(d).getDay();return `<th class="${holName(d)||w===0?'sun':w===6?'sat':''} ${d===today()?'td':''}">${WD[w]}<br>${parseYmd(d).getDate()}</th>`}).join('')}</tr></thead>
-     <tbody>${staff.map(s=>`<tr><th class="nm"><button type="button" data-mobwho="${s.id}">${esc(s.short||s.name)}</button></th>${days.map(d=>{const r=shiftRec(shiftMap,s.id,d),c=mobShCode(r);return `<td class="mcell ${d===today()?'td':''}" data-sh="${s.id}" data-d="${d}" style="${c.code?`background:${c.color};color:${ink(c.color)}`:''}">${esc(c.code?furiDisp(c.code,d):'')}${r&&r.taiki?'<sup>待</sup>':''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+     <tbody>${staff.map(s=>`<tr><th class="nm"><button type="button" data-mobwho="${s.id}">${esc(s.short||s.name)}</button></th>${days.map(d=>{const r0=shiftRec(shiftMap,s.id,d),o=shRecOrDef(r0,d),r=o.rec,c=mobShCode(r);return `<td class="mcell ${d===today()?'td':''} ${o.def?'mdef':''}" data-sh="${s.id}" data-d="${d}" style="${c.code?`background:${c.color};color:${ink(c.color)}`:''}">${esc(c.code?furiDisp(c.code,d):'')}${r0&&r0.taiki?'<sup>待</sup>':''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
   else{const sid=S.mobShWho||meId()||(staff[0]||{}).id;const ym=S.mobShYM||currentShiftYM();const[from,to]=shiftRange(ym);const[y,m]=ym.split('-');
     h+=`<div class="mbar"><button type="button" data-mobshm="-1" aria-label="前の月度">◀</button><button type="button" data-mobshm="0">今月度</button><button type="button" data-mobshm="1" aria-label="次の月度">▶</button><b class="mtitle">${y}年${Number(m)}月度</b></div>
      <div style="margin:4px"><select id="mobShWho">${staff.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div><div class="mshl">`;
@@ -9546,7 +9540,7 @@ document.addEventListener('click',ev=>{if(!isMob())return;const cl=s=>ev.target.
   if(x=cl('#mobShift .mcell')){ev.stopPropagation();mobShSummary(x.dataset.sh,x.dataset.d);return}
   if((x=cl('#mobSheet [data-my]'))){ev.stopPropagation();const e=byId('events',x.dataset.ev),type=x.dataset.my,me=meId();if(!e||!me)return;const st=assignState(e,me);const done=type==='ack'?st.ack:st.o.rec[type];
     if(!done&&recordLog(e.id,me,type)){toast(REC_TYPES[type]+'を記録しました');try{renderAll()}catch(er){}}mobEvSummary(e.id);return}
-  if(x=cl('[data-mobshed]')){ev.stopPropagation();const[sid,d]=x.dataset.mobshed.split('|');mobSheetClose();const td=document.querySelector(`#mobShift .mcell[data-sh="${sid}"][data-d="${d}"]`);if(!can('shift')){deny('shift');return}if(td)openShPop(td);return}
+  if(x=cl('[data-mobshed]')){ev.stopPropagation();const[sid,d]=x.dataset.mobshed.split('|');mobSheetClose();const td=document.querySelector(`#mobShift .mcell[data-sh="${sid}"][data-d="${d}"]`);if(!can('shift')){deny('shift');return}if(td&&shEditOk())openShPop(td);return}
 },true);
 document.addEventListener('change',ev=>{if(!isMob())return;const t=ev.target;
   if(t.dataset&&t.dataset.mobsel){const o=$('#'+t.dataset.mobsel);if(o){o.value=t.value;o.dispatchEvent(new Event('change',{bubbles:true}))}return}

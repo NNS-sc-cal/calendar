@@ -1857,11 +1857,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.4';
+const APP_VERSION='0.23.6';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=106;
+const APP_REL=108;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.6','2026-12-02','管理者モード：一度に1人だけ（Google版。ほかの人が入っているときは「〇〇さんが管理者モード中です（最後の操作〇分前）」と出て、5分たつまで入れない）。5分操作がないと自動で終わる（これまでは1時間）。入った・終わった（自動も）を記録。GAS 1.2.0 が必要'],
+  ['0.23.5','2026-12-02','出番の直す画面：右下の［保存して閉じる］の下に［閉じる］（保存せずに閉じる）を追加'],
   ['0.23.4','2026-12-02','出番の直す画面（PC）：［＋予定追加］［仮押さえ］［出番を消去］［保存して閉じる］を画面の右に大きなボタンで縦に並べた。その日の予定も約2倍の大きさのボタンにした（押すと予定が開く）'],
   ['0.23.3','2026-12-02','出番表：PC は管理者なら今まで通り（押すとすぐ直す画面・連続入力・まとめて選択）。管理者でない人は、押すとその日の出番・時刻・予定が小さく出る（直せない）。スマホは押すと中身、管理者には［✏ 編集］。入力のない日は、平日は「日勤」、土日祝は「休」とみなして表示（スマホ・小さな画面。「未入力」とは出さない）'],
   ['0.23.2','2026-12-02','Googleの使用量：毎晩の処理（storeNightly）が入っていないと昨日の分が残らなかったので、5分ごとの処理でも1時間に1回、昨日と今日の分を残すように（GAS）。毎晩の処理が入っていないときは、画面に入れ方を出す。スマホ：メニューに「⬆ 画面を新しい版にする」（ホーム画面のアイコンから開くと古い画面のままのことがあるため、必ず最新を取りに行って開き直す）。「新しい版が出ています」の［最新にする］も同じ開き直し方に。PC の LINE WORKS の記録の取り込みは、20日より前の記録を取り込まない（取り込んだ古い記録が「未送信」として大量にたまっていた）'],
@@ -2109,7 +2111,21 @@ function getSess(){if(storeMode==='gas'){const t=gTok();return t?{sid:t.sid,exp:
 function setSess(sid,remember){const s={sid,exp:Date.now()+(remember?7*864e5:12*3600e3)};sessionStorage.setItem(LS+'sess',JSON.stringify(s));if(remember)localStorage.setItem(LS+'sess',JSON.stringify(s));else localStorage.removeItem(LS+'sess')}
 function clearSess(){if(storeMode==='gas'){gClearTok();return}sessionStorage.removeItem(LS+'sess');localStorage.removeItem(LS+'sess');sessionStorage.removeItem(LS+'admin')}
 function isAdminMode(){const v=sessionStorage.getItem(LS+'admin');if(!(!!v&&Number(v)>Date.now()))return false;if(!loginOn())return true;const s=byId('staff',meId());return !!s&&s.access==='admin'}
-function touchAdmin(){if(isAdminMode())sessionStorage.setItem(LS+'admin',String(Date.now()+60*60000))}
+/* 0.23.6：管理者モードは5分操作がないと終わる。Google版は GAS で「一度に1人だけ」（admLock）。
+   操作のたびに（30秒に1回まで）GAS の期限を延ばし、延ばせたときだけ画面の期限も延ばす（画面の期限 ≦ GAS の期限） */
+const ADM_MS=5*60000;let ADM_TOUCH=0,ADM_TOUCHING=false,ADM_WAS=false;
+function admGas(){return storeMode==='gas'&&loginOn()}
+function admSet(t){sessionStorage.setItem(LS+'admin',String((t||Date.now())+ADM_MS));ADM_WAS=true}
+function touchAdmin(){if(!isAdminMode())return;if(!admGas()){admSet();return}
+  const t0=Date.now();if(ADM_TOUCHING||t0-ADM_TOUCH<30000)return;ADM_TOUCHING=true;
+  gApi({api:'admLock',op:'touch'}).then(j=>{if(j&&j.ok){ADM_TOUCH=t0;if(isAdminMode())admSet(t0);try{admLeftTxt()}catch(e){}}else if(j&&(j.lost||j.busy))admEnd('lost')}).catch(e=>{console.warn('admLock touch',e)}).finally(()=>{ADM_TOUCHING=false})}
+function admBusyMsg(h){const ago=Math.max(0,Math.round((Date.now()-tms(h.last))/60000)),left=Math.max(1,Math.ceil((tms(h.until)-Date.now())/60000));
+  return `${h.name||'ほかの人'}さんが管理者モード中です（最後の操作 ${ago}分前）。\n\n管理者モードは一度に1人だけです。\n操作がないまま5分たつと自動で終わるので、そのあと入れます（あと約${left}分）。`}
+function admEnd(why){const was=isAdminMode()||ADM_WAS;sessionStorage.removeItem(LS+'admin');ADM_WAS=false;ADM_TOUCH=0;
+  if(why!=='lost'&&why!=='idle'&&admGas())gApi({api:'admLock',op:'release',reason:why==='logout'?'ログアウト':'終了'}).catch(e=>console.warn('admLock release',e));
+  if(was&&meId())audSecurity('管理者モード終了'+(why==='idle'?'（5分操作なし）':why==='lost'?'（時間切れ）':''),meName());
+  if(why==='logout')return;try{renderAll()}catch(e){}
+  toast(why==='idle'?'5分操作がなかったので、管理者モードを終了しました':why==='lost'?'管理者モードの時間が切れたので、終了しました':'管理者モードを終了しました',3500)}
 function hasPassword(){return loginOn()}
 function migrateLv(s){const p=s.perms||{};return{cal:p.ev?2:1,shift:p.shift?2:1,rec:p.rec?2:1,leave:p.leave?2:1,staff:p.staff?2:0,skill:p.staff?2:1,master:p.master?2:0,import:p.import?2:0,settings:p.settings?2:0,sales:0}}
 /* 0.21.0：プリセット（ひな形）は設定の rolePresets＝{key:{label,lv,tabOff}} で編集できる。管理者・編集者・閲覧者の3つは消せない。管理者の権限はいつも全部「編集」
@@ -2165,7 +2181,7 @@ async function doLogin(id,pw,remember){
   a.fails=0;a.lockUntil='';a.lastLogin=nowISO();put('accounts',a);setSess(a.id,remember);audSecurity('ログイン',st.name,'ID：'+a.loginId+($('#lgRem')&&$('#lgRem').checked?'（ログイン保持）':''));localStorage.setItem(LS+'me',a.id);localStorage.setItem(LS+'meName',st.name);tagShowAll();markSeen();
   return '';
 }
-function logout(){if(meId())audSecurity('ログアウト',meName());if(storeMode==='gas'){saveAll().finally(()=>{gCacheClear();gClearTok();clearInterval(G_POLL);COLS.forEach(c=>DB[c]=[]);localStorage.removeItem(LS+'me');showLogin();toast('ログアウトしました')});return}clearSess();localStorage.removeItem(LS+'me');checkLogin();toast('ログアウトしました')}
+function logout(){if(isAdminMode())admEnd('logout');if(meId())audSecurity('ログアウト',meName());if(storeMode==='gas'){saveAll().finally(()=>{gCacheClear();gClearTok();clearInterval(G_POLL);COLS.forEach(c=>DB[c]=[]);localStorage.removeItem(LS+'me');showLogin();toast('ログアウトしました')});return}clearSess();localStorage.removeItem(LS+'me');checkLogin();toast('ログアウトしました')}
 /* 各メンバーが最後に開いた版を記録（seen：本人の従業員IDごとに1件。本人のPCしか書かないので競合しない。変更履歴には残さない） */
 function markSeen(){try{const id=meId();if(!id||(storeMode!=='folder'&&storeMode!=='gas')||!byId('staff',id))return;const o=DB.seen.find(r=>r.id===id);
   if(o&&!o.deleted&&o.rel===APP_REL&&o.ver===APP_VERSION&&o.pc===CID&&o.at&&Date.now()-Date.parse(o.at)<3600e3)return;   /* 0.22.12：3時間→1時間 */
@@ -3027,7 +3043,7 @@ function applyPermUI(){
 }
 function admButtons(){
   if(!loginOn())return '<span class="ropill">ログイン管理が未開始です（全員が全操作可）</span><span class="muted">「ログインID管理」で自分のIDとパスワードを作ると開始できます。</span>';
-  if(isAdminMode())return '<button data-adm="off">管理者モードを終了</button><span class="muted">管理者モードは1時間操作がないか、ブラウザを閉じると終了します。</span>';
+  if(isAdminMode())return '<button data-adm="off">管理者モードを終了</button><span class="muted">管理者モードは一度に1人だけです。5分操作がないか、ブラウザを閉じると終了します。</span>';
   if(isAdminUser())return '<button class="primary" data-adm="enter">管理者モードに入る</button><span class="muted">ご自身のパスワードを入れ直して入ります。</span>';
   return '<span class="muted">管理者権限の人だけが管理者モードに入れます。</span>';
 }
@@ -3127,9 +3143,9 @@ let _admTimer=null;
 function admModeUI(){const on=loginOn()&&isAdminMode();document.body.classList.toggle('admMode',on);let b=$('#admBar');
   if(on&&!b){b=document.createElement('div');b.id='admBar';b.className='noprint';b.innerHTML='<span class="ab-i">🔓</span><b>管理者モード中</b><span class="ab-t">すべての画面を見る・直すことができます（隠したタブも出ています）。</span><span class="ab-l" id="admLeft"></span><span class="grow"></span><button type="button" data-adm="off">管理者モードを終了</button>';$('header').after(b)}
   if(b)b.classList.toggle('hidden',!on);
-  if(on){admLeftTxt();if(!_admTimer)_admTimer=setInterval(()=>{if(!isAdminMode()){clearInterval(_admTimer);_admTimer=null;try{renderAll()}catch(e){}return}admLeftTxt()},30000)}
+  if(on){admLeftTxt();if(!_admTimer)_admTimer=setInterval(()=>{if(!isAdminMode()){clearInterval(_admTimer);_admTimer=null;if(ADM_WAS)admEnd('idle');else try{renderAll()}catch(e){}return}admLeftTxt()},10000)}
   else if(_admTimer){clearInterval(_admTimer);_admTimer=null}}
-function admLeftTxt(){const v=Number(sessionStorage.getItem(LS+'admin')||0),m=Math.max(0,Math.ceil((v-Date.now())/60000));const e=$('#admLeft');if(e)e.textContent=isMob()?`あと${m}分`:`操作がないと あと${m}分 で終わります`}
+function admLeftTxt(){const v=Number(sessionStorage.getItem(LS+'admin')||0),m=Math.max(0,Math.ceil((v-Date.now())/60000));if(v>Date.now())ADM_WAS=true;const e=$('#admLeft');if(e)e.textContent=isMob()?`あと${m}分`:`操作がないと あと${m}分 で終わります`}
 /* ---- 権限付与一覧：付与者ごとのタブの画面イメージ ---- */
 const PV_TAB={portal:['portal'],cal:['cal'],pend:['pend'],task:['task'],shift:['shift'],rec:['rec'],sales:['sales','rec','formg','formgs'],parts:['parts'],master:['staff','skill','master','import'],leave:['leave'],car:['car'],hist:[],set:['settings']};
 function lvFor(s,k){if(!s)return 0;const v=staffLv(s)[k];if(v==null&&k==='portal')return 1;return Number(v||0)}
@@ -3227,15 +3243,18 @@ function adminCSV(){
   download(`従業員マスター_権限_${today()}.csv`,toCSV(rows));
 }
 let ADM_MODE='';
-function openAdm(mode){
+async function openAdm(mode){
+  if(admGas()){try{const j=await gApi({api:'admLock',op:'get'});if(j&&j.holder&&!j.mine){alert(admBusyMsg(j.holder));return}}catch(e){alert('管理者モードに入れるか確かめられませんでした：'+(e.message||e));return}}
   ADM_MODE=mode;$('#admH').textContent='管理者モードに入る';
-  $('#admBody').innerHTML=`<div class="small" style="margin-bottom:6px">${esc(meName())} さんのパスワードを入力してください。</div><div class="form"><label>パスワード</label><input type="password" id="admPw" autocomplete="current-password"></div><div class="small muted" style="margin-top:6px">管理者モードは1時間操作がないか、ブラウザを閉じると終了します。</div>`;
+  $('#admBody').innerHTML=`<div class="small" style="margin-bottom:6px">${esc(meName())} さんのパスワードを入力してください。</div><div class="form"><label>パスワード</label><input type="password" id="admPw" autocomplete="current-password"></div><div class="small muted" style="margin-top:6px">管理者モードは一度に1人だけです。5分操作がないか、ブラウザを閉じると終了します。</div>`;
   $('#admDlg').showModal();setTimeout(()=>$('#admPw').focus(),50);
 }
 async function admOk(){
   const a=acct(meId());if(!a||!isAdminUser()){alert('管理者権限がありません');return}
   if(storeMode==='gas'?!(await gCheckPw($('#admPw').value)):await pwHash($('#admPw').value,a.salt)!==a.hash){alert('パスワードが違います');return}
-  audSecurity('管理者モード開始',meName());sessionStorage.setItem(LS+'admin',String(Date.now()+60*60000));$('#admDlg').close();S.tab='admin';renderAll();toast('管理者モードに入りました');
+  const t0=Date.now();if(admGas()){let j;try{j=await gApi({api:'admLock',op:'take'})}catch(e){alert('管理者モードに入れませんでした：'+(e.message||e));return}
+    if(!j||!j.ok){$('#admDlg').close();alert(j&&j.busy?admBusyMsg(j.busy):'管理者モードに入れませんでした');return}ADM_TOUCH=t0}
+  audSecurity('管理者モード開始',meName());admSet(t0);$('#admDlg').close();S.tab='admin';renderAll();toast('管理者モードに入りました');
 }
 function renderTab(){
   if(G_MOBP){if(!isMob())gNeedAll();else if(MOB_TAB_COLS[S.tab])gNeedCols(MOB_TAB_COLS[S.tab])}   /* 0.23.0：スマホは画面に要る分だけ */
@@ -5445,7 +5464,7 @@ function openShPop(td){
     ${miniHistory('shifts:'+sid+'_'+d,4)}
     <div class="evs">${evs.length?evs.map(e=>`<button type="button" class="shEv" data-open="${e.id}" style="--c:${tagOf(e).color};--ci:${ink(tagOf(e).color)}" title="押すと予定を開きます"><span class="tagdot"></span><b>${esc(evTime(e))}</b> ${esc(e.title)}</button>`).join(''):'<span class="muted">予定なし</span>'}</div>
    </div></div>
-   <div class="shSide"><button type="button" data-addev="1">＋ 予定追加</button><button type="button" data-addhold="1" title="この日に仮の予定を入れます（複数日は、セルをドラッグで選ぶとまとめて入れられます）">📌 仮押さえ</button><button type="button" class="danger" data-code="__clear">出番を消去</button><span class="grow"></span><button type="button" class="primary" data-shsave="1">保存して閉じる</button></div></div>`;
+   <div class="shSide"><button type="button" data-addev="1">＋ 予定追加</button><button type="button" data-addhold="1" title="この日に仮の予定を入れます（複数日は、セルをドラッグで選ぶとまとめて入れられます）">📌 仮押さえ</button><button type="button" class="danger" data-code="__clear">出番を消去</button><span class="grow"></span><button type="button" class="primary" data-shsave="1">保存して閉じる</button><button type="button" data-closepop="1" title="保存せずに閉じます">閉じる</button></div></div>`;
   p.dataset.sid=sid;p.dataset.d=d;p.classList.remove('hidden');
   const r=td.getBoundingClientRect();const W=p.offsetWidth||Math.min(1180,innerWidth*0.96);let x=r.left-W/2+r.width/2,y=r.bottom+4;if(x+W>innerWidth-6)x=innerWidth-W-6;if(x<6)x=6;p.style.left=Math.max(4,x)+'px';p.style.top='0px';
   const ph=p.offsetHeight;if(y+ph>innerHeight)y=Math.max(6,r.top-ph-4);if(y+ph>innerHeight)y=Math.max(6,innerHeight-ph-6);p.style.top=y+'px';
@@ -7142,7 +7161,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#issueCopy')){copyText(ISSUE_TEXT).then(ok=>toast(ok?'コピーしました':'コピーできませんでした'));return}
   if(cl('#lgsStart')){const sid=$('#lgsStaff').value,id=$('#lgsId').value.trim(),p1=$('#lgsPw').value,p2=$('#lgsPw2').value;if(!sid){alert('従業員を選んでください');return}if(!id){alert('ログインIDを入力してください');return}if(p1.length<6){alert('パスワードは6文字以上にしてください');return}if(p1!==p2){alert('確認用と一致しません');return}
     if(!confirm('ログイン管理を開始します。以後、全員がIDとパスワードでログインする必要があります。よろしいですか？'))return;
-    const s=byId('staff',sid);s.access='admin';put('staff',s);const a=acct(sid)||{id:sid};a.loginId=id;a.disabled=false;put('accounts',a);await setPassword(sid,p1,false);setCfg({loginRequired:true});setSess(sid,false);sessionStorage.setItem(LS+'admin',String(Date.now()+60*60000));await saveAll();S.admView='login';renderAll();toast('ログイン管理を開始しました。ほかの人のIDを発行してください');return}
+    const s=byId('staff',sid);s.access='admin';put('staff',s);const a=acct(sid)||{id:sid};a.loginId=id;a.disabled=false;put('accounts',a);await setPassword(sid,p1,false);setCfg({loginRequired:true});setSess(sid,false);admSet();await saveAll();S.admView='login';renderAll();toast('ログイン管理を開始しました。ほかの人のIDを発行してください');return}
   if(x=cl('[data-vk]')){if(!canAdmin()){toast('管理者モードで操作してください');return}const sid=x.closest('[data-acc]').dataset.acc;const s=byId('staff',sid);
     if(x.dataset.vk==='reissue'){if(!confirm(`${s.name} さんの携帯用リンクを再発行しますか？（今のリンクは使えなくなります）`))return;s.viewKey=genPassword()+genPassword()+genPassword();put('staff',s);audSecurity('携帯リンク再発行',s.name);await syncGas(true)}
     if(!s.viewKey){ensureViewKeys();await syncGas(true)}const url=viewLink(s);navigator.clipboard&&navigator.clipboard.writeText(url).then(()=>toast('リンクをコピーしました'));if(!navigator.clipboard)prompt('携帯用リンク',url);return}
@@ -7154,10 +7173,10 @@ document.addEventListener('click',async ev=>{
   if(cl('#accBulk')){const targets=staffSorted().filter(s=>!(acct(s.id)||{}).hash);if(!targets.length){alert('未発行の人はいません');return}if(!confirm(`${targets.length} 名にIDと初期パスワードを発行します。結果はCSVでダウンロードされます（配布後は削除してください）。`))return;
     const rows=[];for(const s of targets){const r=await issueFor(s.id);if(r)rows.push(r)}await saveAll();download(`ログインID_初期パスワード_${today()}.csv`,toCSV([['氏名','ログインID','初期パスワード'],...rows.map(r=>[r.name,r.id,r.pw])]));showIssued(rows);return}
   if(cl('#accStop')){if(!confirm('ログイン管理を停止しますか？停止すると誰でもログインなしで全操作できる状態に戻ります（発行済みのIDは残ります）。'))return;setCfg({loginRequired:false});renderAll();toast('ログイン管理を停止しました');return}
-  if(cl('#btnAdmin')){if(!loginOn()){S.tab='admin';S.admView='login';renderAll()}else if(isAdminMode()){if(confirm('管理者モードを終了しますか？')){sessionStorage.removeItem(LS+'admin');renderAll();toast('管理者モードを終了しました')}}else openAdm('enter');return}
+  if(cl('#btnAdmin')){if(!loginOn()){S.tab='admin';S.admView='login';renderAll()}else if(isAdminMode()){if(confirm('管理者モードを終了しますか？'))admEnd('off')}else openAdm('enter');return}
   if(cl('#verTag')){S.tab='set';renderTab();sideGo('set','バージョン情報');return}
   if(x=cl('[data-adm]')){const a=x.dataset.adm;if(a==='enter'){openAdm(a);return}
-    if(a==='off'){sessionStorage.removeItem(LS+'admin');renderAll();toast('管理者モードを終了しました');return}}
+    if(a==='off'){admEnd('off');return}}
   if(x=cl('#admSeg button')){S.admView=x.dataset.v;renderAdmin();mobSideJump(x);return}
   if(cl('#cpRun')){runCompact();return}
   if(cl('#ckRun')){renderDataCheck();return}

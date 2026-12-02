@@ -431,7 +431,15 @@ table.tbl{border-collapse:collapse;width:100%;background:#fff}
 #shPop .det{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
 #shPop .codes{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:2px}
 #shPop .codes button{min-width:40px;background:var(--bgc,#fff)}
-#shPop .evs{font-size:11.5px;margin:4px 0;max-height:120px;overflow:auto}
+#shPop .evs{font-size:11.5px;margin:4px 0;max-height:240px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px}
+/* 0.23.4：右側に大きなボタン、予定は大きめのボタン */
+#shPop .shWrap{display:flex;gap:12px;align-items:stretch}#shPop .shMain{flex:1 1 auto;min-width:0}
+#shPop .shSide{flex:0 0 150px;display:flex;flex-direction:column;gap:8px;border-left:1px solid var(--line);padding-left:12px}
+#shPop .shSide button{font-size:15px;font-weight:700;padding:12px 8px;border-radius:8px;width:100%}
+#shPop .shSide .grow{flex:1 1 auto}
+#shPop .shEv{display:inline-flex;align-items:center;gap:6px;font-size:15px;padding:10px 14px;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;background:#fff;color:inherit;cursor:pointer;text-align:left;max-width:100%}
+#shPop .shEv:hover{background:#f1f5f9}#shPop .shEv .tagdot{width:12px;height:12px}
+body.mob #shPop .shWrap{flex-direction:column}body.mob #shPop .shSide{flex-basis:auto;flex-direction:row;flex-wrap:wrap;border-left:0;padding-left:0}body.mob #shPop .shSide button{width:auto;flex:1 1 40%;font-size:14px;padding:10px 6px}body.mob #shPop .shSide .grow{display:none}
 
 /* skill map */
 .skill{table-layout:fixed}.skill td.lv{cursor:pointer;text-align:center;font-weight:700}.skill thead th{overflow-wrap:anywhere;vertical-align:bottom;line-height:1.25}.skill td:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1849,11 +1857,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.3';
+const APP_VERSION='0.23.4';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=105;
+const APP_REL=106;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.4','2026-12-02','出番の直す画面（PC）：［＋予定追加］［仮押さえ］［出番を消去］［保存して閉じる］を画面の右に大きなボタンで縦に並べた。その日の予定も約2倍の大きさのボタンにした（押すと予定が開く）'],
   ['0.23.3','2026-12-02','出番表：PC は管理者なら今まで通り（押すとすぐ直す画面・連続入力・まとめて選択）。管理者でない人は、押すとその日の出番・時刻・予定が小さく出る（直せない）。スマホは押すと中身、管理者には［✏ 編集］。入力のない日は、平日は「日勤」、土日祝は「休」とみなして表示（スマホ・小さな画面。「未入力」とは出さない）'],
   ['0.23.2','2026-12-02','Googleの使用量：毎晩の処理（storeNightly）が入っていないと昨日の分が残らなかったので、5分ごとの処理でも1時間に1回、昨日と今日の分を残すように（GAS）。毎晩の処理が入っていないときは、画面に入れ方を出す。スマホ：メニューに「⬆ 画面を新しい版にする」（ホーム画面のアイコンから開くと古い画面のままのことがあるため、必ず最新を取りに行って開き直す）。「新しい版が出ています」の［最新にする］も同じ開き直し方に。PC の LINE WORKS の記録の取り込みは、20日より前の記録を取り込まない（取り込んだ古い記録が「未送信」として大量にたまっていた）'],
   ['0.23.1','2026-12-02','出番表：押すとまず中身（出番・時刻・待機など・その日の予定）を出し、管理者だけ「✏ 編集」で直せる（連続入力・まとめて選択も管理者だけ）。スマホは見るだけ。車両：スマホでも入出庫ができる（車両・駐車場・免許の編集は PC から。管理者も同じ）。PC（ブラウザ版）は、LINE WORKS の記録・入出庫の取り込みを今まで通り続ける（PC は開きっぱなしでつながっているため。スマホとのずれを防ぐ）'],
@@ -5424,7 +5433,7 @@ function openShPop(td){
   const p=$('#shPop');
   const off=c=>{if(rec&&rec.code===c.code)return '';if(!codeAllowed(c,d))return codeNg(c,d);if(codeOverMax(c,sid,d))return `年${c.max}日まで（${d.slice(0,4)}年は取得済み）`;return ''};
   const btn=c=>{const o=off(c);return `<button style="--bgc:${c.color}" data-code="${esc(c.code)}" class="${rec&&rec.code===c.code?'cur':''} ${o?'offp':''} ${c.fav?'fav-'+c.fav:''}" ${o?'disabled':''} title="${esc(o?c.label+'：'+o:c.label+(c.kintai?' 勤怠ｺｰﾄﾞ'+c.kintai:'')+(c.workTime?' 勤務'+c.workTime:'')+(c.night?' 深夜'+c.night:''))}">${esc(c.code)}${c.start?`<small>${shFmt(c.start)}</small>`:''}</button>`};
-  p.innerHTML=`<div class="row small" style="margin-bottom:4px"><b>${esc(sName(sid))}</b> ${md(d)} <span class="err">${esc(holName(d))}</span>${(()=>{const f=fkBal(sid);return `<span class="muted" style="margin-left:10px" title="累計：休日出勤 ${fmtDay(f.earn)}／振休・代休 ${fmtDay(f.used)}">振休残 <b>${fmtDay(f.bal)}</b>${(()=>{const op=fkOpen(sid,d);return op.length?`<span title="振休をまだ取っていない土日祝の出勤日">（${op.map(r=>mdShort(r.date)).join(', ')}）</span>`:''})()}</span>`})()}${(()=>{const sc=codeInfo('夏休');if(!sc||!codeAllowed(sc,d))return '';const n=live('shifts').filter(r=>r.staffId===sid&&r.code==='夏休'&&r.date.slice(0,4)===d.slice(0,4)).length;return `<span class="muted" style="margin-left:10px">${d.slice(0,4)}年の夏休 <b class="${sc.max&&n>Number(sc.max)?'err':''}">${n}${sc.max?'/'+sc.max:''}日</b></span>`})()}<span class="grow"></span><button class="sm" data-closepop="1">✕</button></div>
+  p.innerHTML=`<div class="shWrap"><div class="shMain"><div class="row small" style="margin-bottom:4px"><b>${esc(sName(sid))}</b> ${md(d)} <span class="err">${esc(holName(d))}</span>${(()=>{const f=fkBal(sid);return `<span class="muted" style="margin-left:10px" title="累計：休日出勤 ${fmtDay(f.earn)}／振休・代休 ${fmtDay(f.used)}">振休残 <b>${fmtDay(f.bal)}</b>${(()=>{const op=fkOpen(sid,d);return op.length?`<span title="振休をまだ取っていない土日祝の出勤日">（${op.map(r=>mdShort(r.date)).join(', ')}）</span>`:''})()}</span>`})()}${(()=>{const sc=codeInfo('夏休');if(!sc||!codeAllowed(sc,d))return '';const n=live('shifts').filter(r=>r.staffId===sid&&r.code==='夏休'&&r.date.slice(0,4)===d.slice(0,4)).length;return `<span class="muted" style="margin-left:10px">${d.slice(0,4)}年の夏休 <b class="${sc.max&&n>Number(sc.max)?'err':''}">${n}${sc.max?'/'+sc.max:''}日</b></span>`})()}<span class="grow"></span><button class="sm" data-closepop="1">✕</button></div>
     <div class="tkrow tktop row small">${codeInfo('日')?`<button class="sm quick" data-code="日" data-tk="0" title="日勤（待機なし）で保存して閉じる">日勤</button><button class="sm quick" data-code="日" data-tk="1" title="日勤＋待機で保存して閉じる">日勤＋待機</button><span style="width:10px"></span>`:''}<label><input type="checkbox" id="shTaiki" ${rec&&rec.taiki?'checked':''}> <b>＋待機</b></label>時間 <input type="text" id="shTkS" value="${esc(rec&&rec.taikiStart||'')}" placeholder="例 17:00" style="width:60px"> 〜 <input type="text" id="shTkE" value="${esc(rec&&rec.taikiEnd||'')}" placeholder="例 33:00" style="width:60px"><span class="muted">（任意）</span><label class="flagbtn fteiji" style="margin-left:18px" title="この日は定時で上がる"><input type="checkbox" id="shTeiji" ${rec&&rec.teiji?'checked':''}> 定時</label><label class="flagbtn fhikyu" title="この日は必ず休む（予定を入れると警告）"><input type="checkbox" id="shHikyu" ${rec&&rec.hikyu?'checked':''}> 必休</label></div>
    ${(()=>{const F=cfg().shiftCodes.filter(c=>c.fav&&codeInfo(c.code));return F.length?`<div class="favrow"><span class="gl">★ よく使う</span><div class="codes">${F.map(c=>btn(codeInfo(c.code))).join('')}</div></div>`:''})()}
    <div class="grps">${codeGroups(true,rec&&!rec.deleted?rec.code:'').map((g,i,a)=>`${!['通常勤務','直勤務','振替出勤'].includes(g.cat)&&(i===0||['通常勤務','直勤務','振替出勤'].includes(a[i-1].cat))?'<div class="brk"></div>':''}<div class="grp ${g.codes.length>12?'big':''}"><div class="gl">${esc(g.cat===g.group?g.cat:g.cat+'：'+g.group)}</div><div class="codes">${g.codes.map(btn).join('')}</div></div>`).join('')}</div>
@@ -5434,9 +5443,9 @@ function openShPop(td){
     ${ci&&ci.cat==='振替休日'?fkPairButtons(sid,d,rec):ci&&(ci.pair||hwDays(d,ci))?`<div class="row small fkrow" style="margin-top:4px"><b>土日祝の出勤</b>（振休1日分）→ 振替休日の日 <input type="date" id="shPair" value="${esc(rec.pair||'')}"><span class="muted">選んで保存すると、その日に「振休」が入ります（未定なら空欄のまま）</span></div>`:''}`:'<div class="small muted" style="margin-top:4px">勤務体系コードを選ぶと入力されます（待機だけの日はコードなしで「＋待機」にチェック）</div>'}
     <input type="text" id="shNote" placeholder="メモ" value="${esc(rec&&rec.note||'')}" style="width:100%;margin-top:4px">
     ${miniHistory('shifts:'+sid+'_'+d,4)}
-    <div class="evs">${evs.length?evs.map(e=>`<div data-open="${e.id}" style="cursor:pointer"><span class="tagdot" style="--c:${tagOf(e).color};--ci:${ink(tagOf(e).color)}"></span>${esc(evTime(e))} ${esc(e.title)}</div>`).join(''):'<span class="muted">予定なし</span>'}</div>
-    <div class="row"><button class="sm" data-addev="1">＋ 予定追加</button><button class="sm" data-addhold="1" title="この日に仮の予定を入れます（複数日は、セルをドラッグで選ぶとまとめて入れられます）">📌 仮押さえ</button><button class="sm danger" data-code="__clear">出番を消去</button><span class="grow"></span><button class="sm primary" data-shsave="1">保存して閉じる</button></div>
-   </div>`;
+    <div class="evs">${evs.length?evs.map(e=>`<button type="button" class="shEv" data-open="${e.id}" style="--c:${tagOf(e).color};--ci:${ink(tagOf(e).color)}" title="押すと予定を開きます"><span class="tagdot"></span><b>${esc(evTime(e))}</b> ${esc(e.title)}</button>`).join(''):'<span class="muted">予定なし</span>'}</div>
+   </div></div>
+   <div class="shSide"><button type="button" data-addev="1">＋ 予定追加</button><button type="button" data-addhold="1" title="この日に仮の予定を入れます（複数日は、セルをドラッグで選ぶとまとめて入れられます）">📌 仮押さえ</button><button type="button" class="danger" data-code="__clear">出番を消去</button><span class="grow"></span><button type="button" class="primary" data-shsave="1">保存して閉じる</button></div></div>`;
   p.dataset.sid=sid;p.dataset.d=d;p.classList.remove('hidden');
   const r=td.getBoundingClientRect();const W=p.offsetWidth||Math.min(1180,innerWidth*0.96);let x=r.left-W/2+r.width/2,y=r.bottom+4;if(x+W>innerWidth-6)x=innerWidth-W-6;if(x<6)x=6;p.style.left=Math.max(4,x)+'px';p.style.top='0px';
   const ph=p.offsetHeight;if(y+ph>innerHeight)y=Math.max(6,r.top-ph-4);if(y+ph>innerHeight)y=Math.max(6,innerHeight-ph-6);p.style.top=y+'px';

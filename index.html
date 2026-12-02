@@ -271,6 +271,8 @@ main{padding:12px 14px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
 .panel h2{font-size:15px;margin:0 0 10px}
 .panel h3{font-size:13px;margin:14px 0 6px}
+body.reh::before{content:'予行演習（本番ではありません）';position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:99400;background:#b91c1c;color:#fff;font-weight:800;font-size:13px;padding:4px 14px;border-radius:999px;pointer-events:none;opacity:.92}
+body.reh:not(.mob)::before{bottom:8px}
 #banner{margin:10px 14px 0;padding:10px 12px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
 /* toolbar */
@@ -1184,6 +1186,11 @@ nav button.active::after{content:'';position:absolute;left:8px;right:8px;bottom:
           <div id="mTags"></div>
           <button id="mTagAdd" style="margin-top:6px">＋ 種別を追加</button> <button id="mTagSeed" style="margin-top:6px" title="まだ無い初期の種別（点検作業・障害対応など）だけを入れます">初期の種別を入れる</button>
         </div>
+        <div class="panel" id="mNcrPanel">
+          <h2>NCR委託の作業内容（ボタン）</h2>
+          <div class="small muted" style="margin-bottom:6px">予定・Task依頼の「NCR委託」の欄で、作業内容をワンタッチで入れるボタンです。追加・文字の修正・削除・並び替え（↑↓）ができます。全員共通です。</div>
+          <div id="mNcrDesc"></div>
+        </div>
         <div class="panel" id="mTplPanel">
           <h2>予定のひな形</h2>
           <div class="small muted" style="margin-bottom:6px">よく使う作業の種別・時間・顧客・場所・機種・メモを登録しておき、カレンダーの「📑 ひな形から」で1クリックで予定を作れます。作り方：予定の画面で内容を入れて「ひな形に保存」。</div>
@@ -1879,11 +1886,14 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.10';
+const APP_VERSION='0.23.13';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=112;
+const APP_REL=115;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.13','2026-12-02','マスタに「NCR委託の作業内容（ボタン）」を追加：予定・Task依頼の作業内容ボタン（新店作業・PM など）を、追加・修正・削除・並び替えできる（全員共通）。Task番号依頼ツールのマスタの値に戻すこともできる'],
+  ['0.23.12','2026-12-02','管理者の診断に、ログインIDの確認を追加：同じログインIDが複数の記録に付いている／ログインIDが一覧にない・退職の記録に付いている／直近3日にログインした記録（どの従業員IDに入ったか）'],
+  ['0.23.11','2026-12-02','予行演習（?reh=1）で開いているとき、画面の下に赤い「予行演習（本番ではありません）」をいつも出す（スマホも）。［👤］に保存先（本番／予行演習）を出し、予行演習なら本番のアドレスで開き直すよう案内。管理者の診断で「本番の版が古いまま」の人に予行演習の可能性を出す'],
   ['0.23.10','2026-12-02','管理者にしたのにボタンが出ない人の調べ方を追加：ログインID管理の上に「🩺 管理者の診断」（同じ名前の記録が2件・ログインIDが別の記録に付いている・管理者でない権限名・古い版を検出し、直すボタン付き）。本人の［👤］に従業員ID・この画面の権限・サーバーの判定を表示（食い違えば合わせ直す）'],
   ['0.23.9','2026-12-02','出番表：「貼り付け取込」を「📋 要員体制」に置き換え。平日は要員体制確認表、土日祝は出勤者リスト（横浜 H7・町田 J7・藤沢 L7 に営業所ごとに貼る）。日付・営業所を選ぶと、要員体制確認表の A3 にそのまま貼れる表（1人4行・A〜AD列：区分・CSR番号・出番・役職・社員番号・氏名・社有携帯・予定の時刻と客先）を出し、ボタンでコピー（値だけ）。本日のイベント一覧も別にコピーできる。A列の区分とB列のメモは画面で直して覚えられる'],
   ['0.23.8','2026-12-02','設定・従業員・作業種別が人や端末ごとにずれる原因を直した：①権限がなくて保存されなかった変更が、その端末にだけ残っていた（共有の内容に戻す。GAS 1.2.1）②端末の記憶から開いたとき、共有と違う内容があれば合わせ直す。管理者モードに入れないときに理由（GAS が古い・サーバーの記録で管理者でない・通信）をはっきり出す'],
@@ -2268,12 +2278,13 @@ async function submitLogin(){
 }
 let PW_FORCE=false;
 async function pwDiag(){const el=$('#pwDiag');if(!el)return;const me=byId('staff',meId());
-  const loc=`従業員ID：<b>${esc(meId())}</b>　権限（この画面）：<b>${me?esc(staffRoleTxt(me)):'（従業員の記録が見つかりません）'}</b>`;el.innerHTML=loc+'<br>サーバーの判定：確かめています…';
+  const rehW=G_TARGET==='reh'?`<br><span class="err"><b>この画面は「予行演習」です（アドレスの最後が ?reh=1）。</b>本番とは別の保存箱なので、本番で付けた管理者の権限はここには効きません。本番のアドレス <b>${esc(location.origin+location.pathname)}</b> で開き直してください（スマホのホーム画面のアイコンが予行演習のアドレスなら、作り直してください）。</span>`:'';
+  const loc=`保存先：<b>${G_TARGET==='reh'?'予行演習':'本番'}</b>　従業員ID：<b>${esc(meId())}</b>　権限（この画面）：<b>${me?esc(staffRoleTxt(me)):'（従業員の記録が見つかりません）'}</b>`;el.innerHTML=loc+'<br>サーバーの判定：確かめています…';
   if(storeMode!=='gas'){el.innerHTML=loc;return}
   try{const j=await gApi({api:'me'});const sv=j&&j.me||{};let warn='';
     if(!!sv.admin!==isAdminUser()){const n=await gHeal(['staff'],true);warn=`<br><span class="err">この画面とサーバーで食い違っていました${n?'（共有の内容に合わせ直しました）':''}。</span>`;try{applyPermUI()}catch(e){}}
-    el.innerHTML=`従業員ID：<b>${esc(meId())}</b>　権限（この画面）：<b>${me?esc(staffRoleTxt(me)):'（なし）'}</b><br>サーバーの判定：<b>${sv.admin?'管理者です（管理者モードに入れます）':'管理者ではありません'}</b>${sv.sid&&sv.sid!==meId()?`　<span class="err">サーバー側の従業員ID：${esc(sv.sid)}</span>`:''}${warn}`}
-  catch(e){el.innerHTML=loc+'<br>サーバーの判定：確かめられませんでした（'+esc(e.message||e)+'）'}}
+    el.innerHTML=`${loc}<br>サーバーの判定：<b>${sv.admin?'管理者です（管理者モードに入れます）':'管理者ではありません'}</b>${sv.sid&&sv.sid!==meId()?`　<span class="err">サーバー側の従業員ID：${esc(sv.sid)}</span>`:''}${warn}${rehW}`}
+  catch(e){el.innerHTML=loc+'<br>サーバーの判定：確かめられませんでした（'+esc(e.message||e)+'）'+rehW}}
 function openPw(force){
   PW_FORCE=!!force;const a=acct(meId())||{};
   $('#pwH').textContent=force?'パスワードを変更してください':'自分のパスワードの変更';
@@ -3238,14 +3249,28 @@ function admDiag(){const all=live('staff');const byName=new Map();for(const s of
     if(grp.length>1)probs.push(`同じ名前の従業員の記録が ${grp.length}件 あります`);
     if(admins.length&&!withAcc.length)probs.push('管理者の記録にログインIDが付いていません（未発行）');
     if(admins.length&&withAcc.length&&!withAcc.some(x=>x.access==='admin')){probs.push(`ログインIDが付いているのは、管理者になっていない方の記録です（ID：${withAcc.map(x=>x.id).join('・')}）`);fix=withAcc[0].id}
-    for(const x of grp){const o=live('seen').find(r=>r.id===x.id);if(x.access==='admin'&&acct(x.id)&&o&&o.rel&&o.rel<110)probs.push(`古い版（v${o.ver}）で開いています。本人の画面で［⬆ 画面を新しい版にする］か、ブラウザの再読み込みをしてください`)}
+    for(const x of grp){const o=live('seen').find(r=>r.id===x.id);if(x.access==='admin'&&acct(x.id)&&o&&o.rel&&o.rel<APP_REL)probs.push(`本番で最後に開いた版が古いままです（v${o.ver}）。本人の画面が新しい版なのにここが古いままなら、その人は「予行演習」の画面（アドレスの最後が ?reh=1）を開いています。予行演習では本番の管理者の権限は効かないので、本番のアドレスで開き直してもらってください`)}
     rows.push({grp,probs,fix})}
   return rows}
-function admDiagHTML(){const R=admDiag();if(!R.length)return '';const bad=R.filter(r=>r.probs.length).length;
+/* 0.23.12：ログインIDの側の確認。同じログインIDが2つの記録に付いていると、ログインしたとき先に見つかった方（古い記録など）に入ってしまう */
+function admAcctDiag(){const A=live('accounts').filter(a=>a.loginId);const by=new Map();for(const a of A){const k=String(a.loginId).trim().toLowerCase();if(!by.has(k))by.set(k,[]);by.get(k).push(a)}
+  const dup=[...by.values()].filter(g=>g.length>1);
+  const orphan=A.filter(a=>{const s=byId('staff',a.id);return !s||s.deleted||s.active===false});
+  const recent=A.filter(a=>a.lastLogin&&Date.now()-Date.parse(a.lastLogin)<3*86400000).sort((a,b)=>String(b.lastLogin).localeCompare(String(a.lastLogin)));
+  return {dup,orphan,recent}}
+function admDiagHTML(){const R=admDiag();const AD=admAcctDiag();const accBad=AD.dup.length+AD.orphan.length;const bad=R.filter(r=>r.probs.length).length+accBad;
+  const nm=id=>{const s=byId('staff',id);return s?esc(s.name)+(s.active===false?' <span class="muted small">'+esc(staffStatus(s))+'</span>':''):'<span class="err">（従業員の記録なし）</span>'};
+  const role=id=>{const s=byId('staff',id);return s?(s.access==='admin'?'<b style="color:var(--ok)">管理者</b>':esc(staffRoleTxt(s))):''};
+  const accHTML=`${AD.dup.length?`<div class="err small" style="margin-top:8px"><b>⚠ 同じログインIDが、複数の従業員の記録に付いています。</b>ログインすると先に見つかった方に入るので、管理者にした記録と違う記録に入ってしまいます。使わない方の記録のログインIDを消してください。</div>
+   <table class="tbl"><thead><tr><th>ログインID</th><th>氏名</th><th>従業員ID</th><th>権限</th><th>最終ログイン</th></tr></thead><tbody>${AD.dup.map(g=>g.map((a,i)=>`<tr><td>${i?'':'<b>'+esc(a.loginId)+'</b>'}</td><td>${nm(a.id)}</td><td class="small">${esc(a.id)}</td><td>${role(a.id)}</td><td class="small">${a.lastLogin?fmtAtFull(a.lastLogin):''}</td></tr>`).join('')).join('')}</tbody></table>`:''}
+   ${AD.orphan.length?`<div class="err small" style="margin-top:8px"><b>⚠ ログインIDが、従業員の一覧にない記録（または退職・休職の記録）に付いています。</b></div><table class="tbl"><tbody>${AD.orphan.map(a=>`<tr><td><b>${esc(a.loginId)}</b></td><td>${nm(a.id)}</td><td class="small">${esc(a.id)}</td><td class="small">${a.lastLogin?'最終ログイン '+fmtAtFull(a.lastLogin):''}</td></tr>`).join('')}</tbody></table>`:''}
+   <div class="small" style="margin-top:10px"><b>直近3日にログインした記録</b> <span class="muted">（ボタンが出ない人が、どの記録に入っているかを確かめられます。本人の［👤］の「従業員ID」と見比べてください）</span></div>
+   <table class="tbl"><thead><tr><th>氏名（入った記録）</th><th>従業員ID</th><th>ログインID</th><th>権限</th><th>最終ログイン</th></tr></thead><tbody>${AD.recent.map(a=>`<tr><td>${nm(a.id)}</td><td class="small">${esc(a.id)}</td><td>${esc(a.loginId)}</td><td>${role(a.id)}</td><td class="small">${fmtAtFull(a.lastLogin)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">なし</td></tr>'}</tbody></table>`;
+  if(!R.length&&!AD.recent.length&&!accBad)return '';
   return `<details class="panel" style="margin-bottom:10px" ${bad?'open':''}><summary><b>🩺 管理者の診断</b> <span class="${bad?'err':'muted'} small">${bad?`気になる点が ${bad}件 あります`:'問題は見つかりません'}</span></summary>
    <table class="tbl" style="margin-top:6px"><thead><tr><th>氏名</th><th>従業員ID</th><th>在籍</th><th>権限（共有の記録）</th><th>ログインID</th><th>最後に開いた版</th></tr></thead><tbody>
    ${R.map(r=>r.grp.map((x,i)=>{const a=acct(x.id);return `<tr><td>${i?'':'<b>'+esc(x.name)+'</b>'}</td><td class="small">${esc(x.id)}</td><td>${esc(x.office||'')}${x.active===false?' <span class="muted small">'+esc(staffStatus(x))+'</span>':''}</td><td>${x.access==='admin'?'<b style="color:var(--ok)">管理者</b>':esc(staffRoleTxt(x))}<span class="muted small">（${esc(x.access||'editor')}）</span></td><td>${a&&a.loginId?esc(a.loginId):'<span class="muted">なし</span>'}</td><td class="small">${seenCell(x.id)}</td></tr>`}).join('')+(r.probs.length?`<tr><td colspan="6" class="small" style="background:#fff7ed">⚠ ${r.probs.map(esc).join('<br>⚠ ')}${r.fix?` <button class="sm primary" data-admfix="${esc(r.fix)}">ログインIDの付いている記録（${esc(r.fix)}）を管理者にする</button>`:''}</td></tr>`:'')).join('')}
-   </tbody></table><div class="small muted" style="margin-top:4px">本人の画面では、［👤］（パスワード変更）を開くと「サーバーの判定」が出ます。</div></details>`}
+   </tbody></table>${accHTML}<div class="small muted" style="margin-top:4px">本人の画面では、［👤］（パスワード変更）を開くと「サーバーの判定」と「従業員ID」が出ます。</div></details>`}
 function seenCell(id){const o=live('seen').find(r=>r.id===id);if(!o||!o.ver)return '<span class="muted">記録なし</span>';
   const old=!o.rel||o.rel<APP_REL,newer=o.rel>APP_REL;
   return `<b class="${old?'err':''}">v${esc(o.ver)}</b>${old?' <span class="err">← 古い</span>':newer?' <span class="pill wait">新しい版</span>':' <span style="color:var(--ok)">✓</span>'}<div class="muted">${fmtAtFull(o.at)}${o.pc?'・PC '+esc(o.pc):''}</div>`}
@@ -4769,7 +4794,7 @@ const SIDE_DEF={
     ['試験中','Power Apps（携帯で見る）'],
     ['管理者（管理者モードのとき）','管理者']],
   master:[['従業員','従業員一覧','view:staff|view:skill'],['従業員','担当者のおすすめ設定','view:master'],
-    ['作業・客先','作業種別（タグ）','view:master'],['作業・客先','予定のひな形','view:master'],['作業・客先','客先・店舗（住所）','view:master'],
+    ['作業・客先','作業種別（タグ）','view:master'],['作業・客先','NCR委託の作業内容（ボタン）','view:master'],['作業・客先','予定のひな形','view:master'],['作業・客先','客先・店舗（住所）','view:master'],
     ['営業所・機種','営業所・機種カテゴリ','view:master'],['営業所・機種','機種マスタ','view:master'],
     ['出番表','出番コード（勤務体系）','view:master'],['出番表','出番表の集計列','view:master'],
     ['取込','データの取込（Excel・CSV）','can:import']]};
@@ -5282,9 +5307,9 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)retur
     if(k==='theme')uiSet({theme:v});else if(k==='accent')uiSet({accent:v});else if(k==='fs')uiSet((typeof isMob==='function'&&isMob())?{fsMob:Number(v)}:{fsPc:Number(v)});return}
   const p=$('#uiPop');if(p&&!p.classList.contains('hidden')&&!t.closest('#uiPop'))p.classList.add('hidden')});
 document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='uiColor')uiSet({accent:ev.target.value})});
-document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;if(t.id==='yoinDate'&&t.value){YOIN.d=t.value;YOIN.mode='';renderYoin()}else if(t.id==='yoinOff'){YOIN.off=t.value;renderYoin()}});
+document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;if(t.dataset&&t.dataset.ncred!=null){const L=ncrDescBtns();const i=Number(t.dataset.ncred);const v=t.value.trim();if(!v){t.value=L[i];toast('空にはできません。消すときは［削除］を押してください');return}if(v===L[i])return;if(L.includes(v)){t.value=L[i];toast('同じボタンがもうあります');return}L[i]=v;ncrDescSave(L,'直しました');return}if(t.id==='yoinDate'&&t.value){YOIN.d=t.value;YOIN.mode='';renderYoin()}else if(t.id==='yoinOff'){YOIN.off=t.value;renderYoin()}});
 document.addEventListener('focusout',ev=>{const t=ev.target;if(t&&t.dataset&&t.dataset.ym&&t.closest('#yoinDlg'))yoinMemoSave(t)});
-document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.dataset&&t.dataset.ym){ev.preventDefault();t.blur()}});
+document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.id==='ncrNew'){ev.preventDefault();const b=$('#ncrAdd');if(b)b.click();return}if(ev.key==='Enter'&&t&&t.dataset&&t.dataset.ym){ev.preventDefault();t.blur()}});
 /* 今までの関数（ほかから呼ばれても動くように残す） */
 function applyFs(v){const n={s:3,m:5,l:7,xl:7}[v]||5;UIP.fsPc=n;UIP.fsMob=n;uiApply()}
 function applyTheme(t){uiSet({theme:t==='dark'?'dark':'light'})}
@@ -6582,7 +6607,7 @@ function saveStaff(){
 
 /* ================= マスタ ================= */
 function renderMaster(){
-  const c=cfg();
+  const c=cfg();try{renderNcrDesc()}catch(e){console.warn(e)}
   $('#mTags').innerHTML='<table class="tbl"><thead><tr><th class="dhh" title="↑↓で並び替えます">並び替え</th><th>色</th><th>種別名</th><th>記号</th><th title="出番表に出す記号の枠の色（なし＝枠なし）">出番表の枠</th><th title="出番表に、種別の記号を出すか、予定の客先の略語を出すか（略語がない客先は記号）">出番表の表示</th><th class="c">出番に反映</th><th class="c" title="予定の時間が出番の勤務時間からはみ出したとき（オレンジ枠）・休みや必休の日に予定があるとき（赤枠）に警告する。外すと、この種別の予定では警告しません">時間外の<br>警告</th><th class="c">売上対象</th><th class="c" title="この種別の予定は作業報告書の提出が必要">報告書</th><th class="c" title="予定に「開催：💻 Web／📍 会場／？ 未定」を選ぶ欄を出す（会議・MTG・スクールなど）">開催場所</th><th title="予定を新しく入れるとき最初に選ぶ区分（NCR／SCFT／OWN／会議・School／その他）のどれに出すか">登録の区分</th><th class="c" title="NCR委託の作業。予定を入れると客先・店舗を選び、Task番号の発行依頼を確認します">NCR委託</th><th>並び</th><th></th></tr></thead><tbody data-drag="tags">'+tagsSorted().map(t=>`<tr data-tagrow="${t.id}" data-dk="${t.id}" data-dg=""><td class="mv"><button type="button" class="sm" data-mv="-1" title="上へ">↑</button><button type="button" class="sm" data-mv="1" title="下へ">↓</button></td><td>${swatchHTML('tag',t.color,'data-tf="color"')}</td><td><input type="text" value="${esc(t.name)}" data-tf="name" style="width:130px"></td><td><input type="text" value="${esc(t.mark||'')}" data-tf="mark" maxlength="3" style="width:58px" title="出番表に出す記号（3文字まで）"></td><td><span class="row" style="gap:4px">${swatchHTML('frame',t.frame||'','data-tf="frame"')}<span class="shmk" style="--c:${t.color};--ci:${ink(t.color)}${t.frame?';--bd:'+t.frame:''}" title="出番表での見え方">${esc(t.mark||t.name[0]||'')}</span></span></td><td><select data-tf="shDisp"><option value="" ${t.shDisp!=='abbr'?'selected':''}>記号</option><option value="abbr" ${t.shDisp==='abbr'?'selected':''}>客先の略語</option></select></td><td class="c"><input type="checkbox" data-tf="reflect" ${t.reflect!==false?'checked':''}></td><td class="c"><input type="checkbox" data-tf="outChk" ${t.noOut?'':'checked'}></td><td class="c"><input type="checkbox" data-tf="billable" ${t.billable?'checked':''}></td><td class="c"><input type="checkbox" data-tf="needReport" ${t.needReport?'checked':''}></td><td class="c"><input type="checkbox" data-tf="venue" ${venueOn(t)?'checked':''}></td><td><select data-tf="grp">${EV_GRPS.map(g=>`<option value="${g.k}" ${tagGrp(t)===g.k?'selected':''}>${g.l}</option>`).join('')}</select></td><td class="c"><input type="checkbox" data-tf="ncr" ${t.ncr?'checked':''}></td><td><input type="number" value="${t.order??0}" data-tf="order" style="width:56px"></td><td><button class="sm danger" data-tagdel="${t.id}">削除</button></td></tr>`).join('')+'</tbody></table>';
   renderCodes();renderSumMaster();
   $('#mShiftCats').value=c.shiftCats.join(',');
@@ -8181,6 +8206,15 @@ function tkSavePS(p){try{localStorage.setItem(LS+'tkPS',JSON.stringify(p))}catch
 const TK_MAILK=[['req','作成依頼のメール',[['to','宛先（To）','input'],['cc','CC','input'],['bcc','BCC','input'],['sub','件名','input'],['body','本文','area'],['line','明細の1行（本文の {明細} に件数分入る）','input'],['fileName','添付ファイル名','input']]],
   ['del','削除依頼のメール',[['dto','宛先（To）','input'],['dcc','CC','input'],['dbcc','BCC','input'],['dsub','件名','input'],['dbody','本文','area'],['dline','明細の1行','input']]]];
 const TK_MAILDEF={dsub:'タスク削除依頼（{件数}件）',dbody:'{明細}',dline:'{No}. Task番号：{Task番号}　{店舗名}（Site：{SiteID}）　作業日：{作業日}',fileName:'タスク作成依頼_{yyMMdd}.xlsx'};
+/* 0.23.13：NCR委託の「作業内容」ボタン。マスタで追加・修正・削除・並べ替え（cfg().ncrDescBtns。全員共通）。
+   一度も直していないときは、Task番号依頼ツールのマスタの値（descBtns）を使う */
+function ncrDescDef(){const v=tkCF('descBtns');return Array.isArray(v)?v.map(String):String(v||'').split(/[,\n、]/).map(x=>x.trim()).filter(Boolean)}
+function ncrDescBtns(){const v=cfg().ncrDescBtns;return Array.isArray(v)?v.filter(x=>String(x||'').trim()):ncrDescDef()}
+function ncrDescSave(L,msg){const out=[];for(const x of L){const t=String(x||'').trim();if(t&&!out.includes(t))out.push(t)}setCfg({ncrDescBtns:out});renderNcrDesc();if(msg)toast(msg)}
+function renderNcrDesc(){const el=$('#mNcrDesc');if(!el)return;const ed=can('master');const L=ncrDescBtns();const own=Array.isArray(cfg().ncrDescBtns);
+  el.innerHTML=`<table class="tbl"><thead><tr>${ed?'<th class="dhh">並び替え</th>':''}<th>ボタンの文字（作業内容に入る文字）</th>${ed?'<th></th>':''}</tr></thead><tbody>${L.map((b,i)=>`<tr>${ed?`<td class="mv nw"><button type="button" class="sm" data-ncrmv="${i}|-1" ${i?'':'disabled'} title="上へ">↑</button><button type="button" class="sm" data-ncrmv="${i}|1" ${i<L.length-1?'':'disabled'} title="下へ">↓</button></td>`:''}<td>${ed?`<input type="text" data-ncred="${i}" value="${esc(b)}" maxlength="280" style="width:100%">`:esc(b)}</td>${ed?`<td><button type="button" class="sm danger" data-ncrdel="${i}">削除</button></td>`:''}</tr>`).join('')||`<tr><td colspan="3" class="muted">ボタンはありません</td></tr>`}</tbody></table>
+   ${ed?`<div class="row" style="margin-top:6px"><input type="text" id="ncrNew" placeholder="例：PC入替作業" maxlength="280" style="flex:1"><button type="button" class="primary" id="ncrAdd">＋ 追加</button></div>
+   ${own?'<div class="row small" style="margin-top:6px"><button type="button" class="sm" id="ncrReset">Task番号依頼ツールのマスタの値に戻す</button></div>':'<div class="small muted" style="margin-top:6px">今は Task番号依頼ツールのマスタの値を使っています。直すと、ここの内容に切り替わります。</div>'}`:''}`}
 const tkCF=k=>{const o=(cfg().tkMail||{})[k];if(o!=null&&String(o).trim()!=='')return o;return (TKM&&TKM.cfg||{})[k]};
 const tkMasterCF=k=>{const v=(TKM&&TKM.cfg||{})[k];return v!=null&&String(v)!==''?v:(TK_MAILDEF[k]||'')};
 /* よく使う客先・店舗（このPCで数える） */
@@ -8346,7 +8380,7 @@ function tkRenderBox(){const box=$('#tk_inner');if(!box||!EV)return;const e=EV,n
    <label>客先・店舗</label><div>${n.site?`<span class="pill tksel">MCN ${esc(n.mcn)}　${esc(n.custName||'')}</span> <span class="pill tksel">Site ${esc(n.site)}　${esc(n.siteName||'')}</span><div class="small muted">${esc(n.addr||'')}</div>`:'<div class="err small">MCN・Site ID がありません。</div>'}<div class="small muted">客先・店舗は、左の「顧客・店舗」欄で選びます（MCN・Site ID のある店舗を選ぶと、ここに入ります）。<a href="#" data-focuscust="1">顧客・店舗を選ぶ</a></div></div>
    <label>Site Activity Type</label><select id="tk_act">${op(lov.act,n.act||tkCF('defAct'))}</select>
    <label>Task Type</label><select id="tk_task">${op(lov.task,n.task||tkCF('defTask'))}</select>
-   <label>作業内容</label><div><input id="tk_desc" value="${esc(n.desc||'')}" placeholder="空欄なら件名「${esc(e.title||'')}」を使います" maxlength="280" style="width:100%"><div class="row" style="margin-top:3px;gap:4px">${(tkCF('descBtns')||[]).map(b=>`<button type="button" class="sm" data-tkdesc="${esc(b)}">${esc(b)}</button>`).join('')}</div></div>
+   <label>作業内容</label><div><input id="tk_desc" value="${esc(n.desc||'')}" placeholder="空欄なら件名「${esc(e.title||'')}」を使います" maxlength="280" style="width:100%"><div class="row" style="margin-top:3px;gap:4px">${ncrDescBtns().map(b=>`<button type="button" class="sm" data-tkdesc="${esc(b)}">${esc(b)}</button>`).join('')}</div></div>
    <label>作業時間</label><select id="tk_eff"><option value="">自動（予定の時間から：${esc(auto)}）</option>${effs.map(x=>`<option ${x===n.effort?'selected':''}>${x}</option>`).join('')}</select>
    <label>担当（CSR）</label><div id="tk_asg" class="small"></div>
   </div>
@@ -8502,6 +8536,10 @@ document.addEventListener('click',async ev=>{const cl=s=>ev.target.closest&&ev.t
   if(x=cl('[data-tkaskdo]')){tkAskDo(x.dataset.tkaskdo);return}
   if(x=cl('[data-tkx]')){$('#'+x.dataset.tkx).close();return}
   if(x=cl('[data-tkclr]')){tkCtxRead();const n=tkCur().ncr;if(x.dataset.tkclr==='c'){n.mcn='';n.custName='';n.site='';n.siteName='';n.addr=''}else{n.site='';n.siteName='';n.addr=''}tkCtxRender();setTimeout(()=>{const i=$(x.dataset.tkclr==='c'?'#tk_cq':'#tk_sq');if(i){i.focus();tkShowSug(x.dataset.tkclr,'')}},30);return}
+  if(cl('#ncrAdd')){const v=($('#ncrNew').value||'').trim();if(!v)return;const L=ncrDescBtns();if(L.includes(v)){toast('同じボタンがもうあります');return}ncrDescSave(L.concat([v]),'「'+v+'」を追加しました');return}
+  if(x=cl('[data-ncrdel]')){const L=ncrDescBtns();const i=Number(x.dataset.ncrdel);if(!confirm(`「${L[i]}」のボタンを削除しますか？\n（これまでの予定に入っている作業内容は変わりません）`))return;L.splice(i,1);ncrDescSave(L,'削除しました');return}
+  if(x=cl('[data-ncrmv]')){const L=ncrDescBtns();const[i,d]=x.dataset.ncrmv.split('|').map(Number);const j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];ncrDescSave(L);requestAnimationFrame(()=>{const b=document.querySelector(`[data-ncrmv="${j}|${d}"]`);if(b&&!b.disabled)b.focus()});return}
+  if(cl('#ncrReset')){if(confirm('ここで直した内容を消して、Task番号依頼ツールのマスタの値に戻しますか？')){setCfg({ncrDescBtns:null});renderNcrDesc();toast('マスタの値に戻しました')}return}
   if(x=cl('[data-tkdesc]')){$('#tk_desc').value=x.dataset.tkdesc;return}
 });
 document.addEventListener('focusin',ev=>{if(ev.target.id==='e_cust')cmSugShow(ev.target.value);if(ev.target.id==='e_title'&&EV&&EV._new&&!ev.target.value.trim())pastSugShow('')});
@@ -8560,7 +8598,7 @@ function tkSoloRender(){const box=$('#tkSoloBody');if(!box||!SOLO)return;const n
    ${tkPickHTML(n)}
    <label>Site Activity Type</label><select id="tk_act">${op(lov.act,n.act)}</select>
    <label>Task Type</label><select id="tk_task">${op(lov.task,n.task)}</select>
-   <label>作業内容</label><div><input id="tk_desc" value="${esc(n.desc||'')}" maxlength="280" style="width:100%"><div class="row" style="margin-top:3px;gap:4px">${(tkCF('descBtns')||[]).map(b=>`<button type="button" class="sm" data-tkdesc="${esc(b)}">${esc(b)}</button>`).join('')}</div></div>
+   <label>作業内容</label><div><input id="tk_desc" value="${esc(n.desc||'')}" maxlength="280" style="width:100%"><div class="row" style="margin-top:3px;gap:4px">${ncrDescBtns().map(b=>`<button type="button" class="sm" data-tkdesc="${esc(b)}">${esc(b)}</button>`).join('')}</div></div>
   </div></div><div>
    <div class="box"><h4>作業担当者（1人につき1件）</h4>
     <div id="tks_asgList">${SOLO_ASG.map(a=>`<span class="pill tksel" style="margin:2px">${esc(a.name||'')} <b>${esc(a.code)}</b> <a href="#" data-tksrm="${esc(a.code)}" title="外す">✕</a></span>`).join('')||'<span class="small muted">まだいません</span>'}</div>
@@ -9915,6 +9953,7 @@ function renderMigBox(){const b=$('#migBox');if(!b)return;
 (async function init(){
   try{mobApply();mobBackSync()}catch(e){console.warn(e)}
   if(IS_GAS||IS_WEB){storeMode='gas';const loc=await gLoc();G_TARGET=(loc.parameter&&loc.parameter.reh==='1')?'reh':'';gHideFolderUi();
+    if(G_TARGET==='reh')document.body.classList.add('reh');
     if(G_TARGET==='reh')showBanner('<b>予行演習の保存箱です。</b><span>本番ではありません。ここで入力・変更しても本番には影響しません。LINE WORKS への通知・送信もしません。</span>');
     setState('busy','読み込み中…');let ok=false;
     if(gTok()){try{gLoading('データを読み込んでいます…');await gBoot();ok=true;setState('ok',gStateTxt());gStartPoll()}catch(e){console.warn(e);if(e.auth)gClearTok();else{setState('err','読み込めません');toast('読み込めませんでした：'+e.message,6000)}}finally{gLoadingOff()}}

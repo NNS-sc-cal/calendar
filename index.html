@@ -184,6 +184,18 @@ body.mob #gBgBar{bottom:70px}
 .vnm{display:inline-block;font-size:.85em;margin-right:2px;line-height:1}.vnm.vnng{color:#dc2626;font-weight:800;outline:1px solid #dc2626;border-radius:3px;padding:0 1px}
 .sh .vnm{font-size:9px;margin:0 0 0 1px}.vnpick{border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer}.vnpick:has(input:checked){border-color:var(--accent);background:var(--accentBg,#eef2ff);font-weight:700}
 #mobShift .mdef{opacity:.55}#mobShift .mcd.mdef{opacity:.6}
+/* 0.23.9：要員体制確認表へ貼る表 */
+#yoinBody .ytop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+#yoinBody .ywrap{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:6px}
+#yoinBody table.yt{border-collapse:collapse;font-size:11.5px;white-space:nowrap}
+#yoinBody table.yt th,#yoinBody table.yt td{border:1px solid #d0d7de;padding:1px 4px;height:18px;min-width:22px}
+#yoinBody table.yt thead th{position:sticky;top:0;background:#eef2f7;z-index:1;font-weight:600;color:#475569}
+#yoinBody table.yt td.rn,#yoinBody table.yt th.rn{background:#f8fafc;color:#94a3b8;text-align:right;position:sticky;left:0}
+#yoinBody table.yt tr.b1 td{border-top:2px solid #64748b}
+#yoinBody table.yt td.off{background:#e5e7eb}#yoinBody table.yt td.sh{color:#dc2626;font-weight:700}
+#yoinBody table.yt td.nm{font-weight:700;font-size:12.5px}#yoinBody table.yt td.ev{color:#1d4ed8}
+#yoinBody table.yt td[contenteditable]{background:#fffbea;outline:none}#yoinBody table.yt td[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+#yoinBody .ycopy{font-size:15px;font-weight:700;padding:8px 16px}
 #shSum{position:fixed;z-index:1400;width:320px;background:#fff;border-radius:12px;box-shadow:0 12px 36px rgba(15,40,90,.28);padding:12px 14px}#shSum.hidden{display:none}
 #mobRoBar{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:13px;font-weight:700}
 body.mob .mobro{opacity:.55}
@@ -1081,7 +1093,7 @@ nav button.active::after{content:'';position:absolute;left:8px;right:8px;bottom:
       <select id="shOffice"></select>
       <button id="lrNew" class="lrbig" title="休み（年休・振休・午前休・定時など）を申請します。承認されると出番表に入ります">📝 休みを申請する</button><button id="gyAdd" title="営業所全体の行事（ミーティング・大型作業など）を、出番表の担当者の上の段に入れます">＋ 行事の追加</button><button id="lrListBtn" title="申請の一覧（承認・却下はここから）">📋 申請一覧 <span class="badge hidden" id="lrListBadge"></span></button><button id="reqBtn" title="必要体制（不足している日にサインを表示する条件）の設定">👥 必要体制 <span id="reqSummary" class="small" style="font-weight:400"></span></button>
       <span class="grow"></span>
-      <button id="shImp">貼り付け取込</button>
+      <button id="yoinBtn" title="要員体制確認表（Excel）の A3 に、そのまま貼れる表を出します">📋 要員体制</button>
       <button id="shCsv">CSV出力</button>
       <button id="shPrint">印刷</button>
       <button id="shXlsx" title="色付きの出番表Excelを出力（共有フォルダの「出番表Excel」に保存）">Excel出力</button>
@@ -1818,6 +1830,10 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
   </div>
 </div></dialog>
 
+<dialog id="yoinDlg"><div class="dlg" style="width:min(1500px,97vw)">
+  <div class="dh"><h2>📋 要員体制確認表へ貼る表</h2><span class="grow"></span><button data-yx="1">✕</button></div>
+  <div class="db" id="yoinBody"></div>
+  <div class="df"><span class="grow"></span><button data-yx="1">閉じる</button></div></div></dialog>
 <dialog id="shImpDlg"><div class="dlg narrow" style="width:760px">
   <div class="dh"><h2>出番表の貼り付け取込</h2><button id="shImpClose">✕</button></div>
   <div class="db">
@@ -1863,11 +1879,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.8';
+const APP_VERSION='0.23.9';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=110;
+const APP_REL=111;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.9','2026-12-02','出番表：「貼り付け取込」を「📋 要員体制」に置き換え。平日は要員体制確認表、土日祝は出勤者リスト（横浜 H7・町田 J7・藤沢 L7 に営業所ごとに貼る）。日付・営業所を選ぶと、要員体制確認表の A3 にそのまま貼れる表（1人4行・A〜AD列：区分・CSR番号・出番・役職・社員番号・氏名・社有携帯・予定の時刻と客先）を出し、ボタンでコピー（値だけ）。本日のイベント一覧も別にコピーできる。A列の区分とB列のメモは画面で直して覚えられる'],
   ['0.23.8','2026-12-02','設定・従業員・作業種別が人や端末ごとにずれる原因を直した：①権限がなくて保存されなかった変更が、その端末にだけ残っていた（共有の内容に戻す。GAS 1.2.1）②端末の記憶から開いたとき、共有と違う内容があれば合わせ直す。管理者モードに入れないときに理由（GAS が古い・サーバーの記録で管理者でない・通信）をはっきり出す'],
   ['0.23.7','2026-12-02','サーバーの返事を待つ間、画面の上（スマホは下）に「〇〇しています…」を出す（0.4秒以上かかるとき。8秒たつと「時間がかかっています」も）。管理者ボタン・パスワード確認・変更履歴・使用量・端末一覧・案内の送信など。管理者ボタンの二度押しを止めた'],
   ['0.23.6','2026-12-02','管理者モード：一度に1人だけ（Google版。ほかの人が入っているときは「〇〇さんが管理者モード中です（最後の操作〇分前）」と出て、5分たつまで入れない）。5分操作がないと自動で終わる（これまでは1時間）。入った・終わった（自動も）を記録。GAS 1.2.0 が必要'],
@@ -5236,6 +5253,9 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)retur
     if(k==='theme')uiSet({theme:v});else if(k==='accent')uiSet({accent:v});else if(k==='fs')uiSet((typeof isMob==='function'&&isMob())?{fsMob:Number(v)}:{fsPc:Number(v)});return}
   const p=$('#uiPop');if(p&&!p.classList.contains('hidden')&&!t.closest('#uiPop'))p.classList.add('hidden')});
 document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='uiColor')uiSet({accent:ev.target.value})});
+document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;if(t.id==='yoinDate'&&t.value){YOIN.d=t.value;YOIN.mode='';renderYoin()}else if(t.id==='yoinOff'){YOIN.off=t.value;renderYoin()}});
+document.addEventListener('focusout',ev=>{const t=ev.target;if(t&&t.dataset&&t.dataset.ym&&t.closest('#yoinDlg'))yoinMemoSave(t)});
+document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.dataset&&t.dataset.ym){ev.preventDefault();t.blur()}});
 /* 今までの関数（ほかから呼ばれても動くように残す） */
 function applyFs(v){const n={s:3,m:5,l:7,xl:7}[v]||5;UIP.fsPc=n;UIP.fsMob=n;uiApply()}
 function applyTheme(t){uiSet({theme:t==='dark'?'dark':'light'})}
@@ -7385,6 +7405,13 @@ document.addEventListener('click',async ev=>{
     setCfg({shiftCodes:c.shiftCodes});$('#mCodePasteText').value='';$('#mCodePaste').classList.add('hidden');renderCodes();alert(`出番コードを取り込みました：追加 ${add} 件／更新 ${upd} 件`);return}
   if(cl('#mShiftCatsSave')){const cats=splitList($('#mShiftCats').value);if(!cats.length)return;setCfg({shiftCats:cats});renderCodes();toast('区分を保存しました');return}
   if(cl('#mCodeReset')){if(confirm('出番コードを初期値（勤務体系表の内容）に戻しますか？追加・変更したコードは消えます。'))setCfg({shiftCodes:defaultShiftCodes(),shiftCats:SHIFT_CATS.slice()});renderMaster();return}
+  if(cl('#yoinBtn')){openYoin();return}
+  if(cl('#yoinDlg [data-yx]')){$('#yoinDlg').close();return}
+  if(x=cl('#yoinDlg [data-yd]')){YOIN.d=addDays(YOIN.d,Number(x.dataset.yd));YOIN.mode='';renderYoin();return}
+  if(x=cl('#yoinDlg [data-ymode]')){YOIN.mode=x.dataset.ymode;renderYoin();return}
+  if(x=cl('#yoinDlg [data-yhcopy]')){const o=x.dataset.yhcopy;const G=holGrid(o,YOIN.d);const col=holColOf(o);yoinCopy(yoinTsv(G.flatMap(g=>g.B)),`${md(YOIN.d)} ${o||'全員'}の出勤者 ${G.length}人をコピーしました。${col?col+'7':'その営業所の列の7行目'} に貼り付けてください`);return}
+  if(cl('#yoinCopyA')){const G=yoinGrid(YOIN.off,YOIN.d);yoinCopy(yoinTsv(G.flatMap(g=>g.B)),`${md(YOIN.d)} ${YOIN.off}（${G.length}人・${G.length*4}行×A〜AD）をコピーしました。要員体制確認表の A3 に貼り付けてください`);return}
+  if(cl('#yoinCopyE')){const E=yoinTodayEvents(YOIN.off,YOIN.d);yoinCopy(yoinTsv(E),`本日のイベント ${E.length}件をコピーしました。「本日のイベント」の1行目・客先名のセルに貼り付けてください`);return}
   if(cl('#shImp')){const[from]=shiftRange(S.shiftYM);$('#shImpFrom').value=from;$('#shImpText').value='';$('#shImpPrev').innerHTML='';$('#shImpDlg').showModal();return}
   if(x=cl('[data-ptsst]')){PTS.f.st=x.dataset.ptsst;renderParts();return}
   if(cl('#ptsReload')){PTS.img.clear();ptsLoad(true).then(renderParts);return}
@@ -9540,6 +9567,86 @@ function mobShStaff(){return staffSorted().filter(s=>!S.shOffice||officeMatch(s.
 /* 0.22.18：スマホの出番表は、押すとまず中身（出番・時刻・待機など・その日の予定）。「編集」で今までの直す画面 */
 /* 0.23.1：出番表は、押すとまず中身。直せるのは管理者だけ（「✏ 編集」から）。スマホは見るだけ */
 function shEditOk(){return can('shift')&&ntAdmin()}
+/* ================= 0.23.9：要員体制確認表（Excel）へ貼る表 =================
+   1人4行（Ｓｔａｒｔ／ＥＴＡ／客先／Ｅｎｄ）・A〜AD列（F＝8:00〜AD＝20:00 の30分刻み）。コピーは「値だけ」（タブ区切り）なので、
+   Excel の罫線・色・数式は消えない。A3 を選んで貼る。A列の区分（2行）とB列4行目のメモは、共有の設定（yoinMemo）に覚える */
+const YOIN_COLS=(()=>{const L=[];for(let i=0;i<30;i++)L.push(i<26?String.fromCharCode(65+i):'A'+String.fromCharCode(65+i-26));return L})();
+const YOIN_T0=8*60,YOIN_SLOTS=25;
+function yoinShiftLabel(sid,d){const r=byId('shifts',sid+'_'+d);const code=r&&!r.deleted&&r.code||'';const tk=!!(r&&!r.deleted&&r.taiki);
+  if(!code)return shIsOff(d)?'休み':(tk?'待機':'');
+  if(code==='日')return isFuri('日',d)?'振出'+(tk?'待機':''):(tk?'待機':'');
+  if(code==='休')return '休み';
+  const c=code.replace(/^ⅡⅢ/,'2,3直').replace(/^Ⅲ/,'3直').replace(/^Ⅱ/,'2直').replace(/^Ⅰ/,'1直');
+  return c+(tk?'待機':'')}
+function yoinOff(sid,d){const r=byId('shifts',sid+'_'+d);const code=r&&!r.deleted&&r.code||'';if(!code)return shIsOff(d);const ci=codeInfo(code);return !!(ci&&ci.work===false)}
+function yoinRole(s){const r=String(s.role||'').trim();return {'課長':'課長','課長代理':'代理','代理':'代理','GL':'GL','Part':'パート','パート':'パート'}[r]||''}
+function yoinCsrNo(s){const c=String(s.csr||'').trim().toUpperCase();const m=c.match(/^JP\d+[A-Z]+(\w+)$/);return m?m[1]:''}
+function yoinCats(s){const lv=s.skills||{};const cats=new Set();for(const id of Object.keys(lv)){if(!lv[id])continue;const m=byId('models',id);if(m&&m.cat)cats.add(m.cat)}const order=cfg().modelCats||[];return [...cats].filter(c=>c!=='その他').sort((a,b)=>order.indexOf(a)-order.indexOf(b))}
+function yoinMemo(sid){return (cfg().yoinMemo||{})[sid]||null}
+function yoinCanEdit(){return can('master')||can('staff')||ntAdmin()}
+function yoinEvText(e){const ab=evAbbr(e);let place=String(e.customer||'').trim();if(ab&&place){const i=place.search(/[\s　]/);place=i>0?place.slice(i+1).trim():place}const t=ab?(place?ab+'/'+place:ab):(place||e.title||tagOf(e).name||'');return t+(e.tentative?'（仮）':'')}
+function yoinEvents(sid,d){return live('events').filter(e=>!evDead(e)&&!e.dateTbd&&evOnDate(e,d)&&(e.staffIds||[]).includes(sid)).sort((a,b)=>(a.allDay?0:1)-(b.allDay?0:1)||String(a.startTime||'').localeCompare(String(b.startTime||'')))}
+function yoinStaff(off){return staffSorted().filter(s=>officeMatch(s.office,off)&&staffStatus(s)==='在職')}
+/* rows: 1人4行 × 30列。cls：見た目用（コピーには使わない） */
+function yoinGrid(off,d){const rows=[];
+  for(const s of yoinStaff(off)){const B=Array.from({length:4},()=>Array(30).fill(''));const C=Array.from({length:4},()=>Array(30).fill(''));
+    const mm=yoinMemo(s.id),cats=yoinCats(s);
+    B[0][0]=mm&&mm.a1!=null?mm.a1:(cats[0]||'');B[1][0]=mm&&mm.a2!=null?mm.a2:(cats[1]||'');B[2][0]=yoinCsrNo(s);
+    B[2][1]=yoinShiftLabel(s.id,d);B[3][1]=mm&&mm.b4||'';C[2][1]='sh';
+    B[0][2]=yoinRole(s);B[1][2]=String(s.empNo||'');B[2][2]=s.name||'';B[3][2]=s.kphone||'';C[2][2]='nm';
+    ['Ｓｔａｒｔ','ＥＴＡ','客先','Ｅｎｄ'].forEach((x,i)=>B[i][3]=x);
+    const off2=yoinOff(s.id,d);if(off2)for(let i=0;i<4;i++)for(let j=4;j<30;j++)C[i][j]='off';
+    for(const e of yoinEvents(s.id,d)){const m=e.allDay||e.timeTbd?null:shMin(e.startTime);const k=m==null?0:Math.max(0,Math.min(YOIN_SLOTS-1,Math.floor((m-YOIN_T0)/30)));const col=5+k;
+      const add=(r,v)=>{if(!v)return;B[r][col]=B[r][col]?B[r][col]+'／'+v:v;C[r][col]='ev'};
+      add(1,m==null?'':e.startTime);add(2,yoinEvText(e))}
+    rows.push({s,B,C})}
+  return rows}
+function yoinTodayEvents(off,d){const ids=new Set(yoinStaff(off).map(s=>s.id));return live('events').filter(e=>!evDead(e)&&!e.dateTbd&&evOnDate(e,d)&&(e.staffIds||[]).some(x=>ids.has(x))).sort((a,b)=>(a.allDay?0:1)-(b.allDay?0:1)||String(a.startTime||'').localeCompare(String(b.startTime||'')))
+  .map(e=>{const who=(e.staffIds||[]).map(x=>byId('staff',x)).filter(Boolean).map(x=>x.short||String(x.name||'').split(/[\s　]/)[0]).join('・');
+    return [yoinEvText(e),'','',e.title&&e.title!==yoinEvText(e)?e.title:tagOf(e).name||'','','','',who,'',e.allDay?'終日':e.timeTbd?'未定':(e.startTime||''),e.allDay||e.timeTbd?'':(e.endTime||'')]})}
+const YOIN={d:'',off:'',mode:''};
+/* ---- 土日祝の出勤者リスト（東日本第１地区）：営業所ごとに2列（左＝区分・携帯、右＝氏名・CSR・出番と予定）× 1人4行。7行目から5人分（7〜26行） ---- */
+const HOL_COL={'横浜':'H','町田':'J','藤沢':'L'};
+function holColOf(off){for(const k of Object.keys(HOL_COL))if(String(off||'').includes(k))return HOL_COL[k];return ''}
+function holWorkers(off,d){return yoinStaff(off).filter(s=>{const r=byId('shifts',s.id+'_'+d);if(!r||r.deleted)return false;if(r.taiki)return true;const ci=r.code&&codeInfo(r.code);return !!(ci&&ci.work)})}
+function holNote(s,d){const r=byId('shifts',s.id+'_'+d)||{};let sh='';if(r.code&&r.code!=='日'){sh=yoinShiftLabel(s.id,d).replace(/待機$/,'')}const parts=[];if(sh)parts.push(sh);
+  const ev=yoinEvents(s.id,d).map(e=>yoinEvText(e)+(e.allDay||e.timeTbd||!e.startTime?'':' '+e.startTime+'～'));parts.push(...ev);if(r.taiki)parts.push('待機');return parts.join(' ')}
+function holGrid(off,d){const rows=[];for(const s of holWorkers(off,d)){const mm=yoinMemo(s.id),cats=yoinCats(s);
+  rows.push({s,B:[[mm&&mm.a1!=null?mm.a1:(cats[0]||''),s.name||''],[mm&&mm.a2!=null?mm.a2:(cats[1]||''),String(s.csr||'').toUpperCase()],['',holNote(s,d)],[s.kphone||'','']]})}return rows}
+function yoinTsv(rows){return rows.map(r=>r.map(v=>String(v??'').replace(/[\t\r\n]+/g,' ')).join('\t')).join('\r\n')}
+async function yoinCopy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg,4500)}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg,4500)}catch(e2){alert('コピーできませんでした。表を選んで Ctrl+C でコピーしてください')}ta.remove()}}
+function openYoin(){if(!YOIN.d)YOIN.d=today();YOIN.mode='';if(!YOIN.off){const me=byId('staff',meId());YOIN.off=S.shOffice&&S.shOffice[0]!=='@'?S.shOffice:(me&&me.office)||''}renderYoin();$('#yoinDlg').showModal()}
+function renderYoin(){if(!YOIN.mode)YOIN.mode=shIsOff(YOIN.d)?'hol':'day';
+  const seg=`<span class="seg"><button type="button" data-ymode="day" class="${YOIN.mode==='day'?'on':''}">平日の要員体制確認表</button><button type="button" data-ymode="hol" class="${YOIN.mode==='hol'?'on':''}">土日祝の出勤者リスト</button></span>`;
+  if(YOIN.mode==='hol')return renderYoinHol(seg);
+  renderYoinDay(seg)}
+function renderYoinHol(seg){const d=YOIN.d;const offs=(cfg().offices||[]).filter(o=>yoinStaff(o).length);if(!offs.length)offs.push('');
+  const box=offs.map(o=>{const G=holGrid(o,d),col=holColOf(o),col2=col?String.fromCharCode(col.charCodeAt(0)+1):'';
+    return `<div class="box" style="min-width:300px;flex:1 1 300px"><div class="ytop" style="margin-bottom:4px"><b>${esc(o||'（全員）')}</b><span class="small muted">${G.length}人${G.length>5?'<span class="err">（5人を超えています。7〜26行に入る5人分までが枠です）</span>':''}</span><span class="grow"></span>
+      <button type="button" class="primary ycopy" data-yhcopy="${esc(o)}" ${G.length?'':'disabled'}>📋 コピー</button></div>
+      <div class="small muted" style="margin-bottom:4px">${col?`「${esc(o)}」の列の <b>${col}7</b> を選んで貼り付け（${col}〜${col2}列）`:'その営業所の列の 7行目（左側の列）を選んで貼り付け'}</div>
+      <div class="ywrap" style="max-height:52vh"><table class="yt"><thead><tr><th class="rn"></th><th>${col||'左'}</th><th>${col2||'右'}</th></tr></thead><tbody>${G.length?G.map(({B},k)=>B.map((r,i)=>`<tr class="${i===0?'b1':''}"><td class="rn">${7+k*4+i}</td><td>${esc(r[0])}</td><td class="${i===0?'nm':i===2?'ev':''}">${esc(r[1])}</td></tr>`).join('')).join(''):'<tr><td colspan="3" class="muted" style="padding:10px">この日の出勤者はいません（出番表に出勤・待機の入っている人を出します）</td></tr>'}</tbody></table></div></div>`}).join('');
+  $('#yoinBody').innerHTML=`<div class="ytop">${seg}
+    <button type="button" data-yd="-1">◀</button><input type="date" id="yoinDate" value="${esc(d)}"><button type="button" data-yd="1">▶</button>
+    <b>${esc(md(d))}</b> <span class="err">${esc(holName(d))}</span>${shIsOff(d)?'':'<span class="pill">平日です</span>'}</div>
+   <div class="small muted" style="margin-bottom:6px">「土日･祭日 出勤者リスト」のその日のシートに、営業所ごとに貼り付けます。値だけをコピーするので、罫線・書式はそのままです。出番表で出勤（振出・S1・S5・直など）か待機の入っている人を、出番表の並びで出します。右の列の3行目は、出番・予定（客先と時刻）・待機です。</div>
+   <div style="display:flex;flex-wrap:wrap;gap:10px">${box}</div>`}
+function renderYoinDay(seg){const d=YOIN.d,off=YOIN.off,ed=yoinCanEdit();const G=yoinGrid(off,d);const EV=yoinTodayEvents(off,d);
+  const offs=(cfg().offices||[]).filter(o=>yoinStaff(o).length);
+  const head=`<tr><th class="rn"></th>${YOIN_COLS.map((c,j)=>`<th>${c}${j>=5?`<div class="small muted" style="font-weight:400">${shFmt(String(Math.floor((YOIN_T0+(j-5)*30)/60))+':'+pad((YOIN_T0+(j-5)*30)%60))}</div>`:j===4?'<div class="small muted" style="font-weight:400">直行</div>':''}</th>`).join('')}</tr>`;
+  let rn=3;const body=G.map(({s,B,C})=>B.map((row,i)=>`<tr class="${i===0?'b1':''}"><td class="rn">${rn++}</td>${row.map((v,j)=>{const ec=ed&&((j===0&&i<2)||(j===1&&i===3));return `<td class="${C[i][j]||''}" ${ec?`contenteditable="true" data-ym="${s.id}|${j===0?'a'+(i+1):'b4'}" title="${j===0?'A列の区分（POS・ATM など）':'B列のメモ（ES端末なし など）'}。ここで直すと次からも使います'}"`:''}>${esc(v)}</td>`}).join('')}</tr>`).join('')).join('');
+  $('#yoinBody').innerHTML=`<div class="ytop">${seg}
+    <button type="button" data-yd="-1">◀</button><input type="date" id="yoinDate" value="${esc(d)}"><button type="button" data-yd="1">▶</button>
+    <b>${esc(md(d))}</b> <span class="err">${esc(holName(d))}</span>
+    <select id="yoinOff">${offs.map(o=>`<option ${o===off?'selected':''}>${esc(o)}</option>`).join('')}<option value="" ${off===''?'selected':''}>（全員）</option></select>
+    <span class="small muted">${G.length}人</span><span class="grow"></span>
+    <button type="button" class="primary ycopy" id="yoinCopyA">📋 この表をコピー（A3 に貼る）</button></div>
+   <div class="small muted" style="margin-bottom:6px">要員体制確認表の <b>A3</b> を選んで貼り付け（Ctrl+V）。値だけをコピーするので、Excel の罫線・色・数式はそのままです。灰色は休みの人（色はコピーされません）。人の並びは出番表と同じです。${ed?'黄色のマス（A列の区分・B列のメモ）はここで直せて、次からも使います。':''}</div>
+   <div class="ywrap"><table class="yt"><thead>${head}</thead><tbody>${body||`<tr><td colspan="31" class="muted" style="padding:12px">この営業所に在職の人がいません</td></tr>`}</tbody></table></div>
+   <div class="ytop" style="margin-top:12px"><b>本日のイベント</b><span class="small muted">（${EV.length}件。「本日のイベント＆残コール」の1行目・客先名のセル（F列）を選んで貼り付け）</span><span class="grow"></span><button type="button" class="ycopy" id="yoinCopyE" ${EV.length?'':'disabled'}>📋 本日のイベントをコピー</button></div>
+   <div class="ywrap" style="max-height:24vh"><table class="yt"><thead><tr>${['F 客先名','G','H','I 作業内容','J','K','L','M 担当者','N','O 開始','P 終了'].map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${EV.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="11" class="muted" style="padding:8px">この日の予定はありません</td></tr>'}</tbody></table></div>`}
+function yoinMemoSave(el){const[sid,k]=el.dataset.ym.split('|');const v=el.textContent.trim();const M=JSON.parse(JSON.stringify(cfg().yoinMemo||{}));const cur=M[sid]||{};
+  const def=k==='a1'?(yoinCats(byId('staff',sid))[0]||''):k==='a2'?(yoinCats(byId('staff',sid))[1]||''):'';if((cur[k]??def)===v)return;cur[k]=v;M[sid]=cur;setCfg({yoinMemo:M});toast('覚えました（次からもこの内容）')}
 /* 0.23.3：入力のない日は、平日なら「日勤」、土日祝なら「休」とみなして表示する（「未入力」とは出さない） */
 function shIsOff(d){const w=parseYmd(d).getDay();return !!holName(d)||w===0||w===6}
 function shDefCode(d){const c=shIsOff(d)?'休':'日';return codeInfo(c)?c:''}

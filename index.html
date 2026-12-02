@@ -1879,11 +1879,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.9';
+const APP_VERSION='0.23.10';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=111;
+const APP_REL=112;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.10','2026-12-02','管理者にしたのにボタンが出ない人の調べ方を追加：ログインID管理の上に「🩺 管理者の診断」（同じ名前の記録が2件・ログインIDが別の記録に付いている・管理者でない権限名・古い版を検出し、直すボタン付き）。本人の［👤］に従業員ID・この画面の権限・サーバーの判定を表示（食い違えば合わせ直す）'],
   ['0.23.9','2026-12-02','出番表：「貼り付け取込」を「📋 要員体制」に置き換え。平日は要員体制確認表、土日祝は出勤者リスト（横浜 H7・町田 J7・藤沢 L7 に営業所ごとに貼る）。日付・営業所を選ぶと、要員体制確認表の A3 にそのまま貼れる表（1人4行・A〜AD列：区分・CSR番号・出番・役職・社員番号・氏名・社有携帯・予定の時刻と客先）を出し、ボタンでコピー（値だけ）。本日のイベント一覧も別にコピーできる。A列の区分とB列のメモは画面で直して覚えられる'],
   ['0.23.8','2026-12-02','設定・従業員・作業種別が人や端末ごとにずれる原因を直した：①権限がなくて保存されなかった変更が、その端末にだけ残っていた（共有の内容に戻す。GAS 1.2.1）②端末の記憶から開いたとき、共有と違う内容があれば合わせ直す。管理者モードに入れないときに理由（GAS が古い・サーバーの記録で管理者でない・通信）をはっきり出す'],
   ['0.23.7','2026-12-02','サーバーの返事を待つ間、画面の上（スマホは下）に「〇〇しています…」を出す（0.4秒以上かかるとき。8秒たつと「時間がかかっています」も）。管理者ボタン・パスワード確認・変更履歴・使用量・端末一覧・案内の送信など。管理者ボタンの二度押しを止めた'],
@@ -2266,10 +2267,19 @@ async function submitLogin(){
   if((acct(meId())||{}).mustChange)openPw(true);
 }
 let PW_FORCE=false;
+async function pwDiag(){const el=$('#pwDiag');if(!el)return;const me=byId('staff',meId());
+  const loc=`従業員ID：<b>${esc(meId())}</b>　権限（この画面）：<b>${me?esc(staffRoleTxt(me)):'（従業員の記録が見つかりません）'}</b>`;el.innerHTML=loc+'<br>サーバーの判定：確かめています…';
+  if(storeMode!=='gas'){el.innerHTML=loc;return}
+  try{const j=await gApi({api:'me'});const sv=j&&j.me||{};let warn='';
+    if(!!sv.admin!==isAdminUser()){const n=await gHeal(['staff'],true);warn=`<br><span class="err">この画面とサーバーで食い違っていました${n?'（共有の内容に合わせ直しました）':''}。</span>`;try{applyPermUI()}catch(e){}}
+    el.innerHTML=`従業員ID：<b>${esc(meId())}</b>　権限（この画面）：<b>${me?esc(staffRoleTxt(me)):'（なし）'}</b><br>サーバーの判定：<b>${sv.admin?'管理者です（管理者モードに入れます）':'管理者ではありません'}</b>${sv.sid&&sv.sid!==meId()?`　<span class="err">サーバー側の従業員ID：${esc(sv.sid)}</span>`:''}${warn}`}
+  catch(e){el.innerHTML=loc+'<br>サーバーの判定：確かめられませんでした（'+esc(e.message||e)+'）'}}
 function openPw(force){
   PW_FORCE=!!force;const a=acct(meId())||{};
   $('#pwH').textContent=force?'パスワードを変更してください':'自分のパスワードの変更';
+  setTimeout(pwDiag,0);
   $('#pwBody').innerHTML=`<div class="small" style="margin-bottom:8px">${esc(meName())}（ログインID：<b>${esc(a.loginId||'')}</b>）${a.lastLogin?`　前回ログイン ${fmtAt(a.lastLogin)}`:''}</div>
+   <div class="small" id="pwDiag" style="margin-bottom:8px;padding:6px 8px;background:#f1f5f9;border-radius:6px"></div>
    ${force?'<div class="ropill" style="margin-bottom:8px">初期パスワードのため、新しいパスワードに変更してください</div>':''}
    <div class="form"><label>現在のパスワード</label><input type="password" id="pwCur" autocomplete="current-password"><label>新しいパスワード</label><input type="password" id="pwNew" autocomplete="new-password"><label>確認</label><input type="password" id="pwNew2" autocomplete="new-password"></div>
    <div class="small muted" style="margin-top:6px">6文字以上。ほかの人と同じにしないでください。</div>`;
@@ -3217,6 +3227,25 @@ function pvDetail(s,k){
   const rows=(PV_TAB[k]||[]).map(a=>lvRow(PERM_LABEL[a]||a,lvFor(s,a)));
   const note=k==='master'?'<div class="small muted" style="margin-top:4px">「－」の項目は、この画面の中のメニューにも表示されません。</div>':'';
   return `<b>${esc(name)}</b><table class="tbl" style="margin-top:6px;max-width:420px"><tbody>${rows.join('')}</tbody></table>${note}`}
+/* 0.23.10：管理者の診断。「管理者にしたのにボタンが出ない」原因を、共有の記録からその場で調べて出す */
+const nmKey=n=>String(n||'').replace(/[\s　]/g,'');
+function admDiag(){const all=live('staff');const byName=new Map();for(const s of all){const k=nmKey(s.name);if(!k)continue;if(!byName.has(k))byName.set(k,[]);byName.get(k).push(s)}
+  const pick=all.filter(s=>s.access==='admin'||/管理/.test(roleLabel(s.access))||(byName.get(nmKey(s.name))||[]).length>1&&(byName.get(nmKey(s.name))||[]).some(x=>x.access==='admin'||/管理/.test(roleLabel(x.access))));
+  const seen=new Set();const rows=[];
+  for(const s of pick){if(seen.has(s.id))continue;const grp=(byName.get(nmKey(s.name))||[s]);grp.forEach(x=>seen.add(x.id));
+    const withAcc=grp.filter(x=>{const a=acct(x.id);return a&&a.loginId});const admins=grp.filter(x=>x.access==='admin');const probs=[];let fix='';
+    for(const x of grp){if(x.access!=='admin'&&/管理/.test(roleLabel(x.access)))probs.push(`権限「${roleLabel(x.access)}」は管理者ではありません（管理者モードには入れない種類です）。「管理者」を選び直してください`)}
+    if(grp.length>1)probs.push(`同じ名前の従業員の記録が ${grp.length}件 あります`);
+    if(admins.length&&!withAcc.length)probs.push('管理者の記録にログインIDが付いていません（未発行）');
+    if(admins.length&&withAcc.length&&!withAcc.some(x=>x.access==='admin')){probs.push(`ログインIDが付いているのは、管理者になっていない方の記録です（ID：${withAcc.map(x=>x.id).join('・')}）`);fix=withAcc[0].id}
+    for(const x of grp){const o=live('seen').find(r=>r.id===x.id);if(x.access==='admin'&&acct(x.id)&&o&&o.rel&&o.rel<110)probs.push(`古い版（v${o.ver}）で開いています。本人の画面で［⬆ 画面を新しい版にする］か、ブラウザの再読み込みをしてください`)}
+    rows.push({grp,probs,fix})}
+  return rows}
+function admDiagHTML(){const R=admDiag();if(!R.length)return '';const bad=R.filter(r=>r.probs.length).length;
+  return `<details class="panel" style="margin-bottom:10px" ${bad?'open':''}><summary><b>🩺 管理者の診断</b> <span class="${bad?'err':'muted'} small">${bad?`気になる点が ${bad}件 あります`:'問題は見つかりません'}</span></summary>
+   <table class="tbl" style="margin-top:6px"><thead><tr><th>氏名</th><th>従業員ID</th><th>在籍</th><th>権限（共有の記録）</th><th>ログインID</th><th>最後に開いた版</th></tr></thead><tbody>
+   ${R.map(r=>r.grp.map((x,i)=>{const a=acct(x.id);return `<tr><td>${i?'':'<b>'+esc(x.name)+'</b>'}</td><td class="small">${esc(x.id)}</td><td>${esc(x.office||'')}${x.active===false?' <span class="muted small">'+esc(staffStatus(x))+'</span>':''}</td><td>${x.access==='admin'?'<b style="color:var(--ok)">管理者</b>':esc(staffRoleTxt(x))}<span class="muted small">（${esc(x.access||'editor')}）</span></td><td>${a&&a.loginId?esc(a.loginId):'<span class="muted">なし</span>'}</td><td class="small">${seenCell(x.id)}</td></tr>`}).join('')+(r.probs.length?`<tr><td colspan="6" class="small" style="background:#fff7ed">⚠ ${r.probs.map(esc).join('<br>⚠ ')}${r.fix?` <button class="sm primary" data-admfix="${esc(r.fix)}">ログインIDの付いている記録（${esc(r.fix)}）を管理者にする</button>`:''}</td></tr>`:'')).join('')}
+   </tbody></table><div class="small muted" style="margin-top:4px">本人の画面では、［👤］（パスワード変更）を開くと「サーバーの判定」が出ます。</div></details>`}
 function seenCell(id){const o=live('seen').find(r=>r.id===id);if(!o||!o.ver)return '<span class="muted">記録なし</span>';
   const old=!o.rel||o.rel<APP_REL,newer=o.rel>APP_REL;
   return `<b class="${old?'err':''}">v${esc(o.ver)}</b>${old?' <span class="err">← 古い</span>':newer?' <span class="pill wait">新しい版</span>':' <span style="color:var(--ok)">✓</span>'}<div class="muted">${fmtAtFull(o.at)}${o.pc?'・PC '+esc(o.pc):''}</div>`}
@@ -3237,7 +3266,7 @@ function renderLogins(list){
      <td><input type="text" data-accid="1" value="${esc(a&&a.loginId||'')}" placeholder="${esc(s.empNo||'')}" style="width:130px"></td><td>${st}</td><td class="small">${a&&a.lastLogin?fmtAtFull(a.lastLogin):''}</td><td class="small" style="white-space:nowrap">${seenCell(s.id)}</td><td class="small" style="white-space:nowrap">${a&&a.pwChangedAt?fmtAtFull(a.pwChangedAt)+`<div class="muted">${a.mustChange?'管理者が発行':'本人が変更'}</div>`:''}</td><td>${cfg().gasUrl?`<button class="sm" data-vk="copy">コピー</button> <button class="sm" data-vk="reissue" title="今のリンクを無効にして作り直します">再発行</button>`:'<span class="muted small">GAS未設定</span>'}</td>
      <td><button class="sm" data-accop="issue">${a&&a.hash?'パスワード再発行':'ID・初期パスワード発行'}</button>${locked?' <button class="sm" data-accop="unlock">ロック解除</button>':''}${a&&a.hash?` <button class="sm ${a.disabled?'':'danger'}" data-accop="toggle">${a.disabled?'有効にする':'無効にする'}</button>`:''}</td></tr>`}
   if(storeMode==='gas'&&loginOn())h='<div class="row" style="margin-bottom:8px"><button id="invOpen" class="primary">✉ 移行の案内メールを送る</button><span class="small muted">全員の会社メールに、新しいURL（とパスワードの案内）を送ります</span></div>'+h;
-  $('#admMain').innerHTML=h+'</tbody></table><div class="small muted" style="margin-top:8px">「最後に開いた版」は、各メンバーが画面を開いたとき（開いたとき・画面に戻ったとき、開いたままなら1時間ごと）に自動で記録されます。v0.9.0 より前の版を使っている人は「記録なし」になります。最新は v'+APP_VERSION+'。<br>※5回続けて間違えると15分ロックされます。退職者は「無効にする」でログインできなくなります。全管理者がログインできなくなった場合は、保存先フォルダの cal_accounts.json を削除するとログイン未開始の状態に戻ります。</div>';
+  $('#admMain').innerHTML=admDiagHTML()+h+'</tbody></table><div class="small muted" style="margin-top:8px">「最後に開いた版」は、各メンバーが画面を開いたとき（開いたとき・画面に戻ったとき、開いたままなら1時間ごと）に自動で記録されます。v0.9.0 より前の版を使っている人は「記録なし」になります。最新は v'+APP_VERSION+'。<br>※5回続けて間違えると15分ロックされます。退職者は「無効にする」でログインできなくなります。全管理者がログインできなくなった場合は、保存先フォルダの cal_accounts.json を削除するとログイン未開始の状態に戻ります。</div>';
 }
 function defaultLoginId(s){let base=(s.empNo||'').trim()||('user'+(staffSorted(true).indexOf(s)+1));let id=base,n=2;while(acctByLogin(id)&&acctByLogin(id).id!==s.id)id=base+'_'+(n++);return id}
 let ISSUE_TEXT='';
@@ -7405,6 +7434,7 @@ document.addEventListener('click',async ev=>{
     setCfg({shiftCodes:c.shiftCodes});$('#mCodePasteText').value='';$('#mCodePaste').classList.add('hidden');renderCodes();alert(`出番コードを取り込みました：追加 ${add} 件／更新 ${upd} 件`);return}
   if(cl('#mShiftCatsSave')){const cats=splitList($('#mShiftCats').value);if(!cats.length)return;setCfg({shiftCats:cats});renderCodes();toast('区分を保存しました');return}
   if(cl('#mCodeReset')){if(confirm('出番コードを初期値（勤務体系表の内容）に戻しますか？追加・変更したコードは消えます。'))setCfg({shiftCodes:defaultShiftCodes(),shiftCats:SHIFT_CATS.slice()});renderMaster();return}
+  if(x=cl('[data-admfix]')){const st=JSON.parse(JSON.stringify(byId('staff',x.dataset.admfix)||null));if(!st)return;if(!confirm(`${st.name}（従業員ID：${st.id}）を管理者にします。よろしいですか？`))return;pmSetRole(st,'admin');put('staff',st);await saveAll();renderAdmin();toast(st.name+' さんを管理者にしました');return}
   if(cl('#yoinBtn')){openYoin();return}
   if(cl('#yoinDlg [data-yx]')){$('#yoinDlg').close();return}
   if(x=cl('#yoinDlg [data-yd]')){YOIN.d=addDays(YOIN.d,Number(x.dataset.yd));YOIN.mode='';renderYoin();return}

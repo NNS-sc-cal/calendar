@@ -631,6 +631,11 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 .ntc.imp{border-left:5px solid var(--danger)}.ntc.pin{background:#fffbeb}.ntc.ended{opacity:.65}
 .ntc .nh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ntc .nt{font-weight:700;font-size:14.5px}
 .ntc .nb{margin-top:6px;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+.ntc .nb.clamp{display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ntc .ntmore{border:0;background:none;color:var(--accent,#2563eb);font-size:12.5px;padding:2px 0;margin-top:2px;cursor:pointer;font-weight:600}
+.ntc .pill.myng{background:#dc2626;color:#fff}.ntc .pill.myok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.ntc.unacked{border-left:5px solid #dc2626}.ntc.acked{border-left:5px solid #22c55e}
+@media (min-width:1100px){body:not(.mob) .ntgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}body:not(.mob) .ntgrid .ntc{margin-bottom:0}}
 .ntc .nm{font-size:11.5px;color:var(--sub);margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ntc .nl a{margin-right:10px}
 .pill.imp{background:#fee2e2;color:#b91c1c;font-weight:700}.pill.cat{background:#e0f2fe;color:#075985}.pill.pin{background:#fef3c7;color:#92400e}
@@ -1911,11 +1916,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.19';
+const APP_VERSION='0.23.20';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=121;
+const APP_REL=122;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.20','2026-12-03','案内板：長いお知らせは本文の最初の3行だけ見せて［▼ 続きを見る］で全部（［▲ たたむ］で戻す）。PC（横幅が広いとき）はお知らせを左右2列に。自分が確認する案内は、件名の横に「未確認」（赤）／「✓ 確認済み」（緑）と左端の色で分かるように'],
   ['0.23.19','2026-12-03','スマホのメニューに「📲 ホーム画面に追加」：Android（Chrome）はその場で追加の確認が出る（ワンタッチ）。iPhone は Safari の手順（共有→ホーム画面に追加→追加）を表示。LINE WORKS の中で開いているときは「ブラウザで開く」を案内。manifest.webmanifest・icon-192.png・icon-512.png を同じ場所に置く'],
   ['0.23.18','2026-12-03','スマホの出番（週）：一日空いている日は「空」、それ以外は各マスの下に「午前｜午後」の小さなバー。予定がある側は作業種別の色、空いている側は白、AM休・PM休の側は斜線、休みの日は出さない。押すと今まで通りその日の内訳。［空きの表示］で出す・出さないを切り替え'],
   ['0.23.17','2026-12-03','画面・説明・通知の文面などの「営業所カレンダー」をすべて「SC Control Calendar」に（Google ドライブの既存のファイル・フォルダ名は、探せなくならないようそのまま）。GAS 1.2.4 と組み合わせて LINE WORKS の文面も変わる'],
@@ -5152,10 +5158,13 @@ function cmtsOf(nid){return live('comments').filter(c=>c.noticeId===nid).sort((a
 function ntCard(n){
   const me=meId();const tg=ntTargets(n);const done=tg.filter(s=>ackDone(n,s.id)).length;const mine=ntNeedAck(n)&&tg.some(s=>s.id===me);const to=ntTo(n);const a=me&&ackOf(n.id,me);const ok=me&&ackDone(n,me);
   const ended=!ntActive(n);const cm=cmtsOf(n.id);const open=(S.ptOpen||new Set()).has(n.id);
-  return `<div class="ntc ${n.important?'imp':''} ${n.pinned?'pin':''} ${ended?'ended':''}" data-nt="${n.id}">
-   <div class="nh">${n.pinned?'<span class="pill pin">📌 ピン留め</span>':''}${to.length?'<span class="pill imp" style="background:#7c3aed">個別・要確認</span>':n.important?'<span class="pill imp">重要・要確認</span>':''}<span class="pill cat">${esc(n.category||'お知らせ')}</span><span class="nt">${esc(n.title)}</span><span class="grow"></span>
+  /* 0.23.20：長い本文は最初の3行だけ（［続きを見る］で全部）。自分が確認する案内は、件名の横に「未確認／確認済み」 */
+  const body=String(n.body||'');const long=body.split('\n').length>3||body.length>140;const exp=(S.ptExp||new Set()).has(n.id);
+  const myst=mine?(ok?'<span class="pill myok">✓ 確認済み</span>':'<span class="pill myng">未確認</span>'):'';
+  return `<div class="ntc ${n.important?'imp':''} ${n.pinned?'pin':''} ${ended?'ended':''} ${mine?(ok?'acked':'unacked'):''}" data-nt="${n.id}">
+   <div class="nh">${n.pinned?'<span class="pill pin">📌 ピン留め</span>':''}${to.length?'<span class="pill imp" style="background:#7c3aed">個別・要確認</span>':n.important?'<span class="pill imp">重要・要確認</span>':''}${myst}<span class="pill cat">${esc(n.category||'お知らせ')}</span><span class="nt">${esc(n.title)}</span><span class="grow"></span>
     ${ntCanEdit(n)?`<button class="sm" data-ntedit="${n.id}">編集</button>`:''}</div>
-   <div class="nb">${linkify(n.body)}</div>${ntLinksHTML(n)}
+   <div class="nb ${long&&!exp?'clamp':''}">${linkify(n.body)}</div>${long?`<button type="button" class="ntmore" data-ntexp="${n.id}">${exp?'▲ たたむ':'▼ 続きを見る'}</button>`:''}${ntLinksHTML(n)}
    <div class="nm"><span>✍ <b>${esc(n.postedBy||'')}</b> ${fmtAtFull(n.postedAt)}${n.rev>1||n.editedAt?`（${n.rev>1?'第'+n.rev+'版 ':''}${fmtAtFull(n.editedAt)}更新${n.editedBy&&n.editedBy!==n.postedBy?' '+esc(n.editedBy):''}）`:''}</span><span>対象：${to.length?'👤 '+esc(to.map(sName).join('・')):(n.offices||[]).length?esc(n.offices.join('・')):'全員'}</span>${n.to?`<span>掲載：〜${md(n.to)}</span>`:''}
     ${ntNeedAck(n)?`<span class="ackbar" title="対象 ${tg.length}人中 ${done}人が確認"><span class="bar"><i style="width:${tg.length?Math.round(done/tg.length*100):0}%"></i></span>確認 ${done}/${tg.length}人</span><button class="sm" data-ackview="${n.id}">確認状況</button>`:''}
     <button class="sm" data-cmtog="${n.id}">💬 返信 ${cm.length}件</button>
@@ -5215,7 +5224,7 @@ function renderPortal0(){
   $('#ptToday').textContent=`${dd.getFullYear()}年${dd.getMonth()+1}月${dd.getDate()}日（${WD[dd.getDay()]}）${holName(d)?'　'+holName(d):''}`;
   $('#ptNew').classList.toggle('hidden',!ptCanPost());
   const must=myMust();
-  $('#ptMust').innerHTML=must.length?`<div class="ptmust"><h3>⚠ 確認が必要なお知らせが ${must.length} 件あります</h3>${must.map(n=>ntCard(n)).join('')}</div>`:(me?'':'<div class="panel small muted">確認の記録や書き込みには、ログイン（または使用者の選択）が必要です。</div>');
+  $('#ptMust').innerHTML=must.length?`<div class="ptmust"><h3>⚠ 確認が必要なお知らせが ${must.length} 件あります</h3><div class="ntgrid">${must.map(n=>ntCard(n)).join('')}</div></div>`:(me?'':'<div class="panel small muted">確認の記録や書き込みには、ログイン（または使用者の選択）が必要です。</div>');
   if(me&&featOn('car')){const items=[];const L=licOf(me.id);const chk=(lbl,d)=>{if(!d)return;const n=daysTo(d);if(n<=30)items.push(`${lbl}：${ymdSlash(d)}（${n<0?'期限切れ':'あと'+n+'日'}）`)};chk('免許証の有効期限',L.licExpiry);myCars(me.id).forEach(v=>{chk(`私有車（${v.plate||v.model||''}）の任意保険`,v.insEnd);chk(`私有車（${v.plate||v.model||''}）の車検`,v.shaken)});
     if(items.length)$('#ptMust').insertAdjacentHTML('beforeend',`<div class="ptmust" style="border-color:#f59f00;background:#fff9db"><h3 style="color:#e67700">🚗 期限が近いものがあります</h3><div class="small">${items.map(esc).join('<br>')}</div><div class="small muted" style="margin-top:4px">更新したら「車両」タブで新しい日付に直してください。</div></div>`)}
   {const p=$('#ptAck').closest('.panel');if(p)p.classList.toggle('hidden',!canView('cal'))}   /* 0.14.40：案内板の欄は、その機能の閲覧権限がある人だけ */
@@ -5225,7 +5234,7 @@ function renderPortal0(){
   if(!can('portal'))L=L.filter(n=>ntForMe(n)||ntMine(n));
   const mustIds=new Set(must.map(n=>n.id));L=L.filter(n=>!mustIds.has(n.id)||v!=='all');
   L.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.postedAt||'').localeCompare(a.postedAt||''));
-  $('#ptList').innerHTML=L.length?L.map(n=>ntCard(n)).join(''):`<p class="muted">${v==='old'?'掲載が終わったお知らせはありません。':'掲載中のお知らせはありません。'}</p>`;
+  $('#ptList').innerHTML=L.length?`<div class="ntgrid">${L.map(n=>ntCard(n)).join('')}</div>`:`<p class="muted">${v==='old'?'掲載が終わったお知らせはありません。':'掲載中のお知らせはありません。'}</p>`;
   {const p=$('#ptShift').closest('.panel');if(p)p.classList.toggle('hidden',!canView('shift'))}if(canView('shift'))$('#ptShift').innerHTML=ptMembers(d);
   {const lots=featOn('car')?pkLots(''):[];$('#ptParkP').classList.toggle('hidden',!lots.length);if(lots.length){const st=pkState();const me=byId('staff',meId());const myOff=me?[me.office,staffAffil(me)]:[];
     const sorted=[...lots].sort((a,b)=>(myOff.some(o=>officeMatch(a.office,o))?0:1)-(myOff.some(o=>officeMatch(b.office,o))?0:1));
@@ -7481,6 +7490,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#lkSave')){saveLinks();return}
   if(cl('#lkClose')||cl('#lkCancel')){$('#lkDlg').close();return}
   if(x=cl('#ptSeg [data-pv]')){S.ptView=x.dataset.pv;renderPortal();return}
+  if(x=cl('[data-ntexp]')){S.ptExp=S.ptExp||new Set();const id=x.dataset.ntexp;S.ptExp.has(id)?S.ptExp.delete(id):S.ptExp.add(id);renderPortal();return}
   if(x=cl('[data-cmtog]')){const o=S.ptOpen=S.ptOpen||new Set();const id=x.dataset.cmtog;o.has(id)?o.delete(id):o.add(id);renderPortal();if(o.has(id))setTimeout(()=>{const t=document.querySelector(`[data-cmin="${id}"]`);if(t)t.focus()},30);return}
   if(x=cl('[data-cmsend]')){sendComment(x.dataset.cmsend);return}
   if(x=cl('[data-cmdel]')){const c=byId('comments',x.dataset.cmdel);if(!c)return;if(!(can('portal')||c.staffId===meId())){deny('portal');return}if(confirm('この返信を削除しますか？（変更履歴には残ります）')){remove('comments',c.id);renderPortal()}return}

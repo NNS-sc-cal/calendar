@@ -189,6 +189,7 @@ body.mob #gBgBar{bottom:auto;top:calc(var(--hdrH,46px) + 54px)}
 #mobShift .hbar i.hfree,.hleg .hbar i.hfree{background:#fff;box-shadow:inset 0 0 0 1px #94a3b8}
 #mobShift .hbar i.hoff{background:repeating-linear-gradient(45deg,#cbd5e1 0 2px,#fff 2px 4px);box-shadow:inset 0 0 0 1px #cbd5e1}
 #mobShift td.mcell .hbar{box-shadow:0 0 0 1.5px rgba(255,255,255,.9);border-radius:2px;background:rgba(255,255,255,.9)}
+.stale{background:#fef3c7!important;color:#92400e!important;cursor:pointer}
 .hleg{display:flex;align-items:center;justify-content:flex-start;gap:6px 12px;flex-wrap:wrap;margin:8px 4px;font-size:11.5px;color:#64748b}.hleg>*{flex:0 0 auto}.hleg .lg1{display:inline-flex;align-items:center;gap:5px}.hleg .hbar{margin:0}
 #mobShift .hleg .hbar{margin:0;flex:0 0 30px}.hleg button{font-size:12px;padding:3px 10px;border-radius:999px}.hleg button.on{background:#ecfdf5;border-color:#34d399;color:#047857}
 #mobShift .hall,.hleg .hall{display:block;width:30px;margin:2px auto 0;font-size:10px;line-height:13px;font-weight:800;color:#047857;background:#ecfdf5;border:1px solid #34d399;border-radius:3px;text-align:center}.hleg .hall{display:inline-block;margin:0}
@@ -1916,11 +1917,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.20';
+const APP_VERSION='0.23.21';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=122;
+const APP_REL=123;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.21','2026-12-03','開きっぱなしのPCで、ほかの端末の変更を受け取れなくなることがあった問題を直した：サーバーの返事を待ち続けて止まらないよう時間を区切り（60秒、起動は150秒）、2分以上止まっていれば解いて受け取り直す。最後に受け取れてから3分以上たつと、上に「⚠ 〇分 受け取れていません」（押すと受け取り直す）。出番を直して保存できなかったとき、画面だけ変わったままにならないようにした'],
   ['0.23.20','2026-12-03','案内板：長いお知らせは本文の最初の3行だけ見せて［▼ 続きを見る］で全部（［▲ たたむ］で戻す）。PC（横幅が広いとき）はお知らせを左右2列に。自分が確認する案内は、件名の横に「未確認」（赤）／「✓ 確認済み」（緑）と左端の色で分かるように'],
   ['0.23.19','2026-12-03','スマホのメニューに「📲 ホーム画面に追加」：Android（Chrome）はその場で追加の確認が出る（ワンタッチ）。iPhone は Safari の手順（共有→ホーム画面に追加→追加）を表示。LINE WORKS の中で開いているときは「ブラウザで開く」を案内。manifest.webmanifest・icon-192.png・icon-512.png を同じ場所に置く'],
   ['0.23.18','2026-12-03','スマホの出番（週）：一日空いている日は「空」、それ以外は各マスの下に「午前｜午後」の小さなバー。予定がある側は作業種別の色、空いている側は白、AM休・PM休の側は斜線、休みの日は出さない。押すと今まで通りその日の内訳。［空きの表示］で出す・出さないを切り替え'],
@@ -2837,11 +2839,11 @@ function setState(cls,txt){const e=$('#saveState');e.className=cls;e.textContent
 /* 0.22.16：「未送信 ○件」を押すと内訳 */
 function gOutDetail(){const o=gOutLoad();const L=Object.entries(o).map(([c,m])=>[c,Object.keys(m||{}).length]).filter(x=>x[1]);if(!L.length)return '送れていない変更はありません';
   const lb=c=>c==='seen'?'最後に開いた版の記録':c==='settings'?'設定':(typeof DZ_CATS!=='undefined'&&DZ_CATS[c]&&DZ_CATS[c].l)||c;return '送れていないもの：'+L.map(([c,n])=>`${lb(c)} ${n}件`).join('・')+'（つながると自動で送ります）'}
-document.addEventListener('click',ev=>{if(ev.target&&ev.target.id==='saveState'&&storeMode==='gas'){toast(gOutDetail(),6000);if(gOutCount()&&navigator.onLine)setTimeout(saveAll,300)}});
+document.addEventListener('click',ev=>{if(ev.target&&ev.target.id==='saveState'&&storeMode==='gas'&&ev.target.dataset.stale){G_BUSY=false;G_POLL_OK=Date.now()-170000;gPoll(true);toast('受け取り直しています…',2000);return}if(ev.target&&ev.target.id==='saveState'&&storeMode==='gas'){toast(gOutDetail(),6000);if(gOutCount()&&navigator.onLine)setTimeout(saveAll,300)}});
 async function saveAll(){
   if(saving){clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,500);return}
   if(AUD_QT){clearTimeout(AUD_QT);flushAudQ()}
-  saving=true;const cols=[...dirty];dirty.clear();
+  saving=true;G_SAVE_AT=Date.now();const cols=[...dirty];dirty.clear();
   const pendSnap={};cols.forEach(c=>{if(PEND[c])pendSnap[c]=Object.fromEntries(Object.entries(PEND[c]).map(([id,r])=>[id,r.updatedAt]))});
   if(LOST){cols.forEach(c=>dirty.add(c));saving=false;showDisc();return}
   if(storeMode==='gas'){try{const ok=await gSave(cols);await gSaveAudit();if(ok&&!dirty.size)setState('ok',gStateTxt())}finally{saving=false}return}
@@ -5585,7 +5587,7 @@ function renderShift(){
   $('#shBody').innerHTML=h;shSelApply();renderLeaveReqs();fitScroll();
 }
 function setShift(sid,d,code,extra){
-  const id=sid+'_'+d;const r=DB.shifts.find(x=>x.id===id)||{id,staffId:sid,date:d};
+  const id=sid+'_'+d;const r0=DB.shifts.find(x=>x.id===id);const r=r0?JSON.parse(JSON.stringify(r0)):{id,staffId:sid,date:d};   /* 0.23.21：写しを直してから保存（保存できなかったとき画面だけ変わらないように） */
   if(code===null){r.deleted=true;r.taiki=false;r.teiji=false;r.hikyu=false}else{r.deleted=false;if(r.code==null)r.code='';if(code!==undefined&&code!==r.code){r.code=code;r.start='';r.end='';r.pair=''}if(extra)Object.assign(r,extra)}
   if(!r.deleted&&!r.code&&!r.taiki&&!r.teiji&&!r.hikyu&&!r.note)r.deleted=true;
   put('shifts',r);
@@ -9214,7 +9216,9 @@ function busyOff(lbl){const i=BUSY_L.lastIndexOf(lbl);if(i>=0)BUSY_L.splice(i,1)
 async function busyRun(btn,lbl,fn){if(btn&&btn.dataset.busy)return;if(btn){btn.dataset.busy='1';btn.classList.add('busyBtn')}busyOn(lbl);try{return await fn()}finally{busyOff(lbl);if(btn){delete btn.dataset.busy;btn.classList.remove('busyBtn')}}}
 function gApi1(body){const lbl=busyLabel(body);if(lbl){busyOn(lbl);return gApi1_(body).finally(()=>busyOff(lbl))}return gApi1_(body)}
 function gApi1_(body){const t=gTok();const payload=JSON.stringify(Object.assign({target:G_TARGET,auth:t&&t.token},G_GZ?{gz:1}:{},body));
-  if(IS_WEB)return fetch(CAL_API,{method:'POST',body:payload}).then(r=>r.text(),e=>{const x=new Error('つながりませんでした（電波・回線を確かめてください）');x.net=true;throw x}).then(s=>gParse(s,body));
+  /* 0.23.21：返事が来ないまま止まらないよう、時間を区切る（起動の読み込み 150秒・ほか 60秒）。止まると「受け取り」も「保存」も以後ずっと止まっていたため */
+  if(IS_WEB){const ac=typeof AbortController==='function'?new AbortController():null;const lim=body&&body.api==='boot'?150000:60000;const tm=ac?setTimeout(()=>ac.abort(),lim):0;
+    return fetch(CAL_API,Object.assign({method:'POST',body:payload},ac?{signal:ac.signal}:{})).then(r=>r.text(),e=>{const x=new Error(e&&e.name==='AbortError'?'サーバーの返事が来ませんでした（時間切れ）':'つながりませんでした（電波・回線を確かめてください）');x.net=true;throw x}).then(s=>gParse(s,body)).finally(()=>{if(tm)clearTimeout(tm)})}
   return new Promise((res,rej)=>{
   google.script.run.withSuccessHandler(s=>{gParse(s,body).then(res,rej)})
    .withFailureHandler(e=>{const x=new Error((e&&e.message)||String(e));x.net=true;rej(x)})
@@ -9363,7 +9367,12 @@ async function gBootRest(){if(!G_PART||!gTok())return;gBgBar(true,'古いデー�
   catch(e){console.warn('古い分を受け取れませんでした',e);if(e.auth){gAuthLost(e.message);return}if(++G_REST_TRY<=5)setTimeout(gBootRest,Math.min(60000,5000*G_REST_TRY))}
   finally{if(!G_PART||G_REST_TRY>5)gBgBar(false)}}
 /* ---- ほかの人の変更を受け取る ---- */
-async function gPoll(now){if(G_BUSY||(saving&&!now)||(!now&&document.visibilityState==='hidden')||!gTok()||!G_SNAP.events)return;G_BUSY=true;
+let G_POLL_AT=0,G_POLL_OK=0,G_SAVE_AT=0;
+async function gPoll(now){
+  /* 0.23.21：見張り。受け取りや保存が2分以上終わらないままなら、止まったとみなして解く（開きっぱなしのPCで受け取りが止まっていたため） */
+  const t=Date.now();if(G_BUSY&&t-G_POLL_AT>120000){console.warn('受け取りが止まっていたので解きました');G_BUSY=false}
+  if(saving&&G_SAVE_AT&&t-G_SAVE_AT>180000){console.warn('保存が止まっていたので解きました');saving=false}
+  if(G_BUSY||(saving&&!now)||(!now&&document.visibilityState==='hidden')||!gTok()||!G_SNAP.events)return;G_BUSY=true;G_POLL_AT=t;
   try{const j=await gApi({api:'poll',rev:G_REV,epoch:G_EPOCH});
     if(j.reload){G_BUSY=false;await gReloadBg();return}
     const ch=j.changes||[];let n=0;
@@ -9374,7 +9383,7 @@ async function gPoll(now){if(G_BUSY||(saving&&!now)||(!now&&document.visibilityS
       if(mine&&pending&&(mine._fu||r._fu||c==='settings')){const m=fuMerge(r,mine);if(tms(m.updatedAt)<=tms(r.updatedAt))m.updatedAt=nowISO();L[i]=m;n++}   /* 設定：こちらの未送信の項目は残し、ほかの項目は受け取る */
       else if(!mine||!pending||tms(r.updatedAt)>tms(mine.updatedAt)){if(i>=0)L[i]=c==='accounts'?Object.assign(L[i],r):r;else L.push(r);n++}
       gSnapSet(c,r)}
-    G_REV=Math.max(G_REV,j.rev||0);gSverSet(j.ver);
+    G_REV=Math.max(G_REV,j.rev||0);gSverSet(j.ver);G_POLL_OK=Date.now();pollStaleUi();
     if(n){try{newVerCheck()}catch(e){}CODEMAP=null;Object.keys(COL_CAT).forEach(snapCol);AUD_LOADED.delete(curYm());renderAll(true);gCacheSave()}
     if(now&&!n&&G_TIME.cache)gCacheSave();
     if(!dirty.size&&!saving)setState('ok',gStateTxt());
@@ -9449,7 +9458,12 @@ async function gCheckPw(pw){const a=acct(meId());if(!a)return false;   /* 0.21.4
       const s2=await gApi({api:'salt',loginId:a.loginId});if(s2.salt===salt)throw e;try{localStorage.setItem(k,s2.salt)}catch(x){}   /* パスワードを変えて塩が変わっていたら、取り直してもう一度 */
       await gApi({api:'pwCheck',hash:await pwHash(pw,s2.salt)});return true}}
   catch(e){if(/5回/.test(e.message||''))toast(e.message,5000);return false}}
-function gStartPoll(){clearInterval(G_POLL);G_POLL=setInterval(gPoll,30000)}
+function gStartPoll(){clearInterval(G_POLL);G_POLL=setInterval(gPoll,30000);G_POLL_OK=G_POLL_OK||Date.now();clearInterval(G_STALE_T);G_STALE_T=setInterval(pollStaleUi,30000)}
+/* 0.23.21：最後に受け取れてから3分以上たったら、上の「保存済み」の所に「⚠ 〇分受け取れていません」を出す（押すとすぐ受け取り直す） */
+let G_STALE_T=null;
+function pollStaleUi(){const el=$('#saveState');if(!el||storeMode!=='gas'||!G_POLL_OK)return;const m=Math.floor((Date.now()-G_POLL_OK)/60000);
+  if(m>=3&&document.visibilityState==='visible'){el.dataset.stale='1';el.textContent=`⚠ ${m}分 受け取れていません`;el.title='押すと、すぐ受け取り直します';el.classList.add('stale')}
+  else if(el.dataset.stale){delete el.dataset.stale;el.classList.remove('stale');el.title='';if(!dirty.size&&!saving)setState('ok',gStateTxt())}}
 document.addEventListener('visibilitychange',()=>{if(storeMode==='gas'&&document.visibilityState==='visible')setTimeout(gPoll,300)});
 /* ---- 小さな保存箱（GCDB の客先・店舗マスタ） ---- */
 function gB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}

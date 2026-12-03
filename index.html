@@ -59,7 +59,7 @@ header button:hover{background:#4b5563}
 body.mob .mobOnly{display:block}
 body.mob header{padding:6px 10px;gap:6px;flex-wrap:nowrap}
 body.mob header h1{font-size:15px;white-space:nowrap}
-body.mob header #uiBtn,body.mob header #verTag,body.mob header #btnFolder,body.mob header #btnAdmin,body.mob header #btnMe,body.mob header #hdrBoard,body.mob header #meSelWrap{display:none!important}
+body.mob header #uiBtn,body.mob header #verTag,body.mob header #btnFolder,body.mob header #btnAdmin,body.mob header #btnMe,body.mob header #hdrClash,body.mob header #meSelWrap{display:none!important}
 body.mob header #saveState{font-size:11px;padding:2px 6px;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.mob #mobMenuBtn{display:inline-block;font-size:20px;padding:2px 10px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
 body.mob nav#tabs{display:none!important}
@@ -184,6 +184,8 @@ body.mob #gBgBar{bottom:auto;top:calc(var(--hdrH,46px) + 54px)}
 #newVerBar button{padding:5px 10px}body.mob #newVerBar{bottom:calc(var(--mobNavH,60px) + 10px)}
 .vnm{display:inline-block;font-size:.85em;margin-right:2px;line-height:1}.vnm.vnng{color:#dc2626;font-weight:800;outline:1px solid #dc2626;border-radius:3px;padding:0 1px}
 .sh .vnm{font-size:9px;margin:0 0 0 1px}.vnpick{border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer}.vnpick:has(input:checked){border-color:var(--accent);background:var(--accentBg,#eef2ff);font-weight:700}
+.clc{border:1px solid var(--line);border-left:5px solid #dc2626;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--panel)}
+.clc .clh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.clt{width:100%}.clt th{white-space:nowrap;width:110px}.clt td{width:45%}.clt tr.df td{background:#fef3c7;font-weight:700}
 #mobShift .hbar,.hleg .hbar{display:flex;gap:2px;margin:3px auto 0;width:30px;height:7px}
 #mobShift .hbar i,.hleg .hbar i{flex:1;border-radius:2px;display:block}
 #mobShift .hbar i.hfree,.hleg .hbar i.hfree{background:#fff;box-shadow:inset 0 0 0 1px #94a3b8}
@@ -1009,7 +1011,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
   <button id="btnMe" class="hidden" title="アカウント（パスワード変更・ログアウト）"></button>
   <button type="button" id="uiBtn" title="配色・細かいところの色・文字の大きさ（あなたの分として保存。スマホと同じ配色になります）">🎨 表示</button>
   <span id="saveState">未接続</span>
-  <button id="hdrBoard" class="hidden" data-board="1" title="通知・申請・返事の状況（管理ボード）を開きます" style="background:#f59e0b;border-color:#f59e0b;color:#fff;font-weight:700">📋 管理ボード</button>
+  <button id="hdrClash" class="hidden" title="予定の重なり（どちらが正しいかの確認待ち）を開きます" style="background:#dc2626;border-color:#dc2626;color:#fff;font-weight:700">⚠ 重なり <b id="hdrClashN">0</b></button>
   <button id="btnAdmin" title="管理者モード">🔒 管理者</button>
   <span id="verTag" class="small" style="opacity:.7;cursor:pointer" title="バージョン情報"></span>
   <button id="btnFolder" title="データ保存先フォルダ">📁 保存先</button>
@@ -1047,7 +1049,6 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
       <div>
         <div class="panel lrpt"><div class="row"><h2 style="margin:0">📝 休みの申請</h2><span class="grow"></span><button class="lrbig" id="lrNewPt">申請する</button></div><div id="ptLr" class="small" style="margin-top:6px"></div></div>
         <div class="panel"><h2>今日のメンバー</h2><div id="ptShift" class="small"></div></div>
-        <div class="panel hidden" id="ptBoardP" style="border-left:5px solid #f59e0b"><div class="row"><h2 style="margin:0">📋 管理ボード</h2><span class="grow"></span><button class="primary" data-board="1">開く</button></div><div class="small muted" style="margin-top:4px">承認待ちの申請、返事のない通知など「まだ終わっていないもの」の一覧です（管理者だけに表示）。</div></div>
         <div class="panel hidden" id="ptPendP" style="border-left:5px solid #3b82f6"><div class="row"><h2 style="margin:0">📨 未対応・途中案件</h2><span class="grow"></span><button class="sm" data-tabgo="pend">一覧</button></div><div id="ptPend" class="small" style="margin-top:6px"></div></div>
         <div class="panel" id="ptParkP"><div class="row"><h2 style="margin:0">🅿 駐車場の空き</h2><span class="grow"></span><button class="sm" id="ptParkGo">詳しく</button></div><div id="ptPark" class="small" style="margin-top:6px"></div></div>
         <div class="panel"><div class="row"><h2 style="margin:0">リンク集</h2><span class="grow"></span><button class="sm ptedit" id="ptLinksEdit">編集</button></div><div id="ptLinks" style="margin-top:6px"></div></div>
@@ -1298,7 +1299,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
       <div id="admPass" class="row small"></div>
     </div>
     <div class="sidelay">
-    <div class="sidenav noprint" id="admSeg"><div class="sidegrp">ログイン・権限</div><button data-v="login">ログインID管理</button><button data-v="perm">権限付与一覧</button><div class="sidegrp">記録・データ</div><button data-v="audit">全体ログ</button><button data-v="tidy">データ整理</button><button data-v="gusage">Googleの使用量</button><button data-v="gdev">端末の登録</button></div>
+    <div class="sidenav noprint" id="admSeg"><div class="sidegrp">ログイン・権限</div><button data-v="login">ログインID管理</button><button data-v="perm">権限付与一覧</button><div class="sidegrp">確認</div><button data-v="clash">予定の重なり</button><div class="sidegrp">記録・データ</div><button data-v="audit">全体ログ</button><button data-v="tidy">データ整理</button><button data-v="gusage">Googleの使用量</button><button data-v="gdev">端末の登録</button></div>
     <div class="sidebody">
     <div class="stickhead"><div class="toolbar">
       <select id="admOffice"></select>
@@ -1467,7 +1468,6 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
             <button id="gSync">今すぐ通知データ送信</button>
             <button id="gLinks" title="LINE WORKSで各人に携帯用ページのリンクを送ります">全員に携帯用リンクを送る</button>
             <button id="gPull">記録を取得</button>
-            <button id="gBoard" data-board="1" title="通知・申請・確認の状況を一覧で見るページ（GAS）を開きます。管理者だけ開けます">📋 管理ボードを開く</button>
             <span class="grow"></span>
             <button class="primary" id="gSave">保存</button>
           </div>
@@ -1533,6 +1533,9 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
                 <div class="row small" style="margin-top:4px">既定：作業開始の <input type="number" id="gdMin" min="0" max="600" step="5" style="width:72px"> 分前 <span class="muted">（人ごとの期限は「マスタ → 従業員」の「出発連絡の期限」で設定）</span></div>
                 <div class="small muted">作業前通知（出発ボタン）を送ったあとが対象です。期限が作業前通知より早い人は、作業前通知の10分後に判定します。終日・時間未定の予定は対象外。1件につき1回だけ。</div>
                 <div class="small" id="geTo" style="margin-top:2px"></div></div>
+              <label>予定の重なり</label><div><label style="color:inherit"><input type="checkbox" id="gkOn"> 同じ予定を同時に直した・似た予定が2件入ったときに、LINE WORKS で知らせる（どちらが正しいかの確認）</label>
+                <div class="small" style="margin-top:4px">知らせる人（「個人へ」のとき）：<span id="gkTo"></span></div>
+                <div class="small muted">誰も選ばないときは、管理者全員に送ります。押すと「設定 → 管理者 → 予定の重なり」が開きます。</div></div>
               <label>出発を全員へ</label><div><label style="color:inherit"><input type="checkbox" id="gaOn"> 誰かが LINE WORKS で「出発」を押したら、同じ営業所（グループ）の人へ1行で知らせる</label>
                 <div class="row small" style="margin-top:4px">送り先 <select id="gaTo"><option value="each">同じ営業所の全員に1通ずつ（本人を除く）</option><option value="room">トークルームに1通</option></select>
                   <span id="gaChW">チャンネルID <input type="text" id="gaCh" style="width:200px" placeholder="空欄なら「明日の体制」と同じルーム"></span></div>
@@ -1917,11 +1920,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.21';
+const APP_VERSION='0.23.23';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=123;
+const APP_REL=125;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.23','2026-12-03','予定の重なりの確認：同じ予定を別の人がほぼ同時に直した・似た予定（同じ日・時間が重なる・同じ作業種別・客先か件名が同じ）を別の人が入れたときに残し、「設定 → 管理者 → 予定の重なり」で左右を見比べてどちらが正しいかを選ぶ。上に「⚠ 重なり 〇」。LINE WORKS で知らせる（通知の詳細設定でオン・オフと知らせる人）。管理ボードは終了（ボタン・案内板の欄・メニューから外した）。GAS 1.3.0 が必要'],
+  ['0.23.22','2026-12-03','データの漏れの見直し：①保存した直後、その間にほかの人が保存した変更を受け取らずに飛ばしてしまうことがあった（受け取り済みの番号を保存の返事で進めていた）のを直した。②照合：10分ごと（としばらく閉じていて戻ったとき）、この画面の中身とサーバーの中身を種類ごとの指紋で比べ、違えば自動で合わせ直す（GAS 1.2.5）。上の「保存済み」に最後の照合の時刻と結果'],
   ['0.23.21','2026-12-03','開きっぱなしのPCで、ほかの端末の変更を受け取れなくなることがあった問題を直した：サーバーの返事を待ち続けて止まらないよう時間を区切り（60秒、起動は150秒）、2分以上止まっていれば解いて受け取り直す。最後に受け取れてから3分以上たつと、上に「⚠ 〇分 受け取れていません」（押すと受け取り直す）。出番を直して保存できなかったとき、画面だけ変わったままにならないようにした'],
   ['0.23.20','2026-12-03','案内板：長いお知らせは本文の最初の3行だけ見せて［▼ 続きを見る］で全部（［▲ たたむ］で戻す）。PC（横幅が広いとき）はお知らせを左右2列に。自分が確認する案内は、件名の横に「未確認」（赤）／「✓ 確認済み」（緑）と左端の色で分かるように'],
   ['0.23.19','2026-12-03','スマホのメニューに「📲 ホーム画面に追加」：Android（Chrome）はその場で追加の確認が出る（ワンタッチ）。iPhone は Safari の手順（共有→ホーム画面に追加→追加）を表示。LINE WORKS の中で開いているときは「ブラウザで開く」を案内。manifest.webmanifest・icon-192.png・icon-512.png を同じ場所に置く'],
@@ -2349,7 +2354,7 @@ async function hashPass(pw,salt){
   try{if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return 'sha256:'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
   let h1=0x811c9dc5,h2=5381;for(let i=0;i<s.length;i++){h1=Math.imul(h1^s.charCodeAt(i),16777619);h2=((h2<<5)+h2+s.charCodeAt(i))|0}return 'fnv:'+(h1>>>0).toString(16)+(h2>>>0).toString(16);
 }
-const COLS=['fgitems','fghold','fgrecs','settings','tags','models','staff','events','shifts','logs','leaves','accounts','customers','notices','acks','comments','vehicles','licenses','parkings','parklogs','helps','sites','reqs','reports','pkstate','pends','tksolo','seen','gyoji'];
+const COLS=['fgitems','fghold','fgrecs','settings','tags','models','staff','events','shifts','logs','leaves','accounts','customers','notices','acks','comments','vehicles','licenses','parkings','parklogs','helps','sites','reqs','reports','pkstate','pends','tksolo','seen','gyoji','clashes'];   /* 0.23.23：clashes＝予定の重なり（サーバーが作る） */
 const DB={}; COLS.forEach(c=>DB[c]=[]);
 const dirty=new Set();
 let dirHandle=null, storeMode='local', lastMod={}, saveTimer=null, gasTimer=null, saving=false;
@@ -2549,7 +2554,7 @@ function fuMerge(o,r){const fo=o._fu||{},fr=r._fu||{},nw=tms(r.updatedAt)>tms(o.
 
 /* ================= 変更記録（監査ログ） ================= */
 const AUD_CATS={formg:'Form-G',portal:'案内板',car:'車両',event:'スケジュール',shift:'出番表',sales:'売上',leave:'年次休暇',staff:'従業員',account:'アカウント',login:'ログイン',master:'設定・マスタ'};
-const COL_CAT={sites:'master',reqs:'shift',reports:'event',helps:'sales',vehicles:'car',licenses:'car',parkings:'car',parklogs:'car',notices:'portal',acks:'portal',comments:'portal',customers:'sales',events:'event',shifts:'shift',leaves:'leave',staff:'staff',accounts:'account',settings:'master',tags:'master',models:'master'};
+const COL_CAT={clashes:'event',sites:'master',reqs:'shift',reports:'event',helps:'sales',vehicles:'car',licenses:'car',parkings:'car',parklogs:'car',notices:'portal',acks:'portal',comments:'portal',customers:'sales',events:'event',shifts:'shift',leaves:'leave',staff:'staff',accounts:'account',settings:'master',tags:'master',models:'master'};
 const AUD={},audDirty=new Set(),audLastMod={};let AUD_SUSPEND=false,AUD_Q=[],AUD_QT=null;const SNAP={};
 const audMonth=iso=>{const d=new Date(iso);return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
 const AUDFILE=m=>`cal_audit_${m}__${CID}.json`;
@@ -3130,7 +3135,7 @@ function applyPermUI(){
   $$('.needset').forEach(p=>p.classList.toggle('hidden',!canView('settings')));
   $$('.adminonly').forEach(p=>p.classList.toggle('hidden',!canAdmin()));
   $('#btnImpEv').classList.toggle('hidden',!can('import'));
-  {const b=boardOk()&&featOn('rec');$('#hdrBoard').classList.toggle('hidden',!b);$('#ptBoardP').classList.toggle('hidden',!b)}
+  try{clashHdr()}catch(e){}
   sideSync();
 }
 function admButtons(){
@@ -3156,6 +3161,7 @@ function renderAdmin(){
   $('#admHint').textContent={gdev:'2段階認証で登録した端末の一覧です。なくした端末・使わなくなった端末は「外す」で止められます。',gusage:'Google の1日の上限に対して、今日どれだけ使ったか、これまでの記録を見られます（Google版で開いたとき）。',tidy:'テスト運用で入れたデータなどを、種類・期間・人で絞り込んで、選んだものだけ削除できます。消したくないデータは選ばなければ残ります。',audit:'すべての変更（出番表・スケジュール・従業員・権限・アカウント・ログイン・設定・マスタ・年休）を記録しています。記録は保存先フォルダの cal_audit_年-月.json に月ごとに保存されます。',login:'ログインIDと初期パスワードを発行します。初期パスワードは発行時に一度だけ表示され、本人は初回ログイン時に変更します。アカウントは保存先フォルダの cal_accounts.json に保存され、パスワードは暗号化（ハッシュ化）して保管します。',perm:'プリセット（管理者・編集者・閲覧者など）を選ぶと、右の権限とタブの表示が決まります。マスを押すと1つずつ変えられます（その人は「個別設定」になります）。プリセットの中身は「⚙ プリセットの編集」で変えられます。役職とは関係なく設定できます。',staff:'行をクリックすると従業員情報（社員番号・営業所・LINE WORKS ID・対応機種など）を編集できます。',skill:'◎＝指導できる　〇＝習熟　△＝対応できる　－＝対応外。セルをクリックするたびに　－ → △ → 〇 → ◎ → － と切り替わります。'}[S.admView];
   ['#admOffice','#admCsv'].forEach(s=>$(s).classList.toggle('hidden',S.admView==='audit'));$('#permPrevBtn').classList.toggle('hidden',S.admView!=='perm');$('#admInactive').parentElement.classList.toggle('hidden',S.admView==='audit');
   if(S.admView==='audit'){return renderAuditAdmin()}
+  if(S.admView==='clash'){['#admOffice','#admCsv'].forEach(x=>$(x).classList.add('hidden'));$('#admInactive').parentElement.classList.add('hidden');$('#permPrevBtn').classList.add('hidden');return renderClash()}
   if(S.admView==='gdev'){['#admOffice','#admCsv'].forEach(x=>$(x).classList.add('hidden'));$('#admInactive').parentElement.classList.add('hidden');$('#permPrevBtn').classList.add('hidden');if(storeMode!=='gas'){$('#admMain').innerHTML='<p class="muted">端末の登録は、Google版（GAS から開いた画面）で見られます。</p>';return}return gDevRender()}
   if(S.admView==='gusage'){['#admOffice','#admCsv'].forEach(x=>$(x).classList.add('hidden'));$('#admInactive').parentElement.classList.add('hidden');$('#permPrevBtn').classList.add('hidden');return renderGUsage()}
   if(S.admView==='tidy'){['#admOffice','#admCsv'].forEach(x=>$(x).classList.add('hidden'));$('#admInactive').parentElement.classList.add('hidden');return renderDataTidy()}
@@ -4360,8 +4366,8 @@ function shiftLabel(c){if(!c.ci&&!c.auto)return c.code;const t=c.tm;return t.sm!
 /* ボタンの種類。押したときの動きは GAS（richmenu.gs の RM_ACT）で決まっていて、ここでは見た目（表示名・説明・色）だけ変えられる */
 const LWM_CAT={ack:{t:'割当認識',s:'確認待ちの一覧',i:'✓',c:'#7c3aed'},confirm:{t:'前日認識',s:'今日・明日の作業',i:'☀',c:'#0e7490'},depart:{t:'出発',s:'今日の作業',i:'→',c:'#dc2626'},
   pkin:{t:'入庫',s:'車を入れる',i:'↓',c:'#079669'},pkout:{t:'出庫',s:'車を出す',i:'↑',c:'#2563eb'},pkstat:{t:'空き状況',s:'駐車場の空き',i:'P',c:'#d97706'},
-  sched:{t:'自分の予定',s:'予定の一覧',i:'≡',c:'#475569'},shift:{t:'自分の出番',s:'出番表',i:'▦',c:'#64748b'},team:{t:'今日の体制',s:'出勤・待機',i:'◎',c:'#0f766e'},admin:{t:'管理ボード',s:'管理者用',i:'★',c:'#92400e'},parts:{t:'部品',s:'使用・未使用返却',i:'▣',c:'#7c2d12'},cal:{t:'SC Control Calendar',s:'予定・出番・体制',i:'▤',c:'#1d4ed8'},leave:{t:'休暇申請',s:'休みの申請',i:'✎',c:'#be185d'}};
-const LWM_DEF={gen:[['ack','confirm','depart'],['pkin','pkout','pkstat'],['sched','shift','team']],adm:[['ack','confirm','depart'],['pkin','pkout','pkstat'],['sched','shift','team','admin']]};
+  sched:{t:'自分の予定',s:'予定の一覧',i:'≡',c:'#475569'},shift:{t:'自分の出番',s:'出番表',i:'▦',c:'#64748b'},team:{t:'今日の体制',s:'出勤・待機',i:'◎',c:'#0f766e'},parts:{t:'部品',s:'使用・未使用返却',i:'▣',c:'#7c2d12'},cal:{t:'SC Control Calendar',s:'予定・出番・体制',i:'▤',c:'#1d4ed8'},leave:{t:'休暇申請',s:'休みの申請',i:'✎',c:'#be185d'}};
+const LWM_DEF={gen:[['ack','confirm','depart'],['pkin','pkout','pkstat'],['sched','shift','team']],adm:[['ack','confirm','depart'],['pkin','pkout','pkstat'],['sched','shift','team','cal']]};
 const LWM_KEY={gen:'rows',adm:'adminRows'};
 function lwmT(){return S.lwmT==='adm'&&lwmSep()?'adm':'gen'}
 function lwmSep(){const m=cfg().lwMenu||{};return m.sep!==false}   /* 一般用と管理者用を分ける（最初から分ける） */
@@ -4498,7 +4504,7 @@ function ptsCsv(){const L=ptsFiltered();if(!L.length){toast('出力する記録�
    each＝今までどおり人ごと／main＝SC Control Calendar ルーム（notifyMainRoom）／room＝指定のルーム（ch）。設定は cfg().notifyDest[項目] */
 const DST_ITEMS={exp:{on:'gxOn',each:'本人に1通ずつ'},close:{on:'gcOn',each:'全員に1通ずつ'},notice:{on:'gnOn',each:'対象の営業所の全員に1通ずつ'},req:{on:'gqOn',each:'承認する管理者に1通ずつ'},park:{on:'gpOn',each:'駐車場を使う人に1通ずつ'},team:{on:'gtOn',each:null},
   noreply_ack:{on:'geOn',each:'管理者に1通ずつ',lbl:'「認識」の返事なし'},noreply_conf:{on:'geOn',each:'管理者に1通ずつ',lbl:'「前日確認」の返事なし'},depesc:{on:'gdOn',each:'管理者に1通ずつ',lbl:'「出発」の連絡なし'},
-  depall:{on:'gaOn',each:'同じ営業所の全員に1通ずつ'},weekly:{on:'gwOn',each:'本人に1通ずつ（自分の作業だけ）',room:'営業所ごとに全員の作業をまとめて1通'}};
+  depall:{on:'gaOn',each:'同じ営業所の全員に1通ずつ'},clash:{on:'gkOn',each:'選んだ人に1通ずつ'},weekly:{on:'gwOn',each:'本人に1通ずつ（自分の作業だけ）',room:'営業所ごとに全員の作業をまとめて1通'}};
 function dstGet(k){const nd=cfg().notifyDest||{};const d=nd[k];if(d&&d.dest)return Object.assign({ch:''},d);const c=cfg();
   if((k==='noreply_ack'||k==='noreply_conf')&&nd.noreply&&nd.noreply.dest)return Object.assign({ch:''},nd.noreply);
   if(k==='team')return (c.notifyTeam||{}).channelId?{dest:'room',ch:c.notifyTeam.channelId}:{dest:'main',ch:''};
@@ -4535,7 +4541,7 @@ async function roomAdd(){const id=$('#lrmId').value.trim();if(!id){alert('チャ
   let name=$('#lrmName').value.trim();if(!name){toast('ルーム名を取得しています…');name=await roomFetchName(id);if(!name)name=prompt('ルーム名を自動で取れませんでした。ルーム名を入れてください（あとで直せます）','')||''}
   L.push({id,name,memo:$('#lrmMemo').value.trim()});roomsSave(L);['#lrmId','#lrmName','#lrmMemo'].forEach(x=>$(x).value='');toast('登録しました')}
 /* オンの通知で、選んだ送り先のチャンネルIDが空のものを返す（保存のときの確認） */
-const DST_NAME={exp:'期限のお知らせ',close:'締めのお知らせ',notice:'重要なお知らせ',req:'休みの申請',park:'駐車場の入出庫',team:'明日の体制',noreply_ack:'返事がないとき（認識）',noreply_conf:'返事がないとき（前日確認）',depesc:'出発連絡がないとき',depall:'出発を全員へ',weekly:'今週の作業のお知らせ'};
+const DST_NAME={clash:'予定の重なり',exp:'期限のお知らせ',close:'締めのお知らせ',notice:'重要なお知らせ',req:'休みの申請',park:'駐車場の入出庫',team:'明日の体制',noreply_ack:'返事がないとき（認識）',noreply_conf:'返事がないとき（前日確認）',depesc:'出発連絡がないとき',depall:'出発を全員へ',weekly:'今週の作業のお知らせ'};
 function dstCheck(){const main=($('#gMainRoom')&&$('#gMainRoom').value.trim())||'';const d=dstRead();const ng=[];
   Object.entries(d).forEach(([k,x])=>{const cb=$('#'+DST_ITEMS[k].on);if(!cb||!cb.checked)return;if(x.dest==='main'&&!main)ng.push('・'+DST_NAME[k]+'（SC Control Calendar ルーム）');if(x.dest==='room'&&!x.ch)ng.push('・'+DST_NAME[k]+'（指定のルーム）')});return ng}
 function dstRead(){const o={};Object.keys(DST_ITEMS).forEach(k=>{const sel=document.querySelector(`select[data-dst="${k}"]`);if(!sel)return;const ch=document.querySelector(`[data-dstch="${k}"]`);o[k]={dest:sel.value,ch:ch?ch.value.trim():''}});return o}
@@ -4829,8 +4835,32 @@ async function runCompact(){
 function clKey(p){const h=p.querySelector(':scope>h2');return h?(h.firstChild&&h.firstChild.textContent||h.textContent).trim():''}
 /* カレンダーの「📥 一括取込」：取込の画面（マスタ → 取込 と同じもの）をダイアログに移して、予定に固定して使う。閉じると元の場所へ戻す */
 /* 管理ボード（GAS のページ）を開く：管理者権限の人が自分の携帯用キーで開く */
+/* ================= 0.23.23：予定の重なり =================
+   サーバーが見つけた「同じ予定を別の人がほぼ同時に直した（edit）」「似た予定を別の人が入れた（dup）」を、申請一覧のように並べ、管理者がどちらが正しいかを選ぶ */
+function clashGo(){S.tab='set';S.admView='clash';renderAll();try{sideGo('set','管理者','clash')}catch(e){}if(!isAdminMode())toast('管理者モードに入ると、選べます（設定 → 管理者 → 予定の重なり）',4000)}
+function clashOpen(){return live('clashes').filter(c=>c.status==='open').sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))}
+function clashHdr(){const b=$('#hdrClash');if(!b)return;const n=ntAdmin()?clashOpen().length:0;b.classList.toggle('hidden',!n);const e=$('#hdrClashN');if(e)e.textContent=n}
+const CLASH_F=[['title','件名'],['date','日付'],['time','時刻'],['customer','客先・店舗'],['tag','作業種別'],['staff','担当'],['memo','メモ'],['deleted','状態']];
+function clashVal(e,k){if(!e)return '';if(k==='time')return e.allDay?'終日':e.timeTbd?'時間未定':((e.startTime||'')+(e.endTime?'〜'+e.endTime:''));if(k==='tag'){const t=byId('tags',e.tagId);return t?t.name:''}
+  if(k==='staff')return (e.staffIds||[]).map(sName).join('・');if(k==='deleted')return e.deleted?'削除':'';if(k==='date')return e.date?md(e.date):'';return String(e[k]||'')}
+function clashCard(c){const A=c.a||{},B=c.b||{};const rows=CLASH_F.map(([k,l])=>{const a=clashVal(A,k),b=clashVal(B,k);if(!a&&!b)return '';const df=a!==b;return `<tr class="${df?'df':''}"><th>${l}</th><td>${esc(a)||'<span class="muted">—</span>'}</td><td>${esc(b)||'<span class="muted">—</span>'}</td></tr>`}).join('');
+  const who=e=>`${esc(e.updatedBy||e.createdBy||'')}　<span class="muted">${e.updatedAt?fmtAtFull(e.updatedAt):''}</span>`;
+  const head=c.kind==='edit'?'同じ予定を、ほぼ同時に別の人が直しました（今は右の内容になっています）':'似た予定が、別の人から2件入っています';
+  return `<div class="clc" data-clash="${esc(c.id)}"><div class="clh"><span class="pill ${c.kind==='edit'?'imp':'cat'}">${c.kind==='edit'?'同時に変更':'二重登録の疑い'}</span><b>${esc(md(c.date||B.date||A.date||''))}</b> ${esc(B.title||A.title||'')}<span class="grow"></span><span class="small muted">${fmtAtFull(c.at)}</span></div>
+   <div class="small muted" style="margin:2px 0 6px">${head}</div>
+   <table class="tbl clt"><thead><tr><th></th><th>左：${who(A)}</th><th>右：${who(B)}</th></tr></thead><tbody>${rows}</tbody></table>
+   <div class="row" style="margin-top:8px;gap:8px"><button class="primary" data-clpick="a">◀ 左が正しい</button><button class="primary" data-clpick="b">右が正しい ▶</button>${c.kind==='dup'?'<button data-clpick="both">両方とも正しい（別の予定）</button>':'<button data-clpick="b" data-clkeep="1">今のまま（右）でよい</button>'}</div></div>`}
+function renderClash(){const L=clashOpen();const done=live('clashes').filter(c=>c.status!=='open').sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||''))).slice(0,20);
+  $('#admMain').innerHTML=`<div class="small muted" style="margin-bottom:8px">同じ予定を2人がほぼ同時に直したとき（相手の変更を受け取る前に直したとき）と、同じ日・時間が重なる・同じ作業種別で、客先か件名が同じ予定を別の人が入れたときに出ます。違う所に色が付きます。選ぶまでは、予定は今の内容のままです。</div>
+   ${L.length?L.map(clashCard).join(''):'<div class="panel" style="color:var(--ok)">✓ 確認待ちの重なりはありません</div>'}
+   ${done.length?`<details style="margin-top:12px"><summary class="small">選んだもの（最近 ${done.length}件）</summary><table class="tbl" style="margin-top:6px"><thead><tr><th>日時</th><th>内容</th><th>選んだもの</th><th>選んだ人</th></tr></thead><tbody>${done.map(c=>`<tr><td class="small">${fmtAtFull(c.doneAt)}</td><td>${esc(md(c.date||''))} ${esc((c.b||c.a||{}).title||'')}</td><td>${esc({a:'左',b:'右',both:'両方'}[c.pick]||'')}</td><td>${esc(c.doneBy||'')}</td></tr>`).join('')}</tbody></table></details>`:''}`}
+async function clashPick(id,pick){const c=byId('clashes',id);if(!c)return;const A=c.a||{},B=c.b||{};
+  if(c.kind==='edit'){const cur=byId('events',c.eventId)||DB.events.find(e=>e.id===c.eventId);if(pick==='a'){const r=JSON.parse(JSON.stringify(A));delete r._base;put('events',r)}}
+  else if(pick==='a'){const e=byId('events',B.id);if(e)remove('events',e.id)}else if(pick==='b'){const e=byId('events',A.id);if(e)remove('events',e.id)}
+  const done=Object.assign({},c,{status:'done',pick,doneAt:nowISO(),doneBy:meName()});put('clashes',done);await saveAll();renderAdmin();clashHdr();
+  toast({a:'左の内容にしました',b:c.kind==='edit'?'右の内容のままにしました':'右を残し、左の予定を削除しました',both:'両方とも残しました'}[pick]+(c.kind==='dup'&&pick==='a'?'（右の予定を削除）':''),3500)}
 function boardOk(){const me=byId('staff',meId());return !!(cfg().gasUrl&&me&&me.access==='admin')}
-async function openBoard(){const me=byId('staff',meId());const u=cfg().gasUrl;if(!u){alert('GAS の連携が未設定です');return}if(!me||me.access!=='admin'){alert('管理ボードは、管理者権限の人が自分のログイン（使用者の選択）で開けます');return}if(!me.viewKey){ensureViewKeys();await syncGas(true)}window.open(`${pageBase()}?action=admin&k=${encodeURIComponent(me.viewKey)}`,'_blank')}
+/* 0.23.23：管理ボード（GAS のページ）は終了。承認待ちの申請は「出番表 → 休みの申請」、予定の重なりは「設定 → 管理者 → 予定の重なり」 */
 function openImpDlg(){
   if(!can('import')){deny('import');return}
   if($('#iTarget').value!=='events'){const b=$('#iTargetSeg [data-it=events]');if(b)b.click()}
@@ -7048,6 +7078,7 @@ function renderSettings(){try{renderFeat()}catch(e){console.warn(e)}try{renderPa
   {const x=Object.assign({on:false,days:'30,7,0',time:'08:30'},c.notifyExp||{}),t=Object.assign({on:false,channelId:'',time:'17:00'},c.notifyTeam||{});$('#gxOn').checked=!!x.on;$('#gxDays').value=x.days;$('#gxTime').value=x.time;$('#gtOn').checked=!!t.on;$('#gtTime').value=t.time;$('#gtCh').value=t.channelId}
   {const a=escNoReplyCfg(),d=escDepCfg();$('#geOn').checked=!!a.on;$('#geTime').value=a.time;$('#geIgn').value=Number(a.ignoreDays)||0;document.querySelectorAll('input[name=geWait]').forEach(x=>x.checked=x.value===(a.wait||'daybefore'));$('#geAuto').checked=!!a.autoRemind;$('#geAutoT').value=a.remindTime||'12:00';
    $('#gnOn').checked=!!(cfg().notifyNotice||{}).on;
+   {const k=cfg().notifyClash||{};$('#gkOn').checked=!!k.on;const ids=new Set(k.to||[]);const L=staffSorted().filter(x=>staffStatus(x)==='在職'&&x.lwId);$('#gkTo').innerHTML=L.length?L.map(x=>`<label style="color:inherit;margin-right:10px;white-space:nowrap"><input type="checkbox" data-gkto="${x.id}" ${ids.has(x.id)?'checked':''}> ${esc(x.name)}${x.access==='admin'?'<span class="muted">（管理者）</span>':''}</label>`).join(''):'<span class="muted">LINE WORKS ID のある人がいません</span>'}
    {const a=depAllCfg();$('#gaOn').checked=!!a.on;$('#gaTo').value=a.to;$('#gaCh').value=a.channelId;$('#gaChW').style.display=a.to==='room'?'':'none'}
    {const w=weeklyCfg();$('#gwOn').checked=!!w.on;$('#gwDow').value=String(w.dow);$('#gwTime').value=w.time;$('#gwFrom').value=w.from;$('#gwEmpty').checked=!!w.empty}$('#geDb').textContent=c.dayBeforeTime||'17:00';$('#gdOn').checked=!!d.on;$('#gdMin').value=d.min;
    const mains=cfg().offices.filter(o=>!officeParent(o));const adm=m=>live('staff').filter(s=>s.access==='admin'&&staffStatus(s)==='在職'&&(officeMain(s.office)||staffAffil(s))===m).map(x=>esc(x.name)+(x.lwId?'':'<span class="err">（LINE WORKS ID 未登録）</span>')).join('、')||'<span class="err">なし</span>';
@@ -7094,7 +7125,7 @@ function gasPayload(){
     logs:DB.parklogs.filter(l=>l.via!=='LINE WORKS'||l.deleted).filter(l=>Date.parse(l.updatedAt||l.at)>=pkFrom).map(l=>({id:l.id,vehicleId:l.vehicleId,lotId:l.lotId||'',type:l.type,at:l.at,staffId:l.staffId||'',via:l.via||'web',by:l.by||'',deleted:l.deleted?1:0}))};
   /* 管理ボード用：休みの申請（申請中＋60日以内に処理したもの） */
   {const lim=new Date(Date.now()-60*864e5).toISOString();view.reqs=live('reqs').filter(r=>r.status==='申請中'||(r.decidedAt||r.createdAt||'')>=lim).map(r=>{const st=byId('staff',r.staffId)||{};return{id:r.id,s:r.staffId,name:st.name||'',office:st.office||'',affil:staffAffil(st),grp:officeMain(st.office)||staffAffil(st),from:r.from,to:r.to||r.from,label:lrLabel(r),note:(r.note||'').slice(0,80),status:r.status,at:r.createdAt||'',by:r.createdBy||'',dAt:r.decidedAt||'',dBy:r.decidedBy||''}})}
-  view.notifyCfg={park:Object.assign({on:false},c.notifyPark||{}),close:closeCfg(),exp:Object.assign({on:false,days:'30,7,0',time:'08:30'},c.notifyExp||{}),team:Object.assign({on:false,channelId:'',time:'17:00'},c.notifyTeam||{}),noreply:escNoReplyCfg(),depesc:escDepCfg(),mainRoom:c.notifyMainRoom||'',roomMenus:c.roomMenus||{},parts:{room:(c.partsLw||{}).room||''},dest:dstAll(),weekly:weeklyCfg(),depall:(()=>{const a=depAllCfg();return Object.assign({},a,{channelId:a.channelId||(c.notifyTeam||{}).channelId||''})})()};
+  view.notifyCfg={clash:Object.assign({on:false,to:[]},c.notifyClash||{}),park:Object.assign({on:false},c.notifyPark||{}),close:closeCfg(),exp:Object.assign({on:false,days:'30,7,0',time:'08:30'},c.notifyExp||{}),team:Object.assign({on:false,channelId:'',time:'17:00'},c.notifyTeam||{}),noreply:escNoReplyCfg(),depesc:escDepCfg(),mainRoom:c.notifyMainRoom||'',roomMenus:c.roomMenus||{},parts:{room:(c.partsLw||{}).room||''},dest:dstAll(),weekly:weeklyCfg(),depall:(()=>{const a=depAllCfg();return Object.assign({},a,{channelId:a.channelId||(c.notifyTeam||{}).channelId||''})})()};
   return{token:c.gasToken,action:'sync',office:c.officeName,sentBy:meName(),sentAt:nowISO(),events,view};
 }
 /* ================= Power Apps 用の書き出し（0.12.0〜・見る専用） =================
@@ -7492,6 +7523,10 @@ document.addEventListener('click',async ev=>{
   if(cl('#lkSave')){saveLinks();return}
   if(cl('#lkClose')||cl('#lkCancel')){$('#lkDlg').close();return}
   if(x=cl('#ptSeg [data-pv]')){S.ptView=x.dataset.pv;renderPortal();return}
+  if(cl('#hdrClash')){clashGo();return}
+  if(x=cl('[data-clpick]')){const card=x.closest('[data-clash]');const id=card&&card.dataset.clash;const pk=x.dataset.clpick;if(!id)return;
+    const c=byId('clashes',id);const msg=pk==='both'?'両方とも正しい（別の予定）として、一覧から外しますか？':c&&c.kind==='dup'?`${pk==='a'?'左':'右'}を残して、もう一方の予定を削除しますか？`:pk==='a'?'左の内容に戻しますか？':'今の内容（右）のままにしますか？';
+    if(!confirm(msg))return;await busyRun(x,'保存しています…',()=>clashPick(id,pk));return}
   if(x=cl('[data-ntexp]')){S.ptExp=S.ptExp||new Set();const id=x.dataset.ntexp;S.ptExp.has(id)?S.ptExp.delete(id):S.ptExp.add(id);renderPortal();return}
   if(x=cl('[data-cmtog]')){const o=S.ptOpen=S.ptOpen||new Set();const id=x.dataset.cmtog;o.has(id)?o.delete(id):o.add(id);renderPortal();if(o.has(id))setTimeout(()=>{const t=document.querySelector(`[data-cmin="${id}"]`);if(t)t.focus()},30);return}
   if(x=cl('[data-cmsend]')){sendComment(x.dataset.cmsend);return}
@@ -7589,7 +7624,6 @@ document.addEventListener('click',async ev=>{
   /* import */
   if(x=cl('#iTargetSeg button')){const v=x.dataset.it;if(v==='shift'){if(!can('shift')){deny('shift');return}S.tab='shift';renderTab();$('#shImp').click();return}$('#iTarget').value=v;$$('#iTargetSeg button').forEach(b=>b.classList.toggle('on',b===x));$('#iMapPanel').classList.add('hidden');$('#iText').placeholder={events:'予定の表を貼り付け（日付・時間・種別・件名・担当者…）',staff:'従業員の表を貼り付け（社員番号・氏名・所属・在籍…）',models:'機種の表を貼り付け（カテゴリ・メーカー・機種名）'}[v];return}
   if(x=cl('[data-lrk]')){LR_K=x.dataset.lrk;if(LR_K==='yearend'){const y=lrYearEndDefault();$('#lr_from').value=y.from;$('#lr_to').value=y.to}lrRefresh();return}
-  if(cl('[data-board]')){openBoard();return}
   if(x=cl('[data-paint]')){$('#shPaint').value=x.dataset.paint;shSelClear&&SHSEL.size&&shSelClear();renderPaintBar();return}
   if(cl('#furiConv')){if(!can('master')){deny('master');return}const L=live('shifts').filter(r=>r.code==='振出');
     if(!confirm(L.length?`出番に入っている「振出」${L.length}件を「日」に置き換えて、出番コードから「振出」を外します。\n（土日祝の分は「振出」と表示されます。平日の分は「日」になります）\n\nよろしいですか？`:'出番コードから「振出」を外します。よろしいですか？'))return;
@@ -7624,7 +7658,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#rcLater')){$('#rcDlg').close();showDisc();return}
   if(cl('#sSave1')){setCfg({dayBeforeTime:$('#sDayBefore').value||'17:00',beforeMin:Number($('#sBeforeMin').value||0),allDayStart:$('#sAllDayStart').value||'09:00',shiftCutoff:Number($('#sCutoff').value),xlsxAuto:$('#sXlsxAuto').checked});S.shiftYM='';toast('保存しました');return}
   if(cl('#gSave')||cl('#gSave2')){const days=$('#gxDays').value.split(/[,、，\s]+/).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=365);{const ng=dstCheck();if(ng.length){alert('次の通知は、送り先のルームが選ばれていません：\n\n'+ng.join('\n')+'\n\n「SC Control Calendar ルーム」は一番上の欄で、「指定のルーム」はその通知の欄で、ルームを選んでください（一覧にないルームは「トークルーム（チャンネルID）」で登録）。');return}}
-    setCfg({gasUrl:$('#gUrl').value.trim(),gasToken:$('#gToken').value.trim(),gasAuto:$('#gAuto').checked,guideUrl:$('#gGuide').value.trim(),viewBase:$('#gViewBase').value.trim(),folderName:$('#gFolder').value.trim(),dataFolder:$('#gDataF').value.trim(),notifyExp:{on:$('#gxOn').checked,days:[...new Set(days)].sort((a,b)=>b-a).join(',')||'30,7,0',time:$('#gxTime').value||'08:30'},notifyTeam:{on:$('#gtOn').checked,channelId:$('#gtCh').value.trim(),time:$('#gtTime').value||'17:00'},notifyReq:{on:$('#gqOn').checked},notifyNoReply:{on:$('#geOn').checked,time:$('#geTime').value||'20:00',ignoreDays:Math.max(0,Math.min(60,Math.floor(Number($('#geIgn').value)||0))),wait:(document.querySelector('input[name=geWait]:checked')||{}).value||'daybefore',autoRemind:$('#geAuto').checked,remindTime:$('#geAutoT').value||'12:00'},notifyNotice:{on:$('#gnOn').checked},notifyMainRoom:$('#gMainRoom').value.trim(),notifyDest:dstRead(),notifyDepAll:{on:$('#gaOn').checked,to:$('#gaTo').value==='room'?'room':'each',channelId:$('#gaCh').value.trim()},notifyWeekly:{on:$('#gwOn').checked,dow:Number($('#gwDow').value),time:$('#gwTime').value||'08:00',from:$('#gwFrom').value==='tomorrow'?'tomorrow':'today',empty:$('#gwEmpty').checked},notifyDepEsc:{on:$('#gdOn').checked,min:Math.max(0,Math.min(600,Number($('#gdMin').value)||30))},notifyPark:{on:$('#gpOn').checked},notifyClose:{on:$('#gcOn').checked,before:Math.max(0,Math.min(10,Number($('#gcBefore').value)||0)),time:$('#gcTime').value||'09:00',rules:$('#gcRules').value.split(/\n/).map(l=>{const m=l.trim().match(/^(\d{1,2})\s*[日:：,、\s]\s*(.+)$/);return m&&Number(m[1])>=1&&Number(m[1])<=31?{day:Number(m[1]),label:m[2].trim()}:null}).filter(Boolean)}});toast('保存しました。「今すぐ通知データ送信」で GAS に届きます');return}
+    setCfg({gasUrl:$('#gUrl').value.trim(),gasToken:$('#gToken').value.trim(),gasAuto:$('#gAuto').checked,guideUrl:$('#gGuide').value.trim(),viewBase:$('#gViewBase').value.trim(),folderName:$('#gFolder').value.trim(),dataFolder:$('#gDataF').value.trim(),notifyExp:{on:$('#gxOn').checked,days:[...new Set(days)].sort((a,b)=>b-a).join(',')||'30,7,0',time:$('#gxTime').value||'08:30'},notifyTeam:{on:$('#gtOn').checked,channelId:$('#gtCh').value.trim(),time:$('#gtTime').value||'17:00'},notifyReq:{on:$('#gqOn').checked},notifyNoReply:{on:$('#geOn').checked,time:$('#geTime').value||'20:00',ignoreDays:Math.max(0,Math.min(60,Math.floor(Number($('#geIgn').value)||0))),wait:(document.querySelector('input[name=geWait]:checked')||{}).value||'daybefore',autoRemind:$('#geAuto').checked,remindTime:$('#geAutoT').value||'12:00'},notifyNotice:{on:$('#gnOn').checked},notifyMainRoom:$('#gMainRoom').value.trim(),notifyDest:dstRead(),notifyDepAll:{on:$('#gaOn').checked,to:$('#gaTo').value==='room'?'room':'each',channelId:$('#gaCh').value.trim()},notifyClash:{on:$('#gkOn').checked,to:$$('[data-gkto]').filter(x=>x.checked).map(x=>x.dataset.gkto)},notifyWeekly:{on:$('#gwOn').checked,dow:Number($('#gwDow').value),time:$('#gwTime').value||'08:00',from:$('#gwFrom').value==='tomorrow'?'tomorrow':'today',empty:$('#gwEmpty').checked},notifyDepEsc:{on:$('#gdOn').checked,min:Math.max(0,Math.min(600,Number($('#gdMin').value)||30))},notifyPark:{on:$('#gpOn').checked},notifyClose:{on:$('#gcOn').checked,before:Math.max(0,Math.min(10,Number($('#gcBefore').value)||0)),time:$('#gcTime').value||'09:00',rules:$('#gcRules').value.split(/\n/).map(l=>{const m=l.trim().match(/^(\d{1,2})\s*[日:：,、\s]\s*(.+)$/);return m&&Number(m[1])>=1&&Number(m[1])<=31?{day:Number(m[1]),label:m[2].trim()}:null}).filter(Boolean)}});toast('保存しました。「今すぐ通知データ送信」で GAS に届きます');return}
   if(cl('#gTest')){setCfg({gasUrl:$('#gUrl').value.trim(),gasToken:$('#gToken').value.trim()});try{const j=await gasFetch({token:cfg().gasToken,action:'ping'});alert('接続OK：'+(j.message||''))}catch(e){alert('接続できませんでした：'+e.message)}return}
   if(cl('#gSync')){syncGas(false);return}
   if(cl('#gLinks')){if(!confirm('LINE WORKS IDが登録されている全員に、携帯用ページ（自分の予定・出番）のリンクを送りますか？'))return;try{await syncGas(true);const j=await gasFetch({token:cfg().gasToken,action:'sendLinks'});toast(`リンクを送信しました（${j.sent||0}名）`);audSecurity('携帯リンク送信','全員',(j.sent||0)+'名')}catch(e){alert('送信できませんでした：'+e.message)}return}
@@ -9284,12 +9318,18 @@ async function gBoot(pre,force){const tb=Date.now();
 function gFlushNow(){try{if(storeMode!=='gas'||!IS_WEB||!gTok())return;clearTimeout(saveTimer);
   const recs={};let n=0;for(const c of COLS){if(c==='accounts')continue;const L=gChanged(c);if(L.length){recs[c]=L;n+=L.length}}if(!n)return;
   const out=gOutLoad();for(const c in recs){out[c]=out[c]||{};recs[c].forEach(r=>out[c][r.id]=r)}gOutSave(out);
+  /* 0.23.23：予定は「どの時点の内容をもとに直したか」（受け取った時の更新日時）も送る。サーバーで、その後に別の人が直していたら「重なり」として残す */
+  if(recs.events)recs.events=recs.events.map(r=>{const b=(G_SNAP.events||new Map()).get(r.id);return b===undefined?r:Object.assign({},r,{_base:b})});
   const t=gTok();const payload=JSON.stringify({target:G_TARGET,auth:t&&t.token,api:'put',recs});if(payload.length>60000)return;
   fetch(CAL_API,{method:'POST',body:payload,keepalive:true}).catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')gFlushNow()});
 window.addEventListener('pagehide',()=>gFlushNow());
 function gOutLoad(){try{return JSON.parse(localStorage.getItem(gOutKey())||'{}')||{}}catch(e){return {}}}
 function gOutSave(o){try{if(Object.keys(o).some(c=>Object.keys(o[c]||{}).length))localStorage.setItem(gOutKey(),JSON.stringify(o));else localStorage.removeItem(gOutKey())}catch(e){console.warn(e)}}
+/* 0.23.22：控え（未送信）の後片付け。サーバーと同じ内容になっている記録（この画面の内容＝受け取ったサーバーの内容で、控えより新しいか同じ）は控えから消す。
+   ほかの人の変更が勝ったときなどに、古い控えが「未送信」として残り続けていたため */
+function gOutPrune(){try{const o=gOutLoad();let ch=0;for(const c in o){const sn=G_SNAP[c];for(const id of Object.keys(o[c]||{})){const cur=(DB[c]||[]).find(r=>r.id===id),e=o[c][id];
+    if(cur&&sn&&sn.get(id)===(cur.updatedAt||'')&&tms(cur.updatedAt)>=tms(e.updatedAt)){delete o[c][id];ch++}}}if(ch)gOutSave(o);return ch}catch(e){return 0}}
 function gOutCount(){const o=gOutLoad();return Object.values(o).reduce((a,m)=>a+Object.keys(m||{}).length,0)}
 function gChanged(c){const m=G_SNAP[c]||new Map();return DB[c].filter(r=>r&&r.id&&m.get(r.id)!==(r.updatedAt||''))}
 /* ---- 保存 ---- */
@@ -9299,6 +9339,8 @@ async function gSave(cols){
   const total=Object.values(recs).reduce((a,L)=>a+L.length,0);
   /* 送る前に控える（途中で閉じても次に送れるように） */
   const out=gOutLoad();for(const c in recs){out[c]=out[c]||{};recs[c].forEach(r=>out[c][r.id]=r)}gOutSave(out);
+  /* 0.23.23：予定は「どの時点の内容をもとに直したか」（受け取った時の更新日時）も送る。サーバーで、その後に別の人が直していたら「重なり」として残す */
+  if(recs.events)recs.events=recs.events.map(r=>{const b=(G_SNAP.events||new Map()).get(r.id);return b===undefined?r:Object.assign({},r,{_base:b})});
   try{
     if(total){setState('busy','送信中…');
       const j=await gApi({api:'put',recs});
@@ -9307,8 +9349,9 @@ async function gSave(cols){
       if(back){toast(`ほかの人が先に変えた ${back} 件は、そちらの内容にしました`,4500);renderAll(true)}
       for(const g of (j.gone||[])){const L=DB[g.col];if(!L)continue;const i=L.findIndex(x=>x.id===g.id);if(i>=0){L.splice(i,1);back++}G_SNAP[g.col]&&G_SNAP[g.col].delete(g.id)}
       if((j.denied||[]).length){toast(`権限がないため保存されなかった変更が ${j.denied.length}件 あり、共有の内容に戻しました`,6000);console.warn('denied',j.denied);CODEMAP=null;CFG_C=null;renderAll(true)}
-      if(j.rev)G_REV=Math.max(G_REV,j.rev);
-      const o2=gOutLoad();for(const c in recs){if(!o2[c])continue;recs[c].forEach(r=>{if(o2[c][r.id]&&o2[c][r.id].updatedAt===r.updatedAt)delete o2[c][r.id]})}gOutSave(o2)}
+      /* 0.23.22：保存の返事の番号で「受け取り済みの番号」を進めない。進めると、その間にほかの人が保存した変更を受け取らずに飛ばしてしまう（漏れの原因）。保存のあとすぐ受け取りに行く */
+      setTimeout(()=>gPoll(true),400);
+      const o2=gOutLoad();for(const c in recs){if(!o2[c])continue;recs[c].forEach(r=>{if(o2[c][r.id]&&o2[c][r.id].updatedAt===r.updatedAt)delete o2[c][r.id]})}gOutSave(o2);gOutPrune()}
     for(const a of acc)await gAcctPush(a);
     G_FAIL=0;gCacheSave();return true;
   }catch(e){console.warn(e);cols.forEach(c=>dirty.add(c));
@@ -9368,6 +9411,27 @@ async function gBootRest(){if(!G_PART||!gTok())return;gBgBar(true,'古いデー�
   finally{if(!G_PART||G_REST_TRY>5)gBgBar(false)}}
 /* ---- ほかの人の変更を受け取る ---- */
 let G_POLL_AT=0,G_POLL_OK=0,G_SAVE_AT=0;
+/* ================= 0.23.22：照合 =================
+   10分ごと（と、しばらく閉じていた画面に戻ったとき）、この画面が持っている中身とサーバーの中身を、種類ごとの「指紋」で比べる。
+   違う種類があれば、まず受け取り直し、それでも違えばその種類だけサーバーの内容に合わせ直す（まだ送っていない自分の変更は消さない）。
+   スマホのように日付で一部だけ持っているときは、日付で分けるデータは比べない（サーバー側で外す） */
+let G_VER={at:0,ok:null,fixed:0,cols:[]},G_VER_BUSY=false;
+function sumHash(L){const a=L.filter(r=>r&&!r.deleted).map(r=>String(r.id)+'|'+String(r.updatedAt||'')).sort();let h=0x811c9dc5;
+  for(const line of a){for(let i=0;i<line.length;i++){h^=line.charCodeAt(i);h=Math.imul(h,16777619)>>>0}h^=10;h=Math.imul(h,16777619)>>>0}return {n:a.length,h:h>>>0}}
+function verCols(){return COLS.filter(c=>DB[c]&&c!=='accounts'&&c!=='seen'&&!(G_LAZY&&G_LAZY.has&&G_LAZY.has(c)))}
+async function gVerify(force){
+  if(storeMode!=='gas'||!gTok()||G_VER_BUSY||G_BG)return null;if(!force&&(saving||dirty.size||gOutCount()||(G_PART&&!G_MOBP)))return null;
+  G_VER_BUSY=true;try{
+    const cols=verCols();const skipArc=!!G_MOBR;
+    const ask=async()=>{const j=await gApi({api:'sums',cols,skipArc});const bad=[];for(const c of Object.keys(j.sums||{})){const a=sumHash(DB[c]||[]),b=j.sums[c];if(a.n!==b.n||a.h!==b.h)bad.push(c)}return bad};
+    let bad=await ask();
+    if(bad.length){G_BUSY=false;await gPoll(true);if(saving||dirty.size||gOutCount()){G_VER={at:Date.now(),ok:null,fixed:0,cols:bad};return null}bad=await ask()}
+    let fixed=0;if(bad.length){fixed=await gHeal(bad,true);console.warn('照合：サーバーと違っていた種類',bad,'合わせ直した件数',fixed);
+      if(fixed)toast(`照合：この画面の ${fixed}件 が共有の内容と違っていたので、合わせ直しました`,6000)}
+    G_VER={at:Date.now(),ok:!bad.length||!!fixed,fixed,cols:bad};verUi();return G_VER}
+  catch(e){console.warn('照合できませんでした',e);return null}finally{G_VER_BUSY=false}}
+function verUi(){const el=$('#saveState');if(!el||el.dataset.stale)return;if(G_VER.at)el.title=`最後の照合 ${hm(new Date(G_VER.at))}：${G_VER.cols.length?'違いを合わせ直しました（'+G_VER.cols.join('・')+'）':'サーバーと一致'}。押すと未送信の内訳`}
+function hm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 async function gPoll(now){
   /* 0.23.21：見張り。受け取りや保存が2分以上終わらないままなら、止まったとみなして解く（開きっぱなしのPCで受け取りが止まっていたため） */
   const t=Date.now();if(G_BUSY&&t-G_POLL_AT>120000){console.warn('受け取りが止まっていたので解きました');G_BUSY=false}
@@ -9379,11 +9443,12 @@ async function gPoll(now){
     for(const x of ch){const c=x.col;if(!DB[c])continue;const L=DB[c];const i=L.findIndex(r=>r.id===x.rec.id);
       if(x.rec._arc){if(i>=0){L.splice(i,1);n++}G_SNAP[c]&&G_SNAP[c].delete(x.rec.id);continue}
       const r=c==='accounts'?gAcctLocal(x.rec):x.rec;const mine=i>=0?L[i]:null;
+      if(mine&&c!=='accounts'&&(mine.updatedAt||'')===(x.rec.updatedAt||'')&&(G_SNAP[c]||new Map()).get(mine.id)===(mine.updatedAt||'')){continue}   /* 自分が送ったものが戻ってきただけ */
       const pending=mine&&(G_SNAP[c]||new Map()).get(mine.id)!==(mine.updatedAt||'');   /* こちらに送っていない変更がある */
       if(mine&&pending&&(mine._fu||r._fu||c==='settings')){const m=fuMerge(r,mine);if(tms(m.updatedAt)<=tms(r.updatedAt))m.updatedAt=nowISO();L[i]=m;n++}   /* 設定：こちらの未送信の項目は残し、ほかの項目は受け取る */
       else if(!mine||!pending||tms(r.updatedAt)>tms(mine.updatedAt)){if(i>=0)L[i]=c==='accounts'?Object.assign(L[i],r):r;else L.push(r);n++}
       gSnapSet(c,r)}
-    G_REV=Math.max(G_REV,j.rev||0);gSverSet(j.ver);G_POLL_OK=Date.now();pollStaleUi();
+    G_REV=Math.max(G_REV,j.rev||0);gSverSet(j.ver);G_POLL_OK=Date.now();pollStaleUi();if(!saving)gOutPrune();
     if(n){try{newVerCheck()}catch(e){}CODEMAP=null;Object.keys(COL_CAT).forEach(snapCol);AUD_LOADED.delete(curYm());renderAll(true);gCacheSave()}
     if(now&&!n&&G_TIME.cache)gCacheSave();
     if(!dirty.size&&!saving)setState('ok',gStateTxt());
@@ -9408,7 +9473,8 @@ function deepGo(){const v=G_DEEP;if(!v||!meId())return;G_DEEP='';
   try{const u=new URL(location.href);u.searchParams.delete('go');history.replaceState(null,'',u.pathname+u.search)}catch(e){}
   if(v==='sched'){S.mine=true;if(isMob())mobGo('cal');else{S.tab='cal';renderAll()}}
   else if(v==='shift'){S.mobShMode='who';S.mobShWho=meId();if(isMob())mobGo('shift');else{S.tab='shift';renderAll()}}
-  else if(v==='team'){S.mobShMode='day';if(isMob())mobGo('shift');else{S.tab='shift';renderAll()}}}
+  else if(v==='team'){S.mobShMode='day';if(isMob())mobGo('shift');else{S.tab='shift';renderAll()}}
+  else if(v==='clash'){if(isMob()){toast('予定の重なりは PC（ブラウザ版）で選んでください',4000);return}clashGo()}}
 async function gLoginDone(j,remember){
   try{await gCacheClear();tagShowAll();gSetTok(j,remember);if(j.devToken)gDevSet(j.devToken);
     localStorage.setItem(LS+'me',j.sid);localStorage.setItem(LS+'meName',j.name||'');
@@ -9445,7 +9511,7 @@ async function gSetPw(sid,pw,mustChange,curPw){const salt=uid()+uid(),hash=await
   if(curPw!=null){const s=await gApi({api:'salt',loginId:a.loginId});body.curHash=await pwHash(curPw,s.salt)}
   const j=await gApi(body);const r=gAcctLocal(Object.assign({},a,{hasPw:true,mustChange:!!mustChange,fails:0,lockUntil:'',pwChangedAt:nowISO()}));
   const L=DB.accounts,i=L.findIndex(x=>x.id===sid);r.updatedAt=nowISO();if(i>=0)L[i]=r;else L.push(r);
-  if(j.rev)G_REV=Math.max(G_REV,j.rev);
+  /* 0.23.22：ここでも番号は進めない（ほかの人の変更を飛ばさないため） */
   if(sid===meId()){const t=gTok();if(t){/* 自分のパスワードを変えると通行証が変わるため、入り直す */const id=a.loginId;const s2=await gApi({api:'salt',loginId:id});const j2=await gApi({api:'login',loginId:id,hash:await pwHash(pw,s2.salt),remember:!!localStorage.getItem(gKey()),dev:gDevTok(),ua:gUa()});   /* 0.21.3：この端末の合言葉を付ける（付けないと確認コードが送られる） */gSetTok(j2,!!localStorage.getItem(gKey()))}}
   /* サーバーの版に合わせる（次の受け取りで届く。ここでは送り直さないよう印を合わせる） */
   gSnapSet('accounts',r);return r}
@@ -9458,9 +9524,10 @@ async function gCheckPw(pw){const a=acct(meId());if(!a)return false;   /* 0.21.4
       const s2=await gApi({api:'salt',loginId:a.loginId});if(s2.salt===salt)throw e;try{localStorage.setItem(k,s2.salt)}catch(x){}   /* パスワードを変えて塩が変わっていたら、取り直してもう一度 */
       await gApi({api:'pwCheck',hash:await pwHash(pw,s2.salt)});return true}}
   catch(e){if(/5回/.test(e.message||''))toast(e.message,5000);return false}}
-function gStartPoll(){clearInterval(G_POLL);G_POLL=setInterval(gPoll,30000);G_POLL_OK=G_POLL_OK||Date.now();clearInterval(G_STALE_T);G_STALE_T=setInterval(pollStaleUi,30000)}
+function gStartPoll(){clearInterval(G_POLL);G_POLL=setInterval(gPoll,30000);clearInterval(G_VER_T);G_VER_T=setInterval(()=>{if(document.visibilityState==='visible')gVerify()},600000);setTimeout(()=>gVerify(),90000);G_POLL_OK=G_POLL_OK||Date.now();clearInterval(G_STALE_T);G_STALE_T=setInterval(pollStaleUi,30000)}
 /* 0.23.21：最後に受け取れてから3分以上たったら、上の「保存済み」の所に「⚠ 〇分受け取れていません」を出す（押すとすぐ受け取り直す） */
-let G_STALE_T=null;
+let G_STALE_T=null,G_VER_T=null,G_HIDE_AT=0;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')G_HIDE_AT=Date.now();else if(storeMode==='gas'&&G_HIDE_AT&&Date.now()-G_HIDE_AT>300000)setTimeout(()=>gVerify(),4000)});
 function pollStaleUi(){const el=$('#saveState');if(!el||storeMode!=='gas'||!G_POLL_OK)return;const m=Math.floor((Date.now()-G_POLL_OK)/60000);
   if(m>=3&&document.visibilityState==='visible'){el.dataset.stale='1';el.textContent=`⚠ ${m}分 受け取れていません`;el.title='押すと、すぐ受け取り直します';el.classList.add('stale')}
   else if(el.dataset.stale){delete el.dataset.stale;el.classList.remove('stale');el.title='';if(!dirty.size&&!saving)setState('ok',gStateTxt())}}
@@ -9643,7 +9710,6 @@ function mobMenu(){const sel=id=>{const o=$('#'+id);return o?`<select data-mobse
   const me=meName();
   mobSheet('メニュー',`<div class="small muted" style="margin-bottom:8px">${me?esc(me)+' さん':''}　<span>${esc(($('#saveState')||{}).textContent||'')}</span></div>
    <div class="mlist">${me?'<button type="button" data-mobclick="#btnMe">👤 パスワード変更・ログアウト</button>':''}
-   ${$('#hdrBoard')&&!$('#hdrBoard').classList.contains('hidden')?'<button type="button" data-mobclick="#hdrBoard">📋 管理ボード</button>':''}
    <button type="button" data-mobclick="#btnAdmin">🔒 ${esc(($('#btnAdmin')||{}).textContent||'管理者').replace(/^[^\s]*\s/,'')}</button>
    <button type="button" id="mobA2hs">📲 ホーム画面に追加</button>
    <button type="button" id="mobUi">🎨 表示の設定（配色・色・文字の大きさ）</button>

@@ -331,6 +331,10 @@ body.reh:not(.mob)::before{bottom:8px}body.reh.mob::before{bottom:auto;top:calc(
 .month{display:grid;grid-template-columns:minmax(0,.8fr) repeat(5,minmax(0,1fr)) minmax(0,.8fr);background:var(--line);gap:1px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .month .wh{background:#f9fafb;text-align:center;padding:5px;font-weight:700;font-size:12px}
 .month .wh.sun{color:var(--danger)}.month .wh.sat{color:var(--accent)}
+.month.wk .day{min-height:calc((100vh - 300px) / var(--wkr,2))}.month.wk2{--wkr:2}.month.wk3{--wkr:3}
+/* 0.23.25：カレンダー・出番表の移動ボタンと表示切り替えを大きめに */
+#calPrev,#calNext,#shPrev,#shNext{font-size:17px;padding:8px 18px;min-height:40px;font-weight:700}#calToday,#shNow{font-size:15px;padding:8px 16px;min-height:40px;font-weight:600}
+#viewSeg button{font-size:15px;padding:8px 16px;min-height:40px}
 .day{background:#fff;min-width:0;min-height:112px;padding:3px 3px 5px;position:relative;cursor:pointer}
 .day.other{background:#fafafa}.day.other .dnum{opacity:.4}
 .day.sun,.day.hol{background:var(--sun)}.day.sat{background:var(--sat)}
@@ -1063,7 +1067,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
       <button id="calPrev">◀</button><button id="calToday">今日</button><button id="calNext">▶</button>
       <span class="title" id="calTitle"></span>
       <div class="seg" id="viewSeg">
-        <button data-v="month">月</button><button data-v="week">週（担当者別）</button><button data-v="list">リスト</button>
+        <button data-v="month">月</button><button data-v="w2">2週</button><button data-v="w3">3週</button><button data-v="week">週（担当者別）</button><button data-v="list">リスト</button>
       </div>
       <span class="grow"></span>
       <span class="slopt"><button id="tplBtn" title="よく使う作業のひな形から予定を作ります">📑 ひな形から ▾</button><span id="tplMenu" class="slmenu hidden"></span></span><button id="tbdBtn" title="日付未定の予定の一覧（カレンダーには出ません）">📌 日付未定 <span id="tbdN" class="badge2">0</span></button><button id="holdBtn" title="仮押さえの予定の一覧。仮押さえだけをカレンダーに出すこともできます">🔖 仮押さえ <span id="holdN" class="badge2">0</span></button><button id="btnImpEv" title="Excel・CSVの予定の表を貼り付けて、まとめて登録します">📥 一括取込</button><button class="primary" id="btnNewEv">＋ 予定追加</button>
@@ -1920,11 +1924,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.23';
+const APP_VERSION='0.23.25';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=125;
+const APP_REL=127;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.25','2026-12-04','カレンダーに「2週」「3週」表示を追加（今週の日曜から2段・3段。1日の枠を高くし、2週は全件・3週は10件まで表示。◀▶は1週ずつ）。カレンダーと出番表の◀・▶・今日／今月度と、表示の切り替えボタンを大きめに'],
+  ['0.23.24','2026-12-04','（試作）ほかの人が入れた・直した予定と出番を、まだ見ていなければ1回だけ点滅（予定5秒・出番3秒）。画面に出ているものだけ・月を移ったときも。席を外しているあいだは待って、操作したときに点滅。表示の設定で「する・しない」「変更から〇日以内」「秒（0.1秒単位）」を変えられる（権限なし）。サーバーには何も増やさず、見たかどうかはこの端末に覚える'],
   ['0.23.23','2026-12-03','予定の重なりの確認：同じ予定を別の人がほぼ同時に直した・似た予定（同じ日・時間が重なる・同じ作業種別・客先か件名が同じ）を別の人が入れたときに残し、「設定 → 管理者 → 予定の重なり」で左右を見比べてどちらが正しいかを選ぶ。上に「⚠ 重なり 〇」。LINE WORKS で知らせる（通知の詳細設定でオン・オフと知らせる人）。管理ボードは終了（ボタン・案内板の欄・メニューから外した）。GAS 1.3.0 が必要'],
   ['0.23.22','2026-12-03','データの漏れの見直し：①保存した直後、その間にほかの人が保存した変更を受け取らずに飛ばしてしまうことがあった（受け取り済みの番号を保存の返事で進めていた）のを直した。②照合：10分ごと（としばらく閉じていて戻ったとき）、この画面の中身とサーバーの中身を種類ごとの指紋で比べ、違えば自動で合わせ直す（GAS 1.2.5）。上の「保存済み」に最後の照合の時刻と結果'],
   ['0.23.21','2026-12-03','開きっぱなしのPCで、ほかの端末の変更を受け取れなくなることがあった問題を直した：サーバーの返事を待ち続けて止まらないよう時間を区切り（60秒、起動は150秒）、2分以上止まっていれば解いて受け取り直す。最後に受け取れてから3分以上たつと、上に「⚠ 〇分 受け取れていません」（押すと受け取り直す）。出番を直して保存できなかったとき、画面だけ変わったままにならないようにした'],
@@ -3110,7 +3116,7 @@ function tabOrderSave(){const ord=[...$('#tabs').querySelectorAll(':scope>button
   document.addEventListener('dragover',e=>{if(!drag)return;const b=e.target.closest&&e.target.closest('#tabs>button[data-tab]');if(!b||b===drag)return;e.preventDefault();clr();const r=b.getBoundingClientRect();b.classList.add(e.clientX<r.left+r.width/2?'tdl':'tdr')});
   document.addEventListener('drop',e=>{if(!drag)return;const b=e.target.closest&&e.target.closest('#tabs>button[data-tab]');if(b&&b!==drag){e.preventDefault();const r=b.getBoundingClientRect();b.parentNode.insertBefore(drag,e.clientX<r.left+r.width/2?b:b.nextSibling);tabOrderSave()}clr()});
   document.addEventListener('dragend',()=>{if(drag)drag.classList.remove('tdrag');drag=null;clr()});})();
-function renderAll(fromPoll){try{uiSync()}catch(e){}
+function renderAll(fromPoll){try{uiSync()}catch(e){}setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   LOGIX=null;CODEMAP=null;applyPermUI();try{applyTabOrder()}catch(e){console.warn(e)}
   $('#hdrOffice').textContent='';
   renderMeSel();
@@ -3402,7 +3408,7 @@ async function admOk(){
     if(!j||!j.ok){$('#admDlg').close();alert(j&&j.busy?admBusyMsg(j.busy):'管理者モードに入れませんでした');return}ADM_TOUCH=t0}
   audSecurity('管理者モード開始',meName());admSet(t0);$('#admDlg').close();S.tab='admin';renderAll();toast('管理者モードに入りました');
 }
-function renderTab(){
+function renderTab(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   if(G_MOBP){if(!isMob())gNeedAll();else if(MOB_TAB_COLS[S.tab])gNeedCols(MOB_TAB_COLS[S.tab])}   /* 0.23.0：スマホは画面に要る分だけ */
   if(isMob())setTimeout(mobReadOnly,0);
   if(S.tab==='cal'&&LAST_TAB!=='cal')S.calJump=true;LAST_TAB=S.tab;   /* 0.22.3：カレンダーを開いたときは今日の位置へ */
@@ -3472,7 +3478,7 @@ function renderTagFilter(){tagAutoReset();holdAutoReset();renderHoldBar();
   const e=$('#tagSum');if(e){const nm=sel.map(id=>(T.find(t=>t.id===id)||{}).name||'');e.textContent=!on?'すべて':nm.length<=2?nm.join('・'):`${nm.slice(0,2).join('・')} ほか${nm.length-2}`}
   $('#tagBtn').classList.toggle('part',on);$('#tagBtn').title=on?'表示中の種別（選んだ順）：'+sel.map(id=>(T.find(t=>t.id===id)||{}).name).join('、'):'表示する作業種別を選びます';
   {const ta=$('#tagAll');if(ta)ta.classList.toggle('hidden',!on)}}
-function renderCal(){
+function renderCal(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   if(isMob()){try{renderMyStrip()}catch(e){}renderMobCal();return}
   renderTagFilter();renderTbdBadge();
   {const sc=myScope();if(sc){if(!scopeOk(S.office,sc)){S.office=sc;S.staff=''}scopeOfficeOptions($('#fOffice'),S.office,sc)}else officeOptions($('#fOffice'),S.office)}staffOptions($('#fStaff'),S.staff,'全担当者',S.office);
@@ -3483,17 +3489,17 @@ function renderCal(){
   renderMyStrip();
   /* 0.22.3：同じ表示（同じ月・週・リストの範囲）を描き直すときは、スクロールの位置をそのまま残す。
      カレンダーを開いた・表示を切り替えた・「今日」を押したときは、今日が画面に入る位置へ */
-  const key=S.view+'|'+(S.view==='list'?listRange().join('~'):S.view==='week'?weekStart(S.cur):String(S.cur).slice(0,7))+'|'+(S.series||'')+'|'+(S.holdOnly?1:0);
+  const key=S.view+'|'+(S.view==='list'?listRange().join('~'):S.view==='week'?weekStart(S.cur):isWk()?wkStart(S.cur):String(S.cur).slice(0,7))+'|'+(S.series||'')+'|'+(S.holdOnly?1:0);
   const old=$('#calBody .scroll'),keep=CAL_SK===key&&!S.calJump?{st:old?old.scrollTop:0,sl:old?old.scrollLeft:0,wy:window.scrollY}:null;
   if(keep&&old){const ot=old.getBoundingClientRect().top;const a=[...old.querySelectorAll('tr[data-open]')].find(t=>t.getBoundingClientRect().bottom>ot+1);if(a){keep.aid=a.dataset.open;keep.aoff=a.getBoundingClientRect().top-ot}}   /* 一番上に見えていた行を目印にする */
-  if(S.view==='month')renderMonth();else if(S.view==='week')renderWeek();else renderList();
+  if(S.view==='month')renderMonth();else if(S.view==='w2'||S.view==='w3')renderMonth(S.view==='w2'?2:3);else if(S.view==='week')renderWeek();else renderList();
   CAL_SK=key;
   if(S.calJump){S.calJump=false;requestAnimationFrame(()=>requestAnimationFrame(calScrollToday))}
   else if(keep)requestAnimationFrame(()=>requestAnimationFrame(()=>{const n=$('#calBody .scroll');if(Math.abs(window.scrollY-keep.wy)>2)window.scrollTo(0,keep.wy);if(n){n.scrollTop=keep.st;n.scrollLeft=keep.sl;const a=keep.aid&&n.querySelector(`tr[data-open="${CSS.escape(keep.aid)}"]`);if(a)n.scrollTop+=a.getBoundingClientRect().top-n.getBoundingClientRect().top-keep.aoff}}));
 }
 let CAL_SK='',LAST_TAB='';
 function calScrollToday(){if(S.tab!=='cal'||isMob())return;const t=today();let el=null;
-  if(S.view==='month')el=$('#calBody .day.today');
+  if(S.view==='month'||isWk())el=$('#calBody .day.today');
   else if(S.view==='week')el=$('#calBody th.today');
   else{const rows=$$('#calBody tr[data-date]');el=rows.find(r=>r.dataset.date>=t)||null}
   if(!el)return;const r=el.getBoundingClientRect(),vh=window.innerHeight;
@@ -3551,20 +3557,25 @@ function calTitle(){const d=parseYmd(S.cur);
   if(S.view==='list'){const u=listUnit(),[f,t]=listRange(),W='日月火水木金土';
     if(u==='day')return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${W[d.getDay()]}）`;
     if(u==='week'||u==='range')return `${parseYmd(f).getFullYear()}年 ${md(f)} 〜 ${md(t)}`}
+  if(isWk()){const s=wkStart(S.cur),e=addDays(s,(S.view==='w2'?14:21)-1);return `${parseYmd(s).getFullYear()}年 ${md(s)} 〜 ${md(e)}`}
   if(S.view==='week'){const s=weekStart(S.cur),e=addDays(s,6);return `${parseYmd(s).getFullYear()}年 ${md(s)} 〜 ${md(e)}`}
   return `${d.getFullYear()}年${d.getMonth()+1}月`}
+/* 0.23.25：2週・3週表示（月表示と同じ形で、今週の日曜から2段・3段。段が少ないぶん1日の枠を高くして、予定を多く出す） */
+function isWk(){return S.view==='w2'||S.view==='w3'}
+function wkStart(s){const d=parseYmd(s);d.setDate(d.getDate()-d.getDay());return ymd(d)}
 function weekStart(s){const d=parseYmd(s);const diff=(d.getDay()+6)%7;d.setDate(d.getDate()-diff);return ymd(d)}
-function renderMonth(){
+function renderMonth(wk){
   $('#calTitle').textContent=calTitle();
   const a=parseYmd(S.cur),first=new Date(a.getFullYear(),a.getMonth(),1);
   const start=new Date(first);start.setDate(1-first.getDay());
-  const from=ymd(start),to=addDays(from,41);const evs=eventsIn(from,to);
+  const nd=wk?wk*7:42,from=wk?wkStart(S.cur):ymd(start),to=addDays(from,nd-1);const evs=eventsIn(from,to);
+  const max=wk===2?999:wk===3?10:5;
   const shiftMapM=new Map(live('shifts').map(r=>[r.staffId+'_'+r.date,r]));const staffAllM=staffSorted();
-  const t=today();let h='<div class="month">'+[...WD].map((w,i)=>`<div class="wh ${i==0?'sun':i==6?'sat':''}">${w}</div>`).join('');
-  for(let i=0;i<42;i++){
+  const t=today();let h=`<div class="month ${wk?'wk wk'+wk:''}">`+[...WD].map((w,i)=>`<div class="wh ${i==0?'sun':i==6?'sat':''}">${w}</div>`).join('');
+  for(let i=0;i<nd;i++){
     const d=addDays(from,i),dd=parseYmd(d),wd=dd.getDay(),hn=holName(d);
-    const list=evs.filter(e=>evOnDate(e,d));const max=5;
-    h+=`<div class="day ${dd.getMonth()!==a.getMonth()?'other':''} ${wd==0?'sun':wd==6?'sat':''} ${hn?'hol':''} ${d===t?'today':''}" data-date="${d}"><div class="dnum"><span>${dd.getDate()}</span><span class="hn">${esc(hn)}</span><span class="grow"></span>${reqBadges(reqCheck(d,shiftMapM,staffAllM,'cal'))}</div>`+gyOn(d,S.office||'').map(g=>gyChip(g,'band')).join('')+
+    const list=evs.filter(e=>evOnDate(e,d));
+    h+=`<div class="day ${!wk&&dd.getMonth()!==a.getMonth()?'other':''} ${wd==0?'sun':wd==6?'sat':''} ${hn?'hol':''} ${d===t?'today':''}" data-date="${d}"><div class="dnum"><span>${wk&&(i===0||dd.getDate()===1)?(dd.getMonth()+1)+'/':''}${dd.getDate()}</span><span class="hn">${esc(hn)}</span><span class="grow"></span>${reqBadges(reqCheck(d,shiftMapM,staffAllM,'cal'))}</div>`+gyOn(d,S.office||'').map(g=>gyChip(g,'band')).join('')+
       list.slice(0,max).map(e=>chipHTML(e)).join('')+(list.length>max?`<div class="more" data-moredate="${d}">他 ${list.length-max} 件</div>`:'')+'</div>';
   }
   $('#calBody').innerHTML=h+'</div>';
@@ -5357,11 +5368,14 @@ function ackCSV(){const n=byId('notices',ACKV);if(!n)return;const rows=[['お知
 function openLinks(){if(!can('portal')){deny('portal');return}$('#lkText').value=(cfg().portalLinks||[]).map(x=>x.head?'# '+x.head:(x.name?x.name+' | ':'')+x.url).join('\n');$('#lkDlg').showModal()}
 function saveLinks(){const L=$('#lkText').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{if(l.startsWith('#'))return{head:l.replace(/^#+\s*(?:)/,'')};const i=l.lastIndexOf('|');return i>=0?{name:l.slice(0,i).trim(),url:l.slice(i+1).trim()}:{name:'',url:l}});setCfg({portalLinks:L});$('#lkDlg').close();renderPortal();toast('リンク集を保存しました')}
 /* ---- 配色テーマ（PCごと） ---- */
+/* 0.23.24：点滅の見た目（レイアウトを動かさないよう、外側の線と背景だけ） */
+(()=>{const st=document.createElement('style');st.textContent=`@keyframes flk{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}50%{box-shadow:0 0 0 3px #f59e0b,0 0 10px 2px rgba(245,158,11,.75)}}
+.flash{animation:flk .7s ease-in-out infinite;position:relative;z-index:2}td.flash{animation-name:flkc}@keyframes flkc{0%,100%{box-shadow:inset 0 0 0 0 rgba(245,158,11,0)}50%{box-shadow:inset 0 0 0 3px #f59e0b;filter:brightness(1.12)}}`;document.head.appendChild(st)})();
 /* ================= 0.23.0：表示の設定（配色・細かいところの色・文字の大きさ 1〜10） =================
    その人の分として、カレンダーのデータ（seen の「ui_従業員ID」）に保存し、PC・スマホで同じ配色・色にする。文字の大きさは PC とスマホで別々に覚える。
    表示の詰め具合は、すべてコンパクトにそろえた（ゆったりは廃止）。ログイン前は、この端末に覚えている最後の設定で出す */
 const UI_COLORS=['#1661d8','#0c9bb0','#13b07e','#7c3aed','#db2777','#ea580c','#ca8a04','#475569'];
-const UI_DEF={theme:'light',accent:'#1661d8',fsPc:5,fsMob:5};
+const UI_DEF={theme:'light',accent:'#1661d8',fsPc:5,fsMob:5,flOn:true,flDays:3,flCal:5,flSh:3};   /* 0.23.24：fl＝ほかの人の変更の点滅（する・しない／〇日以内／秒） */
 let UIP=(()=>{try{return Object.assign({},UI_DEF,JSON.parse(localStorage.getItem(LS+'uip')||'{}'))}catch(e){return Object.assign({},UI_DEF)}})();
 (()=>{try{const t=localStorage.getItem(LS+'theme');if(t&&!localStorage.getItem(LS+'uip'))UIP.theme=t==='dark'?'dark':'light';const f=localStorage.getItem(LS+'fs');if(f&&!localStorage.getItem(LS+'uip')){const n={s:3,m:5,l:7}[f]||5;UIP.fsPc=n;UIP.fsMob=n}}catch(e){}})();
 function uiFsNow(){return Math.max(1,Math.min(10,Number((typeof isMob==='function'&&isMob())?UIP.fsMob:UIP.fsPc)||5))}
@@ -5372,7 +5386,7 @@ function uiApply(){const de=document.documentElement;de.dataset.theme=UIP.theme=
   if(typeof fitHeader==='function')setTimeout(fitHeader,0)}
 function uiRecId(){return 'ui_'+(meId()||'')}
 function uiSet(p){Object.assign(UIP,p);try{localStorage.setItem(LS+'uip',JSON.stringify(UIP))}catch(e){}uiApply();
-  if(meId()&&DB.seen){const r={id:uiRecId(),staffId:meId(),ui:{theme:UIP.theme,accent:UIP.accent,fsPc:UIP.fsPc,fsMob:UIP.fsMob}};put('seen',r);UI_AT=r.updatedAt||''}
+  if(meId()&&DB.seen){const r={id:uiRecId(),staffId:meId(),ui:{theme:UIP.theme,accent:UIP.accent,fsPc:UIP.fsPc,fsMob:UIP.fsMob,flOn:UIP.flOn,flDays:UIP.flDays,flCal:UIP.flCal,flSh:UIP.flSh}};put('seen',r);UI_AT=r.updatedAt||''}
   uiPanelRefresh()}
 let UI_AT='';
 function uiSync(){try{if(!meId()||!DB.seen)return;const r=DB.seen.find(x=>x.id===uiRecId()&&!x.deleted);if(!r||!r.ui||r.updatedAt===UI_AT)return;UI_AT=r.updatedAt||'';
@@ -5381,6 +5395,13 @@ function uiPanelHTML(){const fs=uiFsNow(),mob=typeof isMob==='function'&&isMob()
   return `<div class="uip"><div><div class="k">配色</div><div class="seg2"><button type="button" data-ui="theme:light" class="${UIP.theme!=='dark'?'on':''}">☀ ライト</button><button type="button" data-ui="theme:dark" class="${UIP.theme==='dark'?'on':''}">🌙 ダーク</button></div></div>
    <div><div class="k">細かいところの色（ボタン・選択中・印など）</div><div class="sw">${UI_COLORS.map(c=>`<button type="button" data-ui="accent:${c}" style="background:${c}" class="${UIP.accent===c?'on':''}" title="${c}"></button>`).join('')}<label class="${UI_COLORS.includes(UIP.accent)?'':'on'}" title="ほかの色を選ぶ"><input type="color" id="uiColor" value="${esc(UIP.accent)}"></label></div></div>
    <div><div class="k">文字の大きさ（${mob?'スマホ':'PC'}）</div><div class="fs">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-ui="fs:${n}" class="${n===fs?'on':''}">${n}</button>`).join('')}</div><div class="note">5 が標準。1 で小さく、10 で大きく。文字の大きさは PC とスマホで別々に覚えます</div></div>
+   <div><div class="k">ほかの人の変更を点滅で知らせる</div>
+     <div class="seg2"><button type="button" data-ui="flOn:1" class="${UIP.flOn!==false?'on':''}">する</button><button type="button" data-ui="flOn:0" class="${UIP.flOn===false?'on':''}">しない</button></div>
+     <div class="flrow" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px">
+      <label>変更から <input type="number" id="uiFlDays" min="1" max="30" step="1" value="${Number(UIP.flDays)||3}" style="width:56px"> 日以内</label>
+      <label>予定 <input type="number" id="uiFlCal" min="0.5" max="10" step="0.1" value="${(Number(UIP.flCal)||5).toFixed(1)}" style="width:62px"> 秒</label>
+      <label>出番 <input type="number" id="uiFlSh" min="0.5" max="10" step="0.1" value="${(Number(UIP.flSh)||3).toFixed(1)}" style="width:62px"> 秒</label></div>
+     <div class="note">ほかの人が入れた・直した予定や出番を、まだ見ていなければ1回だけ点滅させます（見たかどうかは、この端末に覚えます）。</div></div>
    <div class="note">配色と色は${meId()?'あなたの分として保存され、PC・スマホで同じになります':'この端末に覚えます（ログインすると、あなたの分として PC・スマホで同じになります）'}</div></div>`}
 function uiPanelRefresh(){const p=$('#uiPop');if(p&&!p.classList.contains('hidden')){const b=p.querySelector('.uipb');if(b)b.innerHTML=uiPanelHTML()}const m=document.querySelector('#mobSheetB .uip');if(m)m.outerHTML=uiPanelHTML()}
 function uiOpen(){if(typeof isMob==='function'&&isMob()){mobSheet('表示の設定',uiPanelHTML());return}
@@ -5388,9 +5409,34 @@ function uiOpen(){if(typeof isMob==='function'&&isMob()){mobSheet('表示の設�
   p.classList.toggle('hidden');if(!p.classList.contains('hidden'))p.querySelector('.uipb').innerHTML=uiPanelHTML()}
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;if(t.closest('#uiBtn')||t.closest('#mobUi')){uiOpen();return}
   const b=t.closest('[data-ui]');if(b){const[k,v]=b.dataset.ui.split(':');if(k==='close'){$('#uiPop').classList.add('hidden');return}
+    if(k==='flOn'){uiSet({flOn:v==='1'});return}
     if(k==='theme')uiSet({theme:v});else if(k==='accent')uiSet({accent:v});else if(k==='fs')uiSet((typeof isMob==='function'&&isMob())?{fsMob:Number(v)}:{fsPc:Number(v)});return}
   const p=$('#uiPop');if(p&&!p.classList.contains('hidden')&&!t.closest('#uiPop'))p.classList.add('hidden')});
 document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='uiColor')uiSet({accent:ev.target.value})});
+document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;const n=Number(t.value);
+  if(t.id==='uiFlDays'){uiSet({flDays:Math.max(1,Math.min(30,Math.round(n)||3))});return}
+  if(t.id==='uiFlCal'||t.id==='uiFlSh'){const v=Math.max(0.5,Math.min(10,Math.round((n||3)*10)/10));uiSet(t.id==='uiFlCal'?{flCal:v}:{flSh:v})}});
+/* ================= 0.23.24：ほかの人の変更を点滅（試作） =================
+   ・サーバーには何も増やさない。「この人が、どの記録のどの版をもう点滅させたか」だけを、この端末に覚える（localStorage：id→更新日時）。
+   ・対象：ほかの人（updatedBy が自分以外）が、設定の日数以内に入れた・直した予定と出番。画面に出ているものだけ。点滅させたら覚えて、2回目はしない。
+   ・画面がスリープしていた・席を外していたときに点滅して見逃さないよう、最後のマウス・キー・タッチから60秒以上たっているときは待って、操作があったときに点滅させる */
+let FL_MAP=null,FL_ME='',FL_ACT={},FL_INPUT=Date.now(),FL_T=null;
+['mousemove','mousedown','keydown','touchstart','wheel'].forEach(k=>window.addEventListener(k,()=>{const idle=Date.now()-FL_INPUT>60000;FL_INPUT=Date.now();if(idle)flashSoon()},{passive:true,capture:true}));
+function flMap(){const me=meId()||'';if(!FL_MAP||FL_ME!==me){FL_ME=me;try{FL_MAP=JSON.parse(localStorage.getItem(LS+'flashed_'+me)||'{}')||{}}catch(e){FL_MAP={}}}return FL_MAP}
+function flSave(){try{const lim=Date.now()-((Number(UIP.flDays)||3)+1)*86400000;for(const k of Object.keys(FL_MAP))if(!(Date.parse(FL_MAP[k])>=lim))delete FL_MAP[k];localStorage.setItem(LS+'flashed_'+FL_ME,JSON.stringify(FL_MAP))}catch(e){}}
+function flNew(r,M){if(!r||!r.updatedAt)return false;const by=String(r.updatedBy||'');if(!by||by===meName())return false;if(!(Date.parse(r.updatedAt)>Date.now()-(Number(UIP.flDays)||3)*86400000))return false;return M[r.id]!==r.updatedAt}
+function flashSoon(){clearTimeout(FL_T);FL_T=setTimeout(flashScan,60)}
+function flashScan(){try{if(UIP.flOn===false||!meId()||document.visibilityState!=='visible')return;if(Date.now()-FL_INPUT>60000)return;   /* 席を外しているあいだは点滅させない */
+  const M=flMap(),now=Date.now();let ch=0;
+  const go=(el,id,sec)=>{const until=FL_ACT[id]||(now+sec*1000);FL_ACT[id]=until;const left=until-now;if(left<=0)return;el.classList.add('flash');el.style.setProperty('--flt',(left/1000).toFixed(1)+'s');setTimeout(()=>{el.classList.remove('flash')},left)};
+  const vis=el=>el.offsetParent!==null;
+  const evEls=$$('#tab-cal [data-ev],#tab-cal [data-open],#mobCal [data-ev],#mobCal [data-mobedit]').filter(vis);
+  for(const el of evEls){const id=el.dataset.ev||el.dataset.open||el.dataset.mobedit;if(FL_ACT[id]>now){go(el,id,0);continue}const r=byId('events',id);if(flNew(r,M)){M[id]=r.updatedAt;ch++;go(el,id,Number(UIP.flCal)||5)}}
+  const shEls=$$('#tab-shift .sh td.c[data-sh][data-d],#mobShift .mcell[data-sh][data-d]').filter(vis);
+  for(const el of shEls){const id=el.dataset.sh+'_'+el.dataset.d;if(FL_ACT[id]>now){go(el,id,0);continue}const r=DB.shifts.find(x=>x.id===id);if(flNew(r,M)){M[id]=r.updatedAt;ch++;go(el,id,Number(UIP.flSh)||3)}}
+  for(const k of Object.keys(FL_ACT))if(FL_ACT[k]<now)delete FL_ACT[k];
+  if(ch)flSave()}catch(e){console.warn('flash',e)}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flashSoon()});
 document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;if(t.dataset&&t.dataset.ncred!=null){const L=ncrDescBtns();const i=Number(t.dataset.ncred);const v=t.value.trim();if(!v){t.value=L[i];toast('空にはできません。消すときは［削除］を押してください');return}if(v===L[i])return;if(L.includes(v)){t.value=L[i];toast('同じボタンがもうあります');return}L[i]=v;ncrDescSave(L,'直しました');return}if(t.id==='yoinDate'&&t.value){YOIN.d=t.value;YOIN.mode='';renderYoin()}else if(t.id==='yoinOff'){YOIN.off=t.value;renderYoin()}});
 document.addEventListener('focusout',ev=>{const t=ev.target;if(t&&t.dataset&&t.dataset.ym&&t.closest('#yoinDlg'))yoinMemoSave(t)});
 document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.id==='ncrNew'){ev.preventDefault();const b=$('#ncrAdd');if(b)b.click();return}if(ev.key==='Enter'&&t&&t.dataset&&t.dataset.ym){ev.preventDefault();t.blur()}});
@@ -5538,7 +5584,7 @@ function fkLink(sid,off,work){   /* 振休の日 off と 休日出勤の日 work
   if(old!==work)setShift(sid,off,undefined,{pair:work||''});
   if(work){const w=byId('shifts',sid+'_'+work);if(w&&w.pair!==off)setShift(sid,work,undefined,{pair:off})}
 }
-function renderShift(){
+function renderShift(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   if(isMob()){renderMobShift();return}
   if(!S.shiftYM)S.shiftYM=currentShiftYM();
   const[from,to]=shiftRange(S.shiftYM);const[y,m]=S.shiftYM.split('-');
@@ -7444,7 +7490,7 @@ document.addEventListener('click',async ev=>{
   if(x=cl('[data-undo]')){undoAudit(x.dataset.undo);return}
   if(cl('#btnNewEv')){openEvent(null,{staffIds:S.staff?[S.staff]:[]});return}
   if(x=cl('[data-lu]')){S.listUnit=x.dataset.lu;try{localStorage.setItem(LS+'listUnit',S.listUnit)}catch(e){}if(S.listUnit!=='range'){S.listFrom=S.listTo=''}renderCal();return}
-  if(cl('#calPrev')||cl('#calNext')){const dir=cl('#calPrev')?-1:1;if(S.view==='list'){listMove(dir);renderCal();return}if(S.view==='week')S.cur=addDays(S.cur,7*dir);else{const d=parseYmd(S.cur);d.setDate(1);d.setMonth(d.getMonth()+dir);S.cur=ymd(d);S.listFrom=S.listTo=''}renderCal();return}
+  if(cl('#calPrev')||cl('#calNext')){const dir=cl('#calPrev')?-1:1;if(S.view==='list'){listMove(dir);renderCal();return}if(S.view==='week'||isWk())S.cur=addDays(S.cur,7*dir);else{const d=parseYmd(S.cur);d.setDate(1);d.setMonth(d.getMonth()+dir);S.cur=ymd(d);S.listFrom=S.listTo=''}renderCal();return}
   if(cl('#calToday')){S.cur=today();S.calJump=true;S.listFrom=S.listTo='';renderCal();return}
   if(cl('#lCsv')){listCSV();return}
   /* dialog: event */
@@ -9738,7 +9784,7 @@ function mobEvRow(e){const t=tagOf(e),who=(e.staffIds||[]).map(sName).join('・'
   const tm=e.allDay?'終日':e.timeTbd?'時間未定':(e.startTime||'');   /* 0.22.18：一覧は開始時刻だけ。終わりの時刻は押したときの中身に */
   return `<div class="mev ${evDead(e)?'dead':''}" data-open="${e.id}" style="--c:${t.color}"><div class="mt">${esc(tm)}</div><div class="mbx"><div class="mtt">${venueMark(e)}${esc(e.title||'')}</div>
    <div class="msub">${esc(t.name)}${e.customer?'・'+esc(e.customer):''}${e.location&&e.location!==e.customer?'・'+esc(e.location):''}</div>${who?`<div class="msub">👤 ${esc(who)}</div>`:''}${tk.length?`<div class="msub mtk">Task ${tk.map(esc).join('、')}</div>`:''}</div></div>`}
-function renderMobCal(){const box=$('#mobCal');if(!box)return;
+function renderMobCal(){const box=$('#mobCal');if(!box)return;setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   if(G_MOBP){const mo=(S.mobCalMode||'list')==='month';const d=parseYmd(mo?S.cur:(S.mobFrom||today()));const a=mo?ymd(new Date(d.getFullYear(),d.getMonth(),1)):ymd(d),b=mo?ymd(new Date(d.getFullYear(),d.getMonth()+1,0)):ymd(d);if(!gInMob(a,b))gNeedAll()}
   const mode=S.mobCalMode||'list',me=meId();
   const top=`<div class="mbar"><button type="button" data-mobcal="prev" aria-label="前へ">◀</button><button type="button" data-mobcal="today">今日</button><button type="button" data-mobcal="next" aria-label="次へ">▶</button><b class="mtitle" id="mobCalT"></b>
@@ -9910,7 +9956,7 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)retur
   if(t.closest('[data-shsumx]')){p.classList.add('hidden');return}
   if(p&&!p.classList.contains('hidden')&&!t.closest('#shSum')&&!t.closest('.sh td.c'))p.classList.add('hidden')},true);
 function mobShSummary(sid,d){mobSheet('出番',shSumHTML(sid,d,shEditOk()).replace('data-shsumed=','data-mobshed='))}
-function renderMobShift(){const box=$('#mobShift');if(!box)return;shOffEnsure();if(G_MOBP){try{const[a,b]=shiftRange(S.shiftYM||currentShiftYM());if(!gInMob(a,b))gNeedAll()}catch(e){}}
+function renderMobShift(){const box=$('#mobShift');if(!box)return;setTimeout(()=>{try{flashSoon()}catch(e){}},0);shOffEnsure();if(G_MOBP){try{const[a,b]=shiftRange(S.shiftYM||currentShiftYM());if(!gInMob(a,b))gNeedAll()}catch(e){}}
   const mode=S.mobShMode||'week',day=S.mobShDay||today();const shiftMap=new Map(live('shifts').map(r=>[r.staffId+'_'+r.date,r]));const staff=mobShStaff();
   const offSel=(()=>{const s=document.createElement('select');officeOptions(s,S.shOffice||'');return s.options.length>1?`<select id="mobShOff">${s.innerHTML}</select>`:''})();
   let h=`<div class="mseg"><button type="button" data-mobsh="day" class="${mode==='day'?'on':''}">日</button><button type="button" data-mobsh="week" class="${mode==='week'?'on':''}">週</button><button type="button" data-mobsh="who" class="${mode==='who'?'on':''}">人</button>${offSel}</div>`;

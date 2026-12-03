@@ -4,9 +4,9 @@
 <script src="config.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>営業所カレンダー</title>
+<title>SC Control Calendar</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="営業所カレンダー"><meta name="theme-color" content="#1453d6">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="SC Control"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1453d6">
 <style>
 body.gasMode .gasHide{display:none!important}
 
@@ -134,10 +134,11 @@ body.mob #shPop{left:2vw!important;width:96vw!important;top:8vh!important;max-he
 #gLoad .sec{font-size:12px;color:#6b7280}
 @keyframes gspin{to{transform:rotate(360deg)}}
 /* 0.23.7：サーバーとのやり取りを待っている間の「読み込み中」 */
-#busyPill{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:99500;background:#0f172a;color:#fff;border-radius:999px;padding:9px 18px 9px 14px;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;pointer-events:none;max-width:92vw}
-#busyPill.hidden{display:none}#busyPill .sp{width:16px;height:16px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gspin .8s linear infinite;flex:0 0 auto}
-#busyPill .slow{font-weight:400;font-size:12px;opacity:.85}
-body.mob #busyPill{top:auto;bottom:calc(84px + env(safe-area-inset-bottom))}
+#busyPill{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:99500;background:#0f172a;color:#fff;border-radius:999px;padding:13px 27px 13px 21px;font-size:21px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;pointer-events:none;max-width:92vw}
+#busyPill.hidden{display:none}#busyPill .sp{width:24px;height:24px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gspin .8s linear infinite;flex:0 0 auto}
+#busyPill .slow{font-weight:400;font-size:18px;opacity:.85}
+body.mob #busyPill{font-size:14px;padding:9px 18px 9px 14px}body.mob #busyPill .sp{width:16px;height:16px;border-width:3px}body.mob #busyPill .slow{font-size:12px}
+body.mob #busyPill{top:calc(var(--hdrH,46px) + 8px);bottom:auto}
 button.busyBtn{opacity:.6;cursor:progress}
 #loginOv{position:fixed;inset:0;z-index:300;background:linear-gradient(135deg,#1f2937,#334155);display:flex;align-items:center;justify-content:center}
 .lgbox{background:#fff;border-radius:14px;padding:28px 30px;width:380px;max-width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.4)}
@@ -155,7 +156,7 @@ body.ro-ev #btnNewEv,body.ro-shift #shFill,body.ro-shift #shImp,body.ro-staff #b
 #gBgBar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9000;background:#1f2937;color:#fff;border-radius:20px;padding:6px 14px;font-size:12px;display:flex;gap:8px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #gBgBar .spin{width:12px;height:12px;border:2px solid #9ca3af;border-top-color:#fff;border-radius:50%;animation:gbspin .8s linear infinite;display:inline-block}
 @keyframes gbspin{to{transform:rotate(360deg)}}
-body.mob #gBgBar{bottom:70px}
+body.mob #gBgBar{bottom:auto;top:calc(var(--hdrH,46px) + 54px)}
 .lrbig{background:#16a34a!important;border-color:#15803d!important;color:#fff!important;font-weight:800;padding:6px 14px}
 .lrbig:hover{background:#15803d!important}
 .lrstep{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--panel)}
@@ -183,6 +184,14 @@ body.mob #gBgBar{bottom:70px}
 #newVerBar button{padding:5px 10px}body.mob #newVerBar{bottom:calc(var(--mobNavH,60px) + 10px)}
 .vnm{display:inline-block;font-size:.85em;margin-right:2px;line-height:1}.vnm.vnng{color:#dc2626;font-weight:800;outline:1px solid #dc2626;border-radius:3px;padding:0 1px}
 .sh .vnm{font-size:9px;margin:0 0 0 1px}.vnpick{border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer}.vnpick:has(input:checked){border-color:var(--accent);background:var(--accentBg,#eef2ff);font-weight:700}
+#mobShift .hbar,.hleg .hbar{display:flex;gap:2px;margin:3px auto 0;width:30px;height:7px}
+#mobShift .hbar i,.hleg .hbar i{flex:1;border-radius:2px;display:block}
+#mobShift .hbar i.hfree,.hleg .hbar i.hfree{background:#fff;box-shadow:inset 0 0 0 1px #94a3b8}
+#mobShift .hbar i.hoff{background:repeating-linear-gradient(45deg,#cbd5e1 0 2px,#fff 2px 4px);box-shadow:inset 0 0 0 1px #cbd5e1}
+#mobShift td.mcell .hbar{box-shadow:0 0 0 1.5px rgba(255,255,255,.9);border-radius:2px;background:rgba(255,255,255,.9)}
+.hleg{display:flex;align-items:center;justify-content:flex-start;gap:6px 12px;flex-wrap:wrap;margin:8px 4px;font-size:11.5px;color:#64748b}.hleg>*{flex:0 0 auto}.hleg .lg1{display:inline-flex;align-items:center;gap:5px}.hleg .hbar{margin:0}
+#mobShift .hleg .hbar{margin:0;flex:0 0 30px}.hleg button{font-size:12px;padding:3px 10px;border-radius:999px}.hleg button.on{background:#ecfdf5;border-color:#34d399;color:#047857}
+#mobShift .hall,.hleg .hall{display:block;width:30px;margin:2px auto 0;font-size:10px;line-height:13px;font-weight:800;color:#047857;background:#ecfdf5;border:1px solid #34d399;border-radius:3px;text-align:center}.hleg .hall{display:inline-block;margin:0}
 #mobShift .mdef{opacity:.55}#mobShift .mcd.mdef{opacity:.6}
 /* 0.23.9：要員体制確認表へ貼る表 */
 #yoinBody .ytop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
@@ -272,7 +281,7 @@ main{padding:12px 14px}
 .panel h2{font-size:15px;margin:0 0 10px}
 .panel h3{font-size:13px;margin:14px 0 6px}
 body.reh::before{content:'予行演習（本番ではありません）';position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:99400;background:#b91c1c;color:#fff;font-weight:800;font-size:13px;padding:4px 14px;border-radius:999px;pointer-events:none;opacity:.92}
-body.reh:not(.mob)::before{bottom:8px}
+body.reh:not(.mob)::before{bottom:8px}body.reh.mob::before{bottom:auto;top:calc(var(--hdrH,46px) + 4px);font-size:11px;padding:2px 10px}
 #banner{margin:10px 14px 0;padding:10px 12px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
 /* toolbar */
@@ -965,12 +974,28 @@ nav button.active::after{content:'';position:absolute;left:8px;right:8px;bottom:
 .uip .sw label{width:28px;height:28px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;overflow:hidden;cursor:pointer}.uip .sw label input{position:absolute;inset:0;opacity:0;cursor:pointer}.uip .sw label.on{outline:3px solid #0f172a;outline-offset:2px}
 .uip .fs{display:flex;gap:4px}.uip .fs button{flex:1;padding:5px 0;border-radius:6px}.uip .fs button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
 .uip .note{font-size:11px;color:#64748b}
+/* ================= 0.23.16：SC Control Calendar（ゴールドのライン） ================= */
+:root{--gold:#c9a227;--goldL:linear-gradient(90deg,#9a7412 0%,#e8c868 22%,#fff1b8 38%,#c9a227 55%,#f3d98a 75%,#9a7412 100%)}
+.gld{background:linear-gradient(180deg,#fff6cc 0%,#f2d27a 45%,#c9a227 70%,#f7e3a0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;letter-spacing:.06em;filter:drop-shadow(0 1px 0 rgba(90,60,0,.35))}
+header h1{letter-spacing:.08em;font-weight:800}
+header{position:sticky}header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--goldL);box-shadow:0 1px 3px rgba(120,90,10,.35);pointer-events:none}
+nav{border-bottom:1px solid rgba(201,162,39,.55)!important;box-shadow:0 1px 0 rgba(255,255,255,.6)}
+nav button.active::after{background:var(--goldL);height:3px;box-shadow:0 0 4px rgba(201,162,39,.55)}
+#mobNav{border-image:var(--goldL) 1}
+#mobNav button.on::after{background:var(--goldL)}
+.panel>h2{position:relative;padding-bottom:6px}.panel>h2::after{content:'';position:absolute;left:0;bottom:0;width:56px;height:2px;border-radius:2px;background:var(--goldL)}
+dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
+#loginOv .lgbox{position:relative;overflow:hidden}#loginOv .lgbox::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:var(--goldL)}
+#loginOv .gld{background:linear-gradient(180deg,#e0b84a 0%,#b8860b 55%,#8a6508 100%);-webkit-background-clip:text;background-clip:text;filter:none}
+#loginOv .lgttl{letter-spacing:.06em;font-weight:800}
+#loginOv .lgline{height:2px;margin:6px auto 14px;width:120px;background:var(--goldL);border-radius:2px}
+#uiPop .h{border-bottom:2px solid var(--gold)}
 </style>
 </head>
 <body>
 <header>
-  <h1>営業所カレンダー</h1>
-  <span class="office" id="hdrOffice"></span>
+  <h1><span class="gld">SC</span> Control Calendar</h1>
+  <span class="office hidden" id="hdrOffice"></span>
   <span class="grow"></span>
   <label class="small" id="meSelWrap">使用者
     <select id="meSel"></select>
@@ -1210,7 +1235,7 @@ nav button.active::after{content:'';position:absolute;left:8px;right:8px;bottom:
         <div class="panel">
           <h2>営業所・機種カテゴリ</h2>
           <div class="form">
-            <label>営業所名（表示）</label><input type="text" id="mOfficeName">
+            <input type="hidden" id="mOfficeName">
             <label>営業所（拠点）</label><div><div id="mOfficeTbl"></div><div class="row" style="margin-top:4px"><input type="text" id="mOfficeNew" placeholder="営業所名" style="width:120px"><button class="sm" id="mOfficeAdd">＋ 追加</button></div><div class="small muted">サブ営業所・出張所は親営業所を選びます（例：藤沢 → 横浜）。サブの在籍者は親営業所の所属になります。</div></div>
             <label>機種カテゴリ</label><input type="text" id="mCats">
           </div>
@@ -1398,7 +1423,7 @@ nav button.active::after{content:'';position:absolute;left:8px;right:8px;bottom:
             <label>古いバックアップ</label><span class="row"><label><input type="checkbox" id="bkPrune"> 最新</label><input type="number" id="bkKeep" min="3" max="365" style="width:64px"><span>件を残し、それより古いものを削除する</span></span>
             <label>状況</label><span class="small" id="bkState"></span>
           </div>
-          <div class="small muted" style="margin:6px 0">※ツールはブラウザで動くため、指定時刻に営業所カレンダーを開いているPCが1台あればそのPCで実行されます（誰も開いていなければ、次に開いたときに実行）。実行は全体ログに記録されます。</div>
+          <div class="small muted" style="margin:6px 0">※ツールはブラウザで動くため、指定時刻にSC Control Calendarを開いているPCが1台あればそのPCで実行されます（誰も開いていなければ、次に開いたときに実行）。実行は全体ログに記録されます。</div>
           <div class="row" style="margin-top:6px">
             <button class="primary" id="bkSave">設定を保存</button>
             <button id="bkNow">今すぐ共有フォルダにバックアップ</button>
@@ -1472,8 +1497,8 @@ nav button.active::after{content:'';position:absolute;left:8px;right:8px;bottom:
           <div><b class="small">どれも最初はオフです</b>
             <div class="small" style="margin:2px 0 4px;padding:6px 8px;border-radius:6px;background:var(--accent2)">これらは<b>連絡用の Bot</b>（GAS のスクリプトプロパティ <code>LW_BOT2_ID</code>）から送ります。作業の割当・前日・出発の通知とは別のトークになるので、混ざりません（未設定の間は今の Bot から送ります）。</div>
             <div class="small muted" style="margin:2px 0 6px">オンにして「保存」→「今すぐ通知データ送信」で GAS に届きます。止めるときはチェックを外して保存・送信（すぐに全部止めたいときは、GAS のスクリプトプロパティ <code>EXTRA_NOTIFY_OFF</code> を <code>1</code>）。送った記録は「確認・出発記録」→「通知送信履歴」に残ります。</div>
-            <div class="row small" style="margin:0 0 8px;padding:6px 8px;border:1px solid #c9ced6;border-radius:8px;background:#f8f9fb;flex-wrap:wrap;gap:6px"><b>営業所カレンダールーム</b><select id="gMainRoom" data-roomsel="1" style="min-width:240px"></select><a href="#" data-goroom="1" class="small">トークルームの登録・編集 ›</a>
-              <span class="muted">送り先を「営業所カレンダールーム」にした通知は、ここに送ります。項目ごとに「指定のルーム」にすると、別のルームに送れます。選べるのは「トークルーム（チャンネルID）」に登録したルームです。</span></div>
+            <div class="row small" style="margin:0 0 8px;padding:6px 8px;border:1px solid #c9ced6;border-radius:8px;background:#f8f9fb;flex-wrap:wrap;gap:6px"><b>SC Control Calendar ルーム</b><select id="gMainRoom" data-roomsel="1" style="min-width:240px"></select><a href="#" data-goroom="1" class="small">トークルームの登録・編集 ›</a>
+              <span class="muted">送り先を「SC Control Calendar ルーム」にした通知は、ここに送ります。項目ごとに「指定のルーム」にすると、別のルームに送れます。選べるのは「トークルーム（チャンネルID）」に登録したルームです。</span></div>
             <div class="form nbox">
               <label>期限のお知らせ</label><div><label style="color:inherit"><input type="checkbox" id="gxOn"> 免許証の有効期限・私有車の車検・任意保険の満期を、本人に LINE WORKS で知らせる</label>
                 <div class="row small" style="margin-top:4px">期限の <input type="text" id="gxDays" style="width:110px" placeholder="30,7,0"> 日前（カンマ区切り。0＝当日。過ぎたものは1回だけ） ／ 送る時刻 <input type="time" id="gxTime"></div></div>
@@ -1601,8 +1626,8 @@ nav button.active::after{content:'';position:absolute;left:8px;right:8px;bottom:
 <dialog id="setupDlg"><div class="dlg narrow" style="width:600px">
   <div class="dh"><h2>営業所の初期設定</h2><span class="grow"></span><button id="suClose">✕</button></div>
   <div class="db">
-    <div class="small muted" style="margin-bottom:8px">このツールを使う営業所（SC）の名前と、拠点を設定します。あとから「マスタ → 営業所・機種カテゴリ」でも変更できます。</div>
-    <div class="form"><label>営業所名</label><input type="text" id="suName" placeholder="例：○○サービスセンター" style="width:100%">
+    <div class="small muted" style="margin-bottom:8px">このツールを使う拠点（営業所）を設定します。あとから「マスタ → 営業所・機種カテゴリ」でも変更できます。</div>
+    <div class="form"><input type="hidden" id="suName">
     <label>拠点</label><div><textarea id="suOffices" rows="6" placeholder="1行に1拠点。サブ営業所は「サブ名 &lt; 親の拠点名」&#10;例：&#10;横浜&#10;藤沢 &lt; 横浜"></textarea>
     <div class="small muted">1行に1拠点。サブ営業所（親の拠点に所属し、別の場所に在籍する拠点）は「サブ名 &lt; 親の拠点名」と書きます。</div></div></div>
   </div>
@@ -1685,7 +1710,7 @@ nav button.active::after{content:'';position:absolute;left:8px;right:8px;bottom:
    <div class="gxstep"><div class="gxh"><span class="gxn">3</span><b>店舗一覧を取る</b><small>約30分〜1時間。GCDBのタブは開いたままに</small></div>
     <ol class="small"><li>店舗が2ページ以上ある客先を1つ開き、店舗一覧の<b>2ページ目</b>を表示（見本に使うだけ）</li><li>ブックマークの <b>📥 GCDB一括取得</b> を押す</li><li>黄色い枠で、2で保存した客先一覧のCSVを選ぶ → 全客先の店舗を順に読み、<code>GCDB_stores_日付_….csv</code> が保存されます</li></ol>
     <p class="small muted">途中で止まったら、枠に出る番号を「開始」に入れて、もう一度CSVを選ぶと続きから取れます（ファイルは分かれて保存されます。4でまとめて選べます）。数百社ごとに「ここまでを保存」を押しておくと安心です。</p></div>
-   <div class="gxstep"><div class="gxh"><span class="gxn">4</span><b>営業所カレンダーに取り込む</b><small>取り込む前の中身は、共有フォルダの「Task依頼/バックアップ」に自動で残します</small></div>
+   <div class="gxstep"><div class="gxh"><span class="gxn">4</span><b>SC Control Calendarに取り込む</b><small>取り込む前の中身は、共有フォルダの「Task依頼/バックアップ」に自動で残します</small></div>
     <div class="row"><label class="btnlike" style="background:#2563eb;color:#fff;border-color:#2563eb">店舗のCSVを選ぶ（複数可）<input type="file" id="gxFile" accept=".csv" multiple class="hidden"></label><label class="small"><input type="checkbox" id="gxDel"> 今回のCSVに無い客先・店舗は削除する（閉店などを反映）</label></div>
     <div id="gxMsg" style="margin-top:6px"></div>
     <p class="small muted">GCDBに日本語があればそのまま使います。ローマ字の店舗名・住所は、今のデータで同じSite IDが同じ表記のまま日本語にしてあれば、その日本語を引き継ぎます。それでもローマ字の分は、ローマ字のまま入ります（検索はどちらでも引っかかります）。</p></div>
@@ -1863,8 +1888,8 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 </div></dialog>
 <div id="loginOv" class="hidden">
   <div class="lgbox">
-    <div class="lgttl">営業所カレンダー</div>
-    <div class="small muted" id="lgOffice" style="text-align:center;margin-bottom:14px"></div>
+    <div class="lgttl"><span class="gld">SC</span> Control Calendar</div>
+    <div class="small muted hidden" id="lgOffice" style="text-align:center;margin-bottom:14px"></div><div class="lgline"></div>
     <div id="lgBody"></div>
     <div class="small muted" style="text-align:center;margin-top:14px" id="lgVer"></div>
   </div>
@@ -1886,11 +1911,16 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.14';
+const APP_VERSION='0.23.19';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=116;
+const APP_REL=121;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.19','2026-12-03','スマホのメニューに「📲 ホーム画面に追加」：Android（Chrome）はその場で追加の確認が出る（ワンタッチ）。iPhone は Safari の手順（共有→ホーム画面に追加→追加）を表示。LINE WORKS の中で開いているときは「ブラウザで開く」を案内。manifest.webmanifest・icon-192.png・icon-512.png を同じ場所に置く'],
+  ['0.23.18','2026-12-03','スマホの出番（週）：一日空いている日は「空」、それ以外は各マスの下に「午前｜午後」の小さなバー。予定がある側は作業種別の色、空いている側は白、AM休・PM休の側は斜線、休みの日は出さない。押すと今まで通りその日の内訳。［空きの表示］で出す・出さないを切り替え'],
+  ['0.23.17','2026-12-03','画面・説明・通知の文面などの「営業所カレンダー」をすべて「SC Control Calendar」に（Google ドライブの既存のファイル・フォルダ名は、探せなくならないようそのまま）。GAS 1.2.4 と組み合わせて LINE WORKS の文面も変わる'],
+  ['0.23.16','2026-12-03','名前を「SC Control Calendar」に。上の帯・タブの選択中・見出し・画面の枠にゴールドのライン。左上の営業所名の表示と、その設定を無くした（複数の営業所で使うため）。「保存済み（Google）」→「保存済み」。PC の「〇〇しています…」を1.5倍に。スマホでは「〇〇しています…」「裏で読み込み中」を画面の上に出す（下のボタンが隠れないように）'],
+  ['0.23.15','2026-12-03','LINE WORKS の「自分の予定・自分の出番・今日の体制」から開いたとき（?go=sched／shift／team）、その画面を出す（予定は自分のみ、出番は自分の行、体制は今日）。GAS 1.2.3 と組み合わせて、ボタンは GitHub の画面を開く。画面で押した「出発」でも出発の全員通知が届く（GAS 1.2.3）'],
   ['0.23.14','2026-12-02','NCR委託の作業内容：「Task番号依頼ツールのマスタの値に戻す」ボタンを削除（誤って押しやすいため）。管理者の診断に「サーバーと照らし合わせる」を追加：GAS の版と、この画面とサーバーで権限が食い違う人を出し、この画面の内容で保存し直せる'],
   ['0.23.13','2026-12-02','マスタに「NCR委託の作業内容（ボタン）」を追加：予定・Task依頼の作業内容ボタン（新店作業・PM など）を、追加・修正・削除・並び替えできる（全員共通）。Task番号依頼ツールのマスタの値に戻すこともできる'],
   ['0.23.12','2026-12-02','管理者の診断に、ログインIDの確認を追加：同じログインIDが複数の記録に付いている／ログインIDが一覧にない・退職の記録に付いている／直近3日にログインした記録（どの従業員IDに入ったか）'],
@@ -1970,16 +2000,16 @@ const VERSION_HISTORY=[
   ['0.15.3','2026-11-24','カレンダーの「種別」をボタンにまとめ、押すと開いて外を押すと自動で閉じるように。隠している種別があるときはボタンが黄色になり「5/8種別」のように出る'],
   ['0.15.2','2026-11-24','カレンダー上部を整理：「表示」（自分のみ＝トグルボタン・営業所・担当者・検索）と「種別」（押して隠す／出す）を枠で分け、Task・記録の記号の説明は「ⓘ 記号の説明」にまとめた。「自分のみ」はこのPCで覚えておく'],
   ['0.15.1','2026-11-24','Task番号の取り込み：返信Excelの店舗の列「ISTE CODE」（SITE CODE）を読めず、全件「該当なし」になっていた件を修正。Project Site ID も控えとして照合'],
-  ['0.14.9','2026-11-19','ルームのボタン：営業所カレンダールームの最初の並びを「割当認識・前日認識・出発連絡／入庫・出庫・空き状況／営業所カレンダー・休暇申請・管理ボード」に。「営業所カレンダー」は自分の予定・自分の出番・今日の体制のリンク、「休暇申請」は申請の案内（管理者には承認待ちの一覧のリンク）。部品持出の登録メッセージのボタンを「使用済み」「未使用返却」に。※GASの再デプロイが必要'],
+  ['0.14.9','2026-11-19','ルームのボタン：SC Control Calendar ルームの最初の並びを「割当認識・前日認識・出発連絡／入庫・出庫・空き状況／SC Control Calendar・休暇申請・管理ボード」に。「SC Control Calendar」は自分の予定・自分の出番・今日の体制のリンク、「休暇申請」は申請の案内（管理者には承認待ちの一覧のリンク）。部品持出の登録メッセージのボタンを「使用済み」「未使用返却」に。※GASの再デプロイが必要'],
   ['0.14.8','2026-11-19','LINE WORKSのメニューに「ルームのボタン」タブを追加：トークルームごとにボタン（最大10個・表示名・管理者だけ・並べ替え・ひな形）を設定。ルームで「メニュー」など決めた言葉を送ると Bot がボタンを出し、押すと押した人に1対1で返事（部品の一覧はルームに）。※GASの再デプロイが必要'],
   ['0.14.7','2026-11-19','部品持出をトークルームで使えるように：「設定 → 部品持出（LINE WORKS）」で部品持出のトークルームを選ぶと、そのルームに送った写真を登録し、ルームに「登録しました」（使用・未使用返却・取消・一覧のボタン付き）を出す。持ち出した本人でなくても誰でも処理でき、押した人を記録。※GASの再デプロイが必要'],
   ['0.14.6','2026-11-19','書体を游ゴシック UI（0.12.8までと同じ）に戻した'],
   ['0.14.5','2026-11-19','画面の整理：「設定・通知」を「設定」、「マスタ・従業員」を「マスタ」に。管理者（ログインID管理・権限付与一覧・全体ログ・データ整理）は上のタブではなく「設定 → 管理者」に。左のメニューはいつも全部開いた状態に。「通知の流れ」と「初回設定」は「説明・初回設定」にまとめて折りたたみ、試験中の機能は「試験中」にまとめた。データフォルダの中を整理：まとめファイルは「データ」、変更履歴は「変更履歴」フォルダに保存（直下の古いファイルも読む。管理者の「ファイルの整理」で直下の古いファイルはバックアップへ移せる）。部品の写真は「部品持出管理／写真／年-月」に保存。設定画面の左のメニューと、追加の通知の項目名の幅を広く'],
-  ['0.14.4','2026-11-19','「設定・通知 → トークルーム（チャンネルID）」を追加：通知を送るトークルームを、ルーム名・チャンネルID・メモで登録・編集・削除（IDを入れるとルーム名を自動で取得、「使っている通知」も表示）。追加の通知の「営業所カレンダールーム」と「指定のルーム」は、この一覧から選ぶ形に'],
+  ['0.14.4','2026-11-19','「設定・通知 → トークルーム（チャンネルID）」を追加：通知を送るトークルームを、ルーム名・チャンネルID・メモで登録・編集・削除（IDを入れるとルーム名を自動で取得、「使っている通知」も表示）。追加の通知の「SC Control Calendar ルーム」と「指定のルーム」は、この一覧から選ぶ形に'],
   ['0.14.3','2026-11-19','追加の通知：チャンネルIDの横にルーム名を表示（IDを入れるとLINE WORKSから名前を自動で取得。手で直せる。入力欄で過去に登録したルームを名前で選べる）。返事がないとき：「確認した」を待つ期間に「割当通知から作業の前日まで」を追加（最初はこちら）、期間中は本人へ毎日督促を自動でくり返す設定を追加（最初はオフ）。期間を過ぎたら追わない。※GASの再デプロイが必要'],
-  ['0.14.2','2026-11-19','追加の通知を保存するとき、「明日の体制」で営業所カレンダールームを選んでいても、古いチャンネルIDの欄が空だと「チャンネルIDを入れてください」と出て保存できなかった件を修正。オンの通知ごとに、選んだ送り先（営業所カレンダールーム／指定のルーム）のIDが入っているかを確かめるように'],
+  ['0.14.2','2026-11-19','追加の通知を保存するとき、「明日の体制」でSC Control Calendar ルームを選んでいても、古いチャンネルIDの欄が空だと「チャンネルIDを入れてください」と出て保存できなかった件を修正。オンの通知ごとに、選んだ送り先（SC Control Calendar ルーム／指定のルーム）のIDが入っているかを確かめるように'],
   ['0.14.1','2026-11-19','通知の送り先を拡大：期限のお知らせ（車両・免許）・重要なお知らせ（新規：案内板の重要なお知らせをLINE WORKSへ）・今週の作業（ルームでは営業所ごとに全員分をまとめる）も選べるように。返事がないときは「認識」「前日確認」「出発」をそれぞれ別の送り先にできる。部品持出：写真を共有フォルダ（OneDrive）の「部品写真／年-月」にも保存できるように（タブの「📁 OneDriveにも保存」。保存済みはタブから開ける・CSVに場所）。※GASの再デプロイが必要'],
-  ['0.14.0','2026-11-19','追加の通知に「送り先」を追加：締め・休みの申請・駐車場・明日の体制・返事がないとき・出発連絡がないとき・出発を全員へ を、項目ごとに「個人へ（今までどおり）／営業所カレンダールーム／指定のルーム（チャンネルID）」から選べる。営業所カレンダールームのチャンネルIDは追加の通知の一番上で1回入れる。「部品持出」タブを追加：LINE WORKS の Bot に部品の写真を送ると「持出中」で登録（写真はGASのドライブに自動保存・No.付き）、メニューの「部品」から自分の持出中を選んで写真を確かめ「使用」「未使用返却」を押すと完了。タブでは写真付きの一覧・絞り込み（状態・営業所・担当・期間・No.）・写真の拡大と保存・CSVダウンロード、編集権限の人は状態・メモを直せる。7日以上持出中の件数をタブに表示。権限に「部品持出」を追加（編集者＝編集、閲覧者＝閲覧）。LINE WORKSのメニューに「部品」ボタンを追加できる。※GAS（calendar_notify.gs・richmenu.gs）の再デプロイが必要'],
+  ['0.14.0','2026-11-19','追加の通知に「送り先」を追加：締め・休みの申請・駐車場・明日の体制・返事がないとき・出発連絡がないとき・出発を全員へ を、項目ごとに「個人へ（今までどおり）／SC Control Calendar ルーム／指定のルーム（チャンネルID）」から選べる。SC Control Calendar ルームのチャンネルIDは追加の通知の一番上で1回入れる。「部品持出」タブを追加：LINE WORKS の Bot に部品の写真を送ると「持出中」で登録（写真はGASのドライブに自動保存・No.付き）、メニューの「部品」から自分の持出中を選んで写真を確かめ「使用」「未使用返却」を押すと完了。タブでは写真付きの一覧・絞り込み（状態・営業所・担当・期間・No.）・写真の拡大と保存・CSVダウンロード、編集権限の人は状態・メモを直せる。7日以上持出中の件数をタブに表示。権限に「部品持出」を追加（編集者＝編集、閲覧者＝閲覧）。LINE WORKSのメニューに「部品」ボタンを追加できる。※GAS（calendar_notify.gs・richmenu.gs）の再デプロイが必要'],
   ['0.13.4','2026-11-19','上のタブ（案内板・カレンダー…）を、ドラッグで自分の好きな並びにできるように（使用者・ログインした人ごと、このPCに記憶）。右端の「↺」で元の並びに戻す'],
   ['0.13.3','2026-11-19','LINE WORKSのメニューを「一般用」と「管理者用」に分けられるように（最初から分ける。管理者用は管理者権限＋LINE WORKS IDがある人だけに出る。最初の並びでは管理ボードは管理者用だけ）。管理者を増やした・外したときは、もう一度「反映」を押す。※GAS（calendar_notify.gs・richmenu.gs）の再デプロイが必要'],
   ['0.13.2','2026-11-19','「設定・通知 → LINE WORKSのメニュー」を追加：Bot のトーク画面の下のボタン（リッチメニュー）を、段（1〜3段）・ボタンの種類・表示名・説明・色で組み替え、完成イメージを見て「LINE WORKSに反映」で全員のメニューを切り替えられる（画像はカレンダーが作る。反映は管理者だけ・確認あり・変更履歴に残る）。※GAS（calendar_notify.gs・richmenu.gs）の再デプロイが必要'],
@@ -2009,7 +2039,7 @@ const VERSION_HISTORY=[
   ['0.9.16','2026-11-12','Task依頼の設定で、作成依頼メール（宛先・CC・BCC・件名・本文・明細の1行・添付ファイル名）と削除依頼メール（宛先・CC・BCC・件名・本文・明細の1行）を営業所で設定できるように（全員共通。空欄はマスタの値を使用）。差し込みの一覧つき。'],
   ['0.9.15','2026-11-12','予定の画面の「作業費用（売上）」で、客先が一覧に無いときにその場で登録できるように：客先の選択肢に「＋ 新しい客先を登録…」、顧客・店舗（NCR委託なら客先名）から見当をつけて「客先「○○」は売上管理に登録されていません。登録しますか？」／似た客先があれば「○○ですか？これにする」を表示。'],
   ['0.9.14','2026-11-12','「GCDBから更新」に「🔗 GCDBを開く」を追加（取得先：http:\/\/access3.japan.ncr.com/edwi/index.asp。変更したときは保存すると全員に反映）。'],
-  ['0.9.13','2026-11-12','Task番号依頼ツールの「GCDBから更新」をそのまま移植：NCR客先・店舗の「🔄 GCDBから更新」で、ブックマーク（📥 GCDB一括取得）を使って GCDB の画面から客先一覧・店舗一覧の CSV を取り、営業所カレンダーに直接取り込める（日本語の店舗名・住所の引き継ぎ、海外住所の除外、無くなった客先・店舗の削除の選択、取り込み前の自動バックアップも同じ）。'],
+  ['0.9.13','2026-11-12','Task番号依頼ツールの「GCDBから更新」をそのまま移植：NCR客先・店舗の「🔄 GCDBから更新」で、ブックマーク（📥 GCDB一括取得）を使って GCDB の画面から客先一覧・店舗一覧の CSV を取り、SC Control Calendarに直接取り込める（日本語の店舗名・住所の引き継ぎ、海外住所の除外、無くなった客先・店舗の削除の選択、取り込み前の自動バックアップも同じ）。'],
   ['0.9.12','2026-11-12','予定の一括取込を強化：客先名・店舗名・MCN・Site ID の列を読み取り、よく使う客先・店舗と GCDB に照らして候補を表示（確かなものは自動で選択）。行を選んで、客先・店舗（検索して選ぶ／候補の1番目）・NCR委託（Task対象）・種別をまとめて設定でき、取込と同時に Task を「依頼待ち」に入れられる。GCDB に「CSVで書き出す（バックアップ）」「CSVから入れ直す」「クリア（共有フォルダのバックアップに退避）」を追加。「営業所の登録」を「よく使う客先・店舗（営業所で登録）」に名称変更。'],
   ['0.9.11','2026-11-12','予定に「日付未定」「時間未定」のチェックを追加。日付未定の予定はカレンダー上部の「📌 日付未定」の一覧で管理（カレンダー・出番表・通知の対象外）、時間未定はカレンダーに「未定」と表示。NCR委託の予定で日付・時間が未定のあいだは Task を作らず「保留」（赤T、マウスで理由）にし、決まって保存したときに Task依頼の確認を出す。依頼済みの予定を未定に戻したときは「要連絡」。'],
   ['0.9.10','2026-11-12','カレンダーの予定の右端に記録の状況を「認」（作業認識）「前」（前日確認）「発」（出発連絡）で表示：緑＝担当者全員済／橙＝一部済／赤＝時期が来たのに未／白＝まだ時期でない。マウスを乗せると担当者ごとの記録時刻。リスト表示の列も同じ表示に。'],
@@ -2521,7 +2551,7 @@ function fmtAud(iso){const d=new Date(iso);return `${pad(d.getMonth()+1)}/${pad(
 function evWhen(e){if(!e)return'';return md(e.date)+(e.endDate&&e.endDate!==e.date?'〜'+md(e.endDate):'')+' '+(e.allDay?'終日':(e.startTime||'')+(e.endTime?'-'+e.endTime:''))}
 function shiftStr(r){if(!r||r.deleted)return'（なし）';return (r.code||'')+(r.start||r.end?`(${r.start||''}-${r.end||''})`:'')+(r.taiki?'＋待機':'')+(r.teiji?'＋定時':'')+(r.hikyu?'＋必休':'')||'（なし）'}
 const STAFF_LBL={recPri:'おすすめの優先度',empNo:'社員番号',ucsNo:'UCS番号',csr:'CSRコード',name:'氏名',kana:'ふりがな',short:'表示名',affil:'所属',office:'在籍',role:'役職',kphone:'社有携帯',mobile:'個人携帯',email:'会社メールアドレス',kmail:'社有携帯メールアドレス',lwId:'LINE WORKS ID',hireDate:'入社年月日',birthDate:'生年月日',status:'状態',note:'メモ',order:'並び順'};
-const SET_LBL={roomMenus:'ルームのボタン',partsLw:'部品持出のトークルーム',lwRooms:'トークルーム（チャンネルID）',notifyNotice:'重要なお知らせの通知',partsOd:'部品写真のOneDrive保存',notifyDest:'通知の送り先',notifyMainRoom:'営業所カレンダールーム',lwMenu:'LINE WORKSのメニュー',notifyClose:'締めのお知らせ',guideUrl:'手順書のURL',folderName:'共有フォルダの名前',dataFolder:'データのフォルダ',recLowRoles:'おすすめを後回しにする役職',notifyExp:'期限のお知らせ',notifyTeam:'明日の体制の通知',evTpls:'予定のひな形',helpRate:'応援単価',shiftCodes:'出番コード',shiftCats:'出番区分',reqRules:'必要体制',reqShow:'不足サイン表示',reqShowCal:'カレンダーのサイン表示',offices:'営業所',officeParent:'営業所の親子関係',officeType:'営業所区分',officeName:'営業所名',catColors:'出番コードの区分ごとの色',modelCats:'機種カテゴリ',gasUrl:'GAS URL',gasToken:'連携トークン',gasAuto:'自動送信',dayBeforeTime:'前日通知時刻',beforeMin:'作業前通知',allDayStart:'終日開始',shiftCutoff:'出番表の締め日',xlsxAuto:'Excel自動更新',backup:'バックアップ設定',backupLast:'バックアップ実行記録',backupLastAt:'バックアップ保存日時',leaveFyStart:'年休の換算開始日',leaveMinDefault:'年休の最低日数',leaveWarnDays:'年休の要対応日数',loginRequired:'ログイン管理',portalLinks:'案内板のリンク集',auditKeep:'変更履歴の保存期間'};
+const SET_LBL={roomMenus:'ルームのボタン',partsLw:'部品持出のトークルーム',lwRooms:'トークルーム（チャンネルID）',notifyNotice:'重要なお知らせの通知',partsOd:'部品写真のOneDrive保存',notifyDest:'通知の送り先',notifyMainRoom:'SC Control Calendar ルーム',lwMenu:'LINE WORKSのメニュー',notifyClose:'締めのお知らせ',guideUrl:'手順書のURL',folderName:'共有フォルダの名前',dataFolder:'データのフォルダ',recLowRoles:'おすすめを後回しにする役職',notifyExp:'期限のお知らせ',notifyTeam:'明日の体制の通知',evTpls:'予定のひな形',helpRate:'応援単価',shiftCodes:'出番コード',shiftCats:'出番区分',reqRules:'必要体制',reqShow:'不足サイン表示',reqShowCal:'カレンダーのサイン表示',offices:'営業所',officeParent:'営業所の親子関係',officeType:'営業所区分',officeName:'営業所名',catColors:'出番コードの区分ごとの色',modelCats:'機種カテゴリ',gasUrl:'GAS URL',gasToken:'連携トークン',gasAuto:'自動送信',dayBeforeTime:'前日通知時刻',beforeMin:'作業前通知',allDayStart:'終日開始',shiftCutoff:'出番表の締め日',xlsxAuto:'Excel自動更新',backup:'バックアップ設定',backupLast:'バックアップ実行記録',backupLastAt:'バックアップ保存日時',leaveFyStart:'年休の換算開始日',leaveMinDefault:'年休の最低日数',leaveWarnDays:'年休の要対応日数',loginRequired:'ログイン管理',portalLinks:'案内板のリンク集',auditKeep:'変更履歴の保存期間'};
 const same=(a,b)=>JSON.stringify(a??'')===JSON.stringify(b??'');
 function auditDesc(c,p,r){
   const cat=COL_CAT[c];if(!cat)return null;
@@ -2902,7 +2932,7 @@ async function pickFolder(){
     /* 間違ったフォルダを選んだときに、新しいカレンダーを始めてしまわないよう確認する */
     {let has=false;for await(const [n] of h.entries()){if(/^cal_.*\.json$/i.test(n)){has=true;break}}
      if(!has){try{const dd=await h.getDirectoryHandle(DATA_DIR);for await(const [n] of dd.entries()){if(/^cal_.*\.json$/i.test(n)){has=true;break}}}catch(_){}}   /* 0.15.11：データは「データ」フォルダの中にもある */
-     if(!has&&!confirm(`選んだフォルダ「${h.name}」には、営業所カレンダーのデータがありません。\n\n・メンバーの方：${fPath()} フォルダを選んでください →［キャンセル］を押して選び直し\n・管理者が新しく始める場合だけ →［OK］\n\nこのフォルダで新しく始めますか？`)){setTimeout(pickFolder,100);return}}
+     if(!has&&!confirm(`選んだフォルダ「${h.name}」には、SC Control Calendarのデータがありません。\n\n・メンバーの方：${fPath()} フォルダを選んでください →［キャンセル］を押して選び直し\n・管理者が新しく始める場合だけ →［OK］\n\nこのフォルダで新しく始めますか？`)){setTimeout(pickFolder,100);return}}
     const hasLocal=storeMode==='local'&&(live('events').length||live('staff').length);
     const merge=hasLocal&&confirm('このPCに一時保存されているデータを、選んだフォルダのデータに統合しますか？');
     await useFolder(h,merge);toast('保存先を設定しました：'+h.name);
@@ -3045,7 +3075,7 @@ function evAckMark(ev){
 /* ================= 状態 ================= */
 const S={tab:'portal',view:localStorage.getItem(LS+'view')||'month',cur:today(),hiddenTags:new Set(),selTags:(()=>{try{const a=JSON.parse(localStorage.getItem(LS+'selTags')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}})(),   /* 0.22.4：種別は「選んだものだけ表示」。空＝すべて。選んだ順に並ぶ */
   
-  office:'',staff:'',mine:(()=>{try{return localStorage.getItem(LS+'calMine')==='1'}catch(_){return false}})(),q:'',series:'',shiftYM:'',shOffice:'',staffView:'list',stOffice:''};
+  office:'',staff:'',mine:(()=>{try{return localStorage.getItem(LS+'calMine')==='1'}catch(_){return false}})(),mobFree:(()=>{try{return localStorage.getItem(LS+'mobFree')!=='0'}catch(_){return true}})(),q:'',series:'',shiftYM:'',shOffice:'',staffView:'list',stOffice:''};
 try{const v=localStorage.getItem(LS+'staffView');if(v==='list'||v==='skill')S.staffView=v}catch(e){}
 
 /* ================= 描画共通 ================= */
@@ -3069,7 +3099,7 @@ function tabOrderSave(){const ord=[...$('#tabs').querySelectorAll(':scope>button
   document.addEventListener('dragend',()=>{if(drag)drag.classList.remove('tdrag');drag=null;clr()});})();
 function renderAll(fromPoll){try{uiSync()}catch(e){}
   LOGIX=null;CODEMAP=null;applyPermUI();try{applyTabOrder()}catch(e){console.warn(e)}
-  $('#hdrOffice').textContent=cfg().officeName;
+  $('#hdrOffice').textContent='';
   renderMeSel();
   if(fromPoll&&($('#evDlg').open||$('#stDlg').open||$('#ntDlg').open)){renderMyStrip();renderPtBadge();return}
   renderTab();renderRecBadge();try{renderScBadge()}catch(e){}renderLeaveBadge();renderPtBadge();renderCarBadge();renderLrBadge();renderPdBadge();renderTkBadge();
@@ -3105,7 +3135,7 @@ function admStateHTML(){return !loginOn()?'<span class="ropill">ログイン未�
 function renderPerm(){
   $('#admState2').innerHTML=admStateHTML();$('#admPass2').innerHTML=admButtons();
   $('#verSum').textContent=`v${APP_VERSION}（${APP_DATE}）${NEWER_DATA?'　※新しい版があります':''}`;
-  $('#verBody').innerHTML=`<div>営業所カレンダー <b>v${APP_VERSION}</b>（${APP_DATE}）　データ形式：${esc(APP)}</div>${NEWER_DATA?`<div class="err">保存先には新しいバージョン v${esc(NEWER_DATA)} で保存されたデータがあります。最新のHTMLに差し替えてください。</div>`:''}
+  $('#verBody').innerHTML=`<div>SC Control Calendar <b>v${APP_VERSION}</b>（${APP_DATE}）　データ形式：${esc(APP)}</div>${NEWER_DATA?`<div class="err">保存先には新しいバージョン v${esc(NEWER_DATA)} で保存されたデータがあります。最新のHTMLに差し替えてください。</div>`:''}
    <table class="tbl" style="margin-top:6px"><thead><tr><th>版</th><th>日付</th><th>内容</th></tr></thead><tbody>${VERSION_HISTORY.map(v=>`<tr><td>v${v[0]}</td><td>${v[1]}</td><td>${esc(v[2])}</td></tr>`).join('')}</tbody></table><details style="margin-top:6px"><summary>旧版の履歴（v1.0.0〜v2.24.2、${LEGACY_HISTORY.length}件）</summary><table class="tbl" style="margin-top:6px"><thead><tr><th>旧版</th><th>日付</th><th>内容</th></tr></thead><tbody>${LEGACY_HISTORY.map(v=>`<tr><td>v${v[0]}</td><td>${v[1]}</td><td>${esc(v[2])}</td></tr>`).join('')}</tbody></table></details>`;
 }
 function renderAdmin(){
@@ -3223,7 +3253,7 @@ function renderPermPreview(){
   if(!S.pvTab||!(shown.some(t=>t.k===S.pvTab)||(S.pvTab==='admin'&&isAdm)))S.pvTab=(shown.find(t=>t.k==='cal')||shown[0]||{}).k;
   let h=`<div class="pvInfo"><b style="font-size:16px">${esc(s.name)}</b><span class="small">${esc(s.office||'')}${s.role?'・'+esc(s.role):''}</span><span class="pill">${esc(staffRoleTxt(s))}</span>${a&&a.hash?`<span class="small muted">ログインID：${esc(a.loginId||'')}${a.disabled?'（無効）':''}</span>`:'<span class="pill ng">ログインID未発行（ログインできません）</span>'}</div>`;
   if(!loginOn())h+=`<div class="err small" style="margin-bottom:6px">今はログイン管理が始まっていないため、全員がすべての画面を使えます。下は、ログイン管理を始めた後のこの人の画面です。</div>`;
-  h+=`<div class="pvFrame"><div class="pvHdr">${esc(cfg().officeName||'営業所カレンダー')}<span class="pvMe">👤 ${esc(s.name)}</span>${isAdm?'<span class="small" style="font-weight:400;color:#b91c1c">🔒 管理者</span>':''}</div>
+  h+=`<div class="pvFrame"><div class="pvHdr">SC Control Calendar<span class="pvMe">👤 ${esc(s.name)}</span>${isAdm?'<span class="small" style="font-weight:400;color:#b91c1c">🔒 管理者</span>':''}</div>
    <div class="pvTabs">${isAdm?`<button data-pvtab="admin" class="adm ${S.pvTab==='admin'?'active':''}" title="管理者モードに入ったときだけ表示"><span class="ti">🔓</span>管理者</button>`:''}${shown.map(t=>`<button data-pvtab="${t.k}" class="${editOf(t.k)?'':'ro'} ${S.pvTab===t.k?'active':''}">${t.html}</button>`).join('')}</div>
    <div class="pvDetail">${pvDetail(s,S.pvTab)}</div></div>`;
   h+=`<div class="pvHidden">${hidden.length?`表示されないタブ：${hidden.map(t=>`<s>${esc(t.name)}</s>`).join('')}`:'すべてのタブが表示されます。'}</div>`;
@@ -3935,9 +3965,9 @@ function lrApproversOf(o,except){const main=officeMain(o);const scope=o&&o!==mai
 async function lrNotify(r){const c=cfg(),nc=lrNotifyCfg();if(!r||!nc.on||!c.gasUrl)return;
   const st=byId('staff',r.staffId)||{};const ok=lrApproversOf(st.office||'',r.staffId).filter(x=>x.lwId);if(!ok.length&&dstGet('req').dest==='each'){toast('申請の通知：送り先の管理者（LINE WORKS ID あり）がいません',3500);return}
   const days=lrTargetDays(r);
-  const lines=[`【${c.officeName||'営業所カレンダー'}】休みの申請があります`,`申請者：${st.name||''}（${st.office||''}）`,`種類：${lrLabel(r)}`,
+  const lines=[`【${c.officeName||'SC Control Calendar'}】休みの申請があります`,`申請者：${st.name||''}（${st.office||''}）`,`種類：${lrLabel(r)}`,
     `日付：${days.length>1?md(r.from)+'〜'+md(r.to)+'（'+days.length+'日）':md(r.from)+'（'+lrDayType(r.from)+'）'}`];
-  if(r.note)lines.push(`理由・メモ：${r.note}`);lines.push('','営業所カレンダーの「出番表」→「休みの申請」で承認・却下してください。');
+  if(r.note)lines.push(`理由・メモ：${r.note}`);lines.push('','SC Control Calendarの「出番表」→「休みの申請」で承認・却下してください。');
   try{const j=await gasFetch({token:c.gasToken,action:'notifyReq',reqId:r.id,staffId:r.staffId,text:lines.join('\n'),items:ok.map(x=>({staffId:x.id,name:x.name,lwId:x.lwId}))});
     if(j.error)throw new Error(j.error);const sent=(j.results||[]).filter(x=>x.ok).map(x=>x.name);
     toast(j.stopped?'申請の通知：GAS 側で止めてあるため送っていません（EXTRA_NOTIFY_OFF）':`申請の通知を送りました：${sent.join('、')||'なし'}`,3500)}
@@ -4322,7 +4352,7 @@ function shiftLabel(c){if(!c.ci&&!c.auto)return c.code;const t=c.tm;return t.sm!
 /* ボタンの種類。押したときの動きは GAS（richmenu.gs の RM_ACT）で決まっていて、ここでは見た目（表示名・説明・色）だけ変えられる */
 const LWM_CAT={ack:{t:'割当認識',s:'確認待ちの一覧',i:'✓',c:'#7c3aed'},confirm:{t:'前日認識',s:'今日・明日の作業',i:'☀',c:'#0e7490'},depart:{t:'出発',s:'今日の作業',i:'→',c:'#dc2626'},
   pkin:{t:'入庫',s:'車を入れる',i:'↓',c:'#079669'},pkout:{t:'出庫',s:'車を出す',i:'↑',c:'#2563eb'},pkstat:{t:'空き状況',s:'駐車場の空き',i:'P',c:'#d97706'},
-  sched:{t:'自分の予定',s:'予定の一覧',i:'≡',c:'#475569'},shift:{t:'自分の出番',s:'出番表',i:'▦',c:'#64748b'},team:{t:'今日の体制',s:'出勤・待機',i:'◎',c:'#0f766e'},admin:{t:'管理ボード',s:'管理者用',i:'★',c:'#92400e'},parts:{t:'部品',s:'使用・未使用返却',i:'▣',c:'#7c2d12'},cal:{t:'営業所カレンダー',s:'予定・出番・体制',i:'▤',c:'#1d4ed8'},leave:{t:'休暇申請',s:'休みの申請',i:'✎',c:'#be185d'}};
+  sched:{t:'自分の予定',s:'予定の一覧',i:'≡',c:'#475569'},shift:{t:'自分の出番',s:'出番表',i:'▦',c:'#64748b'},team:{t:'今日の体制',s:'出勤・待機',i:'◎',c:'#0f766e'},admin:{t:'管理ボード',s:'管理者用',i:'★',c:'#92400e'},parts:{t:'部品',s:'使用・未使用返却',i:'▣',c:'#7c2d12'},cal:{t:'SC Control Calendar',s:'予定・出番・体制',i:'▤',c:'#1d4ed8'},leave:{t:'休暇申請',s:'休みの申請',i:'✎',c:'#be185d'}};
 const LWM_DEF={gen:[['ack','confirm','depart'],['pkin','pkout','pkstat'],['sched','shift','team']],adm:[['ack','confirm','depart'],['pkin','pkout','pkstat'],['sched','shift','team','admin']]};
 const LWM_KEY={gen:'rows',adm:'adminRows'};
 function lwmT(){return S.lwmT==='adm'&&lwmSep()?'adm':'gen'}
@@ -4457,7 +4487,7 @@ function ptsCsv(){const L=ptsFiltered();if(!L.length){toast('出力する記録�
     ...L.map(o=>[o.no,fmtAtFull(o.outAt),o.name,o.grp,o.status,o.status==='持出中'?ptsDays(o):'',o.doneAt?fmtAtFull(o.doneAt):'',o.doneBy||'',o.doneVia||'',o.memo||'',o.odPath||'',o.driveId?'https:\/\/drive.google.com/file/d/'+o.driveId+'/view':''])]))}
 
 /* ================= 通知ごとの送り先（0.14.0〜） =================
-   each＝今までどおり人ごと／main＝営業所カレンダールーム（notifyMainRoom）／room＝指定のルーム（ch）。設定は cfg().notifyDest[項目] */
+   each＝今までどおり人ごと／main＝SC Control Calendar ルーム（notifyMainRoom）／room＝指定のルーム（ch）。設定は cfg().notifyDest[項目] */
 const DST_ITEMS={exp:{on:'gxOn',each:'本人に1通ずつ'},close:{on:'gcOn',each:'全員に1通ずつ'},notice:{on:'gnOn',each:'対象の営業所の全員に1通ずつ'},req:{on:'gqOn',each:'承認する管理者に1通ずつ'},park:{on:'gpOn',each:'駐車場を使う人に1通ずつ'},team:{on:'gtOn',each:null},
   noreply_ack:{on:'geOn',each:'管理者に1通ずつ',lbl:'「認識」の返事なし'},noreply_conf:{on:'geOn',each:'管理者に1通ずつ',lbl:'「前日確認」の返事なし'},depesc:{on:'gdOn',each:'管理者に1通ずつ',lbl:'「出発」の連絡なし'},
   depall:{on:'gaOn',each:'同じ営業所の全員に1通ずつ'},weekly:{on:'gwOn',each:'本人に1通ずつ（自分の作業だけ）',room:'営業所ごとに全員の作業をまとめて1通'}};
@@ -4472,10 +4502,10 @@ function renderDst(){const mr=$('#gMainRoom');if(!mr)return;mr.value=cfg().notif
   [$('#gaTo')&&$('#gaTo').closest('.row'),$('#gtCh')].forEach(x=>{if(x)x.style.display='none'});const tc=$('#gtCh');if(tc&&tc.previousSibling&&tc.previousSibling.nodeType===3)tc.previousSibling.textContent=tc.previousSibling.textContent.replace(/／\s*トークルームのチャンネルID\s*$/,'');
   Object.entries(DST_ITEMS).forEach(([k,it])=>{const cb=$('#'+it.on);if(!cb)return;const box=cb.closest('.form.nbox>div');if(!box)return;let w=box.querySelector(`:scope>.dstw[data-k="${k}"]`);
     if(!w){w=document.createElement('div');w.className='row small dstw';w.dataset.k=k;w.style.cssText='margin-top:6px;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed #d5d9e0';box.appendChild(w)}
-    const d=dstGet(k);const rl=it.room?'（'+it.room+'）':'';const opts=[...(it.each?[['each','個人へ（'+it.each+'）']]:[]),['main','営業所カレンダールーム'+rl],['room','指定のルーム'+rl]];
+    const d=dstGet(k);const rl=it.room?'（'+it.room+'）':'';const opts=[...(it.each?[['each','個人へ（'+it.each+'）']]:[]),['main','SC Control Calendar ルーム'+rl],['room','指定のルーム'+rl]];
     w.innerHTML=`<b>送り先${it.lbl?'：'+esc(it.lbl):''}</b><select data-dst="${k}">${opts.map(([v,l])=>`<option value="${v}" ${d.dest===v?'selected':''}>${esc(l)}</option>`).join('')}</select>
       <span class="dstch" style="${d.dest==='room'?'':'display:none'}"><select data-dstch="${k}" data-roomsel="1" style="min-width:220px">${roomOpts(d.ch)}</select></span>
-      <span class="muted dstmain" style="${d.dest==='main'?'':'display:none'}">${cfg().notifyMainRoom?'→ '+esc(roomName(cfg().notifyMainRoom)||'（名前未設定）'):'<span class="err">営業所カレンダールームのチャンネルIDが未設定です（上の欄）</span>'}</span>`});
+      <span class="muted dstmain" style="${d.dest==='main'?'':'display:none'}">${cfg().notifyMainRoom?'→ '+esc(roomName(cfg().notifyMainRoom)||'（名前未設定）'):'<span class="err">SC Control Calendar ルームのチャンネルIDが未設定です（上の欄）</span>'}</span>`});
   const ms=$('#gMainRoom');if(ms)ms.innerHTML=roomOpts(cfg().notifyMainRoom||'');const pr=$('#ptRoom');if(pr)pr.innerHTML=roomOpts((cfg().partsLw||{}).room||'');}
 /* ================= トークルーム（チャンネルID）の管理（0.14.4〜） =================
    cfg().lwRooms＝[{id, name, memo}]（0.14.3 の {ID:名前} の形も読める）。追加の通知の送り先はこの一覧から選ぶ */
@@ -4483,7 +4513,7 @@ function lwRoomsList(){const r=cfg().lwRooms;if(Array.isArray(r))return r.filter
 function roomName(id){if(!id)return '';const r=lwRoomsList().find(x=>x.id===id);return r?r.name||'':''}
 function roomOpts(sel){const L=lwRoomsList();let h=`<option value="">（ルームを選んでください）</option>`+L.map(r=>`<option value="${esc(r.id)}" ${r.id===sel?'selected':''}>${esc(r.name||'（名前なし）')}${r.memo?'　－ '+esc(r.memo):''}</option>`).join('');
   if(sel&&!L.some(r=>r.id===sel))h+=`<option value="${esc(sel)}" selected>（未登録のID）${esc(sel.slice(0,24))}…</option>`;return h}
-function roomUses(id){const c=cfg(),u=[];if((c.roomMenus||{})[id])u.push('ルームのボタン');if(c.notifyMainRoom===id)u.push('営業所カレンダールーム');if((c.partsLw||{}).room===id)u.push('部品持出');const nd=dstAll();Object.entries(nd).forEach(([k,d])=>{if(d.dest==='room'&&d.ch===id)u.push(DST_NAME[k]||k)});return u}
+function roomUses(id){const c=cfg(),u=[];if((c.roomMenus||{})[id])u.push('ルームのボタン');if(c.notifyMainRoom===id)u.push('SC Control Calendar ルーム');if((c.partsLw||{}).room===id)u.push('部品持出');const nd=dstAll();Object.entries(nd).forEach(([k,d])=>{if(d.dest==='room'&&d.ch===id)u.push(DST_NAME[k]||k)});return u}
 async function roomFetchName(id){const c=cfg();if(!c.gasUrl||!id)return '';try{const r=await fetch(`${c.gasUrl}?action=room&token=${encodeURIComponent(c.gasToken)}&ch=${encodeURIComponent(id)}`);const j=await r.json();return j.ok&&j.title?j.title:''}catch(e){return ''}}
 function roomsSave(L){setCfg({lwRooms:L});renderRooms();try{renderDst()}catch(e){}}
 function renderRooms(){const box=$('#lwRoomsBox');if(!box)return;const L=lwRoomsList();
@@ -4499,7 +4529,7 @@ async function roomAdd(){const id=$('#lrmId').value.trim();if(!id){alert('チャ
 /* オンの通知で、選んだ送り先のチャンネルIDが空のものを返す（保存のときの確認） */
 const DST_NAME={exp:'期限のお知らせ',close:'締めのお知らせ',notice:'重要なお知らせ',req:'休みの申請',park:'駐車場の入出庫',team:'明日の体制',noreply_ack:'返事がないとき（認識）',noreply_conf:'返事がないとき（前日確認）',depesc:'出発連絡がないとき',depall:'出発を全員へ',weekly:'今週の作業のお知らせ'};
 function dstCheck(){const main=($('#gMainRoom')&&$('#gMainRoom').value.trim())||'';const d=dstRead();const ng=[];
-  Object.entries(d).forEach(([k,x])=>{const cb=$('#'+DST_ITEMS[k].on);if(!cb||!cb.checked)return;if(x.dest==='main'&&!main)ng.push('・'+DST_NAME[k]+'（営業所カレンダールーム）');if(x.dest==='room'&&!x.ch)ng.push('・'+DST_NAME[k]+'（指定のルーム）')});return ng}
+  Object.entries(d).forEach(([k,x])=>{const cb=$('#'+DST_ITEMS[k].on);if(!cb||!cb.checked)return;if(x.dest==='main'&&!main)ng.push('・'+DST_NAME[k]+'（SC Control Calendar ルーム）');if(x.dest==='room'&&!x.ch)ng.push('・'+DST_NAME[k]+'（指定のルーム）')});return ng}
 function dstRead(){const o={};Object.keys(DST_ITEMS).forEach(k=>{const sel=document.querySelector(`select[data-dst="${k}"]`);if(!sel)return;const ch=document.querySelector(`[data-dstch="${k}"]`);o[k]={dest:sel.value,ch:ch?ch.value.trim():''}});return o}
 
 /* ---- 部品の写真を OneDrive（共有フォルダ）にも保存（0.14.1〜） ----
@@ -4535,14 +4565,14 @@ function admGo(v){S.admView=v||S.admView;S.tab='set';try{localStorage.setItem(LS
    複数人のトークルームには、下に出るメニューが出ない（LINE WORKS の仕様）。代わりに、ルームで決めた言葉（例：メニュー）が送られたら、
    Bot がボタンを並べたメッセージを出す。押すと、押した人との1対1のトークに返事が届く（部品の一覧はそのルームに出る）。
    「管理者だけ」にしたボタンは、管理者以外が押すと断る。設定：cfg().roomMenus＝{チャンネルID:{word,title,items:[{k,label,adm}]}} */
-const RMB_CAT={ack:'割当認識',confirm:'前日認識',depart:'出発連絡',pkin:'入庫',pkout:'出庫',pkstat:'空き状況',cal:'営業所カレンダー',leave:'休暇申請',admin:'管理ボード',sched:'自分の予定',shift:'自分の出番',team:'今日の体制',parts:'部品の一覧',reqs:'休みの申請（承認待ち）'};
+const RMB_CAT={ack:'割当認識',confirm:'前日認識',depart:'出発連絡',pkin:'入庫',pkout:'出庫',pkstat:'空き状況',cal:'SC Control Calendar',leave:'休暇申請',admin:'管理ボード',sched:'自分の予定',shift:'自分の出番',team:'今日の体制',parts:'部品の一覧',reqs:'休みの申請（承認待ち）'};
 const RMB_ADM={reqs:1,admin:1};
-const RMB_TPL={cal:{l:'営業所カレンダールーム向け',items:['ack','confirm','depart','pkin','pkout','pkstat','cal','leave','admin']},req:{l:'休みの申請向け',items:['reqs','admin','shift']},park:{l:'駐車場向け',items:['pkin','pkout','pkstat']},parts:{l:'部品持出向け',items:['parts']}};
+const RMB_TPL={cal:{l:'SC Control Calendar ルーム向け',items:['ack','confirm','depart','pkin','pkout','pkstat','cal','leave','admin']},req:{l:'休みの申請向け',items:['reqs','admin','shift']},park:{l:'駐車場向け',items:['pkin','pkout','pkstat']},parts:{l:'部品持出向け',items:['parts']}};
 function rmMenus(){return JSON.parse(JSON.stringify(cfg().roomMenus||{}))}
 function rmSave(m){setCfg({roomMenus:m});renderRoomMenu()}
 function renderRoomMenu(){const box=$('#lwmRoom');if(!box)return;const L=lwRoomsList();const M=rmMenus();
   if(!S.lwmRoom||!L.some(r=>r.id===S.lwmRoom))S.lwmRoom=(L[0]||{}).id||'';const ch=S.lwmRoom;const isMain=ch&&ch===cfg().notifyMainRoom;const m=M[ch]||{word:'メニュー',title:'',items:isMain?RMB_TPL.cal.items.map(k=>({k,adm:!!RMB_ADM[k]})):[]};
-  const head=`<div class="small muted" style="margin-bottom:6px">営業所カレンダールームは、設定しなくても最初の並び（割当認識・前日認識・出発連絡／入庫・出庫・空き状況／営業所カレンダー・休暇申請・管理ボード）が出ます。複数人のトークルームには、下に出るメニューが出ません。代わりに、そのルームで「呼び出す言葉」を送ると、Bot がボタンを並べて出します。押すと、<b>押した人との1対1のトーク</b>に返事が届きます（「部品の一覧」はそのルームに出ます）。ボタンは1つのルームに10個まで。「管理者だけ」にしたボタンは、管理者以外が押すと断ります。</div>`;
+  const head=`<div class="small muted" style="margin-bottom:6px">SC Control Calendar ルームは、設定しなくても最初の並び（割当認識・前日認識・出発連絡／入庫・出庫・空き状況／SC Control Calendar・休暇申請・管理ボード）が出ます。複数人のトークルームには、下に出るメニューが出ません。代わりに、そのルームで「呼び出す言葉」を送ると、Bot がボタンを並べて出します。押すと、<b>押した人との1対1のトーク</b>に返事が届きます（「部品の一覧」はそのルームに出ます）。ボタンは1つのルームに10個まで。「管理者だけ」にしたボタンは、管理者以外が押すと断ります。</div>`;
   if(!L.length){box.innerHTML=head+'<div class="muted small">トークルームがまだ登録されていません。<a href="#" data-goroom="1">トークルーム（チャンネルID）</a>で登録してください。</div>';return}
   box.innerHTML=head+`<div class="row small" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><b>ルーム</b>${L.map(r=>{const n=(M[r.id]&&M[r.id].items||[]).length;return `<button class="sm ${r.id===ch?'primary':''}" data-rmroom="${esc(r.id)}">${esc(r.name||'（名前なし）')}${n?`（${n}）`:''}</button>`}).join('')}</div>
     <div style="border:1px solid #c9ced6;background:#f8f9fb;border-radius:8px;padding:8px 10px">
@@ -4769,7 +4799,7 @@ async function runCompact(){
   if(storeMode!=='folder'){alert('共有フォルダに接続していません');return}
   if(CP_BUSY)return;
   const L=await compactPreview();const mv=L.filter(x=>x.move);const months=[...new Set(L.filter(x=>x.month).map(x=>x.month))];
-  if(!confirm(`ファイルの整理（統合）を行います。\n\n① 全員分のファイルの中身を合わせ、まとめファイルの本体（cal_core.json・cal_work.json・cal_records.json）と、月ごとの変更履歴（cal_audit_年-月.json）に書き直します\n② 次の ${mv.length}個を「バックアップ」フォルダの中の新しいフォルダへ移します（共有フォルダからは消えます。中身は①に入っています）\n　・旧形式（種類ごとのファイル）${L.filter(x=>x.legacy).length}個\n　・PC別の変更履歴（先月以前）${L.filter(x=>x.oldAud).length}個\n　・競合コピー ${L.filter(x=>x.conflict).length}個\n\n【実行の前に】\n・全員のPCの営業所カレンダーが v0.9.0 以降（旧版なら v2.9.0 以上）になっていること（古い版はまとめファイルを読めません）\n・できれば、ほかの人が開いていない時間に\n\n実行しますか？`))return;
+  if(!confirm(`ファイルの整理（統合）を行います。\n\n① 全員分のファイルの中身を合わせ、まとめファイルの本体（cal_core.json・cal_work.json・cal_records.json）と、月ごとの変更履歴（cal_audit_年-月.json）に書き直します\n② 次の ${mv.length}個を「バックアップ」フォルダの中の新しいフォルダへ移します（共有フォルダからは消えます。中身は①に入っています）\n　・旧形式（種類ごとのファイル）${L.filter(x=>x.legacy).length}個\n　・PC別の変更履歴（先月以前）${L.filter(x=>x.oldAud).length}個\n　・競合コピー ${L.filter(x=>x.conflict).length}個\n\n【実行の前に】\n・全員のPCのSC Control Calendarが v0.9.0 以降（旧版なら v2.9.0 以上）になっていること（古い版はまとめファイルを読めません）\n・できれば、ほかの人が開いていない時間に\n\n実行しますか？`))return;
   CP_BUSY=true;setState('busy','ファイルを整理中…');
   try{
     await saveAll();
@@ -5091,7 +5121,7 @@ function saveLic(){const L=LIC;if(!L||!licCanEdit(L.staffId)){deny('car');return
 function openSetup(){if(!canAdmin()&&loginOn()){return}const c=cfg();$('#suName').value=c.officeName==='営業所'?'':c.officeName;
   $('#suOffices').value=c.offices.map(o=>officeParent(o)?`${o} < ${officeParent(o)}`:o).join('\n');$('#setupDlg').showModal();setTimeout(()=>$('#suName').focus(),50)}
 function saveSetup(){
-  const name=$('#suName').value.trim();if(!name){alert('営業所名を入力してください');return}
+  const name=$('#suName').value.trim()||cfg().officeName||'営業所';   /* 0.23.16：表示の営業所名は設定しない（複数の営業所で使うため） */
   const lines=$('#suOffices').value.split('\n').map(l=>l.trim()).filter(Boolean);if(!lines.length){alert('拠点を1つ以上入力してください');return}
   const offs=[],par={},typ={};for(const l of lines){const[a,b]=l.split(/[<＜]/).map(x=>x.trim());if(!a)continue;if(offs.includes(a)){alert(`拠点「${a}」が重複しています`);return}offs.push(a);if(b){par[a]=b}}
   for(const[k,v]of Object.entries(par)){if(!offs.includes(v)){alert(`「${k}」の親「${v}」が拠点にありません`);return}if(par[v]){alert(`「${v}」はサブ営業所なので親にできません`);return}}
@@ -5254,8 +5284,8 @@ function saveNotice(){
 /* 0.14.1〜：重要なお知らせを LINE WORKS へ（設定でオンのときだけ。送り先は「追加の通知 → 重要なお知らせ」） */
 async function ntNotify(n,tag){const c=cfg();if(!c.gasUrl)return;if(storeMode==='gas'&&G_TARGET==='reh'){toast('予行演習なので LINE WORKS には送りません',3000);return}
   const body=String(n.body||'').replace(/\s+\n/g,'\n').trim();
-  const head=ntTo(n).length?'【営業所カレンダー：あなたへの案内】':n.important?'【重要なお知らせ】':'【営業所カレンダー：お知らせ】';
-  const text=[`${head}${tag||''}`,n.title,'',body.length>300?body.slice(0,300)+'…':body,'',`（${n.postedBy||meName()||''}　営業所カレンダーの案内板で全文を確認できます）`].join('\n');
+  const head=ntTo(n).length?'【SC Control Calendar：あなたへの案内】':n.important?'【重要なお知らせ】':'【SC Control Calendar：お知らせ】';
+  const text=[`${head}${tag||''}`,n.title,'',body.length>300?body.slice(0,300)+'…':body,'',`（${n.postedBy||meName()||''}　SC Control Calendarの案内板で全文を確認できます）`].join('\n');
   try{const j=await gasFetch({token:c.gasToken,action:'notifyNotice',title:n.title,text,offices:n.offices||[],ids:ntTo(n),noticeId:n.id,rev:n.rev||1,ack:ntNeedAck(n),by:meName()||''});if(j.error)throw new Error(j.error);
     toast(j.stopped?'重要なお知らせ：GAS 側で止めてあるため送っていません':j.room?'重要なお知らせをトークルームに送りました':`重要なお知らせを ${j.n||0}人に送りました`,3500)}
   catch(e){toast('重要なお知らせを送れませんでした：'+e.message,4000)}}
@@ -7581,7 +7611,7 @@ document.addEventListener('click',async ev=>{
   if(x=cl('[data-shrinkok]')){if(!canAdmin()){toast('管理者モードで操作してください');return}if(!confirm('件数が減ったまま保存します。本当に削除した結果で間違いありませんか？'))return;SHRINK_OK.add(x.dataset.shrinkok);hideBanner();audSecurity('件数減少の保存を許可',BN_LBL[x.dataset.shrinkok]||'');saveAll();return}
   if(cl('#rcLater')){$('#rcDlg').close();showDisc();return}
   if(cl('#sSave1')){setCfg({dayBeforeTime:$('#sDayBefore').value||'17:00',beforeMin:Number($('#sBeforeMin').value||0),allDayStart:$('#sAllDayStart').value||'09:00',shiftCutoff:Number($('#sCutoff').value),xlsxAuto:$('#sXlsxAuto').checked});S.shiftYM='';toast('保存しました');return}
-  if(cl('#gSave')||cl('#gSave2')){const days=$('#gxDays').value.split(/[,、，\s]+/).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=365);{const ng=dstCheck();if(ng.length){alert('次の通知は、送り先のルームが選ばれていません：\n\n'+ng.join('\n')+'\n\n「営業所カレンダールーム」は一番上の欄で、「指定のルーム」はその通知の欄で、ルームを選んでください（一覧にないルームは「トークルーム（チャンネルID）」で登録）。');return}}
+  if(cl('#gSave')||cl('#gSave2')){const days=$('#gxDays').value.split(/[,、，\s]+/).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=365);{const ng=dstCheck();if(ng.length){alert('次の通知は、送り先のルームが選ばれていません：\n\n'+ng.join('\n')+'\n\n「SC Control Calendar ルーム」は一番上の欄で、「指定のルーム」はその通知の欄で、ルームを選んでください（一覧にないルームは「トークルーム（チャンネルID）」で登録）。');return}}
     setCfg({gasUrl:$('#gUrl').value.trim(),gasToken:$('#gToken').value.trim(),gasAuto:$('#gAuto').checked,guideUrl:$('#gGuide').value.trim(),viewBase:$('#gViewBase').value.trim(),folderName:$('#gFolder').value.trim(),dataFolder:$('#gDataF').value.trim(),notifyExp:{on:$('#gxOn').checked,days:[...new Set(days)].sort((a,b)=>b-a).join(',')||'30,7,0',time:$('#gxTime').value||'08:30'},notifyTeam:{on:$('#gtOn').checked,channelId:$('#gtCh').value.trim(),time:$('#gtTime').value||'17:00'},notifyReq:{on:$('#gqOn').checked},notifyNoReply:{on:$('#geOn').checked,time:$('#geTime').value||'20:00',ignoreDays:Math.max(0,Math.min(60,Math.floor(Number($('#geIgn').value)||0))),wait:(document.querySelector('input[name=geWait]:checked')||{}).value||'daybefore',autoRemind:$('#geAuto').checked,remindTime:$('#geAutoT').value||'12:00'},notifyNotice:{on:$('#gnOn').checked},notifyMainRoom:$('#gMainRoom').value.trim(),notifyDest:dstRead(),notifyDepAll:{on:$('#gaOn').checked,to:$('#gaTo').value==='room'?'room':'each',channelId:$('#gaCh').value.trim()},notifyWeekly:{on:$('#gwOn').checked,dow:Number($('#gwDow').value),time:$('#gwTime').value||'08:00',from:$('#gwFrom').value==='tomorrow'?'tomorrow':'today',empty:$('#gwEmpty').checked},notifyDepEsc:{on:$('#gdOn').checked,min:Math.max(0,Math.min(600,Number($('#gdMin').value)||30))},notifyPark:{on:$('#gpOn').checked},notifyClose:{on:$('#gcOn').checked,before:Math.max(0,Math.min(10,Number($('#gcBefore').value)||0)),time:$('#gcTime').value||'09:00',rules:$('#gcRules').value.split(/\n/).map(l=>{const m=l.trim().match(/^(\d{1,2})\s*[日:：,、\s]\s*(.+)$/);return m&&Number(m[1])>=1&&Number(m[1])<=31?{day:Number(m[1]),label:m[2].trim()}:null}).filter(Boolean)}});toast('保存しました。「今すぐ通知データ送信」で GAS に届きます');return}
   if(cl('#gTest')){setCfg({gasUrl:$('#gUrl').value.trim(),gasToken:$('#gToken').value.trim()});try{const j=await gasFetch({token:cfg().gasToken,action:'ping'});alert('接続OK：'+(j.message||''))}catch(e){alert('接続できませんでした：'+e.message)}return}
   if(cl('#gSync')){syncGas(false);return}
@@ -7601,7 +7631,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#migChkReh')||cl('#migChkLive')){if(!canAdmin()){toast('管理者モードで操作してください');return}const tg=cl('#migChkReh')?'reh':'';$('#migRes').textContent='照らし合わせています…';migVerify(tg).catch(e=>{$('#migRes').innerHTML=`<span class="err">${esc(e.message)}</span>`});return}
   if(cl('#bkNow')){if(!canAdmin()){toast('管理者モードで操作してください');return}const n=await runBackup('manual');if(n){toast('保存しました：'+n);renderBackupPanel()}return}
   if(x=cl('[data-bkrestore]')){if(!canAdmin()){toast('管理者モードで操作してください');return}try{const dir=await dirHandle.getDirectoryHandle('バックアップ');const f=await (await dir.getFileHandle(x.dataset.bkrestore)).getFile();openRestore(JSON.parse(await f.text()),x.dataset.bkrestore)}catch(e){alert('読み込めませんでした：'+e.message)}return}
-  if(cl('#bkExport')){if(!canAdmin()){toast('管理者モードで操作してください');return}const all={app:APP,exportedAt:nowISO()};COLS.forEach(c=>all[c]=DB[c]);download(`営業所カレンダー_バックアップ_${today()}.json`,JSON.stringify(all,null,1),'application/json');return}
+  if(cl('#bkExport')){if(!canAdmin()){toast('管理者モードで操作してください');return}const all={app:APP,exportedAt:nowISO()};COLS.forEach(c=>all[c]=DB[c]);download(`SC_Control_Calendar_バックアップ_${today()}.json`,JSON.stringify(all,null,1),'application/json');return}
   if(cl('#holRefresh')){fetchHolidays(true);return}
 });
 const CHANGE_GUARDS=[['sales',t=>t.closest('[data-custrow]')||t.closest('[data-rtrow]')||(t.dataset&&t.dataset.slf)],['master',t=>t.closest('[data-tagrow]')||t.closest('[data-coderow]')||t.closest('[data-modelrow]')||t.closest('[data-rr]')||t.id==='reqShow'||t.id==='reqShowCal'],['settings',t=>t.id==='bkImport']];
@@ -8218,7 +8248,7 @@ function audLogSafe(msg){try{addAudit({id:uid(),at:nowISO(),by:meName()||'',byId
 /* ---- 個人設定（依頼者名・サイト連絡先・追加の宛先）。このPCに保存 ---- */
 function tkPS(){let p={};try{p=JSON.parse(localStorage.getItem(LS+'tkPS')||'{}')}catch(e){}return Object.assign({fromName:'',cFirst:TK_CT_DEF.first,cLast:TK_CT_DEF.last,cPhone:TK_CT_DEF.phone,extraCc:'',bcc:'',dcc:''},p)}
 function tkSavePS(p){try{localStorage.setItem(LS+'tkPS',JSON.stringify(p))}catch(e){}}
-/* 依頼先・文面・ファイル名：営業所カレンダーの設定（cfg().tkMail。全員共通）に入っていればそちら、空欄ならマスタ（Task番号依頼ツール）の値 */
+/* 依頼先・文面・ファイル名：SC Control Calendarの設定（cfg().tkMail。全員共通）に入っていればそちら、空欄ならマスタ（Task番号依頼ツール）の値 */
 const TK_MAILK=[['req','作成依頼のメール',[['to','宛先（To）','input'],['cc','CC','input'],['bcc','BCC','input'],['sub','件名','input'],['body','本文','area'],['line','明細の1行（本文の {明細} に件数分入る）','input'],['fileName','添付ファイル名','input']]],
   ['del','削除依頼のメール',[['dto','宛先（To）','input'],['dcc','CC','input'],['dbcc','BCC','input'],['dsub','件名','input'],['dbody','本文','area'],['dline','明細の1行','input']]]];
 const TK_MAILDEF={dsub:'タスク削除依頼（{件数}件）',dbody:'{明細}',dline:'{No}. Task番号：{Task番号}　{店舗名}（Site：{SiteID}）　作業日：{作業日}',fileName:'タスク作成依頼_{yyMMdd}.xlsx'};
@@ -8819,7 +8849,7 @@ function scSubSync(){let b=$('#scSub');if(!SC_GRP.includes(S.tab)){if(b)b.remove
   const sec=$('#tab-'+S.tab);const sh=sec&&(sec.querySelector(':scope>.stickhead')||sec);if(sh&&b.parentNode!==sh)sh.insertBefore(b,sh.firstChild);else if(sh&&sh.firstChild!==b)sh.insertBefore(b,sh.firstChild)}
 function renderScBadge(){const rb=$('#recBadge'),b=$('#scBadge');if(!b||!rb)return;const on=!rb.classList.contains('hidden')&&canView('rec');b.textContent=rb.textContent;b.classList.toggle('hidden',!on);b.title=rb.title||''}
 /* ================= Form-G（重要携行物品の確認）（0.15.0〜） =================
-   もとは単独の「Form-G 報告ツール v1.4」。営業所カレンダーの中に入れて、次のようにつないだ：
+   もとは単独の「Form-G 報告ツール v1.4」。SC Control Calendarの中に入れて、次のようにつないだ：
    ・メンバー＝従業員マスター（選んだ営業所に在籍していて、貸与物が1つ以上ある人）
    ・休み＝出番表（休み系の出番・土日祝の空欄・必休の日は自動で「休」。手で「休み」も付けられる）
    ・月度＝出番表と同じ締め日
@@ -9339,7 +9369,7 @@ async function gPoll(now){if(G_BUSY||(saving&&!now)||(!now&&document.visibilityS
     if(now&&!n&&G_TIME.cache)gCacheSave();
     if(!dirty.size&&!saving)setState('ok',gStateTxt());
   }catch(e){if(e.auth)gAuthLost(e.message);else console.warn('受け取れませんでした',e)}finally{G_BUSY=false}}
-function gStateTxt(){return G_TARGET==='reh'?'保存済み（予行演習）':'保存済み（Google）'}
+function gStateTxt(){return G_TARGET==='reh'?'保存済み（予行演習）':'保存済み'}
 function gAuthLost(msg){gCacheClear();if(!gTok()&&$('#loginOv')&&!$('#loginOv').classList.contains('hidden'))return;gClearTok();toast(msg||'もう一度ログインしてください',5000);showLogin()}
 /* ---- ログイン・パスワード ---- */
 let G_LOAD_T=null;
@@ -9353,11 +9383,18 @@ async function gLogin(id,pw,remember){
     if(j.mfa){G_MFA={nonce:j.nonce,to:j.to,remember:!!remember,id};return 'MFA'}
     return await gLoginDone(j,remember)}
   catch(e){return e.message||String(e)}finally{gLoadingOff()}}
+/* 0.23.15：LINE WORKS のボタンから開いたとき（?go=sched／shift／team。v は新しい版の読み込みに使っているので別の名前）、その画面を出す。ログイン前なら、ログインのあとで出す */
+let G_DEEP='';
+function deepGo(){const v=G_DEEP;if(!v||!meId())return;G_DEEP='';
+  try{const u=new URL(location.href);u.searchParams.delete('go');history.replaceState(null,'',u.pathname+u.search)}catch(e){}
+  if(v==='sched'){S.mine=true;if(isMob())mobGo('cal');else{S.tab='cal';renderAll()}}
+  else if(v==='shift'){S.mobShMode='who';S.mobShWho=meId();if(isMob())mobGo('shift');else{S.tab='shift';renderAll()}}
+  else if(v==='team'){S.mobShMode='day';if(isMob())mobGo('shift');else{S.tab='shift';renderAll()}}}
 async function gLoginDone(j,remember){
   try{await gCacheClear();tagShowAll();gSetTok(j,remember);if(j.devToken)gDevSet(j.devToken);
     localStorage.setItem(LS+'me',j.sid);localStorage.setItem(LS+'meName',j.name||'');
     await gBoot(j.boot||null);setState('ok',gStateTxt());gStartPoll();
-    if(!byId('staff',j.sid))return 'この従業員は登録がありません';markSeen();return ''}
+    if(!byId('staff',j.sid))return 'この従業員は登録がありません';markSeen();setTimeout(deepGo,300);return ''}
   catch(e){return e.message||String(e)}}
 /* ---- 2段階認証：この端末（ブラウザ）の合言葉。サーバーには指紋だけが残る ---- */
 let G_MFA=null;
@@ -9580,14 +9617,32 @@ function mobReadOnly(){if(!isMob())return;const sec=$('#tab-'+S.tab);if(!sec)ret
   sec.querySelectorAll('input,select,textarea,button').forEach(el=>{if(el.closest('.sidenav,#admSeg,.seg,.mseg,.mbar,#mobRoBar')||el.matches('[data-sidego],[data-v],[data-pdview],[data-pv],[data-pk="in"],[data-pk="out"],[data-pklot]')||/^(pdOffice|pdOwner|carOffice|carQ|carOld|fQ|pdQ)$/.test(el.id||''))return;el.disabled=true;el.classList.add('mobro')})}
 function mobMenu(){const sel=id=>{const o=$('#'+id);return o?`<select data-mobsel="${id}">${[...o.options].map(x=>`<option value="${esc(x.value)}" ${x.value===o.value?'selected':''}>${esc(x.textContent)}</option>`).join('')}</select>`:''};
   const me=meName();
-  mobSheet('メニュー',`<div class="small muted" style="margin-bottom:8px">${esc(cfg().officeName||'')}　${me?esc(me)+' さん':''}　<span>${esc(($('#saveState')||{}).textContent||'')}</span></div>
+  mobSheet('メニュー',`<div class="small muted" style="margin-bottom:8px">${me?esc(me)+' さん':''}　<span>${esc(($('#saveState')||{}).textContent||'')}</span></div>
    <div class="mlist">${me?'<button type="button" data-mobclick="#btnMe">👤 パスワード変更・ログアウト</button>':''}
    ${$('#hdrBoard')&&!$('#hdrBoard').classList.contains('hidden')?'<button type="button" data-mobclick="#hdrBoard">📋 管理ボード</button>':''}
    <button type="button" data-mobclick="#btnAdmin">🔒 ${esc(($('#btnAdmin')||{}).textContent||'管理者').replace(/^[^\s]*\s/,'')}</button>
+   <button type="button" id="mobA2hs">📲 ホーム画面に追加</button>
    <button type="button" id="mobUi">🎨 表示の設定（配色・色・文字の大きさ）</button>
    <button type="button" id="mobPc">🖥 PC版で見る（このスマホに記憶）</button>
    <button type="button" id="mobReload">🔄 最新を読み直す</button><button type="button" id="mobHard">⬆ 画面を新しい版にする（今 v${APP_VERSION}）</button></div>
    <div class="small muted" style="margin-top:8px">v${APP_VERSION}　${gTimeTxt()}</div>`)}
+/* 0.23.19：ホーム画面に追加。Android（Chrome）は「アプリをインストール」をその場で呼び出す（ワンタッチ）。
+   iPhone は Apple の決まりで、画面から追加を呼び出す方法がないため、Safari の手順を絵で出す */
+let A2HS=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();A2HS=e});
+window.addEventListener('appinstalled',()=>{A2HS=null;toast('ホーム画面に追加しました')});
+function a2hsStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
+async function a2hsRun(){
+  if(a2hsStandalone()){mobSheet('ホーム画面に追加','<div>いまホーム画面のアイコンから開いています。追加は済んでいます。</div>');return}
+  if(A2HS){try{A2HS.prompt();const r=await A2HS.userChoice;if(r&&r.outcome==='accepted'){$('#mobSheet')&&mobSheetClose&&mobSheetClose()}A2HS=null}catch(e){console.warn(e)}return}
+  const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inApp=/WORKSMOBILE|Line\/|LINE|FBAN|FBAV|Instagram/i.test(ua),safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua);
+  const url=location.origin+location.pathname;const step=(n,t)=>`<li style="margin:8px 0"><b style="display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:22px;margin-right:6px">${n}</b>${t}</li>`;
+  let h='';
+  if(inApp)h=`<div style="margin-bottom:8px">LINE WORKS などのアプリの中で開いているため、ここからは追加できません。</div><ol style="padding:0;list-style:none">${step(1,'右上（または右下）の「…」から<b>「ブラウザで開く」</b>（iPhone は Safari）を押す')}${step(2,'開いた画面で、もう一度メニューの<b>「📲 ホーム画面に追加」</b>を押す')}</ol>`;
+  else if(ios&&!safari)h=`<div style="margin-bottom:8px">iPhone では <b>Safari</b> で開いたときだけ追加できます。</div><ol style="padding:0;list-style:none">${step(1,'下のアドレスをコピーして、Safari に貼り付けて開く')}${step(2,'開いた画面で、もう一度メニューの<b>「📲 ホーム画面に追加」</b>を押す')}</ol><input readonly value="${esc(url)}" style="width:100%" onclick="this.select()">`;
+  else if(ios)h=`<ol style="padding:0;list-style:none">${step(1,'画面のいちばん下（または上）の <b>共有ボタン</b> <span style="display:inline-block;border:1.5px solid #2563eb;color:#2563eb;border-radius:5px;padding:0 5px;font-weight:700">⬆</span> を押す')}${step(2,'出てきた一覧を下へずらして <b>「ホーム画面に追加」</b> を押す')}${step(3,'右上の <b>「追加」</b> を押す')}</ol><div class="small muted">iPhone は Apple の決まりで、画面のボタンから直接追加することができません。上の3回だけ押してください。</div>
+   <div class="small muted" style="margin-top:6px">※アイコンを作り直したときは、最初の1回だけログインと確認コードが必要です（iPhone はアイコンごとに記憶が別になるため）。</div>`;
+  else h=`<ol style="padding:0;list-style:none">${step(1,'Chrome の右上の <b>︙</b> を押す')}${step(2,'<b>「ホーム画面に追加」</b>（または「アプリをインストール」）を押す')}${step(3,'<b>「追加」</b>（「インストール」）を押す')}</ol>`;
+  mobSheet('📲 ホーム画面に追加',h)}
 /* ---- 予定（日ごとのリスト／月の一覧） ---- */
 function mobEvRow(e){const t=tagOf(e),who=(e.staffIds||[]).map(sName).join('・');const tk=(e.tasks||[]).filter(x=>x.taskNo&&x.st!=='del'&&x.st!=='skip').map(x=>String(x.taskNo));
   const tm=e.allDay?'終日':e.timeTbd?'時間未定':(e.startTime||'');   /* 0.22.18：一覧は開始時刻だけ。終わりの時刻は押したときの中身に */
@@ -9650,6 +9705,18 @@ function mobShStaff(){return staffSorted().filter(s=>!S.shOffice||officeMatch(s.
 /* 0.22.18：スマホの出番表は、押すとまず中身（出番・時刻・待機など・その日の予定）。「編集」で今までの直す画面 */
 /* 0.23.1：出番表は、押すとまず中身。直せるのは管理者だけ（「✏ 編集」から）。スマホは見るだけ */
 function shEditOk(){return can('shift')&&ntAdmin()}
+/* 0.23.18：スマホの出番（週）の「午前・午後」のバー。予定が入っている側は、その予定の作業種別の色。空いている側は白。休みの日は出さない。
+   午前＝12時まで／午後＝12時から。終日・時間未定の予定は一日ふさがりとして扱う（空いていると誤解しないように）。AM休・PM休はその側を休み（斜線） */
+function shHalf(sid,d){const r=shRecOrDef(byId('shifts',sid+'_'+d),d).rec;const code=r&&r.code||'';const ci=code&&codeInfo(code);
+  const amOff=code==='AM休',pmOff=code==='PM休';if(!ci||(ci.work===false&&!amOff&&!pmOff))return null;
+  const H={am:amOff?'off':'',pm:pmOff?'off':''};
+  for(const e of yoinEvents(sid,d)){const col=tagOf(e).color||'#64748b';let a=true,b=true;
+    if(!e.allDay&&!e.timeTbd&&e.startTime){const st=shMin(e.startTime);let en=shMin(e.endTime);if(en==null||en<=st)en=st+60;a=st<720;b=en>720}
+    if(a&&!H.am)H.am=col;if(b&&!H.pm)H.pm=col}
+  return H}
+function shHalfBar(sid,d){if(S.mobFree===false)return '';const H=shHalf(sid,d);if(!H)return '';const seg=v=>v==='off'?'<i class="hoff"></i>':v?`<i style="background:${esc(v)}"></i>`:'<i class="hfree"></i>';
+  if(!H.am&&!H.pm)return '<span class="hall" title="一日空いています">空</span>';
+  return `<span class="hbar" title="左＝午前・右＝午後（色＝予定あり、白＝空き）">${seg(H.am)}${seg(H.pm)}</span>`}
 /* ================= 0.23.9：要員体制確認表（Excel）へ貼る表 =================
    1人4行（Ｓｔａｒｔ／ＥＴＡ／客先／Ｅｎｄ）・A〜AD列（F＝8:00〜AD＝20:00 の30分刻み）。コピーは「値だけ」（タブ区切り）なので、
    Excel の罫線・色・数式は消えない。A3 を選んで貼る。A列の区分（2行）とB列4行目のメモは、共有の設定（yoinMemo）に覚える */
@@ -9770,7 +9837,8 @@ function renderMobShift(){const box=$('#mobShift');if(!box)return;shOffEnsure();
   else if(mode==='week'){const ws=weekStart(day),days=[...Array(7)].map((_,i)=>addDays(ws,i));
     h+=`<div class="mbar"><button type="button" data-mobshd="-7" aria-label="前の週">◀</button><button type="button" data-mobshd="0">今週</button><button type="button" data-mobshd="7" aria-label="次の週">▶</button><b class="mtitle">${md(days[0])}〜${md(days[6])}</b></div>
      <div class="mwkt"><table><thead><tr><th class="nm"></th>${days.map(d=>{const w=parseYmd(d).getDay();return `<th class="${holName(d)||w===0?'sun':w===6?'sat':''} ${d===today()?'td':''}">${WD[w]}<br>${parseYmd(d).getDate()}</th>`}).join('')}</tr></thead>
-     <tbody>${staff.map(s=>`<tr><th class="nm"><button type="button" data-mobwho="${s.id}">${esc(s.short||s.name)}</button></th>${days.map(d=>{const r0=shiftRec(shiftMap,s.id,d),o=shRecOrDef(r0,d),r=o.rec,c=mobShCode(r);return `<td class="mcell ${d===today()?'td':''} ${o.def?'mdef':''}" data-sh="${s.id}" data-d="${d}" style="${c.code?`background:${c.color};color:${ink(c.color)}`:''}">${esc(c.code?furiDisp(c.code,d):'')}${r0&&r0.taiki?'<sup>待</sup>':''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+     <tbody>${staff.map(s=>`<tr><th class="nm"><button type="button" data-mobwho="${s.id}">${esc(s.short||s.name)}</button></th>${days.map(d=>{const r0=shiftRec(shiftMap,s.id,d),o=shRecOrDef(r0,d),r=o.rec,c=mobShCode(r);return `<td class="mcell ${d===today()?'td':''} ${o.def?'mdef':''}" data-sh="${s.id}" data-d="${d}" style="${c.code?`background:${c.color};color:${ink(c.color)}`:''}">${esc(c.code?furiDisp(c.code,d):'')}${r0&&r0.taiki?'<sup>待</sup>':''}${shHalfBar(s.id,d)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+     <div class="hleg"><button type="button" id="mobFreeTg" class="${S.mobFree===false?'':'on'}">${S.mobFree===false?'空きを表示':'空きの表示 ✓'}</button>${S.mobFree===false?'':'<span class="lg1"><span class="hall">空</span>一日空き</span><span class="lg1"><span class="hbar"><i class="hfree"></i><i style="background:#64748b"></i></span>左＝午前・右＝午後（色＝予定あり・白＝空き）</span>'}</div>`}
   else{const sid=S.mobShWho||meId()||(staff[0]||{}).id;const ym=S.mobShYM||currentShiftYM();const[from,to]=shiftRange(ym);const[y,m]=ym.split('-');
     h+=`<div class="mbar"><button type="button" data-mobshm="-1" aria-label="前の月度">◀</button><button type="button" data-mobshm="0">今月度</button><button type="button" data-mobshm="1" aria-label="次の月度">▶</button><b class="mtitle">${y}年${Number(m)}月度</b></div>
      <div style="margin:4px"><select id="mobShWho">${staff.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div><div class="mshl">`;
@@ -9797,6 +9865,8 @@ document.addEventListener('click',ev=>{if(!isMob())return;const cl=s=>ev.target.
     S.mobFrom=k==='today'?today():addDays(S.mobFrom||today(),k==='prev'?-1:1);S.cur=S.mobFrom;renderMobCal();setTimeout(gArcCheckSafe,30);return}
   if(x=cl('[data-mobday]')){S.mobCalMode='list';S.mobFrom=x.dataset.mobday;renderMobCal();window.scrollTo(0,0);return}
   if(cl('#mobNewEv')){const b=$('#btnNewEv');if(b)b.click();return}
+  if(cl('#mobA2hs')){a2hsRun();return}
+  if(cl('#mobFreeTg')){S.mobFree=S.mobFree===false;try{localStorage.setItem(LS+'mobFree',S.mobFree?'':'0')}catch(e){}renderMobShift();return}
   if(x=cl('[data-mobsh]')){S.mobShMode=x.dataset.mobsh;renderMobShift();return}
   if(x=cl('[data-mobshd]')){const n=Number(x.dataset.mobshd);S.mobShDay=n?addDays(S.mobShDay||today(),n):today();renderMobShift();return}
   if(x=cl('[data-mobshm]')){const n=Number(x.dataset.mobshm);S.mobShYM=n?ymShift(S.mobShYM||currentShiftYM(),n):currentShiftYM();S.shiftYM=S.mobShYM;renderMobShift();setTimeout(gArcCheckSafe,30);return}
@@ -9817,10 +9887,10 @@ function gArcCheckSafe(){try{if(typeof gArcCheck==='function')gArcCheck()}catch(
 let MOB_RT=null;window.addEventListener('resize',()=>{clearTimeout(MOB_RT);MOB_RT=setTimeout(()=>{mobApply();mobBackSync()},200)});
 
 /* ================= 移行の案内メール（Google版・管理者。本文を確かめて「送る」を押したときだけ送る） ================= */
-const INV_SUBJ='【営業所カレンダー】新しいURLのご案内';
+const INV_SUBJ='【SC Control Calendar】新しいURLのご案内';
 const INV_BODY=`{名前} さん
 
-営業所カレンダーは、新しい場所に移りました。
+SC Control Calendarは、新しい場所に移りました。
 今後は次のURLから開いて、ログインしてください。
 
 {URL}
@@ -9830,13 +9900,13 @@ const INV_BODY=`{名前} さん
 ・初めて使うPC・スマホでは、会社のメールに6桁の確認コードが届きます。それを入れると、その端末が登録されます
 ・会社のPC、自宅のPC、スマホのどれからでも開けます
 ・「ログインしたままにする」にチェックを入れると、次から入力しなくても開けます
-・OneDriveのフォルダの営業所カレンダーは、もう使いません
+・OneDriveのフォルダのSC Control Calendarは、もう使いません
 ・わからない場合は {送り主} まで連絡してください`;
 /* 0.22.13：URLの訂正（前に送った案内のURLが GAS のアドレスだったときなど）。パスワードは発行し直さない */
-const INV_SUBJ_FIX='【営業所カレンダー】URLの訂正（こちらのURLから開いてください）';
+const INV_SUBJ_FIX='【SC Control Calendar】URLの訂正（こちらのURLから開いてください）';
 const INV_BODY_FIX=`{名前} さん
 
-先日お送りした営業所カレンダーの案内メールのURLを訂正します。
+先日お送りしたSC Control Calendarの案内メールのURLを訂正します。
 今後は次のURLから開いてください（前のURLでも開けますが、画面の上に Google の注意書きが出ます）。
 
 {URL}
@@ -9847,18 +9917,18 @@ const INV_BODY_FIX=`{名前} さん
 ・PCは、このURLをブックマークしてください
 
 わからないとき、何か問題のある際は{送り主}まで連絡ください`;
-const INV_LW_FIX=`【営業所カレンダー】URLの訂正
+const INV_LW_FIX=`【SC Control Calendar】URLの訂正
 
-先日ご案内した営業所カレンダーのURLを訂正しました。
-会社のメール（件名「【営業所カレンダー】URLの訂正」）に新しいURLを送ったので、今後はそちらから開いてください。
+先日ご案内したSC Control CalendarのURLを訂正しました。
+会社のメール（件名「【SC Control Calendar】URLの訂正」）に新しいURLを送ったので、今後はそちらから開いてください。
 ログインID・パスワードは変わりません。`;
-const INV_LW=`【営業所カレンダー】についてのご案内
+const INV_LW=`【SC Control Calendar】についてのご案内
 
-営業所カレンダーを、いまこのタイミングからURLで開く形で公開致します。
+SC Control Calendarを、いまこのタイミングからURLで開く形で公開致します。
 
 ■ 会社のメールを確認してください。
-件名「【営業所カレンダー】新しいURLのご案内」で、
-　・営業所カレンダーURL
+件名「【SC Control Calendar】新しいURLのご案内」で、
+　・SC Control CalendarURL
 　・ログインID
 　・パスワード
 　　まだパスワードを作っていない人は初期パスワード
@@ -9951,7 +10021,7 @@ setInterval(()=>{try{if(movedInfo()&&!$('#movedOv'))movedShow()}catch(e){}},6000
 function movedInfo(){return storeMode!=='gas'?cfg().movedToGoogle:null}
 function movedShow(){const m=movedInfo();if(!m)return;let o=$('#movedOv');if(!o){o=document.createElement('div');o.id='movedOv';document.body.appendChild(o)}
   const u=m.url||gasAppUrl(false);
-  o.innerHTML=`<div class="box"><h2 style="margin:0 0 8px">営業所カレンダーは Google版に移りました</h2><div class="small" style="margin-bottom:12px">${esc(fmtAt?fmtAt(m.at):m.at)} ${esc(m.by||'')}。この画面（OneDrive版）は見るだけです。入力・変更は Google版で行ってください。</div>
+  o.innerHTML=`<div class="box"><h2 style="margin:0 0 8px">SC Control Calendarは Google版に移りました</h2><div class="small" style="margin-bottom:12px">${esc(fmtAt?fmtAt(m.at):m.at)} ${esc(m.by||'')}。この画面（OneDrive版）は見るだけです。入力・変更は Google版で行ってください。</div>
    ${u?`<a class="btnlike primary" href="${esc(u)}" target="_blank" rel="noopener">Google版を開く</a>`:''}<button type="button" id="movedView" style="margin-left:8px">このまま見る（入力はできません）</button></div>`;o.classList.remove('hidden')}
 document.addEventListener('click',ev=>{if(ev.target&&ev.target.id==='movedView'){const o=$('#movedOv');if(o)o.classList.add('hidden')}});
 function renderMigBox(){const b=$('#migBox');if(!b)return;
@@ -9967,12 +10037,12 @@ function renderMigBox(){const b=$('#migBox');if(!b)return;
 
 (async function init(){
   try{mobApply();mobBackSync()}catch(e){console.warn(e)}
-  if(IS_GAS||IS_WEB){storeMode='gas';const loc=await gLoc();G_TARGET=(loc.parameter&&loc.parameter.reh==='1')?'reh':'';gHideFolderUi();
+  if(IS_GAS||IS_WEB){storeMode='gas';const loc=await gLoc();G_TARGET=(loc.parameter&&loc.parameter.reh==='1')?'reh':'';G_DEEP=String(loc.parameter&&loc.parameter.go||'');gHideFolderUi();
     if(G_TARGET==='reh')document.body.classList.add('reh');
     if(G_TARGET==='reh')showBanner('<b>予行演習の保存箱です。</b><span>本番ではありません。ここで入力・変更しても本番には影響しません。LINE WORKS への通知・送信もしません。</span>');
     setState('busy','読み込み中…');let ok=false;
     if(gTok()){try{gLoading('データを読み込んでいます…');await gBoot();ok=true;setState('ok',gStateTxt());gStartPoll()}catch(e){console.warn(e);if(e.auth)gClearTok();else{setState('err','読み込めません');toast('読み込めませんでした：'+e.message,6000)}}finally{gLoadingOff()}}
-    renderAll();if(!ok){showLogin()}else await checkLogin();
+    renderAll();if(!ok){showLogin()}else{await checkLogin();setTimeout(deepGo,200)}
     fetchHolidays(false);setupSideNav();$('#impDlg').addEventListener('close',closeImpDlg);
     setInterval(()=>{if(cfg().gasUrl&&G_TARGET!=='reh')pullGas(true)},180000);
     return}

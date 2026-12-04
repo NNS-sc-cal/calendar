@@ -1013,8 +1013,9 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
     <select id="meSel"></select>
   </label>
   <button id="btnMe" class="hidden" title="アカウント（パスワード変更・ログアウト）"></button>
-  <button type="button" id="uiBtn" title="配色・細かいところの色・文字の大きさ（あなたの分として保存。スマホと同じ配色になります）">🎨 表示</button>
+  <button type="button" id="uiBtn" title="表示設定(配色・文字・点滅)：配色・細かいところの色・文字の大きさ・ほかの人の変更の点滅（あなたの分として保存。スマホと同じになります）">🎨 表示</button>
   <span id="saveState">未接続</span>
+  <button id="edPend" class="hidden" title="入力中のため、ほかの人の変更を画面に出すのを待っています。押すと画面を更新します" style="background:#f59e0b;border-color:#f59e0b;color:#fff;font-weight:700">🔄 新しい変更あり（入力中のため保留）</button>
   <button id="hdrClash" class="hidden" title="予定の重なり（どちらが正しいかの確認待ち）を開きます" style="background:#dc2626;border-color:#dc2626;color:#fff;font-weight:700">⚠ 重なり <b id="hdrClashN">0</b></button>
   <button id="btnAdmin" title="管理者モード">🔒 管理者</button>
   <span id="verTag" class="small" style="opacity:.7;cursor:pointer" title="バージョン情報"></span>
@@ -1924,11 +1925,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.25';
+const APP_VERSION='0.23.27';
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=127;
+const APP_REL=129;
 const APP_DATE='2026-11-11';
 const VERSION_HISTORY=[
+  ['0.23.27','2026-12-04','管理者モードの「一度に1人」をやめ、管理者ならいつでも入れるように（ほかに入っている人は管理者の帯に表示）。管理者ボタンを押すとすぐパスワード画面、確かめは1回の問い合わせに（GAS 1.4.0）。マスタ・設定などを同時に直したときは、項目ごとに合わせ（相手だけが変えた項目は残す）、同じ項目を両方が変えたときだけ「どちらにするか」を聞く'],
+  ['0.23.26','2026-12-04','入力中（設定・マスタ・管理者の画面など）は、30秒ごとの受け取りで画面を描き直さないように（入力途中の内容が戻ってしまう不具合の修正）。待っている間はヘッダーに「🔄 新しい変更あり」を出し、入力欄から離れる・タブを移る・ボタンを押すと反映。スマホのメニュー名を「表示設定(配色・文字・点滅)」に'],
   ['0.23.25','2026-12-04','カレンダーに「2週」「3週」表示を追加（今週の日曜から2段・3段。1日の枠を高くし、2週は全件・3週は10件まで表示。◀▶は1週ずつ）。カレンダーと出番表の◀・▶・今日／今月度と、表示の切り替えボタンを大きめに'],
   ['0.23.24','2026-12-04','（試作）ほかの人が入れた・直した予定と出番を、まだ見ていなければ1回だけ点滅（予定5秒・出番3秒）。画面に出ているものだけ・月を移ったときも。席を外しているあいだは待って、操作したときに点滅。表示の設定で「する・しない」「変更から〇日以内」「秒（0.1秒単位）」を変えられる（権限なし）。サーバーには何も増やさず、見たかどうかはこの端末に覚える'],
   ['0.23.23','2026-12-03','予定の重なりの確認：同じ予定を別の人がほぼ同時に直した・似た予定（同じ日・時間が重なる・同じ作業種別・客先か件名が同じ）を別の人が入れたときに残し、「設定 → 管理者 → 予定の重なり」で左右を見比べてどちらが正しいかを選ぶ。上に「⚠ 重なり 〇」。LINE WORKS で知らせる（通知の詳細設定でオン・オフと知らせる人）。管理ボードは終了（ボタン・案内板の欄・メニューから外した）。GAS 1.3.0 が必要'],
@@ -2199,12 +2202,12 @@ function clearSess(){if(storeMode==='gas'){gClearTok();return}sessionStorage.rem
 function isAdminMode(){const v=sessionStorage.getItem(LS+'admin');if(!(!!v&&Number(v)>Date.now()))return false;if(!loginOn())return true;const s=byId('staff',meId());return !!s&&s.access==='admin'}
 /* 0.23.6：管理者モードは5分操作がないと終わる。Google版は GAS で「一度に1人だけ」（admLock）。
    操作のたびに（30秒に1回まで）GAS の期限を延ばし、延ばせたときだけ画面の期限も延ばす（画面の期限 ≦ GAS の期限） */
-const ADM_MS=5*60000;let ADM_TOUCH=0,ADM_TOUCHING=false,ADM_WAS=false;
+const ADM_MS=5*60000;let ADM_TOUCH=0,ADM_TOUCHING=false,ADM_WAS=false,ADM_OTHERS=[];
 function admGas(){return storeMode==='gas'&&loginOn()}
 function admSet(t){sessionStorage.setItem(LS+'admin',String((t||Date.now())+ADM_MS));ADM_WAS=true}
 function touchAdmin(){if(!isAdminMode())return;if(!admGas()){admSet();return}
   const t0=Date.now();if(ADM_TOUCHING||t0-ADM_TOUCH<30000)return;ADM_TOUCHING=true;
-  if(ADM_NOLOCK){admSet();return}gApi({api:'admLock',op:'touch'}).then(j=>{if(j&&j.ok){ADM_TOUCH=t0;if(isAdminMode())admSet(t0);try{admLeftTxt()}catch(e){}}else if(j&&(j.lost||j.busy))admEnd('lost')}).catch(e=>{console.warn('admLock touch',e)}).finally(()=>{ADM_TOUCHING=false})}
+  if(ADM_NOLOCK){admSet();return}gApi({api:'admLock',op:'touch'}).then(j=>{if(j&&j.ok){ADM_TOUCH=t0;if(j.others)ADM_OTHERS=j.others;if(isAdminMode())admSet(t0);try{admLeftTxt()}catch(e){}}else if(j&&(j.lost||j.busy))admEnd('lost')}).catch(e=>{console.warn('admLock touch',e)}).finally(()=>{ADM_TOUCHING=false})}
 /* 管理者モードに入れないときの理由をはっきり出す。true＝そのまま入ってよい（GAS が古いとき） */
 let ADM_NOLOCK=false;
 async function admLockErr(e){const m=String(e&&e.message||e);
@@ -2764,7 +2767,8 @@ function meName(){const s=byId('staff',meId());return s?s.name:(localStorage.get
 const MOB_PUT_OK=['events','tksolo','logs','acks','seen','reqs','parklogs','pkstate'];   /* 0.23.1：駐車場の入出庫はスマホでもできる */let MOB_PUT_TOAST=0;
 function put(c,rec){if(!MOVED_OK&&typeof movedInfo==='function'&&movedInfo()){toast('Google版に移りました。この画面（OneDrive版）では入力できません',3500);return rec}
   if(typeof isMob==='function'&&isMob()&&!MOB_PUT_OK.includes(c)&&!(c==='shifts'&&typeof shEditOk==='function'&&shEditOk())){if(c!=='settings'&&Date.now()-MOB_PUT_TOAST>4000){MOB_PUT_TOAST=Date.now();toast('スマホでは見るだけです。直すときは PC（ブラウザ版）で',3500)}return rec}   /* 0.23.0 */
-  if(c==='pends'&&typeof pdCanEdit==='function'){const o=DB.pends.find(r=>r.id===rec.id);if(o?!pdCanEdit(o):!pdCanEdit(rec)){toast(`${(o||rec).office||''}の案件は見るだけです（直せるのは自分の営業所の案件）`,3500);return rec}}rec.updatedAt=nowISO();rec.updatedBy=meName();rec._cid=CID;const a=DB[c];const i=a.findIndex(r=>r.id===rec.id);if(i>=0)a[i]=rec;else a.push(rec);audRecord(c,rec);pendAdd(c,rec);markDirty(c);if(HAS_DIR&&!folderOk()&&!(typeof AUD_SUSPEND!=='undefined'&&AUD_SUSPEND))nagReconnect();return rec}
+  if(c==='pends'&&typeof pdCanEdit==='function'){const o=DB.pends.find(r=>r.id===rec.id);if(o?!pdCanEdit(o):!pdCanEdit(rec)){toast(`${(o||rec).office||''}の案件は見るだけです（直せるのは自分の営業所の案件）`,3500);return rec}}if(storeMode==='gas'&&ADM_COLS.includes(c)&&rec&&rec.id){const k=c+'|'+rec.id,L=LATE.get(k);if(L&&L.at>viewAt()){const sr=(SNAPREC[c]||new Map()).get(rec.id);if(sr){try{admMerge(c,JSON.parse(L.prev),JSON.parse(sr),rec)}catch(e){console.warn('admMerge',e)}}}LATE.delete(k)}   /* 0.23.27 */
+  rec.updatedAt=nowISO();rec.updatedBy=meName();rec._cid=CID;const a=DB[c];const i=a.findIndex(r=>r.id===rec.id);if(i>=0)a[i]=rec;else a.push(rec);audRecord(c,rec);pendAdd(c,rec);markDirty(c);if(HAS_DIR&&!folderOk()&&!(typeof AUD_SUSPEND!=='undefined'&&AUD_SUSPEND))nagReconnect();return rec}
 function remove(c,id){const r=DB[c].find(r=>r.id===id);if(r){r.deleted=true;put(c,r)}}
 function markDirty(c){dirty.add(c);setState('busy','保存待ち…');clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,700);if(['events','staff','shifts','settings','vehicles','parkings','parklogs','reqs'].includes(c))scheduleGas();if(['shifts','events','staff','settings'].includes(c))scheduleXlsx();if(['shifts','events','staff','settings','reqs','tags'].includes(c))schedulePaExport()}
 /* 更新日時は「文字」ではなく「時刻」で比べる（GAS から来た記録は 2026-11-02T20:00+09:00 の形、このツールは …Z の形。文字で比べると9時間ずれて、削除が負けて記録が戻ってしまうため） */
@@ -3120,7 +3124,10 @@ function renderAll(fromPoll){try{uiSync()}catch(e){}setTimeout(()=>{try{flashSoo
   LOGIX=null;CODEMAP=null;applyPermUI();try{applyTabOrder()}catch(e){console.warn(e)}
   $('#hdrOffice').textContent='';
   renderMeSel();
-  if(fromPoll&&($('#evDlg').open||$('#stDlg').open||$('#ntDlg').open)){renderMyStrip();renderPtBadge();return}
+  /* 0.23.26：入力中（文字欄にカーソルがある・入力したがまだ画面に反映していない・ダイアログを開いている）は、
+     30秒ごとの受け取りで画面を描き直さない（設定・マスタなどで入力途中の内容が元に戻るのを防ぐ）。
+     受け取ったデータは裏で入っているので、入力が終わってカーソルが外れたとき、別のタブへ移ったとき、または「🔄 新しい変更あり」を押したときに画面へ出す */
+  if(fromPoll&&edBusy()){ED_PEND=true;edPendUi();try{renderMyStrip()}catch(e){}renderPtBadge();try{renderRecBadge();renderLeaveBadge();renderTkBadge()}catch(e){}return}
   renderTab();renderRecBadge();try{renderScBadge()}catch(e){}renderLeaveBadge();renderPtBadge();renderCarBadge();renderLrBadge();renderPdBadge();renderTkBadge();
 }
 function applyPermUI(){
@@ -3245,11 +3252,12 @@ function pmSavePresets(){if(!canAdmin()){toast('プリセットの変更は管�
 /* 管理者モード中は、画面の色を変えて、上に帯を出す（残り時間の表示は30秒ごとに書き直すだけ。時間が来たら普段の表示に戻す） */
 let _admTimer=null;
 function admModeUI(){const on=loginOn()&&isAdminMode();document.body.classList.toggle('admMode',on);let b=$('#admBar');
-  if(on&&!b){b=document.createElement('div');b.id='admBar';b.className='noprint';b.innerHTML='<span class="ab-i">🔓</span><b>管理者モード中</b><span class="ab-t">すべての画面を見る・直すことができます（隠したタブも出ています）。</span><span class="ab-l" id="admLeft"></span><span class="grow"></span><button type="button" data-adm="off">管理者モードを終了</button>';$('header').after(b)}
+  if(on&&!b){b=document.createElement('div');b.id='admBar';b.className='noprint';b.innerHTML='<span class="ab-i">🔓</span><b>管理者モード中</b><span class="ab-t">すべての画面を見る・直すことができます（隠したタブも出ています）。</span><span class="ab-l" id="admLeft"></span><span class="ab-o" id="admOthers" style="margin-left:10px;font-weight:700"></span><span class="grow"></span><button type="button" data-adm="off">管理者モードを終了</button>';$('header').after(b)}
   if(b)b.classList.toggle('hidden',!on);
   if(on){admLeftTxt();if(!_admTimer)_admTimer=setInterval(()=>{if(!isAdminMode()){clearInterval(_admTimer);_admTimer=null;if(ADM_WAS)admEnd('idle');else try{renderAll()}catch(e){}return}admLeftTxt()},10000)}
   else if(_admTimer){clearInterval(_admTimer);_admTimer=null}}
-function admLeftTxt(){const v=Number(sessionStorage.getItem(LS+'admin')||0),m=Math.max(0,Math.ceil((v-Date.now())/60000));if(v>Date.now())ADM_WAS=true;const e=$('#admLeft');if(e)e.textContent=isMob()?`あと${m}分`:`操作がないと あと${m}分 で終わります`}
+function admLeftTxt(){const v=Number(sessionStorage.getItem(LS+'admin')||0),m=Math.max(0,Math.ceil((v-Date.now())/60000));if(v>Date.now())ADM_WAS=true;const e=$('#admLeft');if(e)e.textContent=isMob()?`あと${m}分`:`操作がないと あと${m}分 で終わります`;
+  const o=$('#admOthers');if(o){const L=(ADM_OTHERS||[]).filter(x=>Date.now()-tms(x.last)<ADM_MS);o.textContent=L.length?'👥 '+L.map(x=>`${x.name}さん（${Math.max(0,Math.round((Date.now()-tms(x.last))/60000))}分前に操作）`).join('・')+' も管理者モード中':''}}
 /* ---- 権限付与一覧：付与者ごとのタブの画面イメージ ---- */
 const PV_TAB={portal:['portal'],cal:['cal'],pend:['pend'],task:['task'],shift:['shift'],rec:['rec'],sales:['sales','rec','formg','formgs'],parts:['parts'],master:['staff','skill','master','import'],leave:['leave'],car:['car'],hist:[],set:['settings']};
 function lvFor(s,k){if(!s)return 0;const v=staffLv(s)[k];if(v==null&&k==='portal')return 1;return Number(v||0)}
@@ -3396,19 +3404,33 @@ let ADM_OPENING=false;
 async function openAdm(mode){
   if(ADM_OPENING)return;ADM_OPENING=true;try{await openAdm_(mode)}finally{ADM_OPENING=false}}
 async function openAdm_(mode){
-  if(admGas()){try{const j=await gApi({api:'admLock',op:'get'});if(j&&j.holder&&!j.mine){alert(admBusyMsg(j.holder));return}}catch(e){if(!(await admLockErr(e)))return}}
   ADM_MODE=mode;$('#admH').textContent='管理者モードに入る';
-  $('#admBody').innerHTML=`<div class="small" style="margin-bottom:6px">${esc(meName())} さんのパスワードを入力してください。</div><div class="form"><label>パスワード</label><input type="password" id="admPw" autocomplete="current-password"></div><div class="small muted" style="margin-top:6px">管理者モードは一度に1人だけです。5分操作がないか、ブラウザを閉じると終了します。</div>`;
+  $('#admBody').innerHTML=`<div class="small" style="margin-bottom:6px">${esc(meName())} さんのパスワードを入力してください。</div><div class="form"><label>パスワード</label><input type="password" id="admPw" autocomplete="current-password"></div><div class="small muted" style="margin-top:6px">ほかの管理者と同時に入れます（同じところを同時に直したときは、保存のときに確かめます）。5分操作がないか、ブラウザを閉じると終了します。</div>`;
   $('#admDlg').showModal();setTimeout(()=>$('#admPw').focus(),50);
 }
 async function admOk(){
   const a=acct(meId());if(!a||!isAdminUser()){alert('管理者権限がありません');return}
-  if(storeMode==='gas'?!(await gCheckPw($('#admPw').value)):await pwHash($('#admPw').value,a.salt)!==a.hash){alert('パスワードが違います');return}
-  const t0=Date.now();if(admGas()&&!ADM_NOLOCK){let j;try{j=await gApi({api:'admLock',op:'take'})}catch(e){if(!(await admLockErr(e))){$('#admDlg').close();return}j={ok:true}}
-    if(!j||!j.ok){$('#admDlg').close();alert(j&&j.busy?admBusyMsg(j.busy):'管理者モードに入れませんでした');return}ADM_TOUCH=t0}
-  audSecurity('管理者モード開始',meName());admSet(t0);$('#admDlg').close();S.tab='admin';renderAll();toast('管理者モードに入りました');
+  const pw=$('#admPw').value,t0=Date.now();
+  /* 0.23.27：Google版は「パスワードの確かめ＋入る」を1回の問い合わせで（enter）。GAS が古いときだけ従来の2回 */
+  if(admGas()&&!ADM_NOLOCK){let j=null,old=false;
+    try{j=await gApi({api:'admLock',op:'enter',hash:await gPwHashMe(pw)})}
+    catch(e){const m=String(e&&e.message||e);if(/パスワードが違います|5回まちがえた/.test(m)){alert(m);return}if(/知らない操作/.test(m))old=true;else{if(!(await admLockErr(e))){$('#admDlg').close();return}j={ok:true}}}
+    if(old){if(!(await gCheckPw(pw))){alert('パスワードが違います');return}try{j=await gApi({api:'admLock',op:'take'})}catch(e){if(!(await admLockErr(e))){$('#admDlg').close();return}j={ok:true}}
+      if(!j||!j.ok){$('#admDlg').close();alert(j&&j.busy?admBusyMsg(j.busy)+'\n\n（GAS を 1.4.0 にすると、同時に入れるようになります）':'管理者モードに入れませんでした');return}}
+    ADM_OTHERS=(j&&j.others)||[];ADM_TOUCH=t0}
+  else if(storeMode==='gas'?!(await gCheckPw(pw)):await pwHash(pw,a.salt)!==a.hash){alert('パスワードが違います');return}
+  audSecurity('管理者モード開始',meName());admSet(t0);$('#admDlg').close();S.tab='admin';renderAll();toast(ADM_OTHERS.length?`管理者モードに入りました（${ADM_OTHERS.map(x=>x.name).join('・')}さんも管理者モード中です）`:'管理者モードに入りました',4000);
 }
-function renderTab(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
+let ED_DIRTY=0,ED_PEND=false;
+function edField(t){return !!(t&&t.matches&&t.matches('input,select,textarea')&&t.type!=='search'&&!t.closest('.toolbar,.calhead,#tabs,header,.hdr')&&t.closest('main,dialog,#uiPop,#mobSheet'))}
+function edTyping(a){return edField(a)&&!/^(checkbox|radio|button|submit|color|range|file)$/.test(a.type||'')}
+function edBusy(){if([...document.querySelectorAll('dialog')].some(d=>d.open))return true;if(edTyping(document.activeElement))return true;return !!ED_DIRTY}
+function edPendUi(){const b=$('#edPend');if(b)b.classList.toggle('hidden',!ED_PEND)}
+['input','change'].forEach(k=>document.addEventListener(k,ev=>{if(edField(ev.target))ED_DIRTY=Date.now()},true));   /* 先に印を付け、そのあと画面を描き直す処理が動けば renderTab で消える */
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(ED_PEND&&!edBusy()){renderAll(true)}},300)});
+document.addEventListener('click',ev=>{if(!ev.target.closest||!ev.target.closest('#edPend'))return;
+  if(ED_DIRTY&&!confirm('入力中でまだ保存していない内容は消えます。画面を最新にしますか？'))return;ED_DIRTY=0;renderAll()});
+function renderTab(){VIEW_TAB_AT=Date.now();ED_DIRTY=0;ED_PEND=false;edPendUi();setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   if(G_MOBP){if(!isMob())gNeedAll();else if(MOB_TAB_COLS[S.tab])gNeedCols(MOB_TAB_COLS[S.tab])}   /* 0.23.0：スマホは画面に要る分だけ */
   if(isMob())setTimeout(mobReadOnly,0);
   if(S.tab==='cal'&&LAST_TAB!=='cal')S.calJump=true;LAST_TAB=S.tab;   /* 0.22.3：カレンダーを開いたときは今日の位置へ */
@@ -5404,7 +5426,7 @@ function uiPanelHTML(){const fs=uiFsNow(),mob=typeof isMob==='function'&&isMob()
      <div class="note">ほかの人が入れた・直した予定や出番を、まだ見ていなければ1回だけ点滅させます（見たかどうかは、この端末に覚えます）。</div></div>
    <div class="note">配色と色は${meId()?'あなたの分として保存され、PC・スマホで同じになります':'この端末に覚えます（ログインすると、あなたの分として PC・スマホで同じになります）'}</div></div>`}
 function uiPanelRefresh(){const p=$('#uiPop');if(p&&!p.classList.contains('hidden')){const b=p.querySelector('.uipb');if(b)b.innerHTML=uiPanelHTML()}const m=document.querySelector('#mobSheetB .uip');if(m)m.outerHTML=uiPanelHTML()}
-function uiOpen(){if(typeof isMob==='function'&&isMob()){mobSheet('表示の設定',uiPanelHTML());return}
+function uiOpen(){if(typeof isMob==='function'&&isMob()){mobSheet('表示設定(配色・文字・点滅)',uiPanelHTML());return}
   let p=$('#uiPop');if(!p){p=document.createElement('div');p.id='uiPop';p.className='noprint hidden';p.innerHTML='<div class="h">🎨 表示の設定<button type="button" class="sm" data-ui="close">閉じる</button></div><div class="uipb"></div>';document.body.appendChild(p)}
   p.classList.toggle('hidden');if(!p.classList.contains('hidden'))p.querySelector('.uipb').innerHTML=uiPanelHTML()}
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;if(t.closest('#uiBtn')||t.closest('#mobUi')){uiOpen();return}
@@ -9287,7 +9309,7 @@ function gApi(body,_n){const n=_n||0;return gApi1(body).catch(e=>{if(e&&e.net&&n
    裏で動くもの（定期の確認・保存・記録・起動時の読み込み・管理者モードの延長）は出さない */
 const BUSY_LBL={pwCheck:'パスワードを確かめています…',audGet:'変更履歴を読み込んでいます…',arc:'過去のデータを読み込んでいます…',setPw:'パスワードを保存しています…',acct:'ログインIDを処理しています…',devList:'端末の一覧を読み込んでいます…',devDel:'端末の登録を消しています…',invite:'メールを送っています…',inviteLw:'LINE WORKS に送っています…',kvGet:'読み込んでいます…',kvPut:'保存しています…',me:'確かめています…',usage:'使用量を読み込んでいます…',archiveNow:'古いデータを移しています…'};
 let BUSY_N=0,BUSY_T=null,BUSY_S=null;const BUSY_L=[];
-function busyLabel(b){if(!b||!b.api)return '';if(b.api==='admLock')return b.op==='get'||b.op==='take'?'管理者モードに入れるか確かめています…':'';return BUSY_LBL[b.api]||''}
+function busyLabel(b){if(!b||!b.api)return '';if(b.api==='admLock')return b.op==='enter'||b.op==='take'?'パスワードを確かめています…':'';return BUSY_LBL[b.api]||''}
 function busyOn(lbl){BUSY_N++;BUSY_L.push(lbl);if(BUSY_N===1){BUSY_T=setTimeout(busyShow,400);BUSY_S=setTimeout(()=>{const e=$('#busyPill .slow');if(e)e.textContent='サーバーの返事に時間がかかっています（数十秒かかることがあります）'},8000)}else busyShow(true)}
 function busyShow(upd){let e=$('#busyPill');if(upd&&(!e||e.classList.contains('hidden')))return;if(!e){e=document.createElement('div');e.id='busyPill';e.setAttribute('role','status');e.innerHTML='<span class="sp"></span><span><span class="lb"></span><br><span class="slow"></span></span>';document.body.appendChild(e)}
   e.querySelector('.lb').textContent=BUSY_L[BUSY_L.length-1]||'読み込んでいます…';e.classList.remove('hidden')}
@@ -9305,7 +9327,33 @@ function gApi1_(body){const t=gTok();const payload=JSON.stringify(Object.assign(
    .apiRun(payload)})}
 function gLoc(){if(IS_WEB){const p={};new URLSearchParams(location.search).forEach((v,k)=>p[k]=v);return Promise.resolve({parameter:p})}return new Promise(res=>{try{google.script.url.getLocation(l=>res(l||{}))}catch(e){res({})}})}
 /* ---- 読み込み ---- */
-function gSnapSet(c,r){(G_SNAP[c]=G_SNAP[c]||new Map()).set(r.id,r.updatedAt||'')}
+function gSnapSet(c,r){(G_SNAP[c]=G_SNAP[c]||new Map()).set(r.id,r.updatedAt||'');snapRec(c,r)}
+/* 0.23.27：マスタ・設定などを同時に直したときの守り（管理者モードの「一度に1人」の代わり）。
+   SNAPREC＝サーバーにある版の中身（この種類だけ。文字にして持つので、画面が記録を直接書き換えても崩れない）
+   LATE   ＝画面を描いた（ダイアログを開いた）あとに、ほかの人の変更を受け取った記録と、そのとき画面に出ていた中身
+   保存するとき：画面に出ていた中身（もと）・ほかの人の内容・自分の内容を項目ごとに比べ、
+     自分が変えていない項目 → ほかの人の内容を残す ／ ほかの人が変えていない項目 → 自分の内容 ／ 同じ項目を両方が変えた → 本人に聞く */
+const ADM_COLS=['settings','tags','models','staff','customers','vehicles','licenses','parkings','sites','fgitems','gyoji','helps','notices'];
+const SNAPREC={},LATE=new Map();let VIEW_TAB_AT=Date.now(),VIEW_DLG_AT=Date.now();
+{const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){VIEW_DLG_AT=Date.now();return sm.apply(this,arguments)}}
+function viewAt(){return [...document.querySelectorAll('dialog')].some(d=>d.open)?VIEW_DLG_AT:VIEW_TAB_AT}
+function snapRec(c,r){if(!ADM_COLS.includes(c)||!r||!r.id)return;const m=SNAPREC[c]=SNAPREC[c]||new Map();const js=JSON.stringify(r),old=m.get(r.id);
+  if(old&&old!==js&&String(r.updatedBy||'')!==meName()){const k=c+'|'+r.id,L=LATE.get(k);if(!L||L.at<=viewAt())LATE.set(k,{at:Date.now(),prev:old})}
+  m.set(r.id,js)}
+function snapRecFill(){for(const c of ADM_COLS){const sn=G_SNAP[c];if(!sn||!DB[c])continue;const m=SNAPREC[c]=new Map();for(const r of DB[c])if(r&&r.id&&sn.get(r.id)===(r.updatedAt||''))m.set(r.id,JSON.stringify(r))}}
+const ADM_CN={settings:'設定',tags:'種別',models:'機種',staff:'従業員',customers:'客先',vehicles:'車両',licenses:'免許',parkings:'駐車場',sites:'店舗',fgitems:'Form-Gの項目',gyoji:'行事',helps:'説明',notices:'お知らせ'};
+const ADM_KN={name:'名前',title:'件名',color:'色',access:'権限',office:'営業所',memo:'メモ',order:'並び順',sort:'並び順',kana:'ふりがな',tel:'電話',mail:'メール',email:'メール',body:'本文',code:'コード',label:'表示名',deleted:'削除',inactive:'在籍',lwId:'LINE WORKS ID',perms:'権限',lv:'権限',preset:'権限のプリセット',skills:'対応機種',address:'住所',mobile:'携帯',kphone:'会社携帯',role:'役職',short:'略称',empNo:'社員番号',affil:'所属',hireDate:'入社日',status:'状態',kmail:'会社メール',csr:'CSR',recPri:'記録の優先',tagIds:'種別',offices:'営業所'};
+function admMerge(c,base,theirs,mine){const SK=new Set(['updatedAt','updatedBy','_cid','_fu','id','_base']);const J=v=>JSON.stringify(v===undefined||v===''?null:v);
+  const keys=[...new Set([...Object.keys(base||{}),...Object.keys(theirs||{}),...Object.keys(mine||{})])].filter(k=>!SK.has(k));const take=[],cf=[];
+  for(const k of keys){const b=J(base[k]),t=J(theirs[k]),m=J(mine[k]);if(t===b||t===m)continue;if(m===b)take.push(k);else cf.push(k)}
+  const who=theirs.updatedBy||'ほかの人',sh=v=>{const x=v==null?'（空）':typeof v==='object'?JSON.stringify(v):String(v);return x.length>40?x.slice(0,40)+'…':x};
+  if(cf.length){const lab=theirs.name||theirs.title||theirs.label||mine.name||mine.title||theirs.id;
+    const keep=confirm(`${who}さんが、同じ${ADM_CN[c]||c}（${lab}）の同じ項目を先に変更しています。\n\n`+cf.slice(0,8).map(k=>`・${ADM_KN[k]||k}：${who}さん「${sh(theirs[k])}」／あなた「${sh(mine[k])}」`).join('\n')+(cf.length>8?`\n…ほか${cf.length-8}項目`:'')+
+      `\n\nOK　　　＝ あなたの内容で上書きする\nキャンセル＝ ${who}さんの内容にする`+(take.length?`\n\n（${who}さんだけが変えたほかの${take.length}項目は、どちらでも${who}さんの内容を残します）`:''));
+    if(!keep)take.push(...cf)}
+  for(const k of take){if(k in theirs)mine[k]=JSON.parse(JSON.stringify(theirs[k]));else delete mine[k];if(mine._fu){if(theirs._fu&&theirs._fu[k])mine._fu[k]=theirs._fu[k];else delete mine._fu[k]}}
+  if(take.length&&!cf.length)toast(`${who}さんが先に変えた ${take.length}項目は、そのまま残しました（あなたの変更と一緒に保存します）`,4500);
+  return mine}
 function gAcctLocal(a){const x=Object.assign({},a);x.hash=a.hasPw?'(server)':'';delete x.salt;return x}   /* 画面の決まり（a.hash があるか）に合わせた印。照合には使わない */
 /* ---- (A) 端末に覚えておく：IndexedDB に {世代・番号・従業員・データ・サーバーの版}。ログアウト・ログインし直しで消す ---- */
 let G_EPOCH='',G_CACHE_T=null;
@@ -9316,7 +9364,7 @@ async function gCacheClear(){clearTimeout(G_CACHE_T);try{await kvDelKey(gCacheKe
 async function gBootCache(){const t=gTok();let c=null;try{c=await kvGet(gCacheKey())}catch(e){}
   if(!c||c.v!==1||!t||c.sid!==t.sid||!c.data||!c.epoch)return false;
   if(c.part==='mob'&&isMob()&&c.range){const[nf,nt]=gMobRange();if(!(c.range[0]<=nf&&c.range[1]>=nt))return false}   /* 覚えている期間が今の期間を覆っていなければ読み直す */
-  COLS.forEach(k=>{DB[k]=c.data[k]||[];G_SNAP[k]=new Map((c.snap&&c.snap[k])||[])});G_REV=c.rev||0;G_EPOCH=c.epoch;
+  COLS.forEach(k=>{DB[k]=c.data[k]||[];G_SNAP[k]=new Map((c.snap&&c.snap[k])||[])});try{snapRecFill()}catch(e){}G_REV=c.rev||0;G_EPOCH=c.epoch;
   G_MOBP=c.part==='mob';G_PART=G_MOBP;G_MOBR=G_MOBP?c.range:null;G_LAZY=new Set(G_MOBP?(c.lazy||[]):[]);if(G_MOBP&&!isMob())setTimeout(gNeedAll,300);
   const out=gOutLoad();let no=0;for(const k in out){if(!DB[k])continue;const L=Object.values(out[k]||{});DB[k]=mergeRecs(DB[k],L);if(L.length){dirty.add(k);no+=L.length}}
   if(no){toast(`前回送れなかった変更 ${no} 件を送ります`,4000);clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,1500)}
@@ -9365,7 +9413,7 @@ function gFlushNow(){try{if(storeMode!=='gas'||!IS_WEB||!gTok())return;clearTime
   const recs={};let n=0;for(const c of COLS){if(c==='accounts')continue;const L=gChanged(c);if(L.length){recs[c]=L;n+=L.length}}if(!n)return;
   const out=gOutLoad();for(const c in recs){out[c]=out[c]||{};recs[c].forEach(r=>out[c][r.id]=r)}gOutSave(out);
   /* 0.23.23：予定は「どの時点の内容をもとに直したか」（受け取った時の更新日時）も送る。サーバーで、その後に別の人が直していたら「重なり」として残す */
-  if(recs.events)recs.events=recs.events.map(r=>{const b=(G_SNAP.events||new Map()).get(r.id);return b===undefined?r:Object.assign({},r,{_base:b})});
+  for(const bc of ['events',...ADM_COLS])if(recs[bc]&&bc!=='settings')recs[bc]=recs[bc].map(r=>{const b=(G_SNAP[bc]||new Map()).get(r.id);return b===undefined?r:Object.assign({},r,{_base:b})});   /* 0.23.27：マスタなども */
   const t=gTok();const payload=JSON.stringify({target:G_TARGET,auth:t&&t.token,api:'put',recs});if(payload.length>60000)return;
   fetch(CAL_API,{method:'POST',body:payload,keepalive:true}).catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')gFlushNow()});
@@ -9386,11 +9434,18 @@ async function gSave(cols){
   /* 送る前に控える（途中で閉じても次に送れるように） */
   const out=gOutLoad();for(const c in recs){out[c]=out[c]||{};recs[c].forEach(r=>out[c][r.id]=r)}gOutSave(out);
   /* 0.23.23：予定は「どの時点の内容をもとに直したか」（受け取った時の更新日時）も送る。サーバーで、その後に別の人が直していたら「重なり」として残す */
-  if(recs.events)recs.events=recs.events.map(r=>{const b=(G_SNAP.events||new Map()).get(r.id);return b===undefined?r:Object.assign({},r,{_base:b})});
+  for(const bc of ['events',...ADM_COLS])if(recs[bc]&&bc!=='settings')recs[bc]=recs[bc].map(r=>{const b=(G_SNAP[bc]||new Map()).get(r.id);return b===undefined?r:Object.assign({},r,{_base:b})});   /* 0.23.27：マスタなども */
   try{
     if(total){setState('busy','送信中…');
       const j=await gApi({api:'put',recs});
-      for(const c in recs)recs[c].forEach(r=>gSnapSet(c,r));
+      /* 0.23.27：同時に直されていた（サーバーが上書きしなかった）記録は、項目ごとに合わせ直して送り直す */
+      const cfl=j.conflict||[],cfIds=new Set(cfl.map(x=>x.col+'|'+x.rec.id));
+      for(const c in recs)recs[c].forEach(r=>{if(!cfIds.has(c+'|'+r.id))gSnapSet(c,r)});
+      for(const x of cfl){try{const c=x.col,cur=x.rec,L=DB[c];if(!L)continue;const i=L.findIndex(r=>r.id===cur.id);const sent=(recs[c]||[]).find(r=>r.id===cur.id);
+        const m=JSON.parse(JSON.stringify(i>=0?L[i]:sent));delete m._base;const bj=(SNAPREC[c]||new Map()).get(cur.id);
+        admMerge(c,bj?JSON.parse(bj):{},cur,m);gSnapSet(c,cur);LATE.delete(c+'|'+cur.id);
+        if(i>=0)L[i]=m;else L.push(m);if(JSON.stringify(Object.assign({},m,{updatedAt:0,updatedBy:0,_cid:0}))!==JSON.stringify(Object.assign({},cur,{updatedAt:0,updatedBy:0,_cid:0})))put(c,m);else{L[i>=0?i:L.length-1]=cur}}catch(e){console.warn('conflict',e)}}
+      if(cfl.length){CODEMAP=null;CFG_C=null;renderAll(true)}
       let back=0;for(const c in (j.newer||{}))for(const r of j.newer[c]){const L=DB[c];const i=L.findIndex(x=>x.id===r.id);if(i>=0)L[i]=r;else L.push(r);gSnapSet(c,r);back++}
       if(back){toast(`ほかの人が先に変えた ${back} 件は、そちらの内容にしました`,4500);renderAll(true)}
       for(const g of (j.gone||[])){const L=DB[g.col];if(!L)continue;const i=L.findIndex(x=>x.id===g.id);if(i>=0){L.splice(i,1);back++}G_SNAP[g.col]&&G_SNAP[g.col].delete(g.id)}
@@ -9492,6 +9547,7 @@ async function gPoll(now){
       if(mine&&c!=='accounts'&&(mine.updatedAt||'')===(x.rec.updatedAt||'')&&(G_SNAP[c]||new Map()).get(mine.id)===(mine.updatedAt||'')){continue}   /* 自分が送ったものが戻ってきただけ */
       const pending=mine&&(G_SNAP[c]||new Map()).get(mine.id)!==(mine.updatedAt||'');   /* こちらに送っていない変更がある */
       if(mine&&pending&&(mine._fu||r._fu||c==='settings')){const m=fuMerge(r,mine);if(tms(m.updatedAt)<=tms(r.updatedAt))m.updatedAt=nowISO();L[i]=m;n++}   /* 設定：こちらの未送信の項目は残し、ほかの項目は受け取る */
+      else if(mine&&pending&&ADM_COLS.includes(c)&&String(r.updatedBy||'')!==meName()){const bj=(SNAPREC[c]||new Map()).get(r.id);const m=JSON.parse(JSON.stringify(mine));try{admMerge(c,bj?JSON.parse(bj):{},r,m)}catch(e){console.warn(e)}m.updatedAt=nowISO();L[i]=m;n++;gSnapSet(c,r);LATE.delete(c+'|'+r.id);dirty.add(c);clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,700);continue}   /* 0.23.27 */
       else if(!mine||!pending||tms(r.updatedAt)>tms(mine.updatedAt)){if(i>=0)L[i]=c==='accounts'?Object.assign(L[i],r):r;else L.push(r);n++}
       gSnapSet(c,r)}
     G_REV=Math.max(G_REV,j.rev||0);gSverSet(j.ver);G_POLL_OK=Date.now();pollStaleUi();if(!saving)gOutPrune();
@@ -9561,6 +9617,8 @@ async function gSetPw(sid,pw,mustChange,curPw){const salt=uid()+uid(),hash=await
   if(sid===meId()){const t=gTok();if(t){/* 自分のパスワードを変えると通行証が変わるため、入り直す */const id=a.loginId;const s2=await gApi({api:'salt',loginId:id});const j2=await gApi({api:'login',loginId:id,hash:await pwHash(pw,s2.salt),remember:!!localStorage.getItem(gKey()),dev:gDevTok(),ua:gUa()});   /* 0.21.3：この端末の合言葉を付ける（付けないと確認コードが送られる） */gSetTok(j2,!!localStorage.getItem(gKey()))}}
   /* サーバーの版に合わせる（次の受け取りで届く。ここでは送り直さないよう印を合わせる） */
   gSnapSet('accounts',r);return r}
+async function gPwHashMe(pw){const a=acct(meId());if(!a)throw new Error('このIDは使えません');const k=LS+'salt|'+String(a.loginId||'').trim().toLowerCase();let salt='';try{salt=localStorage.getItem(k)||''}catch(e){}
+  if(!salt){const s=await gApi({api:'salt',loginId:a.loginId});salt=s.salt;try{localStorage.setItem(k,salt)}catch(e){}}return pwHash(pw,salt)}
 async function gCheckPw(pw){const a=acct(meId());if(!a)return false;   /* 0.21.4：管理者モードに入るときの確かめは1回の問い合わせ（塩はログインのときに覚えた分を使う）。確認コードも送らない */
   try{const k=LS+'salt|'+String(a.loginId||'').trim().toLowerCase();let salt='';try{salt=localStorage.getItem(k)||''}catch(e){}
     if(!salt){const s=await gApi({api:'salt',loginId:a.loginId});salt=s.salt;try{localStorage.setItem(k,salt)}catch(e){}}
@@ -9758,7 +9816,7 @@ function mobMenu(){const sel=id=>{const o=$('#'+id);return o?`<select data-mobse
    <div class="mlist">${me?'<button type="button" data-mobclick="#btnMe">👤 パスワード変更・ログアウト</button>':''}
    <button type="button" data-mobclick="#btnAdmin">🔒 ${esc(($('#btnAdmin')||{}).textContent||'管理者').replace(/^[^\s]*\s/,'')}</button>
    <button type="button" id="mobA2hs">📲 ホーム画面に追加</button>
-   <button type="button" id="mobUi">🎨 表示の設定（配色・色・文字の大きさ）</button>
+   <button type="button" id="mobUi">🎨 表示設定(配色・文字・点滅)</button>
    <button type="button" id="mobPc">🖥 PC版で見る（このスマホに記憶）</button>
    <button type="button" id="mobReload">🔄 最新を読み直す</button><button type="button" id="mobHard">⬆ 画面を新しい版にする（今 v${APP_VERSION}）</button></div>
    <div class="small muted" style="margin-top:8px">v${APP_VERSION}　${gTimeTxt()}</div>`)}

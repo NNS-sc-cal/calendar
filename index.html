@@ -1933,11 +1933,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='0.23.28';
+const APP_VERSION='1.0.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=130;
-const APP_DATE='2026-11-11';
+const APP_REL=132;
+const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.0.0','2026-12-05','正式版としてリリース（中身は 0.23.29 と同じ）。これまでの試作版（0.x）の内容をすべて含む'],
+  ['0.23.29','2026-12-05','データ・バックアップ設定に「容量を調べる」（押したときだけ。データ・控え・書庫・ゴミ箱・アカウント全体、種類ごとの件数）と、削除済みの記録を選んで「完全に削除」。毎晩のお掃除（削除して〇日たったものを完全に削除・初期値オフ）。控えは毎日14日分＋週1回8週分。「控えから戻す」（その日の控えと今の違いを一覧にして、選んだ記録だけ戻す。全員の画面にふつうの変更として届く）。GAS 1.5.0'],
   ['0.23.28','2026-12-04','タブの表示を権限だけで決めるように（「タブの表示（👁）」の設定は廃止。中の項目が1つでも閲覧以上ならタブを出す。車両は自分の私有車の分だけ全員）。以前の「タブを隠す」は権限付与で一覧にして管理者が選ぶ。権限付与に「全員の見え方の確認表」（実際の画面と同じ判定）。カレンダー・出番表以外は一覧の枠の中でスクロールさせず、ページのスクロール1つに。表の文字は折り返さず「…」、カーソルで全文（ログは折り返し）。列の幅（日付・氏名・営業所など種類ごと）と行の高さをそろえる。別のウィンドウで設定の項目を選ぶと、こちらの設定の画面も切り替わってしまう不具合を修正'],
   ['0.23.27','2026-12-04','管理者モードの「一度に1人」をやめ、管理者ならいつでも入れるように（ほかに入っている人は管理者の帯に表示）。管理者ボタンを押すとすぐパスワード画面、確かめは1回の問い合わせに（GAS 1.4.0）。マスタ・設定などを同時に直したときは、項目ごとに合わせ（相手だけが変えた項目は残す）、同じ項目を両方が変えたときだけ「どちらにするか」を聞く'],
   ['0.23.26','2026-12-04','入力中（設定・マスタ・管理者の画面など）は、30秒ごとの受け取りで画面を描き直さないように（入力途中の内容が戻ってしまう不具合の修正）。待っている間はヘッダーに「🔄 新しい変更あり」を出し、入力欄から離れる・タブを移る・ボタンを押すと反映。スマホのメニュー名を「表示設定(配色・文字・点滅)」に'],
@@ -3475,7 +3477,7 @@ async function admOk(){
   audSecurity('管理者モード開始',meName());admSet(t0);$('#admDlg').close();S.tab='admin';renderAll();toast(ADM_OTHERS.length?`管理者モードに入りました（${ADM_OTHERS.map(x=>x.name).join('・')}さんも管理者モード中です）`:'管理者モードに入りました',4000);
 }
 let ED_DIRTY=0,ED_PEND=false;
-function edField(t){return !!(t&&t.matches&&t.matches('input,select,textarea')&&t.type!=='search'&&!t.closest('.toolbar,.calhead,#tabs,header,.hdr')&&t.closest('main,dialog,#uiPop,#mobSheet'))}
+function edField(t){return !!(t&&t.matches&&t.matches('input,select,textarea')&&t.type!=='search'&&!t.closest('[data-noed]')&&!t.closest('.toolbar,.calhead,#tabs,header,.hdr')&&t.closest('main,dialog,#uiPop,#mobSheet'))}
 function edTyping(a){return edField(a)&&!/^(checkbox|radio|button|submit|color|range|file)$/.test(a.type||'')}
 function edBusy(){if([...document.querySelectorAll('dialog')].some(d=>d.open))return true;if(edTyping(document.activeElement))return true;return !!ED_DIRTY}
 function edPendUi(){const b=$('#edPend');if(b)b.classList.toggle('hidden',!ED_PEND)}
@@ -9782,7 +9784,8 @@ function gStoreCfgHTML(){const c=cfg(),w=arcWin(),ad=canAdmin(),dis=ad?'':'disab
    <div class="small muted" style="margin-bottom:6px">古いデータは「書庫」へ移して、ふだんの読み込みを軽くします（消えません。古い月を開くと自動で読み込みます）。0 にすると、その種類は書庫へ移しません。</div>
    <table class="tbl" style="width:auto" data-nodirty="1"><thead><tr><th>データ</th><th>書庫へ移すまで</th><th>初期値</th><th>補足</th></tr></thead><tbody>${ARC_DEF.map(([k,l,m,n])=>`<tr><td>${esc(l)}</td><td class="nw"><input type="number" min="0" max="120" step="1" data-arcwin="${k}" value="${w[k]}" style="width:64px" ${dis}> か月</td><td class="small muted">${m} か月</td><td class="small muted">${esc(n)}</td></tr>`).join('')}</tbody></table>
    <div class="form" style="margin-top:8px">
-     <label>毎晩のバックアップ</label><span class="row"><input type="number" id="gsBk" min="7" max="365" value="${Number(c.backupDays||60)}" style="width:64px" ${dis}> 日分を残す<span class="small muted">（それより古い日の控えはゴミ箱へ。ゴミ箱から30日は戻せます）</span></span>
+     <label>毎晩のバックアップ</label><span class="row">毎日 <input type="number" id="gsBkD" min="3" max="60" value="${Number(c.bkDaily||14)}" style="width:56px" ${dis}> 日分 ＋ 週1回 <input type="number" id="gsBkW" min="0" max="52" value="${c.bkWeeks==null?8:Number(c.bkWeeks)}" style="width:56px" ${dis}> 週分を残す<span class="small muted">（週1回分は、その週のいちばん新しい控え。残さない控えはゴミ箱へ。ゴミ箱から30日は戻せます）</span></span>
+     <label>毎晩のお掃除</label><span class="row"><label style="text-align:left;color:inherit"><input type="checkbox" id="gsPurgeOn" ${c.purgeOn?'checked':''} ${dis}> 削除して</label><input type="number" id="gsPurgeD" min="30" max="3650" value="${Number(c.purgeDays||90)}" style="width:64px" ${dis}> 日たったものを、毎晩のバックアップのあとに完全に削除する<span class="small muted">（削除の印が付いたものだけ。消したことは全体ログに残ります。その晩の控えには残るので、控えがある間は戻せます）</span></span>
      <label>ログインしたまま</label><span class="row"><input type="number" id="gsLogin" min="0" max="365" value="${c.loginDays==null?30:Number(c.loginDays)}" style="width:64px" ${dis}> 日<span class="small muted">（ログイン画面で「ログインしたままにする」を選んだとき。0 なら毎回12時間で切れる。次にログインした人から反映）</span></span>
      <label>画面の置き場</label><span class="row"><input type="url" id="gsWeb" value="${esc(c.webUrl||'')}" placeholder="例：https:\/\/yokohama-sc-cal.github.io/calendar/" style="width:360px" ${dis}><span class="small muted">（GAS 以外から画面を出すときの URL。案内メール・LINE WORKS のボタン・「Google版を開く」に使う。空なら GAS のURL）</span></span>
      <label>端末の登録</label><span class="row"><input type="number" id="gsDev" min="7" max="3650" value="${Number(c.devDays||90)}" style="width:64px" ${dis}> 日使っていない端末は登録を外す<span class="small muted">（次に使うときは、もう一度会社メールの確認コードが要ります）</span></span>
@@ -9793,10 +9796,72 @@ function gStoreCfgHTML(){const c=cfg(),w=arcWin(),ad=canAdmin(),dis=ad?'':'disab
 function gStoreCfgSave(){if(!canAdmin()){toast('管理者モードで操作してください');return}
   const aw={};let bad='';$$('[data-arcwin]').forEach(i=>{const v=Number(i.value);if(!Number.isFinite(v)||v<0||v>120||Math.round(v)!==v)bad=bad||i.closest('tr').firstChild.textContent;aw[i.dataset.arcwin]=v});
   if(bad){alert(`「${bad}」は 0〜120 の整数で入れてください`);return}
-  const bk=Number($('#gsBk').value),lg=Number($('#gsLogin').value);if(!(bk>=7&&bk<=365)){alert('バックアップは 7〜365 日で入れてください');return}if(!(lg>=0&&lg<=365)){alert('ログインしたままの日数は 0〜365 で入れてください');return}
+  const bkD=Number($('#gsBkD').value),bkW=Number($('#gsBkW').value),pgD=Number($('#gsPurgeD').value),pgOn=$('#gsPurgeOn').checked,lg=Number($('#gsLogin').value);
+  if(!(bkD>=3&&bkD<=60)){alert('毎日の控えは 3〜60 日で入れてください');return}if(!(bkW>=0&&bkW<=52)){alert('週1回の控えは 0〜52 週で入れてください');return}if(!(pgD>=30&&pgD<=3650)){alert('お掃除の日数は 30〜3650 日で入れてください');return}
+  if(pgOn&&!cfg().purgeOn&&!confirm(`毎晩、削除して ${pgD} 日たったものを完全に削除する設定にします。\n（削除の印が付いたものだけ。控えがある間は戻せます）\nよろしいですか？`))return;if(!(lg>=0&&lg<=365)){alert('ログインしたままの日数は 0〜365 で入れてください');return}
   const dv=Number($('#gsDev').value);if(!(dv>=7&&dv<=3650)){alert('端末の登録の日数は 7〜3650 日で入れてください');return}
   const wu=$('#gsWeb').value.trim();if(wu&&!/^https:\/{2}\S+/.test(wu)){alert('画面の置き場のURLは https:\/\/ から入れてください');return}
-  setCfg({arcWin:aw,backupDays:bk,loginDays:lg,devDays:dv,usageAlert:$('#gsAlert').checked,webUrl:wu});toast('保存しました');renderMigBox()}
+  setCfg({arcWin:aw,bkDaily:bkD,bkWeeks:bkW,purgeOn:pgOn,purgeDays:pgD,loginDays:lg,devDays:dv,usageAlert:$('#gsAlert').checked,webUrl:wu});toast('保存しました');renderMigBox()}
+/* ================= 0.23.29：容量の内訳・完全に削除・控えから戻す（管理者モード。ボタンを押したときだけ Google に聞きに行く） ================= */
+const COL_JA={seen:'既読・表示の設定',usage:'使用量',events:'予定',shifts:'出番',logs:'確認・出発記録',leaves:'年次休暇の期間',notices:'案内板の書き込み',acks:'案内板の確認',comments:'案内板の返信',staff:'従業員',tags:'種別',models:'機種',customers:'客先',sites:'店舗',vehicles:'車両',licenses:'免許証',parkings:'駐車場',parklogs:'駐車場の入出庫',pkstate:'駐車場の状態',helps:'応援',reqs:'申請',reports:'報告',fgitems:'Form-Gの項目',fghold:'Form-Gの保有',fgrecs:'Form-Gの記録',settings:'設定',accounts:'ログインID',tksolo:'Task依頼',pends:'未対応案件',gyoji:'行事',clashes:'予定の重なり'};
+const colJa=c=>COL_JA[c]||(DZ_CATS[c]&&DZ_CATS[c].l)||c;
+const MB=b=>b==null?'－':b>=1048576?(b/1048576).toFixed(1)+' MB':b>=1024?Math.round(b/1024)+' KB':b+' B';
+function recSum(c,r){if(!r)return '';try{const C=DZ_CATS[c];if(C)return [C.d(r),C.t(r),C.s(r)].filter(Boolean).join('　')}catch(e){}return [r.date,r.name,r.title,r.label,r.code].filter(Boolean).join('　')||r.id}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.bkd){const z=bkS();z.open=z.open||new Set();d.open?z.open.add(d.dataset.bkd):z.open.delete(d.dataset.bkd)}},true);
+function bkLab(d){const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})(?:_戻す前_(\d{2})(\d{2})\d{2}_(\w+))?$/);if(!m)return d;const w='日月火水木金土'[new Date(+m[1],+m[2]-1,+m[3]).getDay()];return `${+m[2]}/${+m[3]}(${w})`+(m[4]?` ${m[4]}:${m[5]} 戻す前の${colJa(m[6])}`:' の控え')}
+function bkS(){return S.bk||(S.bk={size:null,busy:'',sel:new Set(),list:null,date:'',col:'events',diff:null,rsel:new Set()})}
+function gMaintHTML(){return '<div data-noed="1">'+gMaintHTML0()+'</div>'}
+function gMaintHTML0(){if(!canAdmin())return `<h3 style="margin-top:16px">容量・完全に削除・控えから戻す</h3><div class="small muted">管理者モードの管理者だけが使えます。</div>`;
+  const z=bkS(),sz=z.size;let h=`<h3 style="margin-top:16px">容量の内訳と完全に削除</h3><div class="row"><button id="bkSize" ${z.busy?'disabled':''}>容量を調べる</button><span class="small muted">${z.busy==='size'?'調べています…（数十秒かかることがあります）':sz?'調べた時刻：'+fmtAt(sz.at):'押したときだけ Google に聞きに行きます'}</span></div>`;
+  if(sz){const tot=sz.data.b+sz.bk.b+(sz.arc.b||0)+(sz.other.b||0);
+    h+=`<table class="tbl" style="width:auto;margin-top:6px"><thead><tr><th>場所</th><th>大きさ</th><th>中身</th></tr></thead><tbody>
+     <tr><td>データ（ふだん読み書きする分）</td><td class="nw">${MB(sz.data.b)}</td><td class="small">${sz.data.n}ファイル。大きい順：${sz.files.slice(0,5).map(f=>esc(f.name)+' '+MB(f.b)).join('・')}</td></tr>
+     <tr><td>控え（毎晩のバックアップ）</td><td class="nw">${MB(sz.bk.b)}</td><td class="small">${sz.bk.n}日分（${esc((sz.bk.days[sz.bk.days.length-1]||{}).name||'')}〜${esc((sz.bk.days[0]||{}).name||'')}）・1日分 約${MB(sz.bk.n?Math.round(sz.bk.b/sz.bk.n):0)}</td></tr>
+     <tr><td>書庫（古いデータ）</td><td class="nw">${MB(sz.arc.b)}</td><td class="small">${sz.arc.n||0}ファイル</td></tr>
+     ${sz.other.b?`<tr><td>そのほかのフォルダ</td><td class="nw">${MB(sz.other.b)}</td><td></td></tr>`:''}
+     <tr><th>保存フォルダの合計</th><th class="nw">${MB(tot)}</th><th></th></tr>
+     ${sz.reh?`<tr><td>予行演習のフォルダ</td><td class="nw">${MB(sz.reh.b)}</td><td class="small">本番とは別</td></tr>`:''}
+     ${sz.trash?`<tr><td>ゴミ箱</td><td class="nw">${MB(sz.trash.b)}</td><td class="small">${sz.trash.n}${sz.trash.cut?'件以上':'件'}。30日たつと Google が自動で消します（それまでは容量に数えられます）</td></tr>`:''}
+     ${sz.used!=null?`<tr><th>このGoogleアカウント全体の使用量</th><th class="nw">${MB(sz.used)}</th><th class="small">${sz.limit?'上限 '+MB(sz.limit)+'（'+(sz.used/sz.limit*100).toFixed(1)+'%）・Gmail・フォトと共有':''}</th></tr>`:''}</tbody></table>`;
+    const del={};for(const c of Object.keys(DB))if(!['settings','accounts'].includes(c)&&Array.isArray(DB[c])){const L=DB[c].filter(r=>r&&r.deleted);if(L.length)del[c]=L}
+    h+=`<details open style="margin-top:8px"><summary><b>種類ごとの件数</b></summary><table class="tbl" style="width:auto"><thead><tr><th>種類</th><th>件数</th><th>削除済み</th><th>いちばん古い削除</th><th>書庫の件数</th></tr></thead><tbody>${Object.keys(sz.cols).filter(c=>sz.cols[c].n||sz.cols[c].arcN).sort((a,b)=>sz.cols[b].n-sz.cols[a].n).map(c=>{const x=sz.cols[c];return `<tr><td>${esc(colJa(c))}</td><td class="nw">${x.n}</td><td class="nw">${x.del||''}</td><td class="nw">${x.old?esc(fmtAt(x.old)):''}</td><td class="nw">${x.arcN||''}${x.arcDel?'（削除済み '+x.arcDel+'）':''}</td></tr>`}).join('')}</tbody></table></details>`;
+    const cs=Object.keys(del);
+    h+=`<h3 style="margin-top:10px">削除済みの記録を完全に削除</h3><div class="small muted">「削除」で印が付いているだけの記録です（データ整理の「削除済み」と同じ）。完全に削除すると、データ整理から元に戻せなくなります（控えがある間は「控えから戻す」で戻せます）。</div>`;
+    if(!cs.length)h+='<div class="small" style="margin-top:4px">削除済みの記録はありません。</div>';
+    else{h+=`<div class="row" style="margin:6px 0"><button id="bkSelAll">すべて選ぶ</button><button id="bkSelNone">選ぶのをやめる</button><span class="grow"></span><button class="danger" id="bkPurge" ${z.sel.size&&!z.busy?'':'disabled'}>選んだ ${z.sel.size} 件を完全に削除</button></div>`;
+      h+=cs.map(c=>`<details data-bkd="${c}" ${z.open&&z.open.has(c)?'open':''} style="margin-top:4px"><summary><label style="color:inherit"><input type="checkbox" data-bkcol="${c}" ${del[c].every(r=>z.sel.has(c+'|'+r.id))?'checked':''}> <b>${esc(colJa(c))}</b>（${del[c].length}件）</label></summary>
+        <table class="tbl"><thead><tr><th style="width:32px"></th><th>内容</th><th>削除した人</th><th>削除した日時</th></tr></thead><tbody>${del[c].sort((a,b)=>String(a.updatedAt).localeCompare(String(b.updatedAt))).map(r=>`<tr><td><input type="checkbox" data-bkrec="${c}|${esc(r.id)}" ${z.sel.has(c+'|'+r.id)?'checked':''}></td><td>${esc(recSum(c,r))}</td><td>${esc(r.updatedBy||'')}</td><td class="nw">${esc(fmtAt(r.updatedAt))}</td></tr>`).join('')}</tbody></table></details>`).join('')}}
+  /* 控えから戻す */
+  h+=`<h3 style="margin-top:16px">控えから戻す</h3><div class="small muted">毎晩の控えと今のデータを比べて、違う記録だけを一覧にします。選んだ記録だけを、その日の内容に戻します。戻した記録はふつうの変更として全員の画面に届きます。戻す前の内容も控えに残すので、戻したことも取り消せます（ログインIDは戻せません）。</div>
+   <div class="row" style="margin-top:6px">${z.list?`<select id="bkDate">${z.list.map(d=>`<option value="${esc(d)}" ${d===z.date?'selected':''}>${esc(bkLab(d))}</option>`).join('')}</select><select id="bkCol">${(z.cols||[]).map(c=>`<option value="${c}" ${c===z.col?'selected':''}>${esc(colJa(c))}</option>`).join('')}</select><button id="bkDiff" ${z.busy?'disabled':''}>違いを見る</button>`:`<button id="bkList" ${z.busy?'disabled':''}>控えの一覧を読む</button>`}<span class="small muted">${z.busy==='list'?'読んでいます…':z.busy==='diff'?'比べています…':z.busy==='rest'?'戻しています…':''}</span></div>`;
+  if(z.diff){const K={changed:'変わった',deleted:'削除された',gone:'なくなった',added:'あとから増えた'};const D=z.diff;
+    h+=D.items.length?`<div class="row" style="margin:6px 0"><span class="small">${esc(bkLab(z.dDate))}と比べて ${D.items.length}件 違います${D.more?'（ほか'+D.more+'件）':''}。</span><span class="grow"></span><button class="primary" id="bkRestore" ${z.rsel.size&&!z.busy?'':'disabled'}>選んだ ${z.rsel.size} 件をこの内容に戻す</button></div>
+     <table class="tbl"><thead><tr><th style="width:32px"><input type="checkbox" id="bkRAll"></th><th>違い</th><th>${esc(bkLab(z.dDate).replace(/ の控え$/,''))}の内容</th><th>今の内容</th><th>今の最終更新</th></tr></thead><tbody>${D.items.map(x=>`<tr><td><input type="checkbox" data-bkr="${esc(x.id)}" ${z.rsel.has(x.id)?'checked':''}></td><td class="nw">${K[x.kind]||x.kind}</td><td>${esc(recSum(z.dCol,x.then))}</td><td>${x.now?esc(recSum(z.dCol,x.now))+(x.now.deleted?'（削除済み）':''):'（ありません）'}</td><td class="nw">${x.now?esc((x.now.updatedBy||'')+' '+fmtAt(x.now.updatedAt)):''}</td></tr>`).join('')}</tbody></table>
+     <div class="small muted">「あとから増えた」を選んで戻すと、その記録は削除になります（その日にはなかったため）。</div>`:`<div class="small" style="margin-top:4px">${esc(bkLab(z.dDate))}と今で、${esc(colJa(z.dCol))}に違いはありません。</div>`}
+  return h}
+async function bkApi(kind,body){const z=bkS();z.busy=kind;renderMigBox();try{return await gApi(body)}finally{z.busy='';}}
+document.addEventListener('click',async ev=>{const t=ev.target;if(!t||!t.closest||!t.closest('#migBox'))return;const z=bkS();const id=t.id;
+  const adm=()=>{if(!canAdmin()){toast('管理者モードで操作してください');return false}return true};
+  try{
+  if(id==='bkSize'){if(!adm())return;await saveAll();const j=await bkApi('size',{api:'storeSize'});z.size=j.size;z.sel=new Set();renderMigBox();return}
+  if(id==='bkSelAll'||id==='bkSelNone'){for(const c of Object.keys(DB))if(!['settings','accounts'].includes(c)&&Array.isArray(DB[c]))DB[c].filter(r=>r&&r.deleted).forEach(r=>id==='bkSelAll'?z.sel.add(c+'|'+r.id):z.sel.delete(c+'|'+r.id));renderMigBox();return}
+  if(t.dataset.bkcol){const c=t.dataset.bkcol;DB[c].filter(r=>r&&r.deleted).forEach(r=>t.checked?z.sel.add(c+'|'+r.id):z.sel.delete(c+'|'+r.id));renderMigBox();return}
+  if(t.dataset.bkrec){t.checked?z.sel.add(t.dataset.bkrec):z.sel.delete(t.dataset.bkrec);renderMigBox();return}
+  if(id==='bkPurge'){if(!adm()||!z.sel.size)return;const by={};[...z.sel].forEach(k=>{const i=k.indexOf('|'),c=k.slice(0,i);by[c]=(by[c]||0)+1});
+    if(!confirm(`次の記録を完全に削除します。\n\n${Object.keys(by).map(c=>'・'+colJa(c)+' '+by[c]+'件').join('\n')}\n\nデータ整理から元に戻せなくなります（控えがある間は「控えから戻す」で戻せます）。\nよろしいですか？`))return;
+    await saveAll();const items=[...z.sel].map(k=>{const i=k.indexOf('|');return {col:k.slice(0,i),id:k.slice(i+1)}});const j=await bkApi('purge',{api:'purge',items});
+    addAudit({id:uid(),at:nowISO(),by:meName()||'',byId:meId(),cat:'settings',action:'完全に削除',target:Object.keys(j.n||{}).map(c=>colJa(c)+' '+j.n[c]+'件').join('・'),detail:''});
+    toast(`${j.tot||0}件を完全に削除しました`,4000);z.sel=new Set();await gPoll(true);const k2=await bkApi('size',{api:'storeSize'});z.size=k2.size;renderMigBox();return}
+  if(id==='bkList'){if(!adm())return;const j=await bkApi('list',{api:'bkList'});z.list=j.list||[];z.cols=j.cols||[];z.date=z.list[0]||'';if(!z.list.length)toast('控えがまだありません');renderMigBox();return}
+  if(id==='bkDiff'){if(!adm())return;z.date=$('#bkDate').value;z.col=$('#bkCol').value;await saveAll();const j=await bkApi('diff',{api:'bkDiff',date:z.date,col:z.col});z.diff=j;z.dDate=z.date;z.dCol=z.col;z.rsel=new Set();renderMigBox();return}
+  if(t.dataset.bkr!=null){t.checked?z.rsel.add(t.dataset.bkr):z.rsel.delete(t.dataset.bkr);renderMigBox();return}
+  if(id==='bkRAll'){(z.diff.items||[]).forEach(x=>t.checked?z.rsel.add(x.id):z.rsel.delete(x.id));renderMigBox();return}
+  if(id==='bkRestore'){if(!adm()||!z.rsel.size)return;const L=z.diff.items.filter(x=>z.rsel.has(x.id));
+    if(!confirm(`${colJa(z.dCol)}の ${L.length}件を、${bkLab(z.dDate)}の内容に戻します。\n\n${L.slice(0,10).map(x=>'・'+recSum(z.dCol,x.then||x.now)+(x.kind==='added'?'（削除になる）':'')).join('\n')}${L.length>10?'\n…ほか'+(L.length-10)+'件':''}\n\n戻す前の内容は控えに残します。よろしいですか？`))return;
+    await saveAll();const j=await bkApi('rest',{api:'bkRestore',date:z.dDate,col:z.dCol,ids:[...z.rsel]});
+    addAudit({id:uid(),at:nowISO(),by:meName()||'',byId:meId(),cat:'settings',action:'控えから戻す',target:colJa(z.dCol)+' '+(j.n||0)+'件',detail:'控え '+z.dDate});
+    toast(`${j.n||0}件を ${z.dDate} の内容に戻しました`,4000);await gPoll(true);const d2=await bkApi('diff',{api:'bkDiff',date:z.dDate,col:z.dCol});z.diff=d2;z.rsel=new Set();renderMigBox();return}
+  }catch(e){bkS().busy='';renderMigBox();alert('できませんでした：'+(e&&e.message||e))}});
 async function gArcNow(){if(!canAdmin()){toast('管理者モードで操作してください');return}
   if(!confirm('今の設定で、古いデータを書庫へ移します。\n（消えません。古い月を開くと自動で読み込みます）\n進めますか？'))return;
   const r=$('#gsArcRes');r.textContent='移しています…';await saveAll();
@@ -10288,7 +10353,7 @@ function movedShow(){const m=movedInfo();if(!m)return;let o=$('#movedOv');if(!o)
    ${u?`<a class="btnlike primary" href="${esc(u)}" target="_blank" rel="noopener">Google版を開く</a>`:''}<button type="button" id="movedView" style="margin-left:8px">このまま見る（入力はできません）</button></div>`;o.classList.remove('hidden')}
 document.addEventListener('click',ev=>{if(ev.target&&ev.target.id==='movedView'){const o=$('#movedOv');if(o)o.classList.add('hidden')}});
 function renderMigBox(){const b=$('#migBox');if(!b)return;
-  if(storeMode==='gas'){b.innerHTML=`<h3>Google版</h3><div class="small muted">${esc(gTimeTxt())}</div><div class="small" style="margin-bottom:10px">${G_TARGET==='reh'?'<b class="err">● 予行演習の保存箱を使っています</b>（本番ではありません。LINE WORKS への通知・送信はしません）':'<span class="okc">● Google ドライブに保存しています</span>'}</div>`+gStoreCfgHTML();return}
+  if(storeMode==='gas'){b.innerHTML=`<h3>Google版</h3><div class="small muted">${esc(gTimeTxt())}</div><div class="small" style="margin-bottom:10px">${G_TARGET==='reh'?'<b class="err">● 予行演習の保存箱を使っています</b>（本番ではありません。LINE WORKS への通知・送信はしません）':'<span class="okc">● Google ドライブに保存しています</span>'}</div>`+gStoreCfgHTML()+gMaintHTML();return}
   const gu=gasAppUrl(true);
   b.innerHTML=`<h3>Google版を開く</h3><div class="row" style="margin-bottom:10px">${gu?`<button class="primary" id="gOpenReh">Google版を開く（予行演習）</button><span id="gOpenLiveWrap"></span>`:'<span class="small err">先に「LINE WORKS 連携」の GAS ウェブアプリURLを設定してください</span>'}</div>
    <h3>Google へ移行</h3>

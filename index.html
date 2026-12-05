@@ -272,6 +272,8 @@ nav button{border:none;border-bottom:3px solid transparent;border-radius:8px 8px
 nav button{flex:none;white-space:nowrap}   /* 画面が狭いときはタブを1行のまま左右スクロール */
 nav button:hover{background:var(--accent2);color:var(--text)}
 nav .ti{font-size:16px;line-height:1}
+#tabs .tabkey{display:inline-block;margin-left:6px;min-width:15px;padding:0 3px;border:1px solid currentColor;border-radius:4px;font-size:10.5px;line-height:14px;font-weight:700;text-align:center;opacity:.55;font-family:ui-monospace,Consolas,monospace}
+body.mob #tabs .tabkey{display:none}
 html[data-theme=dark] .ti{filter:invert(1) hue-rotate(180deg)}
 nav button.tdrag{opacity:.4}nav button.tdl{box-shadow:inset 3px 0 0 var(--accent)}nav button.tdr{box-shadow:inset -3px 0 0 var(--accent)}
 nav button.active{color:var(--accent);border-bottom-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
@@ -1415,6 +1417,10 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
       <div id="featList"></div>
       <div class="row small" style="margin-top:8px"><button class="sm" id="tabOrderReset" title="ドラッグで変えたタブの並び（このPC・自分だけ）を元に戻します">タブの並びを元に戻す（自分の並び）</button></div>
     </div>
+    <div class="panel" id="scPanel">
+      <h2>ショートカットキー</h2>
+      <div id="scBody" data-noed="1"></div>
+    </div>
     <div class="panel" id="verPanel">
       <h2>バージョン情報 <span class="small muted" id="verSum" style="font-weight:400"></span></h2>
       <div id="verBody" class="small"></div>
@@ -1933,11 +1939,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.0.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.1.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=132;
+const APP_REL=133;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.1.0','2026-12-05','ショートカットキー：文字のキーを1つ押すとそのタブへ（初期値 カレンダー＝C・出番表＝D など）。各自が 設定 → ショートカットキー で変えられる（使わないこともできる）。タブの右端にキーを表示（PCだけ）'],
   ['1.0.0','2026-12-05','正式版としてリリース（中身は 0.23.29 と同じ）。これまでの試作版（0.x）の内容をすべて含む'],
   ['0.23.29','2026-12-05','データ・バックアップ設定に「容量を調べる」（押したときだけ。データ・控え・書庫・ゴミ箱・アカウント全体、種類ごとの件数）と、削除済みの記録を選んで「完全に削除」。毎晩のお掃除（削除して〇日たったものを完全に削除・初期値オフ）。控えは毎日14日分＋週1回8週分。「控えから戻す」（その日の控えと今の違いを一覧にして、選んだ記録だけ戻す。全員の画面にふつうの変更として届く）。GAS 1.5.0'],
   ['0.23.28','2026-12-04','タブの表示を権限だけで決めるように（「タブの表示（👁）」の設定は廃止。中の項目が1つでも閲覧以上ならタブを出す。車両は自分の私有車の分だけ全員）。以前の「タブを隠す」は権限付与で一覧にして管理者が選ぶ。権限付与に「全員の見え方の確認表」（実際の画面と同じ判定）。カレンダー・出番表以外は一覧の枠の中でスクロールさせず、ページのスクロール1つに。表の文字は折り返さず「…」、カーソルで全文（ログは折り返し）。列の幅（日付・氏名・営業所など種類ごと）と行の高さをそろえる。別のウィンドウで設定の項目を選ぶと、こちらの設定の画面も切り替わってしまう不具合を修正'],
@@ -3147,7 +3154,7 @@ function tabOrderSave(){const ord=[...$('#tabs').querySelectorAll(':scope>button
   document.addEventListener('dragover',e=>{if(!drag)return;const b=e.target.closest&&e.target.closest('#tabs>button[data-tab]');if(!b||b===drag)return;e.preventDefault();clr();const r=b.getBoundingClientRect();b.classList.add(e.clientX<r.left+r.width/2?'tdl':'tdr')});
   document.addEventListener('drop',e=>{if(!drag)return;const b=e.target.closest&&e.target.closest('#tabs>button[data-tab]');if(b&&b!==drag){e.preventDefault();const r=b.getBoundingClientRect();b.parentNode.insertBefore(drag,e.clientX<r.left+r.width/2?b:b.nextSibling);tabOrderSave()}clr()});
   document.addEventListener('dragend',()=>{if(drag)drag.classList.remove('tdrag');drag=null;clr()});})();
-function renderAll(fromPoll){try{uiSync()}catch(e){}setTimeout(()=>{try{flashSoon()}catch(e){}},0);
+function renderAll(fromPoll){try{uiSync()}catch(e){}try{scTabs()}catch(e){}setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   LOGIX=null;CODEMAP=null;applyPermUI();try{applyTabOrder()}catch(e){console.warn(e)}
   $('#hdrOffice').textContent='';
   renderMeSel();
@@ -3187,7 +3194,7 @@ function admButtons(){
   return '<span class="muted">管理者権限の人だけが管理者モードに入れます。</span>';
 }
 function admStateHTML(){return !loginOn()?'<span class="ropill">ログイン未開始</span>':isAdminMode()?'<span class="pill ng">管理者モード中</span>':'<span class="pill">通常モード</span>'}
-function renderPerm(){
+function renderPerm(){try{scRender()}catch(e){}
   $('#admState2').innerHTML=admStateHTML();$('#admPass2').innerHTML=admButtons();
   $('#verSum').textContent=`v${APP_VERSION}（${APP_DATE}）${NEWER_DATA?'　※新しい版があります':''}`;
   $('#verBody').innerHTML=`<div>SC Control Calendar <b>v${APP_VERSION}</b>（${APP_DATE}）　データ形式：${esc(APP)}</div>${NEWER_DATA?`<div class="err">保存先には新しいバージョン v${esc(NEWER_DATA)} で保存されたデータがあります。最新のHTMLに差し替えてください。</div>`:''}
@@ -4957,7 +4964,7 @@ function openImpDlg(){
 function closeImpDlg(){const inner=$('#impInner'),home=$('#mImpPanel');if(inner&&home&&inner.parentElement!==home)home.appendChild(inner)}
 /* 左メニューの並び：[グループ, 項目名, 見られる条件] 。条件は view:権限（閲覧以上）／can:権限（編集）。'|' はどれか1つ */
 const SIDE_DEF={
-  set:[['基本','管理者モード'],['基本','タブ機能設定'],['基本','データ・バックアップ設定'],['基本','バージョン情報'],
+  set:[['基本','管理者モード'],['基本','タブ機能設定'],['基本','ショートカットキー'],['基本','データ・バックアップ設定'],['基本','バージョン情報'],
     ['LINE WORKS','LINE WORKS連携'],['LINE WORKS','トークルーム（チャンネルID）'],['LINE WORKS','通知の詳細設定'],['LINE WORKS','LINE WORKSのメニュー'],['LINE WORKS','部品持出（LINE WORKS）'],['LINE WORKS','説明・初回設定'],
     ['データ','変更履歴（ログ）の保存期間'],
     ['試験中','Power Apps（携帯で見る）'],
@@ -5457,7 +5464,7 @@ function saveLinks(){const L=$('#lkText').value.split('\n').map(l=>l.trim()).fil
    その人の分として、カレンダーのデータ（seen の「ui_従業員ID」）に保存し、PC・スマホで同じ配色・色にする。文字の大きさは PC とスマホで別々に覚える。
    表示の詰め具合は、すべてコンパクトにそろえた（ゆったりは廃止）。ログイン前は、この端末に覚えている最後の設定で出す */
 const UI_COLORS=['#1661d8','#0c9bb0','#13b07e','#7c3aed','#db2777','#ea580c','#ca8a04','#475569'];
-const UI_DEF={theme:'light',accent:'#1661d8',fsPc:5,fsMob:5,flOn:true,flDays:3,flCal:5,flSh:3};   /* 0.23.24：fl＝ほかの人の変更の点滅（する・しない／〇日以内／秒） */
+const UI_DEF={theme:'light',accent:'#1661d8',fsPc:5,fsMob:5,flOn:true,flDays:3,flCal:5,flSh:3,scOn:true,sc:{}};   /* 1.1.0：sc＝ショートカットキー（初期値から変えた分だけ）・scOn＝使う／使わない */   /* 0.23.24：fl＝ほかの人の変更の点滅（する・しない／〇日以内／秒） */
 let UIP=(()=>{try{return Object.assign({},UI_DEF,JSON.parse(localStorage.getItem(LS+'uip')||'{}'))}catch(e){return Object.assign({},UI_DEF)}})();
 (()=>{try{const t=localStorage.getItem(LS+'theme');if(t&&!localStorage.getItem(LS+'uip'))UIP.theme=t==='dark'?'dark':'light';const f=localStorage.getItem(LS+'fs');if(f&&!localStorage.getItem(LS+'uip')){const n={s:3,m:5,l:7}[f]||5;UIP.fsPc=n;UIP.fsMob=n}}catch(e){}})();
 function uiFsNow(){return Math.max(1,Math.min(10,Number((typeof isMob==='function'&&isMob())?UIP.fsMob:UIP.fsPc)||5))}
@@ -5468,7 +5475,7 @@ function uiApply(){const de=document.documentElement;de.dataset.theme=UIP.theme=
   if(typeof fitHeader==='function')setTimeout(fitHeader,0)}
 function uiRecId(){return 'ui_'+(meId()||'')}
 function uiSet(p){Object.assign(UIP,p);try{localStorage.setItem(LS+'uip',JSON.stringify(UIP))}catch(e){}uiApply();
-  if(meId()&&DB.seen){const r={id:uiRecId(),staffId:meId(),ui:{theme:UIP.theme,accent:UIP.accent,fsPc:UIP.fsPc,fsMob:UIP.fsMob,flOn:UIP.flOn,flDays:UIP.flDays,flCal:UIP.flCal,flSh:UIP.flSh}};put('seen',r);UI_AT=r.updatedAt||''}
+  if(meId()&&DB.seen){const r={id:uiRecId(),staffId:meId(),ui:{theme:UIP.theme,accent:UIP.accent,fsPc:UIP.fsPc,fsMob:UIP.fsMob,flOn:UIP.flOn,flDays:UIP.flDays,flCal:UIP.flCal,flSh:UIP.flSh,scOn:UIP.scOn,sc:UIP.sc||{}}};put('seen',r);UI_AT=r.updatedAt||''}
   uiPanelRefresh()}
 let UI_AT='';
 function uiSync(){try{if(!meId()||!DB.seen)return;const r=DB.seen.find(x=>x.id===uiRecId()&&!x.deleted);if(!r||!r.ui||r.updatedAt===UI_AT)return;UI_AT=r.updatedAt||'';
@@ -5485,6 +5492,34 @@ function uiPanelHTML(){const fs=uiFsNow(),mob=typeof isMob==='function'&&isMob()
       <label>出番 <input type="number" id="uiFlSh" min="0.5" max="10" step="0.1" value="${(Number(UIP.flSh)||3).toFixed(1)}" style="width:62px"> 秒</label></div>
      <div class="note">ほかの人が入れた・直した予定や出番を、まだ見ていなければ1回だけ点滅させます（見たかどうかは、この端末に覚えます）。</div></div>
    <div class="note">配色と色は${meId()?'あなたの分として保存され、PC・スマホで同じになります':'この端末に覚えます（ログインすると、あなたの分として PC・スマホで同じになります）'}</div></div>`}
+/* ================= 1.1.0：ショートカットキー（各自で設定。PCだけ） =================
+   文字のキーを1つ押すと、そのタブへ移る（Gmail などと同じ形）。文字を入れている欄・ダイアログを開いているとき・Ctrl／Alt／⌘ と一緒に押したときは働かない。
+   設定はその人の分として保存（表示設定と同じく、PC・スマホ共通の「seen」記録）。タブの右端に、そのタブのキーを出す */
+const SC_DEF={portal:'A',cal:'C',pend:'P',task:'T',shift:'D',sales:'U',master:'M',leave:'N',parts:'B',car:'K',hist:'H',set:'S'};
+const SC_WHY={portal:'Annai（案内）',cal:'Calendar',pend:'Pending（未対応）',task:'Task',shift:'Deban（出番）',sales:'Uriage（売上）',master:'Master',leave:'Nenkyu（年休）',parts:'Buhin（部品）',car:'Kuruma（車）',hist:'History（履歴）',set:'Settei（設定）'};
+function scKey(t){const o=UIP.sc||{};return String(t in o?o[t]:(SC_DEF[t]||'')).toUpperCase()}
+function scOn(){return UIP.scOn!==false&&!(typeof isMob==='function'&&isMob())}
+function scTabs(){const on=scOn();$$('#tabs button[data-tab]').forEach(b=>{const t=b.dataset.tab;let k=b.querySelector(':scope>.tabkey');const v=on&&SC_DEF[t]!=null?scKey(t):'';
+  if(!v){if(k)k.remove();return}if(!k){k=document.createElement('span');k.className='tabkey';b.appendChild(k)}if(k.textContent!==v)k.textContent=v;k.title=`キーボードの「${v}」でこのタブへ（設定 → ショートカットキー で変えられます）`})}
+document.addEventListener('keydown',ev=>{if(!scOn()||ev.ctrlKey||ev.altKey||ev.metaKey||ev.isComposing||ev.repeat)return;
+  const t=ev.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"]'))return;
+  if(document.querySelector('dialog[open]'))return;const lo=$('#loginOv');if(lo&&!lo.classList.contains('hidden'))return;
+  const k=String(ev.key||'').toUpperCase();if(k.length!==1||!/[A-Z0-9]/.test(k))return;
+  const tab=Object.keys(SC_DEF).find(x=>scKey(x)===k);if(!tab)return;const b=$(`#tabs button[data-tab="${tab}"]`);if(!b||b.classList.contains('hidden'))return;
+  ev.preventDefault();b.click()});
+function scHTML(){const on=UIP.scOn!==false;const rows=$$('#tabs button[data-tab]').map(b=>b.dataset.tab).filter(t=>SC_DEF[t]!=null);
+  return `<div class="small muted" style="margin-bottom:6px">タブの名前の右に出ている文字のキーを押すと、そのタブへ移ります（PCだけ）。文字を入れている欄にカーソルがあるとき・ダイアログを開いているとき・Ctrl／Alt と一緒に押したときは働きません。<b>あなたの分だけの設定</b>です（ほかの人には影響しません）。</div>
+   <label style="color:inherit"><input type="checkbox" id="scOn" ${on?'checked':''}> キーボードのショートカットを使う</label>
+   <table class="tbl" style="width:auto;margin-top:6px" data-nodirty="1"><thead><tr><th>タブ</th><th>キー</th><th>初期値</th><th>初期値の覚え方</th></tr></thead><tbody>${rows.map(t=>`<tr><td>${esc(tabLabel(t))}</td>
+    <td><input type="text" maxlength="1" data-sck="${t}" value="${esc(scKey(t))}" style="width:44px;text-align:center;text-transform:uppercase;font-weight:700" ${on?'':'disabled'} placeholder="－"></td><td class="nw">${SC_DEF[t]}</td><td class="small muted">${esc(SC_WHY[t]||'')}</td></tr>`).join('')}</tbody></table>
+   <div class="small muted" style="margin-top:4px">キーは英字（A〜Z）か数字（0〜9）を1文字。空にすると、そのタブのショートカットはなくなります。ほかのタブと同じキーは使えません。</div>`}
+function scRender(){const b=$('#scBody');if(b&&!b.contains(document.activeElement))b.innerHTML=scHTML()}
+document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;
+  if(t.id==='scOn'){uiSet({scOn:t.checked});scTabs();scRender();return}
+  if(t.dataset&&t.dataset.sck){const tab=t.dataset.sck,v=String(t.value||'').trim().toUpperCase();
+    if(v&&!/^[A-Z0-9]$/.test(v)){alert('英字（A〜Z）か数字（0〜9）を1文字で入れてください');t.value=scKey(tab);return}
+    const dup=v&&Object.keys(SC_DEF).find(x=>x!==tab&&scKey(x)===v);if(dup){alert(`「${v}」は「${tabLabel(dup)}」で使っています。ほかのキーにするか、先に「${tabLabel(dup)}」のキーを変えてください`);t.value=scKey(tab);return}
+    const sc=Object.assign({},UIP.sc||{});if(v===SC_DEF[tab])delete sc[tab];else sc[tab]=v;uiSet({sc});scTabs();t.value=v;toast(v?`「${tabLabel(tab)}」は「${v}」キーにしました`:`「${tabLabel(tab)}」のショートカットをなくしました`)}});
 function uiPanelRefresh(){const p=$('#uiPop');if(p&&!p.classList.contains('hidden')){const b=p.querySelector('.uipb');if(b)b.innerHTML=uiPanelHTML()}const m=document.querySelector('#mobSheetB .uip');if(m)m.outerHTML=uiPanelHTML()}
 function uiOpen(){if(typeof isMob==='function'&&isMob()){mobSheet('表示設定(配色・文字・点滅)',uiPanelHTML());return}
   let p=$('#uiPop');if(!p){p=document.createElement('div');p.id='uiPop';p.className='noprint hidden';p.innerHTML='<div class="h">🎨 表示の設定<button type="button" class="sm" data-ui="close">閉じる</button></div><div class="uipb"></div>';document.body.appendChild(p)}

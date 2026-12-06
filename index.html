@@ -285,7 +285,6 @@ nav .ti{font-size:16px;line-height:1}
 .tltbl td.tlck{width:28px;text-align:center;padding:0}.tltbl td.tlck input{width:16px;height:16px;cursor:pointer}
 .tlflt{cursor:pointer;border:1px solid transparent;border-radius:6px;padding:1px 6px}.tlflt:hover{border-color:#94a3b8}.tlflt.on{background:#1e293b;color:#fff}
 #tlColDlg table{border-collapse:collapse;table-layout:fixed}#tlColDlg th,#tlColDlg td{border:1px solid #cbd5e1;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tlColDlg th{background:#f1f5f9;font-size:12px}
-#tlColDlg input[type=color]{width:44px;height:24px;padding:0;border:1px solid #94a3b8;cursor:pointer}
 .tlbadge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:var(--bc)}
 .tlseen{font-size:10.5px;color:#94a3b8}
 @media (max-width:900px){.tltop{grid-template-columns:1fr}}
@@ -756,7 +755,8 @@ html[data-den=c] .sidenav button{padding:4px 8px 4px 22px}html[data-den=c] .side
 html[data-fs=l] body{font-size:14.5px}html[data-fs=l] .small{font-size:12.5px}html[data-fs=l] button.sm{font-size:13px}html[data-fs=l] nav button{font-size:16px}
 html[data-fs=s] body{font-size:12px}html[data-fs=s] .small{font-size:10.5px}html[data-fs=s] button.sm{font-size:11px}html[data-fs=s] nav button{font-size:12.5px}html[data-fs=s] .sh td.c .cd{font-size:11px}
 .swbtn{display:inline-flex;align-items:center;gap:4px;padding:3px 6px}.swbtn i,.swdot{display:inline-block;width:22px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.2);vertical-align:middle}
-#swPop{position:fixed;z-index:80;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:10px;width:min(640px,94vw)}
+#swPop{position:fixed;z-index:100001;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:10px;width:max-content;max-width:94vw;max-height:90vh;overflow:auto}
+.swgrid2{display:grid;grid-template-columns:repeat(4,34px);gap:3px}.swext{display:flex;align-items:center;gap:4px;margin-bottom:6px}.swopt.swc{padding:2px;justify-content:center;border-radius:6px}.swopt.swc i{width:28px;height:20px}.swopt.swc.on{border:2px solid #111;background:transparent}
 .swgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.swopt{display:flex;align-items:center;gap:6px;padding:4px 6px;border:1px solid transparent;background:transparent;text-align:left}
 .swopt i{display:inline-block;width:22px;height:18px;border-radius:4px;border:1px solid rgba(0,0,0,.2);flex:none}.swopt:hover{background:var(--line2)}.swopt.on{border-color:var(--accent);background:var(--accent2);font-weight:700}
 html[data-theme=dark] .swbtn i,html[data-theme=dark] .swopt i,html[data-theme=dark] .swdot{filter:invert(1) hue-rotate(180deg)}
@@ -1979,11 +1979,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.6.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.6.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=140;
+const APP_REL=141;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.6.1','2026-12-07','色の選び方を全部パレットに統一（見分けやすい22色・蛍光色入り×4段階。左が基本の色、右へ行くほど薄く）。RGBで指定する欄（LINE WORKSメニューのボタン色・Task一覧の色）をやめた'],
   ['1.6.0','2026-12-06','Task一覧：対応予定日から10日以上過ぎた Open を赤く表示・訪問期限切れの表示／チェックして削除依頼メール（.eml・Excel添付）を作り「削除依頼済」の印を残す／種類・状態の色を管理者が設定（初期値は OpenTASK マクロの色）。GAS 1.8.2 が必要'],
   ['1.5.2','2026-12-06','Task一覧に「📌 この表示を固定」：残／全部・期間・営業所・種類・状態・担当・並べ替えを覚えて、次に開いたときもその表示で出す（その人の分だけ）'],
   ['1.5.1','2026-12-06','Task一覧の中身の窓を見直し：上に状態のしるし（TASK Status・SR Status・残／完了）、店舗名を大きく・CDBと住所は小さく、右に「Task Status」「スケジュール・期限」の2つの表（閉じられる）。Notes の区切り線を濃く・マウスを乗せると色が付く・英語の月を「〇年〇月〇日」に・CSRコードを作業者の名前に。「全部」のときは期間（直近3か月など）で絞る'],
@@ -4547,7 +4548,7 @@ function renderLwm(){const box=$('#lwmEdit');if(!box)return;const rows=lwmRows()
       <select data-lwmf="k" data-r="${r}" data-i="${i}" title="押したときの動き">${opt(b.k)}</select>${b.k==='admin'&&sep&&T==='gen'?'<span class="warnTxt" title="一般の人が押すと「管理者だけが開けます」と返ります">⚠</span>':''}
       <input type="text" data-lwmf="t" data-r="${r}" data-i="${i}" value="${esc(b.t||'')}" placeholder="${esc(LWM_CAT[b.k].t)}" maxlength="8" style="width:92px" title="表示名（8文字まで。空欄なら標準）">
       <input type="text" data-lwmf="s" data-r="${r}" data-i="${i}" value="${esc(b.s??'')}" placeholder="${esc(LWM_CAT[b.k].s)}" maxlength="12" style="width:120px" title="説明（12文字まで。空欄なら標準）">
-      <input type="color" data-lwmf="c" data-r="${r}" data-i="${i}" value="${d.c}" title="色">
+      ${swatchHTML('tag',d.c,`data-lwmf="c" data-r="${r}" data-i="${i}"`)}
       <button class="sm" data-lwm="left" data-r="${r}" data-i="${i}" ${i?'':'disabled'} title="左へ">←</button><button class="sm" data-lwm="right" data-r="${r}" data-i="${i}" ${i<row.length-1?'':'disabled'} title="右へ">→</button>
       <button class="sm danger" data-lwm="del" data-r="${r}" data-i="${i}" ${row.length>1||rows.length>1?'':'disabled'}>×</button></div>`}).join('')}</div>`).join('')
     +`<div class="row small"><button class="sm" data-lwm="rowadd" ${rows.length>=LWM_MAXROW?'disabled':''}>＋ 段を追加</button><span class="muted">段は3段まで、1段に${LWM_MAXCOL}個まで（合計 ${total}個）。同じ種類のボタンを2か所に置くこともできます。</span></div>`;
@@ -5535,7 +5536,7 @@ function uiSync(){try{if(!meId()||!DB.seen)return;const r=DB.seen.find(x=>x.id==
   Object.assign(UIP,UI_DEF,r.ui);try{localStorage.setItem(LS+'uip',JSON.stringify(UIP))}catch(e){}uiApply();uiPanelRefresh()}catch(e){}}
 function uiPanelHTML(){const fs=uiFsNow(),mob=typeof isMob==='function'&&isMob();
   return `<div class="uip"><div><div class="k">配色</div><div class="seg2"><button type="button" data-ui="theme:light" class="${UIP.theme!=='dark'?'on':''}">☀ ライト</button><button type="button" data-ui="theme:dark" class="${UIP.theme==='dark'?'on':''}">🌙 ダーク</button></div></div>
-   <div><div class="k">細かいところの色（ボタン・選択中・印など）</div><div class="sw">${UI_COLORS.map(c=>`<button type="button" data-ui="accent:${c}" style="background:${c}" class="${UIP.accent===c?'on':''}" title="${c}"></button>`).join('')}<label class="${UI_COLORS.includes(UIP.accent)?'':'on'}" title="ほかの色を選ぶ"><input type="color" id="uiColor" value="${esc(UIP.accent)}"></label></div></div>
+   <div><div class="k">細かいところの色（ボタン・選択中・印など）</div><div class="sw">${swatchHTML('tag',UIP.accent,'id="uiColor"')}</div></div>
    <div><div class="k">文字の大きさ（${mob?'スマホ':'PC'}）</div><div class="fs">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-ui="fs:${n}" class="${n===fs?'on':''}">${n}</button>`).join('')}</div><div class="note">5 が標準。1 で小さく、10 で大きく。文字の大きさは PC とスマホで別々に覚えます</div></div>
    <div><div class="k">ほかの人の変更を点滅で知らせる</div>
      <div class="seg2"><button type="button" data-ui="flOn:1" class="${UIP.flOn!==false?'on':''}">する</button><button type="button" data-ui="flOn:0" class="${UIP.flOn===false?'on':''}">しない</button></div>
@@ -6712,8 +6713,8 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;if
    ・取り込んだ内容は GAS（col_tl_年.json）に累積。起動時は読まず、このタブを開いたときだけ読む */
 const TL={ok:false,recs:null,last:{},years:[],loading:false,asking:false,prev:'',sel:new Set()};
 /* 1.6.0：種類・状態の色（OpenTASK マクロの TBL シートの色を初期値に。管理者が ⚙ で変えられる＝全員共通） */
-const TL_COLDEF={ty:{'Repair':['メンテナンス','#000000'],'Installation':['設置作業','#ff00ff'],'Preventive Maintenance':['点検作業','#ff00ff'],'De-Installation':['撤去作業','#008000'],'Site Prep Visit':['現地調査','#008000'],'Repair Assist':['メンテナンス補助','#000000'],'Third Party Logistics':['物流（3PL）','#000000']},
- st:{'New':['#0000ff',''],'Accepted':['#0000ff',''],'Assigned':['#0000ff',''],'In Planning':['#0000ff',''],'Scheduled':['#000000',''],'Suspended':['#008000','#e7f6e7'],'Traveling':['#ff0000',''],'Working':['#ff0000',''],'Same Site Arrival':['#ff0000',''],'Auto Reject - Others':['#000000',''],'Completed':['#64748b',''],'Closed':['#64748b','']}};
+const TL_COLDEF={ty:{'Repair':['メンテナンス','#000000'],'Installation':['設置作業','#e600e6'],'Preventive Maintenance':['点検作業','#e600e6'],'De-Installation':['撤去作業','#008a00'],'Site Prep Visit':['現地調査','#008a00'],'Repair Assist':['メンテナンス補助','#000000'],'Third Party Logistics':['物流（3PL）','#000000']},
+ st:{'New':['#0033cc',''],'Accepted':['#0033cc',''],'Assigned':['#0033cc',''],'In Planning':['#0033cc',''],'Scheduled':['#000000',''],'Suspended':['#008a00','#d9edd9'],'Traveling':['#e60000',''],'Working':['#e60000',''],'Same Site Arrival':['#e60000',''],'Auto Reject - Others':['#000000',''],'Completed':['#6b7280',''],'Closed':['#6b7280','']}};
 function tlCol(){const c=cfg().tlColors||{};const m=(d,o)=>{const r={};Object.keys(d).forEach(k=>r[k]=d[k].slice());Object.keys(o||{}).forEach(k=>{if(Array.isArray(o[k]))r[k]=o[k].slice()});return r};return {ty:m(TL_COLDEF.ty,c.ty),st:m(TL_COLDEF.st,c.st)}}
 const tlTyJp=t=>{const x=tlCol().ty[t];return x&&x[0]||''};
 const tlTyFg=t=>{const x=tlCol().ty[t];return x&&x[1]||''};
@@ -6888,21 +6889,21 @@ function tlSetOpen(){if(!canAdmin()){toast('管理者モードで設定してく
    <label>対象の営業所</label><input id="tlcScs" style="width:100%;box-sizing:border-box" value="${esc(c.scs.join(','))}" placeholder="JP921A,JP921D">
    <label>赤くする日数</label><div><input id="tlcLate" type="number" min="1" max="99" value="${tlLateN()}" style="width:64px"> 日　<span class="small muted">対応予定日（スケジュール開始）からこの日数以上過ぎた Open の Task を赤くします</span></div></div>
   <h3 style="margin:14px 0 4px">TASK Type（種類）の色</h3>
-  <table><colgroup><col style="width:220px"><col style="width:180px"><col style="width:70px"><col style="width:160px"></colgroup><thead><tr><th>TASK Type</th><th>表示名</th><th>文字色</th><th>見本</th></tr></thead><tbody>
-  ${ty.map((k,i)=>`<tr><td title="${esc(k)}">${esc(k)}</td><td><input data-tcj="${i}" value="${esc(C.ty[k][0]||'')}" style="width:100%;box-sizing:border-box"></td><td><input type="color" data-tcf="${i}" value="${esc(C.ty[k][1]||'#000000')}"></td><td data-tcs="${i}" style="color:${esc(C.ty[k][1]||'#000')};font-weight:600">${esc(C.ty[k][0]||k)}</td></tr>`).join('')}</tbody></table>
+  <table><colgroup><col style="width:220px"><col style="width:180px"><col style="width:80px"><col style="width:160px"></colgroup><thead><tr><th>TASK Type</th><th>表示名</th><th>文字色</th><th>見本</th></tr></thead><tbody>
+  ${ty.map((k,i)=>`<tr><td title="${esc(k)}">${esc(k)}</td><td><input data-tcj="${i}" value="${esc(C.ty[k][0]||'')}" style="width:100%;box-sizing:border-box"></td><td>${swatchHTML('tlfg',C.ty[k][1]||'#000000',`data-tcf="${i}"`)}</td><td data-tcs="${i}" style="color:${esc(C.ty[k][1]||'#000')};font-weight:600">${esc(C.ty[k][0]||k)}</td></tr>`).join('')}</tbody></table>
   <h3 style="margin:14px 0 4px">TASK Status（状態）の色</h3>
-  <table><colgroup><col style="width:220px"><col style="width:70px"><col style="width:150px"><col style="width:180px"></colgroup><thead><tr><th>TASK Status</th><th>文字色</th><th>行の背景色</th><th>見本</th></tr></thead><tbody>
-  ${st.map((k,i)=>`<tr><td title="${esc(k)}">${esc(k)}</td><td><input type="color" data-scf="${i}" value="${esc(C.st[k][0]||'#000000')}"></td><td><label class="small"><input type="checkbox" data-scu="${i}"${C.st[k][1]?' checked':''}> 付ける</label> <input type="color" data-scb="${i}" value="${esc(C.st[k][1]||'#e7f6e7')}"></td><td data-scs="${i}" style="color:${esc(C.st[k][0]||'#000')};background:${esc(C.st[k][1]||'transparent')};font-weight:600">${esc(k)}</td></tr>`).join('')}</tbody></table>
-  <div class="small muted" style="margin-top:6px">※ 赤くする行（対応予定日から日数を過ぎたもの）は、状態の背景色より赤が優先です。色の初期値は OpenTASK マクロ（TBL シート）の色です。</div>
+  <table><colgroup><col style="width:220px"><col style="width:80px"><col style="width:100px"><col style="width:180px"></colgroup><thead><tr><th>TASK Status</th><th>文字色</th><th>行の背景色</th><th>見本</th></tr></thead><tbody>
+  ${st.map((k,i)=>`<tr><td title="${esc(k)}">${esc(k)}</td><td>${swatchHTML('tlfg',C.st[k][0]||'#000000',`data-scf="${i}"`)}</td><td>${swatchHTML('tlbg',C.st[k][1]||'',`data-scb="${i}"`)}</td><td data-scs="${i}" style="color:${esc(C.st[k][0]||'#000')};background:${esc(C.st[k][1]||'transparent')};font-weight:600">${esc(k)}</td></tr>`).join('')}</tbody></table>
+  <div class="small muted" style="margin-top:6px">※ 赤くする行（対応予定日から日数を過ぎたもの）は、状態の背景色より赤が優先です。色の初期値は OpenTASK マクロ（TBL シート）の色に近いパレットの色です。</div>
   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button data-tlcx>やめる</button><button class="primary" data-tlcok>保存</button></div>`;
   const upd=()=>{ty.forEach((k,i)=>{const e=d.querySelector(`[data-tcs="${i}"]`);e.style.color=d.querySelector(`[data-tcf="${i}"]`).value;e.textContent=d.querySelector(`[data-tcj="${i}"]`).value||k});
-    st.forEach((k,i)=>{const e=d.querySelector(`[data-scs="${i}"]`);e.style.color=d.querySelector(`[data-scf="${i}"]`).value;e.style.background=d.querySelector(`[data-scu="${i}"]`).checked?d.querySelector(`[data-scb="${i}"]`).value:'transparent'})};
+    st.forEach((k,i)=>{const e=d.querySelector(`[data-scs="${i}"]`);e.style.color=d.querySelector(`[data-scf="${i}"]`).value;e.style.background=d.querySelector(`[data-scb="${i}"]`).value||'transparent'})};
   d.oninput=upd;d.onchange=upd;
   d.onclick=ev=>{if(ev.target.closest('[data-tlcx]')){d.close();return}if(!ev.target.closest('[data-tlcok]'))return;
     const scs=d.querySelector('#tlcScs').value.split(/[,、\s]+/).map(x=>x.trim().toUpperCase()).filter(x=>/^JP\d{3}[A-Z]$/.test(x));if(!scs.length){alert('対象の営業所の SC コードが正しくありません（例：JP921A,JP921D）');return}
     const late=Math.max(1,Math.min(99,Math.round(Number(d.querySelector('#tlcLate').value)||10)));
     const o={ty:{},st:{}};ty.forEach((k,i)=>o.ty[k]=[d.querySelector(`[data-tcj="${i}"]`).value.trim(),d.querySelector(`[data-tcf="${i}"]`).value]);
-    st.forEach((k,i)=>o.st[k]=[d.querySelector(`[data-scf="${i}"]`).value,d.querySelector(`[data-scu="${i}"]`).checked?d.querySelector(`[data-scb="${i}"]`).value:'']);
+    st.forEach((k,i)=>o.st[k]=[d.querySelector(`[data-scf="${i}"]`).value,d.querySelector(`[data-scb="${i}"]`).value]);
     setCfg({tlPath:d.querySelector('#tlcPath').value.trim(),tlScs:scs,tlLateDays:late,tlColors:o});d.close();toast('Task一覧の設定を保存しました');renderTl()};
   d.showModal()}
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
@@ -7788,31 +7789,26 @@ const CLICK_GUARDS=[
 /* ---- 色は用意した色から選ぶ（作業種別＝はっきりした色、出番コード＝背景用の淡い色） ---- */
 /* 色の上の文字色：明るい色（黄色など）は黒、それ以外は白 */
 function ink(c){const m=/^#?([0-9a-f]{6})$/i.exec(String(c||''));if(!m)return '#fff';const v=parseInt(m[1],16),f=x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};const L=.2126*f(v>>16&255)+.7152*f(v>>8&255)+.0722*f(v&255);return L>.4?'#1f2937':'#fff'}
-const SWATCH={
-  tag:[['#dc2626','赤'],['#9f1239','えんじ'],['#e11d48','ローズ'],['#f87171','サーモン'],['#db2777','ピンク'],['#f472b6','桃'],
-    ['#c026d3','マゼンタ'],['#9333ea','紫'],['#7c3aed','すみれ'],['#a78bfa','ラベンダー'],['#4f46e5','藍'],['#1e3a8a','紺'],
-    ['#2563eb','青'],['#0284c7','空色'],['#38bdf8','水色'],['#0891b2','シアン'],['#0d9488','青緑'],['#2dd4bf','ミント'],
-    ['#059669','エメラルド'],['#16a34a','緑'],['#166534','深緑'],['#65a30d','黄緑'],['#84cc16','ライム'],['#facc15','黄'],
-    ['#eab308','濃い黄'],['#ca8a04','からし'],['#d97706','山吹'],['#f59e0b','琥珀'],['#ea580c','オレンジ'],['#c2410c','朱'],
-    ['#92400e','茶'],['#a8a29e','ベージュ'],['#475569','スレート'],['#6b7280','グレー'],['#1f2937','墨']],
-  bg:[['#ffffff','白'],['#fee2e2','淡い赤'],['#ffe4e6','淡いローズ'],['#fce7f3','淡いピンク'],['#fae8ff','淡い紫'],['#ede9fe','淡いすみれ'],
-    ['#e0e7ff','淡い藍'],['#dbeafe','淡い青'],['#e0f2fe','淡い空色'],['#cffafe','淡いシアン'],['#ccfbf1','淡い青緑'],['#d1fae5','淡いミント'],
-    ['#dcfce7','淡い緑'],['#ecfccb','淡い黄緑'],['#fefce8','ごく淡い黄'],['#fef9c3','淡い黄'],['#fef08a','黄'],['#fde047','濃い黄'],
-    ['#fef3c7','淡い山吹'],['#fde68a','山吹'],['#ffedd5','淡いオレンジ'],['#fed7aa','オレンジ'],['#fecaca','赤'],['#fbcfe8','ピンク'],
-    ['#ddd6fe','すみれ'],['#bfdbfe','青'],['#a5f3fc','シアン'],['#bbf7d0','緑'],['#d9f99d','黄緑'],['#f5e6d3','淡い茶'],
-    ['#f1f5f9','淡いスレート'],['#e5e7eb','グレー'],['#d1d5db','濃いグレー']]};
-/* 0.14.16：出番表の記号の枠の色（なし＝枠なし） */
-SWATCH.frame=[['','なし'],['#000000','黒'],['#ffffff','白'],...SWATCH.tag];
-function swName(kind,v){const x=(SWATCH[kind]||[]).find(c=>c[0].toLowerCase()===String(v||'').toLowerCase());return x?x[1]:'今の色（一覧にない色）'}
-function swatchHTML(kind,val,attrs){if(kind==='frame'){val=val||'';return `<span class="swwrap"><input type="hidden" ${attrs} value="${esc(val)}"><button type="button" class="swbtn" data-swkind="frame" title="${esc(swName('frame',val))}（クリックで色を選ぶ）"><i class="${val?'':'swnone'}" style="background:${esc(val||'transparent')}"></i><span class="small">▾</span></button></span>`}
-  val=val||(kind==='bg'?'#ffffff':'#6b7280');return `<span class="swwrap"><input type="hidden" ${attrs} value="${esc(val)}"><button type="button" class="swbtn" data-swkind="${kind}" title="${esc(swName(kind,val))}（クリックで色を選ぶ）"><i style="background:${esc(val)}"></i><span class="small">▾</span></button></span>`}
+/* 1.6.1：色のパレット（全部の色設定で共通）。行＝基本色（見分けやすい22色・蛍光色入り）、左が基本色で右へ行くほど薄くなる。RGBの数値では指定しない */
+const SW_BASE=['#e60000','#9a1b1b','#ff5f00','#8b5a2b','#e0a800','#f5ff00','#8db600','#39ff14','#008a00','#0b6e3a','#00a99d','#00f0ff','#0033cc','#1b2a6b','#6a3fd8','#911eb4','#e600e6','#ff1fa0','#f48fb1','#808000','#6b7280','#000000'];
+const SW_STEP=[0,.35,.62,.85];
+function swTint(c,t){const v=parseInt(c.slice(1),16),f=x=>Math.round(x+(255-x)*t).toString(16).padStart(2,'0');return '#'+f(v>>16&255)+f(v>>8&255)+f(v&255)}
+const SW_GRID=SW_BASE.map(c=>SW_STEP.map(t=>swTint(c,t)));
+const SWATCH={tag:{grid:1},bg:{ext:['#ffffff'],grid:1},frame:{ext:['','#ffffff'],grid:1},tlbg:{ext:[''],grid:1},tlfg:{grid:1}};
+const swAll=kind=>{const k=SWATCH[kind]||SWATCH.tag;return [...(k.ext||[]),...(k.grid?SW_GRID.flat():[])]};
+function swName(kind,v){return swAll(kind).some(c=>c.toLowerCase()===String(v||'').toLowerCase())?'':'今の色（パレットにない色）'}
+function swatchHTML(kind,val,attrs){if(kind==='frame'){val=val||'';return `<span class="swwrap"><input type="hidden" ${attrs} value="${esc(val)}"><button type="button" class="swbtn" data-swkind="frame" title="クリックで色を選ぶ"><i class="${val?'':'swnone'}" style="background:${esc(val||'transparent')}"></i><span class="small">▾</span></button></span>`}
+  if(kind==='tlbg'){val=val||'';return `<span class="swwrap"><input type="hidden" ${attrs} value="${esc(val)}"><button type="button" class="swbtn" data-swkind="tlbg" title="クリックで色を選ぶ"><i class="${val?'':'swnone'}" style="background:${esc(val||'transparent')}"></i><span class="small">▾</span></button></span>`}
+  val=val||(kind==='bg'?'#ffffff':'#6b7280');return `<span class="swwrap"><input type="hidden" ${attrs} value="${esc(val)}"><button type="button" class="swbtn" data-swkind="${kind}" title="クリックで色を選ぶ"><i style="background:${esc(val)}"></i><span class="small">▾</span></button></span>`}
 let SW_T=null;
 function openSwatch(btn){closeSwatch();const kind=btn.dataset.swkind,inp=btn.parentElement.querySelector('input[type=hidden]');const cur=String(inp.value||'').toLowerCase();SW_T={btn,inp};
-  const list=SWATCH[kind]||[];const inList=list.some(c=>c[0].toLowerCase()===cur);
-  const d=document.createElement('div');d.id='swPop';d.innerHTML=`<div class="small muted" style="margin-bottom:6px">${kind==='bg'?'出番表のセルの背景色':kind==='frame'?'出番表に出す記号の枠の色':'予定・チップの色'}を選んでください</div><div class="swgrid">${list.map(([c,n])=>`<button type="button" class="swopt ${c.toLowerCase()===cur?'on':''}" data-swv="${c}" title="${n}"><i class="${c?'':'swnone'}" style="background:${c||'transparent'}"></i><span>${n}</span></button>`).join('')}</div>${inList?'':`<div class="small muted" style="margin-top:6px">今の色 <i class="swdot" style="background:${esc(cur)}"></i>（一覧にない色です。選ぶと置き換わります）</div>`}`;
-  document.body.appendChild(d);const r=btn.getBoundingClientRect();const w=d.offsetWidth,h=d.offsetHeight;d.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';d.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'}
+  const K=SWATCH[kind]||SWATCH.tag,inList=swAll(kind).some(c=>c.toLowerCase()===cur);
+  const cell=c=>`<button type="button" class="swopt swc ${c.toLowerCase()===cur?'on':''}" data-swv="${c}"><i class="${c?'':'swnone'}" style="background:${c||'transparent'}"></i></button>`;
+  const lab={bg:'出番表のセルの背景色',frame:'出番表に出す記号の枠の色',tlbg:'行の背景色',tlfg:'文字の色'}[kind]||'色';
+  const d=document.createElement('div');d.id='swPop';d.innerHTML=`<div class="small muted" style="margin-bottom:6px">${lab}を選んでください（左が基本の色、右へ行くほど薄くなります）</div>${K.ext?`<div class="swext">${K.ext.map(c=>cell(c)+(c===''?'<span class="small muted">なし</span>':'')).join('')}</div>`:''}${K.grid?`<div class="swgrid2">${SW_GRID.map(r=>r.map(cell).join('')).join('')}</div>`:''}${inList?'':`<div class="small muted" style="margin-top:6px">今の色 <i class="swdot" style="background:${esc(cur)}"></i>（パレットにない色です。選ぶと置き換わります）</div>`}`;
+  (btn.closest('dialog')||document.body).appendChild(d);const r=btn.getBoundingClientRect();const w=d.offsetWidth,h=d.offsetHeight;d.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';d.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'}
 function closeSwatch(){const d=document.getElementById('swPop');if(d)d.remove();SW_T=null}
-document.addEventListener('click',ev=>{const o=ev.target.closest&&ev.target.closest('.swopt');if(o&&SW_T){const{btn,inp}=SW_T;inp.value=o.dataset.swv;btn.querySelector('i').style.background=o.dataset.swv||'transparent';btn.querySelector('i').classList.toggle('swnone',!o.dataset.swv);btn.title=o.title;closeSwatch();inp.dispatchEvent(new Event('change',{bubbles:true}));ev.stopPropagation();return}
+document.addEventListener('click',ev=>{const o=ev.target.closest&&ev.target.closest('.swopt');if(o&&SW_T){const{btn,inp}=SW_T;inp.value=o.dataset.swv;btn.querySelector('i').style.background=o.dataset.swv||'transparent';btn.querySelector('i').classList.toggle('swnone',!o.dataset.swv);closeSwatch();inp.dispatchEvent(new Event('change',{bubbles:true}));ev.stopPropagation();return}
   const b=ev.target.closest&&ev.target.closest('.swbtn');if(b){ev.stopPropagation();if(SW_T&&SW_T.btn===b){closeSwatch();return}openSwatch(b);return}
   if(SW_T&&!(ev.target.closest&&ev.target.closest('#swPop')))closeSwatch()},true);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&SW_T)closeSwatch()});

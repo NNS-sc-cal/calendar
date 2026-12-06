@@ -272,6 +272,7 @@ nav button{border:none;border-bottom:3px solid transparent;border-radius:8px 8px
 nav button{flex:none;white-space:nowrap}   /* 画面が狭いときはタブを1行のまま左右スクロール */
 nav button:hover{background:var(--accent2);color:var(--text)}
 nav .ti{font-size:16px;line-height:1}
+.tlnote{white-space:pre-wrap;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12.5px;background:#f8fafc}
 .chip .rptm{font-size:10px;margin-right:2px}.chip.rpthol{outline:2px dashed #f59e0b;outline-offset:-2px}.chip .rptm.off::after{content:'土日祝';font-size:9px;background:#f59e0b;color:#fff;border-radius:3px;padding:0 2px;margin-left:1px}
 #tabs .tabkey{display:inline-block;margin-left:6px;min-width:15px;padding:0 3px;border:1px solid currentColor;border-radius:4px;font-size:10.5px;line-height:14px;font-weight:700;text-align:center;opacity:.55;font-family:ui-monospace,Consolas,monospace}
 body.mob #tabs .tabkey{display:none}
@@ -1040,6 +1041,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
   <button data-tab="cal" class="active"><span class="ti">📅</span>カレンダー</button>
   <button data-tab="pend"><span class="ti">📨</span>未対応案件<span class="badge hidden" id="pdBadge"></span></button>
   <button data-tab="task"><span class="ti">📮</span>Task依頼<span class="badge hidden" id="tkBadge"></span></button>
+  <button data-tab="tl"><span class="ti">📋</span>Task一覧</button>
   <button data-tab="shift"><span class="ti">🗓️</span>出番表<span class="badge hidden" id="lrBadge"></span></button>
   <button data-tab="rec"><span class="ti">✅</span>確認記録<span class="badge hidden" id="recBadge"></span></button>
   <button data-tab="sales"><span class="ti">🏢</span>SC管理<span class="badge hidden" id="scBadge"></span></button>
@@ -1122,6 +1124,16 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
   </section>
 
   <!-- task requests (NCR) -->
+  <section id="tab-tl" class="hidden">
+    <div class="stickhead"><div class="toolbar" style="flex-wrap:wrap;gap:6px">
+      <div class="seg" id="tlSeg"><button data-tlv="open">残Task（Open）</button><button data-tlv="all">全部（完了・削除も）</button></div>
+      <select id="tlSc"></select><select id="tlType"></select>
+      <input type="search" id="tlQ" placeholder="Task番号・SR番号・店舗・住所・CDB・担当で検索" style="width:280px">
+      <span class="grow"></span>
+      <button class="primary" id="tlGetA" title="ES_TempA.dat（発行中のTask）を読みます">🔄 最新の一覧を取得</button><button id="tlGetAA" title="ES_TempAA.dat（完了を含む・大きいので数十秒かかります）を読みます">完了も取得</button><button id="tlSet" class="hidden" title="フォルダのパスと対象の営業所（管理者）">⚙</button>
+    </div><div class="small muted" id="tlInfo" style="padding:2px 4px"></div></div>
+    <div class="scroll" id="tlBody"></div>
+  </section>
   <section id="tab-task" class="hidden">
     <div class="stickhead"><div class="toolbar">
       <div class="seg" id="tkSeg"><button data-tkv="wait">依頼待ち</button><button data-tkv="req">依頼済（番号待ち）</button><button data-tkv="done">発行済</button><button data-tkv="need">要連絡</button><button data-tkv="all">すべて</button></div>
@@ -1947,11 +1959,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.3.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.4.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=135;
+const APP_REL=136;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.4.0','2026-12-06','「Task一覧」タブ：OpenTask の Dat（ES_TempA＝発行中／ES_TempAA＝完了を含む）を、各PCで選んだフォルダから読み、対象の営業所（初期値：横浜・藤沢）の Task を一覧に。タブを開くたびにフォルダにつなぐか確認し、ログアウトまでは［最新の一覧を取得］がワンクリック。残Task／全部（完了・削除も）の切り替え、行を押すと中身（TASK・SR Notes・Debrief・状態の移り変わり）。完了・削除になっても累積して残す。店舗（CDB＝Site ID）と日付が1件だけ合う予定には Task番号を自動で入れ、2件以上は候補から選ぶ。GAS 1.8.0'],
   ['1.3.0','2026-12-06','作業種別の繰り返し：マスタの作業種別で「繰返し期限」にチェックした種別は、予定で「〇週間ごと・〇か月ごと（同じ日／同じ曜日）・毎年」を選べる。2年後まで1回ずつ登録（土日祝は そのまま目立たせる／前の平日／次の平日）。直す・消すときは「この回だけ／これ以降／すべて」。最後の回の30日前に管理者へ延長の確認（続ける／終わる／間隔を変えて続ける。LINE WORKS は設定で）。出番表で押したときに出る窓は、どこを押しても画面の中央に出す（端で切れないように）。GAS 1.7.0'],
   ['1.2.0','2026-12-05','案内板の案内にコメントが入ったら LINE WORKS で知らせる（設定 → 通知の詳細設定 →「案内板のコメント」。知らせる人：案内を書いた人・同じ案内にコメントした人・選んだ人。送り先は個人へ／ルーム。コメントの内容も送り、押すとその案内が開く）。GAS 1.6.0'],
   ['1.1.0','2026-12-05','ショートカットキー：文字のキーを1つ押すとそのタブへ（初期値 カレンダー＝C・出番表＝D など）。各自が 設定 → ショートカットキー で変えられる（使わないこともできる）。タブの右端にキーを表示（PCだけ）'],
@@ -2284,8 +2297,8 @@ function canView(k){return lv(k)>=1}
 /* 0.23.28：タブを出すかどうかは「権限だけ」で決める（タブの表示の設定は廃止）。実際の画面（applyPermUI）・権限付与の確認表・画面イメージは、すべてこの関数で判定する。
    タブの中の項目が1つでも閲覧以上ならタブを出す。車両は「自分の私有車」をだれでも登録・表示できるので、権限が「－」でも自分の分だけのタブとして出す。設定タブは全員（パスワード変更・表示設定）。
    以前の「タブを隠す」設定（tabOff）が残っている人・プリセットは、管理者が権限付与で整理するまでは今まで通り隠す（勝手に見えるようにしない） */
-const TAB_KEYS=['portal','cal','pend','task','shift','sales','master','leave','parts','car','hist','set'];
-const TAB_AREAS={portal:['portal'],cal:['cal'],pend:['pend'],task:['task'],shift:['shift'],sales:['sales','rec','formg','formgs'],master:['master','staff','skill','import'],leave:['leave'],parts:['parts'],car:['car'],set:['settings']};
+const TAB_KEYS=['portal','cal','pend','task','tl','shift','sales','master','leave','parts','car','hist','set'];
+const TAB_AREAS={portal:['portal'],cal:['cal'],pend:['pend'],task:['task'],tl:['task'],shift:['shift'],sales:['sales','rec','formg','formgs'],master:['master','staff','skill','import'],leave:['leave'],parts:['parts'],car:['car'],set:['settings']};
 function featA(a){return featOn(a==='formgs'?'formg':a)}
 function areaLvFor(s,a){if(!featA(a))return 0;const v=lvFor(s,a);return a==='import'&&v<2?0:v}   /* インポートは「編集」のときだけ意味がある */
 function tabLvOf(s,t){const o={v:0,self:false,legacy:false};
@@ -2321,7 +2334,7 @@ async function doLogin(id,pw,remember){
   a.fails=0;a.lockUntil='';a.lastLogin=nowISO();put('accounts',a);setSess(a.id,remember);audSecurity('ログイン',st.name,'ID：'+a.loginId+($('#lgRem')&&$('#lgRem').checked?'（ログイン保持）':''));localStorage.setItem(LS+'me',a.id);localStorage.setItem(LS+'meName',st.name);tagShowAll();markSeen();
   return '';
 }
-function logout(){if(isAdminMode())admEnd('logout');if(meId())audSecurity('ログアウト',meName());if(storeMode==='gas'){saveAll().finally(()=>{gCacheClear();gClearTok();clearInterval(G_POLL);COLS.forEach(c=>DB[c]=[]);localStorage.removeItem(LS+'me');showLogin();toast('ログアウトしました')});return}clearSess();localStorage.removeItem(LS+'me');checkLogin();toast('ログアウトしました')}
+function logout(){TL.ok=false;TL.recs=null;if(isAdminMode())admEnd('logout');if(meId())audSecurity('ログアウト',meName());if(storeMode==='gas'){saveAll().finally(()=>{gCacheClear();gClearTok();clearInterval(G_POLL);COLS.forEach(c=>DB[c]=[]);localStorage.removeItem(LS+'me');showLogin();toast('ログアウトしました')});return}clearSess();localStorage.removeItem(LS+'me');checkLogin();toast('ログアウトしました')}
 /* 各メンバーが最後に開いた版を記録（seen：本人の従業員IDごとに1件。本人のPCしか書かないので競合しない。変更履歴には残さない） */
 function markSeen(){try{const id=meId();if(!id||(storeMode!=='folder'&&storeMode!=='gas')||!byId('staff',id))return;const o=DB.seen.find(r=>r.id===id);
   if(o&&!o.deleted&&o.rel===APP_REL&&o.ver===APP_VERSION&&o.pc===CID&&o.at&&Date.now()-Date.parse(o.at)<3600e3)return;   /* 0.22.12：3時間→1時間 */
@@ -3514,7 +3527,8 @@ function renderTab(){VIEW_TAB_AT=Date.now();ED_DIRTY=0;ED_PEND=false;edPendUi();
   try{scSubSync()}catch(e){console.warn(e)}
   {const ab=$('#tabs button.active');if(ab&&ab.parentNode.scrollWidth>ab.parentNode.clientWidth)ab.scrollIntoView({block:'nearest',inline:'nearest'})}   /* 選んだタブが隠れていたら見える位置へ */
   $$('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+S.tab));
-  ({parts:renderParts,task:renderTask,pend:renderPend,car:renderCars,portal:renderPortal,sales:renderSales,hist:renderHist,admin:renderAdmin,cal:renderCal,shift:renderShift,rec:renderRec,master:()=>{renderMaster();renderStaff();sideSync()},leave:renderLeave,set:renderSettings,formg:renderFormG})[S.tab]();
+  try{tlTabEnter()}catch(e){console.warn(e)}
+  ({parts:renderParts,task:renderTask,tl:renderTl,pend:renderPend,car:renderCars,portal:renderPortal,sales:renderSales,hist:renderHist,admin:renderAdmin,cal:renderCal,shift:renderShift,rec:renderRec,master:()=>{renderMaster();renderStaff();sideSync()},leave:renderLeave,set:renderSettings,formg:renderFormG})[S.tab]();
   try{optSync()}catch(e){console.warn(e)}
   requestAnimationFrame(()=>{try{fitScroll()}catch(e){}});
 }
@@ -5509,8 +5523,8 @@ function uiPanelHTML(){const fs=uiFsNow(),mob=typeof isMob==='function'&&isMob()
 /* ================= 1.1.0：ショートカットキー（各自で設定。PCだけ） =================
    文字のキーを1つ押すと、そのタブへ移る（Gmail などと同じ形）。文字を入れている欄・ダイアログを開いているとき・Ctrl／Alt／⌘ と一緒に押したときは働かない。
    設定はその人の分として保存（表示設定と同じく、PC・スマホ共通の「seen」記録）。タブの右端に、そのタブのキーを出す */
-const SC_DEF={portal:'A',cal:'C',pend:'P',task:'T',shift:'D',sales:'U',master:'M',leave:'N',parts:'B',car:'K',hist:'H',set:'S'};
-const SC_WHY={portal:'Annai（案内）',cal:'Calendar',pend:'Pending（未対応）',task:'Task',shift:'Deban（出番）',sales:'Uriage（売上）',master:'Master',leave:'Nenkyu（年休）',parts:'Buhin（部品）',car:'Kuruma（車）',hist:'History（履歴）',set:'Settei（設定）'};
+const SC_DEF={portal:'A',cal:'C',pend:'P',task:'T',tl:'L',shift:'D',sales:'U',master:'M',leave:'N',parts:'B',car:'K',hist:'H',set:'S'};
+const SC_WHY={portal:'Annai（案内）',cal:'Calendar',pend:'Pending（未対応）',task:'Task',tl:'List（一覧）',shift:'Deban（出番）',sales:'Uriage（売上）',master:'Master',leave:'Nenkyu（年休）',parts:'Buhin（部品）',car:'Kuruma（車）',hist:'History（履歴）',set:'Settei（設定）'};
 function scKey(t){const o=UIP.sc||{};return String(t in o?o[t]:(SC_DEF[t]||'')).toUpperCase()}
 function scOn(){return UIP.scOn!==false&&!(typeof isMob==='function'&&isMob())}
 function scTabs(){const on=scOn();$$('#tabs button[data-tab]').forEach(b=>{const t=b.dataset.tab;let k=b.querySelector(':scope>.tabkey');const v=on&&SC_DEF[t]!=null?scKey(t):'';
@@ -6666,6 +6680,107 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;if
     r.status='ended';r.endedAt=nowISO();r.endedBy=meName();r.to=r2.id;(r.hist=r.hist||[]).push({at:nowISO(),by:meName(),act:'間隔を変えて継続'});put('rrules',r);put('rrules',r2);const n=rptGen(r2,last,0);toast(`${n}回分を登録しました`,4000)}
   addAudit({id:uid(),at:nowISO(),by:meName()||'',byId:meId(),cat:'events',action:'繰り返しの延長確認',target:(r.title||'')+'：'+({cont:'さらに2年続ける',end:'終わる',chgok:'間隔を変えて続ける'}[k]||k),detail:''});
   renderAll();if($('#rptDlg').open)$('#rptBody').innerHTML=rptDlgHTML()});
+/* ================= 1.4.0：Task一覧（OpenTask の Dat を読む） =================
+   ・Dat は古い形式の Excel（.xls）で、先頭の1バイトだけ 0xFF に変えてある（OpenTaskのマクロと同じく 0xD0 に戻して読む）。
+   ・フォルダは各PCで1回選ぶ（ブラウザの決まりで、パスを書いても読めない）。その「入れ物」を IndexedDB に覚える。
+   ・ログインのあと Task一覧のタブを開くたびに確認する。「取得できるようにする」でログアウトまではワンクリック。「今回はしない」なら次に開いたときまた聞く。
+   ・取り込んだ内容は GAS（col_tl_年.json）に累積。起動時は読まず、このタブを開いたときだけ読む */
+const TL={ok:false,recs:null,last:{},years:[],loading:false,asking:false,prev:''};
+const TL_TYPE={'Repair':'メンテナンス','Installation':'設置作業','Preventive Maintenance':'点検作業','De-Installation':'撤去作業','Site Prep Visit':'現地調査','Repair Assist':'メンテナンス補助','Third Party Logistics':'物流（3PL）'};
+const TL_STC={'New':'#db2777','In Planning':'#2563eb','Scheduled':'#2563eb','Assigned':'#2563eb','Accepted':'#2563eb','Traveling':'#dc2626','Working':'#dc2626','Same Site Arrival':'#dc2626','Suspended':'#16a34a','Completed':'#64748b','Closed':'#64748b'};
+function tlCfg(){const c=cfg();return {path:c.tlPath||'\\\\153.63.126.234\\$#OpenTask',scs:Array.isArray(c.tlScs)&&c.tlScs.length?c.tlScs:['JP921A','JP921D']}}
+const TL_SCN={JP921A:'横浜',JP921C:'町田',JP921D:'藤沢',JP921E:'秋葉原',JP921H:'新宿'};
+function tlIdb(){return new Promise((res,rej)=>{const r=indexedDB.open('scc_fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function tlHGet(){try{const db=await tlIdb();return await new Promise(res=>{const q=db.transaction('h').objectStore('h').get('tlDir');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function tlHSet(h){const db=await tlIdb();await new Promise((res,rej)=>{const t=db.transaction('h','readwrite');t.objectStore('h').put(h,'tlDir');t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+function tlCanFs(){return typeof window.showDirectoryPicker==='function'&&!isMob()}
+function tlTabEnter(){const prev=TL.prev;TL.prev=S.tab;if(S.tab!=='tl'||prev==='tl')return;if(!TL.recs&&!TL.loading)tlLoad();if(!TL.ok&&tlCanFs())setTimeout(tlAsk,80)}
+async function tlAsk(){if(TL.asking||TL.ok||S.tab!=='tl')return;TL.asking=true;try{const c=tlCfg();
+  const k=await askChoice('Task一覧',`${c.path}\n\nこのフォルダにアクセスして、Task一覧を取得できるようにしますか？\nこの確認は、毎回確認する必要があります。`,[{k:'ok',label:'取得できるようにする',cls:'primary'},{k:null,label:'今回はしない'}]);
+  if(k==='ok')await tlEnable()}finally{TL.asking=false}}
+async function tlEnable(repick){const c=tlCfg();let h=repick?null:await tlHGet();
+  try{if(!h){h=await window.showDirectoryPicker({id:'opentask',mode:'read'});const want=String(c.path).split(/[\\/]/).filter(Boolean).pop()||'';
+      if(want&&h.name!==want&&!confirm(`選んだフォルダ「${h.name}」は、設定のフォルダ「${want}」と名前が違います。\nこのフォルダを使いますか？`))return false;await tlHSet(h)}
+    let p=await h.queryPermission({mode:'read'});if(p!=='granted')p=await h.requestPermission({mode:'read'});if(p!=='granted'){toast('フォルダを読む許可がありませんでした');return false}
+    try{await h.getFileHandle('ES_TempA.dat')}catch(e){if(confirm(`選んであるフォルダ「${h.name}」に ES_TempA.dat が見つかりません。\nフォルダを選び直しますか？`))return tlEnable(true);return false}
+    TL.ok=true;renderTl();await tlFetch('A');return true}
+  catch(e){if(e&&e.name==='AbortError')return false;alert('フォルダを開けませんでした：'+(e&&e.message||e));return false}}
+const TL_XS=v=>{if(typeof v!=='number'||!(v>20000))return '';const d=new Date(Math.round((v-25569)*864e5));const p=n=>String(n).padStart(2,'0');return `${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`};
+const TL_NS=v=>{const t=typeof v==='number'?String(Math.round(v)):String(v??'').trim();return t.replace(/\.0$/,'')};
+function tlRowsFromDat(bytes){if(bytes[0]===0xFF)bytes[0]=0xD0;else if(bytes[0]!==0xD0)throw new Error('ファイルの形が想定と違います（更新の途中かもしれません。2分ほどおいてもう一度）');
+  const wb=XLSX.read(bytes,{type:'array',cellDates:false,cellStyles:false,cellHTML:false,cellText:false});const ws=wb.Sheets['Sheet1'];if(!ws)throw new Error('Sheet1 がありません');
+  const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});const m=String((A[3]||[])[12]||'').match(/(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2})/);const made=m?`${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`:'';
+  const H=(A[4]||[]).map(x=>String(x).replace(/\s|　/g,''));if(H[2]!=='TASKNo'||H[7]!=='TASKOwner')throw new Error('列の並びが想定と違います（OpenTaskの版が変わったかもしれません）');
+  const out=[];for(let i=5;i<A.length;i++){const r=A[i];const no=TL_NS(r[2]);if(!no)continue;
+    out.push({no,cr:TL_XS(r[3]),sr:TL_NS(r[4]),srCr:TL_XS(r[5]),own:String(r[7]||'').trim(),scn:String(r[8]||''),cdb:TL_NS(r[9]),pcu:String(r[10]||''),cu:String(r[11]||''),adr:String(r[12]||''),csr:String(r[13]||'').trim(),
+      sst:String(r[17]||''),tst:String(r[18]||''),jc:String(r[19]||''),typ:String(r[20]||''),pri:String(r[21]||''),jk:String(r[24]||''),sS:TL_XS(r[25]),sE:TL_XS(r[26]),rsp:TL_XS(r[27]),rsl:TL_XS(r[28]),vis:TL_XS(r[29]),
+      pS:TL_XS(r[30]),pE:TL_XS(r[31]),wS:TL_XS(r[32]),wE:TL_XS(r[33]),aS:TL_XS(r[34]),aE:TL_XS(r[35]),fu:Number(r[42])||0,tn:String(r[44]||''),sn:String(r[45]||''),db:String(r[46]||'')})}
+  return {made,rows:out}}
+async function tlFetch(mode){if(!TL.ok){await tlAsk();return}if(TL.loading)return;const file=mode==='AA'?'ES_TempAA.dat':'ES_TempA.dat';TL.loading=true;renderTl();
+  try{await busyRun(null,mode==='AA'?'完了を含む一覧を読んでいます…（数十秒かかります）':'最新の一覧を読んでいます…',async()=>{
+    const h=await tlHGet();if(!h)throw new Error('フォルダが選ばれていません');const fh=await h.getFileHandle(file);const f=await fh.getFile();const bytes=new Uint8Array(await f.arrayBuffer());
+    await loadXLSX();const {made,rows}=tlRowsFromDat(bytes);const scs=tlCfg().scs;const mine=rows.filter(r=>scs.includes(r.own));
+    const j=await gApi({api:'tlMerge',mode,made,scs,recs:mine});const st=j.st||{};
+    toast(`${file}（${made} 作成）を取り込みました：${tlCfg().scs.map(x=>TL_SCN[x]||x).join('・')} ${st.n}件（新規 ${st.add}・変化 ${st.chg}・完了 ${st.done}${st.del?'・削除 '+st.del:''}${st.miss?'・完了か削除 '+st.miss:''}）`,6000);
+    await tlLoad(true);try{tlAutoLink()}catch(e){console.warn('tlAutoLink',e)}})}
+  catch(e){alert('取得できませんでした：'+(e&&e.message||e))}finally{TL.loading=false;renderTl()}}
+async function tlLoad(quiet){if(storeMode!=='gas')return;TL.loading=!quiet||TL.loading;try{const y=new Date().getFullYear();const j=await gApi({api:'tlGet',years:[String(y),String(y-1),'other']});TL.recs=j.recs||{};TL.last=j.last||{};TL.years=j.years||[]}catch(e){toast('Task一覧を読めませんでした：'+(e&&e.message||e),5000)}finally{if(!quiet)TL.loading=false;if(S.tab==='tl')renderTl()}}
+function tlSiteDig(v){return String(v||'').replace(/\D/g,'').replace(/^0+/,'')}
+function tlStaff(csr){const c=String(csr||'').toUpperCase();if(!c)return null;return live('staff').find(s=>String(s.csr||'').toUpperCase()===c)||null}
+function tlEvOf(no){for(const e of [...live('events'),...(DB.tksolo||[]).filter(x=>!x.deleted)])for(const t of (e.tasks||[]))if(String(t.taskNo||'')===String(no))return {e,t};return null}
+function tlX(r){const pool=tkRows();const dig=tlSiteDig(r.cdb);const site=(pool.map(x=>String((x.e.ncr||{}).site||'')).find(v=>v&&tlSiteDig(v)===dig))||r.cdb;
+  return {site,alt:'',date:(r.sS||'').slice(0,10),time:(r.sS||'').slice(11,16),asg:String(r.csr||'').toUpperCase(),taskNo:r.no}}
+function tlCands(r){if(tlEvOf(r.no))return [];return tkMatch([tlX(r)])[0].cands}
+function tlAutoLink(){if(!can('task'))return;const L=Object.values(TL.recs||{}).filter(r=>r.state==='open'&&r.cdb&&!tlEvOf(r.no));if(!L.length)return;
+  const M=tkMatch(L.map(tlX));let n=0;const touched=new Set(),at=nowISO();for(const m of M){if(!m.sel||m.cands.length!==1)continue;const f=tkFindT(m.sel);if(!f)continue;f.t.taskNo=m.x.taskNo;f.t.st='done';f.t.doneAt=at;f.t.byTl=1;touched.add(f.e);n++}
+  touched.forEach(e=>tkSave(e));if(n){toast(`Task一覧から、${n}件の予定に Task番号を入れました（店舗・日付が1件だけ合ったもの）`,6000);renderAll()}}
+function tlState(r){return r.state==='open'?['残','#2563eb']:r.state==='done'?['完了','#64748b']:r.state==='deleted'?['削除','#dc2626']:['完了か削除（未確認）','#b45309']}
+function tlDays(r){const a=r.cr?parseYmd(r.cr.slice(0,10)):null;if(!a)return '';const b=r.state==='open'?parseYmd(today()):r.aE?parseYmd(r.aE.slice(0,10)):r.goneAt?parseYmd(String(r.goneAt).slice(0,10)):parseYmd(today());return Math.max(0,Math.round((b-a)/864e5))}
+const tlMd=v=>v?`${+v.slice(5,7)}/${+v.slice(8,10)} ${v.slice(11,16)}`:'';
+function renderTl(){const body=$('#tlBody');if(!body)return;S.tlv=S.tlv||'open';$$('#tlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.tlv===S.tlv));
+  const c=tlCfg(),fs=tlCanFs();$('#tlSet').classList.toggle('hidden',!canAdmin());['#tlGetA','#tlGetAA'].forEach(x=>{const b=$(x);b.disabled=TL.loading||!fs;b.title=fs?b.title:'フォルダを読むのは PC の Chrome・Edge だけです'});
+  {const sel=$('#tlSc'),v=sel.value;sel.innerHTML='<option value="">対象の営業所すべて</option>'+c.scs.map(x=>`<option value="${x}">${esc(TL_SCN[x]||x)}（${x}）</option>`).join('');sel.value=c.scs.includes(v)?v:''}
+  const L0=Object.values(TL.recs||{}).filter(r=>c.scs.includes(r.own));
+  {const sel=$('#tlType'),v=sel.value;const ts=[...new Set(L0.map(r=>r.typ).filter(Boolean))].sort();sel.innerHTML='<option value="">種類すべて</option>'+ts.map(t=>`<option value="${esc(t)}">${esc(TL_TYPE[t]||t)}</option>`).join('');sel.value=ts.includes(v)?v:''}
+  const la=TL.last||{};$('#tlInfo').innerHTML=`${TL.ok?'<span class="okc">● フォルダにつながっています</span>':fs?'<a href="#" id="tlAskLink">フォルダにつないで取得できるようにする</a>':'スマホでは見るだけです（取得は PC で）'}　最後の取得：${la.A?`発行中 ${esc(la.A.made||'')} 作成（${esc(la.A.by||'')}）`:'まだありません'}${la.AA?`／完了を含む ${esc(la.AA.made||'')} 作成（${esc(la.AA.by||'')}）`:''}`;
+  if(TL.recs===null){body.innerHTML=`<div class="muted" style="padding:12px">${TL.loading?'読み込んでいます…':'まだ読み込んでいません。'}</div>`;return}
+  const q=($('#tlQ').value||'').trim().toLowerCase(),sc=$('#tlSc').value,ty=$('#tlType').value;
+  let L=L0.filter(r=>(S.tlv==='all'||r.state==='open')&&(!sc||r.own===sc)&&(!ty||r.typ===ty));
+  if(q)L=L.filter(r=>{const s=tlStaff(r.csr);return [r.no,r.sr,r.cu,r.pcu,r.adr,r.cdb,r.csr,s&&s.name,r.tst,TL_TYPE[r.typ]].join(' ').toLowerCase().includes(q)});
+  L.sort((a,b)=>S.tlv==='open'?String(a.cr).localeCompare(String(b.cr)):String(b.cr).localeCompare(String(a.cr)));
+  const cnt=k=>L0.filter(r=>r.state===k).length;
+  body.innerHTML=`<div class="small" style="margin:4px 0 6px">残 <b>${cnt('open')}</b>件　完了 ${cnt('done')}件　削除 ${cnt('deleted')}件${cnt('missing')?`　完了か削除（未確認） ${cnt('missing')}件 <span class="muted">（「完了も取得」で確かめます）</span>`:''}　表示 ${L.length}件</div>`+
+   (L.length?`<table class="tbl tltbl"><thead><tr><th>営業所</th><th>Task番号</th><th>作成日</th><th>経過</th><th>顧客（店舗）</th><th>種類</th><th>状態</th><th>担当</th><th>スケジュール</th><th>期限</th><th>予定</th><th>区分</th></tr></thead><tbody>${L.slice(0,1500).map(r=>{const s=tlStaff(r.csr),st=tlState(r),ev=tlEvOf(r.no),days=tlDays(r);
+     const cands=!ev&&r.state==='open'?tlCands(r):[];const dl=r.state==='open'&&r.rsl&&r.rsl.slice(0,16)<nowLocal()?' style="color:#dc2626;font-weight:700"':'';
+     return `<tr data-tlno="${esc(r.no)}" style="cursor:pointer"><td>${esc(TL_SCN[r.own]||r.own)}</td><td class="nw">${esc(r.no)}</td><td class="nw">${esc((r.cr||'').slice(0,10))}</td><td class="nw" ${r.state==='open'&&days>=10?'style="color:#dc2626;font-weight:700"':r.state==='open'&&days>=5?'style="color:#b45309;font-weight:700"':''}>${days===''?'':days+'日'}</td>
+      <td>${esc(r.cu||r.pcu)}</td><td>${esc(TL_TYPE[r.typ]||r.typ)}</td><td><span style="color:${TL_STC[r.tst]||'inherit'};font-weight:600">${esc(r.tst)}</span></td><td>${s?esc(s.name):`<span class="muted">${esc(r.csr||'（なし）')}</span>`}</td>
+      <td class="nw">${esc(tlMd(r.sS))}</td><td class="nw"${dl}>${r.rsl?'終了 '+esc(tlMd(r.rsl)):r.vis?'訪問 '+esc(tlMd(r.vis)):''}</td>
+      <td>${ev?`<a href="#" data-tlev="${ev.e.id}">${esc(md(ev.e.date||''))} ${esc(ev.e.title||'')}</a>`:cands.length?`<button class="sm" data-tlcand="${esc(r.no)}">候補 ${cands.length}件</button>`:''}</td><td><span style="color:${st[1]};font-weight:600">${st[0]}</span></td></tr>`}).join('')}</tbody></table>${L.length>1500?'<div class="small muted">先頭の1500件だけ表示しています。検索で絞ってください。</div>':''}`:'<div class="muted" style="padding:8px">該当する Task はありません。</div>')}
+function nowLocal(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`}
+function tlDetail(no){const r=(TL.recs||{})[no];if(!r)return;let d=$('#tlDlg');if(!d){d=document.createElement('dialog');d.id='tlDlg';d.style.width='min(1000px,96vw)';d.style.padding='14px 18px';document.body.appendChild(d)}
+  const s=tlStaff(r.csr),st=tlState(r),ev=tlEvOf(r.no);const row=(k,v)=>v?`<tr><th class="nw" style="width:130px">${k}</th><td>${v}</td></tr>`:'';const box=(t,v)=>`<h4 style="margin:10px 0 4px">${t}</h4><div class="tlnote">${v?esc(v):'<span class="muted">（なし）</span>'}</div>`;
+  d.innerHTML=`<div class="row"><h2 style="margin:0">Task ${esc(r.no)}</h2><span style="margin-left:10px;color:${st[1]};font-weight:700">${st[0]}</span><span class="grow"></span><button data-tlclose>閉じる</button></div>
+   <table class="tbl wrapok" style="margin-top:6px"><tbody>${row('状態',`<span style="color:${TL_STC[r.tst]||'inherit'};font-weight:700">${esc(r.tst)}</span>（SR：${esc(r.sst)}）${r.jc?'　理由：'+esc(r.jc):''}`)}
+   ${row('種類・優先度',esc((TL_TYPE[r.typ]||r.typ)+'（'+r.typ+'）　'+r.pri))}${row('SR番号',esc(r.sr))}${row('作成',esc(r.cr)+'（SR '+esc(r.srCr)+'）・経過 '+tlDays(r)+'日')}
+   ${row('顧客（店舗）',esc(r.cu)+(r.pcu?'（'+esc(r.pcu)+'）':''))}${row('住所',esc(r.adr))}${row('CDB',esc(r.cdb))}${row('営業所',esc((TL_SCN[r.own]||'')+' '+r.own))}${row('担当',s?esc(s.name)+'（'+esc(r.csr)+'）':esc(r.csr||'（なし）'))}
+   ${row('スケジュール',esc([r.sS,r.sE].filter(Boolean).join(' 〜 ')))}${row('到着期限',esc(r.rsp))}${row('終了期限',esc(r.rsl))}${row('訪問期限',esc(r.vis))}${row('プラン',esc([r.pS,r.pE].filter(Boolean).join(' 〜 ')))}${row('作業',esc([r.wS,r.wE].filter(Boolean).join(' 〜 ')))}${row('実績',esc([r.aS,r.aE].filter(Boolean).join(' 〜 ')))}
+   ${row('予定',ev?`<a href="#" data-tlev="${ev.e.id}">${esc(md(ev.e.date||''))} ${esc(ev.e.title||'')}</a>`:'')}
+   ${row('状態の移り変わり',(r.hist||[]).map(h=>`<div>${esc(h.at)}　${esc(h.st)}${h.sr?'（SR '+esc(h.sr)+'）':''}</div>`).join(''))}${row('このアプリで最初に見た／最後に見た',esc((r.first||'')+' ／ '+(r.last||'')))}</tbody></table>
+   ${box('TASK Notes',r.tn)}${box('SR Notes',r.sn)}${box('Debrief Note',r.db)}`;if(!d.open)d.showModal()}
+function tlSetOpen(){if(!canAdmin()){toast('管理者モードで設定してください');return}const c=tlCfg();
+  const sc=prompt('Task一覧のフォルダ（全員共通）。\\\\サーバー\\共有 の形で入れてください。',c.path);if(sc==null)return;
+  const s2=prompt('対象の営業所のSCコード（,で区切る）。例：JP921A,JP921D',c.scs.join(','));if(s2==null)return;
+  const scs=s2.split(/[,、\s]+/).map(x=>x.trim().toUpperCase()).filter(x=>/^JP\d{3}[A-Z]$/.test(x));if(!scs.length){alert('SCコードが正しくありません');return}
+  setCfg({tlPath:sc.trim(),tlScs:scs});toast('Task一覧の設定を保存しました');renderTl()}
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
+  const sg=t.closest('#tlSeg [data-tlv]');if(sg){S.tlv=sg.dataset.tlv;renderTl();return}
+  if(t.closest('#tlGetA')){tlFetch('A');return}if(t.closest('#tlGetAA')){tlFetch('AA');return}if(t.closest('#tlSet')){tlSetOpen();return}
+  if(t.closest('#tlAskLink')){ev.preventDefault();tlAsk();return}if(t.closest('[data-tlclose]')){$('#tlDlg').close();return}
+  const a=t.closest('[data-tlev]');if(a){ev.preventDefault();if($('#tlDlg')&&$('#tlDlg').open)$('#tlDlg').close();openEvent(a.dataset.tlev);return}
+  const cb=t.closest('[data-tlcand]');if(cb){ev.stopPropagation();const r=TL.recs[cb.dataset.tlcand];TK_IMP=tkMatch([tlX(r)]);tkRenderImp();$('#tkImpDlg').showModal();return}
+  const tr=t.closest('[data-tlno]');if(tr&&t.closest('#tlBody')){tlDetail(tr.dataset.tlno);return}});
+document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='tlQ')renderTl()});
+document.addEventListener('change',ev=>{if(ev.target&&(ev.target.id==='tlSc'||ev.target.id==='tlType'))renderTl()});
 function seriesSyncAfterSave(e,prev){if(!can('sales')||!e.seriesName)return;const s=e.sales||{},p=(prev&&prev.sales)||{};
   const cid=s.customerId||'',rid=s.revTypeId||'';if(!cid&&!rid)return;if(prev&&cid===(p.customerId||'')&&rid===(p.revTypeId||''))return;
   const T=seriesOthers(e.seriesName,e.id).filter(x=>{const y=x.sales||{};return salesOf(x).st!=='消込済'&&((cid&&y.customerId!==cid)||(rid&&y.revTypeId!==rid))});if(!T.length)return;

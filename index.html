@@ -208,7 +208,7 @@ body.mob #gBgBar{bottom:auto;top:calc(var(--hdrH,46px) + 54px)}
 #yoinBody table.yt td.nm{font-weight:700;font-size:12.5px}#yoinBody table.yt td.ev{color:#1d4ed8}
 #yoinBody table.yt td[contenteditable]{background:#fffbea;outline:none}#yoinBody table.yt td[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--accent)}
 #yoinBody .ycopy{font-size:15px;font-weight:700;padding:8px 16px}
-#shSum{position:fixed;z-index:1400;width:320px;background:#fff;border-radius:12px;box-shadow:0 12px 36px rgba(15,40,90,.28);padding:12px 14px}#shSum.hidden{display:none}
+#shSum{position:fixed;z-index:1400;width:320px;max-height:90vh;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 12px 36px rgba(15,40,90,.28);padding:12px 14px}#shSum.hidden{display:none}
 #mobRoBar{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:13px;font-weight:700}
 body.mob .mobro{opacity:.55}
 body.mob #ptNew,body.mob [data-ntedit],body.mob .cmtin,body.mob [data-cmdel]{display:none!important}
@@ -272,6 +272,7 @@ nav button{border:none;border-bottom:3px solid transparent;border-radius:8px 8px
 nav button{flex:none;white-space:nowrap}   /* 画面が狭いときはタブを1行のまま左右スクロール */
 nav button:hover{background:var(--accent2);color:var(--text)}
 nav .ti{font-size:16px;line-height:1}
+.chip .rptm{font-size:10px;margin-right:2px}.chip.rpthol{outline:2px dashed #f59e0b;outline-offset:-2px}.chip .rptm.off::after{content:'土日祝';font-size:9px;background:#f59e0b;color:#fff;border-radius:3px;padding:0 2px;margin-left:1px}
 #tabs .tabkey{display:inline-block;margin-left:6px;min-width:15px;padding:0 3px;border:1px solid currentColor;border-radius:4px;font-size:10.5px;line-height:14px;font-weight:700;text-align:center;opacity:.55;font-family:ui-monospace,Consolas,monospace}
 body.mob #tabs .tabkey{display:none}
 html[data-theme=dark] .ti{filter:invert(1) hue-rotate(180deg)}
@@ -1026,6 +1027,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
   <button type="button" id="uiBtn" title="表示設定(配色・文字・点滅)：配色・細かいところの色・文字の大きさ・ほかの人の変更の点滅（あなたの分として保存。スマホと同じになります）">🎨 表示</button>
   <span id="saveState">未接続</span>
   <button id="edPend" class="hidden" title="入力中のため、ほかの人の変更を画面に出すのを待っています。押すと画面を更新します" style="background:#f59e0b;border-color:#f59e0b;color:#fff;font-weight:700">🔄 新しい変更あり（入力中のため保留）</button>
+  <button id="hdrRpt" class="hidden" title="繰り返しの最後の回が近づいています。続けるか終えるかを選んでください" style="background:#7c3aed;border-color:#7c3aed;color:#fff;font-weight:700"></button>
   <button id="hdrClash" class="hidden" title="予定の重なり（どちらが正しいかの確認待ち）を開きます" style="background:#dc2626;border-color:#dc2626;color:#fff;font-weight:700">⚠ 重なり <b id="hdrClashN">0</b></button>
   <button id="btnAdmin" title="管理者モード">🔒 管理者</button>
   <span id="verTag" class="small" style="opacity:.7;cursor:pointer" title="バージョン情報"></span>
@@ -1555,6 +1557,8 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
               <label>予定の重なり</label><div><label style="color:inherit"><input type="checkbox" id="gkOn"> 同じ予定を同時に直した・似た予定が2件入ったときに、LINE WORKS で知らせる（どちらが正しいかの確認）</label>
                 <div class="small" style="margin-top:4px">知らせる人（「個人へ」のとき）：<span id="gkTo"></span></div>
                 <div class="small muted">誰も選ばないときは、管理者全員に送ります。押すと「設定 → 管理者 → 予定の重なり」が開きます。</div></div>
+              <label>繰り返しの延長確認</label><div><label style="color:inherit"><input type="checkbox" id="grOn"> 「繰返し期限」の繰り返しが、最後の回の${RPT_WARN}日前になったら、管理者へ LINE WORKS で知らせる（毎晩の処理で1回）</label>
+                <div class="small" style="margin-top:4px">知らせる人：<span id="grTo"></span></div><div class="small muted">誰も選ばないときは、管理者全員に送ります。画面の上の「🔁 繰り返しの延長確認」は、この設定に関係なく管理者に出ます。</div></div>
               <label>案内板のコメント</label><div><label style="color:inherit"><input type="checkbox" id="gmOn"> 案内板の案内にコメントが入ったら、LINE WORKS で知らせる（コメントの内容も送ります）</label>
                 <div class="small" style="margin-top:4px">知らせる人（「個人へ」のとき）：<label style="color:inherit;margin-right:10px"><input type="checkbox" id="gmAuthor"> 案内を書いた人</label><label style="color:inherit"><input type="checkbox" id="gmThread"> 同じ案内にコメントした人</label></div>
                 <div class="small" style="margin-top:2px">ほかにも知らせる人：<span id="gmTo"></span></div>
@@ -1943,11 +1947,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.2.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.3.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=134;
+const APP_REL=135;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.3.0','2026-12-06','作業種別の繰り返し：マスタの作業種別で「繰返し期限」にチェックした種別は、予定で「〇週間ごと・〇か月ごと（同じ日／同じ曜日）・毎年」を選べる。2年後まで1回ずつ登録（土日祝は そのまま目立たせる／前の平日／次の平日）。直す・消すときは「この回だけ／これ以降／すべて」。最後の回の30日前に管理者へ延長の確認（続ける／終わる／間隔を変えて続ける。LINE WORKS は設定で）。出番表で押したときに出る窓は、どこを押しても画面の中央に出す（端で切れないように）。GAS 1.7.0'],
   ['1.2.0','2026-12-05','案内板の案内にコメントが入ったら LINE WORKS で知らせる（設定 → 通知の詳細設定 →「案内板のコメント」。知らせる人：案内を書いた人・同じ案内にコメントした人・選んだ人。送り先は個人へ／ルーム。コメントの内容も送り、押すとその案内が開く）。GAS 1.6.0'],
   ['1.1.0','2026-12-05','ショートカットキー：文字のキーを1つ押すとそのタブへ（初期値 カレンダー＝C・出番表＝D など）。各自が 設定 → ショートカットキー で変えられる（使わないこともできる）。タブの右端にキーを表示（PCだけ）'],
   ['1.0.0','2026-12-05','正式版としてリリース（中身は 0.23.29 と同じ）。これまでの試作版（0.x）の内容をすべて含む'],
@@ -2402,7 +2407,7 @@ async function hashPass(pw,salt){
   try{if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return 'sha256:'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
   let h1=0x811c9dc5,h2=5381;for(let i=0;i<s.length;i++){h1=Math.imul(h1^s.charCodeAt(i),16777619);h2=((h2<<5)+h2+s.charCodeAt(i))|0}return 'fnv:'+(h1>>>0).toString(16)+(h2>>>0).toString(16);
 }
-const COLS=['fgitems','fghold','fgrecs','settings','tags','models','staff','events','shifts','logs','leaves','accounts','customers','notices','acks','comments','vehicles','licenses','parkings','parklogs','helps','sites','reqs','reports','pkstate','pends','tksolo','seen','gyoji','clashes'];   /* 0.23.23：clashes＝予定の重なり（サーバーが作る） */
+const COLS=['fgitems','fghold','fgrecs','settings','tags','models','staff','events','shifts','logs','leaves','accounts','customers','notices','acks','comments','vehicles','licenses','parkings','parklogs','helps','sites','reqs','reports','pkstate','pends','tksolo','seen','gyoji','clashes','rrules'];   /* 0.23.23：clashes＝予定の重なり（サーバーが作る）／1.3.0：rrules＝繰り返しの決まり */
 const DB={}; COLS.forEach(c=>DB[c]=[]);
 const dirty=new Set();
 let dirHandle=null, storeMode='local', lastMod={}, saveTimer=null, gasTimer=null, saving=false;
@@ -3159,7 +3164,7 @@ function tabOrderSave(){const ord=[...$('#tabs').querySelectorAll(':scope>button
   document.addEventListener('dragover',e=>{if(!drag)return;const b=e.target.closest&&e.target.closest('#tabs>button[data-tab]');if(!b||b===drag)return;e.preventDefault();clr();const r=b.getBoundingClientRect();b.classList.add(e.clientX<r.left+r.width/2?'tdl':'tdr')});
   document.addEventListener('drop',e=>{if(!drag)return;const b=e.target.closest&&e.target.closest('#tabs>button[data-tab]');if(b&&b!==drag){e.preventDefault();const r=b.getBoundingClientRect();b.parentNode.insertBefore(drag,e.clientX<r.left+r.width/2?b:b.nextSibling);tabOrderSave()}clr()});
   document.addEventListener('dragend',()=>{if(drag)drag.classList.remove('tdrag');drag=null;clr()});})();
-function renderAll(fromPoll){try{uiSync()}catch(e){}try{scTabs()}catch(e){}setTimeout(()=>{try{flashSoon()}catch(e){}},0);
+function renderAll(fromPoll){try{uiSync()}catch(e){}try{rptHdr()}catch(e){}try{scTabs()}catch(e){}setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   LOGIX=null;CODEMAP=null;applyPermUI();try{applyTabOrder()}catch(e){console.warn(e)}
   $('#hdrOffice').textContent='';
   renderMeSel();
@@ -3551,8 +3556,8 @@ function venueMark(e,big){const t=tagOf(e);if(!venueOn(t))return '';const v=VENU
   return `<span class="vnm${ng?' vnng':''}" title="開催：${v[1]}${ng?'（まだ決まっていません）':''}">${v[0]}${big?' '+v[1]:''}</span>`}
 function chipHTML(ev,opts={}){
   const t=tagOf(ev);const who=opts.noWho?'':(ev.staffIds||[]).map(sName).join(',');
-  const cls=(ev.status==='中止'?'cancel':ev.status==='延期'?'pp':ev.status==='完了'?'done':'')+(ev.tentative?' hold':'')+(evTkMissing(ev)?' tkng':'');const rm=recMarks(ev);
-  return `<div class="chip ${cls} ${rm?'hasrm':''}" draggable="true" data-ev="${ev.id}" data-from="${opts.from||''}" style="--c:${t.color};--ci:${ink(t.color)}"><span class="chr">${rm}${tkBadge(ev)}</span>${ev.postponedFrom?'<span class="ppm" title="延期した予定">↪</span>':''}${ev.tentative?'<span class="holdb" title="仮押さえ（未確定）">仮</span>':''}${venueMark(ev)}<span class="t">${ev.allDay?'':ev.timeTbd?'未定':esc(ev.startTime||'')}</span>${who?`<span class="who">${esc(who)}</span><span class="col">:</span>`:''}<span class="ttl">${esc(ev.title)}</span>${ev.status==='延期'?`<span class="ppk">延期→${esc((ppDest(ev)||{}).txt||'').split(' ')[0]}</span>`:ev.status==='中止'?'<span class="ppk">中止</span>':''}</div>`;   /* 表示順：時刻 名前:件名 */
+  const cls=(ev.rptId&&rptOffDay(ev.date)?'rpthol ':'')+(ev.status==='中止'?'cancel':ev.status==='延期'?'pp':ev.status==='完了'?'done':'')+(ev.tentative?' hold':'')+(evTkMissing(ev)?' tkng':'');const rm=recMarks(ev);
+  return `<div class="chip ${cls} ${rm?'hasrm':''}" draggable="true" data-ev="${ev.id}" data-from="${opts.from||''}" style="--c:${t.color};--ci:${ink(t.color)}"><span class="chr">${rm}${tkBadge(ev)}</span>${ev.postponedFrom?'<span class="ppm" title="延期した予定">↪</span>':''}${ev.rptId?`<span class="rptm${rptOffDay(ev.date)?' off':''}" title="${esc(rptChipTitle(ev))}">🔁</span>`:''}${ev.tentative?'<span class="holdb" title="仮押さえ（未確定）">仮</span>':''}${venueMark(ev)}<span class="t">${ev.allDay?'':ev.timeTbd?'未定':esc(ev.startTime||'')}</span>${who?`<span class="who">${esc(who)}</span><span class="col">:</span>`:''}<span class="ttl">${esc(ev.title)}</span>${ev.status==='延期'?`<span class="ppk">延期→${esc((ppDest(ev)||{}).txt||'').split(' ')[0]}</span>`:ev.status==='中止'?'<span class="ppk">中止</span>':''}</div>`;   /* 表示順：時刻 名前:件名 */
 }
 /* 0.21.8：種別の絞り込みは、最後に変えてから30分たつか、ログインしたら「すべて表示」に戻す */
 function tagShowAll(){holdOnlySet(false);S.hiddenTags.clear();S.selTags=[];try{localStorage.setItem(LS+'selTags','[]');localStorage.removeItem(LS+'hiddenTags');localStorage.removeItem(LS+'hiddenTagsAt')}catch(e){}}
@@ -3768,6 +3773,7 @@ function renderEvForm(){
     <label>場所・住所</label><div class="row"><input type="text" id="e_loc" value="${esc(e.location)}" class="grow"><a id="e_map" class="small" target="_blank" rel="noopener" href="${mapUrl(e.location||e.customer)}" ${e.location||e.customer?'':'style="display:none"'}>🗺 地図</a></div>
     <label class="vnrow ${venueOn(tagOf(e))?'':'hidden'}">開催</label><div class="vnrow row ${venueOn(tagOf(e))?'':'hidden'}" style="gap:6px">${['web','site',''].map(k=>`<label class="vnpick"><input type="radio" name="e_venue" value="${k}" ${(e.venue||'')===k?'checked':''}> ${VENUE[k][0]} ${VENUE[k][1]}</label>`).join('')}<input type="url" id="e_meet" value="${esc(e.meetUrl||'')}" placeholder="Web 会議のURL（任意。Teams など）" class="grow ${e.venue==='web'?'':'hidden'}"></div>
     <label>一連作業</label><div class="row"><input type="text" id="e_series" list="e_seriesList" value="${esc(e.seriesName)}" placeholder="同じ名前の予定をまとめて管理" class="grow"><datalist id="e_seriesList">${series.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>${e.seriesId&&!e._new?`<button class="sm" id="e_seriesShow">一覧</button>`:''}<div id="e_seriesSug" class="small" style="flex-basis:100%"></div></div>
+    <label class="rptrow ${rptTagOk(e.tagId)||e.rptId?'':'hidden'}">繰り返し</label><div class="rptrow ${rptTagOk(e.tagId)||e.rptId?'':'hidden'}" id="e_rptBox">${rptFormHTML(e)}</div>
     <label>状態</label><select id="e_status">${['予定','完了',...(evDead(e)?[e.status]:[])].map(s=>`<option ${s===(e.status||'予定')?'selected':''}>${s}</option>`).join('')}</select>
     <label>メモ</label><textarea id="e_memo" rows="2">${esc(e.memo)}</textarea>
     <label>持ち物・準備</label><div><textarea id="e_bring" rows="2" placeholder="1行に1つ（例：交換用HDD、検査成績書、入館証）">${esc(e.bring||'')}</textarea><div class="small muted">前日の LINE WORKS 通知に一覧で載ります。ひな形に保存すると毎回入ります。</div></div>
@@ -3811,7 +3817,7 @@ function readEvForm(){
   e.seriesName=$('#e_series').value.trim();e.status=$('#e_status').value;e.memo=$('#e_memo').value;e.bring=($('#e_bring')||{}).value||'';e.shiftReflect=$('#e_reflect').checked;e.tentative=!!($('#e_hold')&&$('#e_hold').checked);
   e.modelIds=$$('#e_models input:checked').map(i=>i.value);
   e.staffIds=$$('#e_staff input:checked').map(i=>i.value);
-  readSalesForm(e);tkReadBox(e);
+  readSalesForm(e);tkReadBox(e);e._rpt=rptReadForm();
   e.notify={assign:$('#n_assign').checked,dayBefore:$('#n_day').checked,dayBeforeTime:$('#n_dayT').value,before:$('#n_before').checked,beforeMin:Number($('#n_beforeM').value||0),custom:$$('.n_c').map(i=>i.value).filter(Boolean)};
 }
 function toggleTime(){const tb=!!($('#e_ttbd')&&$('#e_ttbd').checked),db=!!($('#e_dtbd')&&$('#e_dtbd').checked);if(tb&&$('#e_allday').checked)$('#e_allday').checked=false;const ad=$('#e_allday').checked;
@@ -4261,6 +4267,9 @@ function saveEvent(){
 function saveEventDo(e){EV=e;EV_BASE=null;
   e.seriesId=e.seriesName?(e.seriesId&&live('events').some(x=>x.seriesId===e.seriesId&&x.seriesName===e.seriesName)?e.seriesId:seriesIdFor(e.seriesName)):'';
   const isNew=!!e._new;delete e._new;delete e._autoLoc;const prevEv=isNew?null:JSON.parse(JSON.stringify(byId('events',e.id)||null));
+  const rs=e._rpt;delete e._rpt;if(rptNeed(e,prevEv,rs)){if(isNew)e._new=true;rptFlow(e,prevEv,isNew,rs);return}   /* 1.3.0：繰り返し */
+  saveEventFinish(e,isNew,prevEv)}
+function saveEventFinish(e,isNew,prevEv){delete e._new;
   {const s0=byId('staff',(e.staffIds||[])[0])||byId('staff',meId());if(s0&&s0.office&&(!e.office||(e.staffIds||[]).length))e.office=s0.office}
   if(isNew){e.createdAt=nowISO();e.createdBy=meName()}
   const tkr=tkBeforeSave(e);
@@ -4604,7 +4613,7 @@ function ptsCsv(){const L=ptsFiltered();if(!L.length){toast('出力する記録�
    each＝今までどおり人ごと／main＝SC Control Calendar ルーム（notifyMainRoom）／room＝指定のルーム（ch）。設定は cfg().notifyDest[項目] */
 const DST_ITEMS={exp:{on:'gxOn',each:'本人に1通ずつ'},close:{on:'gcOn',each:'全員に1通ずつ'},notice:{on:'gnOn',each:'対象の営業所の全員に1通ずつ'},req:{on:'gqOn',each:'承認する管理者に1通ずつ'},park:{on:'gpOn',each:'駐車場を使う人に1通ずつ'},team:{on:'gtOn',each:null},
   noreply_ack:{on:'geOn',each:'管理者に1通ずつ',lbl:'「認識」の返事なし'},noreply_conf:{on:'geOn',each:'管理者に1通ずつ',lbl:'「前日確認」の返事なし'},depesc:{on:'gdOn',each:'管理者に1通ずつ',lbl:'「出発」の連絡なし'},
-  depall:{on:'gaOn',each:'同じ営業所の全員に1通ずつ'},clash:{on:'gkOn',each:'選んだ人に1通ずつ'},cmt:{on:'gmOn',each:'書いた人・コメントした人・選んだ人に1通ずつ'},weekly:{on:'gwOn',each:'本人に1通ずつ（自分の作業だけ）',room:'営業所ごとに全員の作業をまとめて1通'}};
+  depall:{on:'gaOn',each:'同じ営業所の全員に1通ずつ'},clash:{on:'gkOn',each:'選んだ人に1通ずつ'},cmt:{on:'gmOn',each:'書いた人・コメントした人・選んだ人に1通ずつ'},rpt:{on:'grOn',each:'選んだ管理者に1通ずつ'},weekly:{on:'gwOn',each:'本人に1通ずつ（自分の作業だけ）',room:'営業所ごとに全員の作業をまとめて1通'}};
 function dstGet(k){const nd=cfg().notifyDest||{};const d=nd[k];if(d&&d.dest)return Object.assign({ch:''},d);const c=cfg();
   if((k==='noreply_ack'||k==='noreply_conf')&&nd.noreply&&nd.noreply.dest)return Object.assign({ch:''},nd.noreply);
   if(k==='team')return (c.notifyTeam||{}).channelId?{dest:'room',ch:c.notifyTeam.channelId}:{dest:'main',ch:''};
@@ -4641,7 +4650,7 @@ async function roomAdd(){const id=$('#lrmId').value.trim();if(!id){alert('チャ
   let name=$('#lrmName').value.trim();if(!name){toast('ルーム名を取得しています…');name=await roomFetchName(id);if(!name)name=prompt('ルーム名を自動で取れませんでした。ルーム名を入れてください（あとで直せます）','')||''}
   L.push({id,name,memo:$('#lrmMemo').value.trim()});roomsSave(L);['#lrmId','#lrmName','#lrmMemo'].forEach(x=>$(x).value='');toast('登録しました')}
 /* オンの通知で、選んだ送り先のチャンネルIDが空のものを返す（保存のときの確認） */
-const DST_NAME={cmt:'案内板のコメント',clash:'予定の重なり',exp:'期限のお知らせ',close:'締めのお知らせ',notice:'重要なお知らせ',req:'休みの申請',park:'駐車場の入出庫',team:'明日の体制',noreply_ack:'返事がないとき（認識）',noreply_conf:'返事がないとき（前日確認）',depesc:'出発連絡がないとき',depall:'出発を全員へ',weekly:'今週の作業のお知らせ'};
+const DST_NAME={rpt:'繰り返しの延長確認',cmt:'案内板のコメント',clash:'予定の重なり',exp:'期限のお知らせ',close:'締めのお知らせ',notice:'重要なお知らせ',req:'休みの申請',park:'駐車場の入出庫',team:'明日の体制',noreply_ack:'返事がないとき（認識）',noreply_conf:'返事がないとき（前日確認）',depesc:'出発連絡がないとき',depall:'出発を全員へ',weekly:'今週の作業のお知らせ'};
 function dstCheck(){const main=($('#gMainRoom')&&$('#gMainRoom').value.trim())||'';const d=dstRead();const ng=[];
   Object.entries(d).forEach(([k,x])=>{const cb=$('#'+DST_ITEMS[k].on);if(!cb||!cb.checked)return;if(x.dest==='main'&&!main)ng.push('・'+DST_NAME[k]+'（SC Control Calendar ルーム）');if(x.dest==='room'&&!x.ch)ng.push('・'+DST_NAME[k]+'（指定のルーム）')});return ng}
 function dstRead(){const o={};Object.keys(DST_ITEMS).forEach(k=>{const sel=document.querySelector(`select[data-dst="${k}"]`);if(!sel)return;const ch=document.querySelector(`[data-dstch="${k}"]`);o[k]={dest:sel.value,ch:ch?ch.value.trim():''}});return o}
@@ -5810,9 +5819,10 @@ function openShPop(td){
    </div></div>
    <div class="shSide"><button type="button" data-addev="1">＋ 予定追加</button><button type="button" data-addhold="1" title="この日に仮の予定を入れます（複数日は、セルをドラッグで選ぶとまとめて入れられます）">📌 仮押さえ</button><button type="button" class="danger" data-code="__clear">出番を消去</button><span class="grow"></span><button type="button" class="primary" data-shsave="1">保存して閉じる</button><button type="button" data-closepop="1" title="保存せずに閉じます">閉じる</button></div></div>`;
   p.dataset.sid=sid;p.dataset.d=d;p.classList.remove('hidden');
-  const r=td.getBoundingClientRect();const W=p.offsetWidth||Math.min(1180,innerWidth*0.96);let x=r.left-W/2+r.width/2,y=r.bottom+4;if(x+W>innerWidth-6)x=innerWidth-W-6;if(x<6)x=6;p.style.left=Math.max(4,x)+'px';p.style.top='0px';
-  const ph=p.offsetHeight;if(y+ph>innerHeight)y=Math.max(6,r.top-ph-4);if(y+ph>innerHeight)y=Math.max(6,innerHeight-ph-6);p.style.top=y+'px';
+  shPopCenter(p);   /* 1.3.0：どこを押しても画面の中央に出す（端で切れないように） */
 }
+function shPopCenter(p){p.style.top='0px';p.style.left='0px';const W=p.offsetWidth,H=p.offsetHeight;p.style.left=Math.max(6,Math.round((innerWidth-W)/2))+'px';p.style.top=Math.max(6,Math.round((innerHeight-H)/2))+'px'}
+window.addEventListener('resize',()=>{for(const id of ['shPop','shSum']){const p=document.getElementById(id);if(p&&!p.classList.contains('hidden')&&p.offsetParent!==null&&!document.body.classList.contains('mob'))shPopCenter(p)}});
 function shPopSave(){
   const p=$('#shPop');const sid=p.dataset.sid,d=p.dataset.d;const r=byId('shifts',sid+'_'+d);
   const note=$('#shNote')?$('#shNote').value:'';
@@ -6543,6 +6553,119 @@ function seriesSug(){const box=$('#e_seriesSug');if(!box)return;const name=($('#
   box.innerHTML=`<span class="muted">同じ一連作業の予定（${L.length}件）は ${parts.join('・')} です。</span> <button class="sm primary" data-serapply="${esc(gc&&custOf(gc)?gc:'')}|${esc(gr&&revType(gr)?gr:'')}">この予定にも設定しますか？</button>`}
 function seriesApply(v){const[c,r]=v.split('|');if(c&&$('#sl_cust'))$('#sl_cust').value=c;if(r&&$('#sl_rt'))$('#sl_rt').value=r;slAutoExcl();refreshSalesPreview();slCustSug();seriesSug();toast('同じ一連作業の客先・区分を設定しました')}
 /* 保存後：この予定で客先・区分を決めた（変えた）とき、同じ一連作業の他の予定（消込済・中止・延期を除く）にもそろえるか聞く */
+/* ================= 1.3.0：作業種別の繰り返し =================
+   ・繰り返しを選べるのは、マスタの作業種別で「繰返し期限」にチェックがある種別だけ。
+   ・決まり（rrules）を1つ作り、2年後までの回を1回ずつ本物の予定として登録する（担当・Task番号・通知・出番表は回ごと）。
+   ・土日祝に当たった回は「そのまま（目立たせる）／前の平日／次の平日」から選ぶ。
+   ・直す・消すときは「この回だけ／これ以降すべて（／すべて）」。間隔や日付を変えたときは、これ以降を作り直す。
+   ・最後の回の30日前になったら、管理者に延長の確認を出す（画面上部の知らせ・LINE WORKS は設定で）。続ける／終わる／間隔を変えて続ける */
+const RPT_YEARS=2,RPT_WARN=30,RPT_MAX=420;
+function rptTagOk(tagId){const t=byId('tags',tagId);return !!(t&&t.repeatOk)}
+function rptOffDay(d){if(!d)return false;const w=parseYmd(d).getDay();return w===0||w===6||!!holName(d)}
+function rptDim(y,m){return new Date(y,m+1,0).getDate()}
+function rptNth(d){const x=parseYmd(d),day=x.getDate(),last=day+7>rptDim(x.getFullYear(),x.getMonth());return {nth:last&&day>28?5:Math.ceil(day/7),wd:x.getDay(),day,mon:x.getMonth()}}
+function rptRaw(r,k){const n=Math.max(1,Number(r.n)||1),b=parseYmd(r.start);
+  if(r.unit==='w')return addDays(r.start,7*n*k);
+  if(r.unit==='y'){const Y=b.getFullYear()+n*k,M=b.getMonth();return ymd(new Date(Y,M,Math.min(b.getDate(),rptDim(Y,M))))}
+  const tm=b.getMonth()+n*k,Y=b.getFullYear()+Math.floor(tm/12),M=((tm%12)+12)%12;
+  if(r.mode==='nth'){const wd=r.wd,nth=r.nth;if(nth===5){let d=rptDim(Y,M);while(new Date(Y,M,d).getDay()!==wd)d--;return ymd(new Date(Y,M,d))}const f=(wd-new Date(Y,M,1).getDay()+7)%7+1;return ymd(new Date(Y,M,f+(nth-1)*7))}
+  return ymd(new Date(Y,M,Math.min(r.day||b.getDate(),rptDim(Y,M))))}
+function rptShiftDate(d,sh){if(sh!=='prev'&&sh!=='next')return d;let x=d,i=0;while(rptOffDay(x)&&i++<14)x=addDays(x,sh==='prev'?-1:1);return x}
+function rptUntil(start){const b=parseYmd(start);return addDays(ymd(new Date(b.getFullYear()+RPT_YEARS,b.getMonth(),b.getDate())),-1)}
+function rptDates(r,fromK){const out=[];for(let k=fromK||0;k<RPT_MAX;k++){const raw=rptRaw(r,k);if(raw>r.until)break;out.push({k,d:rptShiftDate(raw,r.shift)})}return out}
+const WDJ='日月火水木金土';
+function rptText(r){if(!r)return '';const n=Number(r.n)||1;let t=r.unit==='w'?(n===1?'毎週':n+'週間ごと'):r.unit==='y'?(n===1?'毎年':n+'年ごと'):(n===1?'毎月':n+'か月ごと');
+  if(r.unit==='m')t+=r.mode==='nth'?`（第${r.nth===5?'最終':r.nth}${WDJ[r.wd]}曜）`:`（${r.day}日）`;if(r.unit==='y'){const b=parseYmd(r.start);t+=`（${b.getMonth()+1}月${b.getDate()}日）`}
+  return t+(r.shift==='prev'?'・土日祝は前の平日':r.shift==='next'?'・土日祝は次の平日':'')}
+function rptOcc(rid){return live('events').filter(x=>x.rptId===rid).sort((a,b)=>(a.rptK||0)-(b.rptK||0)||String(a.date).localeCompare(String(b.date)))}
+function rptChipTitle(ev){const r=byId('rrules',ev.rptId);return '繰り返し：'+(r?rptText(r):'')+(rptOffDay(ev.date)?'\n※この回は土日祝に当たっています':'')}
+function rptFormHTML(e){const r=e.rptId?byId('rrules',e.rptId):null,v=r||{unit:'none',n:1,mode:'date',shift:'keep'};
+  const occ=r?rptOcc(r.id):[],idx=occ.findIndex(x=>x.id===e.id);
+  return `${r?`<div class="small" style="margin-bottom:4px"><b>🔁 ${esc(rptText(r))}</b>（${md(r.start)}〜${md(occ.length?occ[occ.length-1].date:r.until)}・全${occ.length}回中 ${idx+1}回目）${r.status==='ended'?' <span class="pill">終了</span>':''}</div>`:''}
+   <div class="row" style="gap:6px;flex-wrap:wrap"><select id="e_rpt"><option value="none" ${v.unit==='none'?'selected':''}>${r?'この回で繰り返しを終える':'繰り返さない'}</option><option value="w" ${v.unit==='w'?'selected':''}>週間ごと</option><option value="m" ${v.unit==='m'?'selected':''}>か月ごと</option><option value="y" ${v.unit==='y'?'selected':''}>毎年</option></select>
+   <span id="e_rptNw"><input type="number" id="e_rptN" min="1" max="52" value="${Number(v.n)||1}" style="width:56px"> <span id="e_rptU"></span></span>
+   <span id="e_rptMw"><label style="color:inherit"><input type="radio" name="e_rptMode" value="date" ${v.mode!=='nth'?'checked':''}> 同じ日</label> <label style="color:inherit"><input type="radio" name="e_rptMode" value="nth" ${v.mode==='nth'?'checked':''}> 同じ曜日（第〇〇曜）</label></span>
+   <span id="e_rptSw">土日祝は <select id="e_rptShift"><option value="keep" ${v.shift!=='prev'&&v.shift!=='next'?'selected':''}>そのまま（目立たせる）</option><option value="prev" ${v.shift==='prev'?'selected':''}>前の平日へ</option><option value="next" ${v.shift==='next'?'selected':''}>次の平日へ</option></select></span></div>
+   <div class="small muted" id="e_rptInfo"></div>`}
+function rptReadForm(){const u=$('#e_rpt');if(!u||$('#e_rptBox').closest('.rptrow.hidden'))return null;const v=u.value;if(v==='none')return {unit:'none'};
+  return {unit:v,n:Math.max(1,Math.min(v==='w'?52:v==='m'?24:5,Number($('#e_rptN').value)||1)),mode:(document.querySelector('input[name=e_rptMode]:checked')||{}).value||'date',shift:$('#e_rptShift').value}}
+function rptSpec(e,rs){const nn=rptNth(e.date);return {unit:rs.unit,n:rs.n,mode:rs.unit==='m'?rs.mode:'date',shift:rs.shift,start:e.date,until:rptUntil(e.date),nth:nn.nth,wd:nn.wd,day:nn.day}}
+function rptInfo(){const box=$('#e_rptInfo');if(!box)return;const v=($('#e_rpt')||{}).value||'none';const on=v!=='none';
+  ['#e_rptNw','#e_rptSw'].forEach(x=>$(x)&&($(x).style.display=on?'':'none'));if($('#e_rptMw'))$('#e_rptMw').style.display=v==='m'?'':'none';
+  if($('#e_rptU'))$('#e_rptU').textContent=v==='w'?'週間ごと':v==='m'?'か月ごと':v==='y'?'年ごと':'';
+  const d=($('#e_date')||{}).value;if(!on||!d){box.textContent=EV&&EV.rptId&&!on?'保存すると、この回より後の繰り返しの予定を削除して、繰り返しを終えます。':'';return}
+  const rs=rptReadForm();const r=rptSpec({date:d},rs);const L=rptDates(r,0);const off=L.filter(x=>rptOffDay(x.d)).length;
+  box.innerHTML=`${esc(rptText(r))}：${md(d)}〜${md(r.until)}（2年分）に <b>${L.length}回</b> 登録します。${off?`土日祝に当たる回が ${off}回 あります（${r.shift==='keep'?'そのまま登録して目立たせます':'平日へずらします'}）。`:''}最後の回の${RPT_WARN}日前に、管理者へ延長の確認を出します。`}
+document.addEventListener('change',ev=>{const t=ev.target;if(!t||!$('#evDlg')||!$('#evDlg').open)return;if(['e_rpt','e_rptN','e_rptShift','e_date'].includes(t.id)||t.name==='e_rptMode')rptInfo()});
+document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='e_rptN')rptInfo()});
+function rptNeed(e,prev,rs){if(prev&&prev.rptId&&byId('rrules',prev.rptId))return true;return !!(rs&&rs.unit!=='none'&&rptTagOk(e.tagId)&&e.date&&!e.dateTbd)}
+/* はい／いいえ以外の選択肢を出す小さな窓 */
+function askChoice(title,msg,btns){return new Promise(res=>{let d=$('#choiceDlg');if(!d){d=document.createElement('dialog');d.id='choiceDlg';d.style.maxWidth='560px';document.body.appendChild(d)}
+  d.innerHTML=`<h3 style="margin:0 0 8px">${esc(title)}</h3><div style="white-space:pre-wrap;margin-bottom:12px">${esc(msg)}</div><div class="row" style="gap:8px;justify-content:flex-end;flex-wrap:wrap">${btns.map((b,i)=>`<button data-ch="${i}" class="${b.cls||''}">${esc(b.label)}</button>`).join('')}</div>`;
+  const done=v=>{d.close();res(v)};d.onclick=e=>{const b=e.target.closest('[data-ch]');if(b)done(btns[+b.dataset.ch].k)};d.oncancel=()=>res(null);d.showModal()})}
+function rptClone(tpl,rule,k,d){const c=JSON.parse(JSON.stringify(tpl));c.id=uid();const span=tpl.endDate&&tpl.endDate!==tpl.date?Math.round((parseYmd(tpl.endDate)-parseYmd(tpl.date))/864e5):0;
+  c.date=d;c.endDate=span?addDays(d,span):'';c.rptId=rule.id;c.rptK=k;c.tasks=[];c.status='予定';['createdAt','postponedFrom','dateTbd','_new','_rpt','_autoLoc','reportNA','doneAt'].forEach(x=>delete c[x]);
+  if(c.sales)c.sales={customerId:c.sales.customerId||'',revTypeId:c.sales.revTypeId||''};c.createdAt=nowISO();c.createdBy=meName();return c}
+function rptGen(rule,tpl,fromK){const L=rptDates(rule,fromK);L.forEach(x=>put('events',rptClone(tpl,rule,x.k,x.d)));return L.length}
+const RPT_SKIP=new Set(['id','date','endDate','rptId','rptK','tasks','status','createdAt','createdBy','updatedAt','updatedBy','_cid','postponedFrom','_base','sales','dateTbd']);
+function rptDiff(a,b){return [...new Set([...Object.keys(a||{}),...Object.keys(b||{})])].filter(k=>!RPT_SKIP.has(k)&&JSON.stringify(a[k]??null)!==JSON.stringify(b[k]??null))}
+function rptCutAfter(rule,k,keepId){const del=live('events').filter(x=>x.rptId===rule.id&&(x.rptK||0)>k&&x.id!==keepId&&x.status!=='完了');const tk=del.filter(x=>(x.tasks||[]).some(t=>t.st==='req'||t.st==='done')).length;del.forEach(x=>remove('events',x.id));return {n:del.length,tk}}
+async function rptFlow(e,prev,isNew,rs){
+  const old=prev&&prev.rptId?byId('rrules',prev.rptId):null;
+  if(!old){/* 新しく繰り返しにする */const r=Object.assign({id:uid(),status:'active',tagId:e.tagId,title:e.title,createdAt:nowISO(),createdBy:meName()},rptSpec(e,rs));
+    const cnt=rptDates(r,1).length;e.rptId=r.id;e.rptK=0;put('rrules',r);saveEventFinish(e,isNew,prev);const n=rptGen(r,byId('events',e.id)||e,1);toast(`繰り返し（${rptText(r)}）で、ほかに ${n}回分を登録しました（${md(r.until)}まで）`,5000);renderAll();return}
+  const stop=!rs||rs.unit==='none';
+  const specCh=!stop&&(rs.unit!==old.unit||Number(rs.n)!==Number(old.n)||(rs.unit==='m'&&rs.mode!==old.mode)||rs.shift!==(old.shift||'keep'));
+  const dateCh=e.date!==prev.date,later=live('events').filter(x=>x.rptId===old.id&&(x.rptK||0)>(prev.rptK||0)&&x.status!=='完了');
+  if(stop){if(!later.length){saveEventFinish(e,isNew,prev);return}
+    const c=await askChoice('繰り返しを終える',`この回より後の ${later.length}件（${md(later[0].date)}〜${md(later[later.length-1].date)}）を削除して、繰り返しをこの回で終えます。`,[{k:'ok',label:'この回で終える',cls:'danger'},{k:null,label:'やめる'}]);if(!c)return;
+    saveEventFinish(e,isNew,prev);const x=rptCutAfter(old,prev.rptK||0,e.id);old.until=e.date;old.status='ended';old.endedAt=nowISO();old.endedBy=meName();put('rrules',old);toast(`繰り返しを終えました（${x.n}件を削除）`+(x.tk?`。Task依頼済みが ${x.tk}件あります。委託元への削除依頼を忘れずに`:''),5000);renderAll();return}
+  if(specCh||dateCh){const btn=[...(specCh?[]:[{k:'one',label:'この回だけ日付を変える'}]),{k:'after',label:'これ以降を作り直す',cls:'primary'},{k:null,label:'やめる'}];
+    const c=await askChoice('繰り返しの予定',(specCh?`繰り返し方を「${rptText(Object.assign({},old,rs))}」に変えます。`:`日付を ${md(prev.date)} → ${md(e.date)} に変えます。`)+`\n\n「これ以降を作り直す」：この回より後の ${later.length}件を削除し、この回の日付から2年分を新しい繰り返し方で登録し直します（完了した回はそのまま）。`,btn);if(!c)return;
+    if(c==='one'){saveEventFinish(e,isNew,prev);return}
+    const x=rptCutAfter(old,prev.rptK||0,e.id);let r;
+    if((prev.rptK||0)===0){r=Object.assign(old,rptSpec(e,rs),{status:'active',notifiedAt:''})}
+    else{old.until=addDays(prev.date,-1);old.status='ended';old.endedAt=nowISO();old.endedBy=meName();put('rrules',old);r=Object.assign({id:uid(),status:'active',tagId:e.tagId,title:e.title,createdAt:nowISO(),createdBy:meName(),from:old.id},rptSpec(e,rs))}
+    put('rrules',r);e.rptId=r.id;e.rptK=0;saveEventFinish(e,isNew,prev);const n=rptGen(r,byId('events',e.id)||e,1);toast(`これ以降を作り直しました（削除 ${x.n}件・登録 ${n}件）`+(x.tk?`。Task依頼済みだった ${x.tk}件は、委託元への削除依頼を忘れずに`:''),6000);renderAll();return}
+  const keys=rptDiff(prev,e);if(!keys.length){saveEventFinish(e,isNew,prev);return}
+  const all=live('events').filter(x=>x.rptId===old.id&&x.id!==e.id&&x.status!=='完了');
+  const c=await askChoice('繰り返しの予定','変えた内容を、ほかの回にも反映しますか？',[{k:'one',label:'この回だけ'},{k:'after',label:`これ以降すべて（${later.length}件）`,cls:'primary'},{k:'all',label:`すべて（完了した回を除く ${all.length}件）`},{k:null,label:'やめる'}]);if(!c)return;
+  saveEventFinish(e,isNew,prev);if(c==='one')return;
+  const T=c==='after'?later:all;T.forEach(x=>{const y=byId('events',x.id);if(!y)return;keys.forEach(k=>{if(k in e)y[k]=JSON.parse(JSON.stringify(e[k]));else delete y[k]});put('events',y)});
+  if(keys.includes('title')||keys.includes('tagId')){old.title=e.title;old.tagId=e.tagId;put('rrules',old)}
+  toast(`ほかの ${T.length}件にも反映しました`,4000);renderAll()}
+async function rptDelete(ev){const r=byId('rrules',ev.rptId);const later=live('events').filter(x=>x.rptId===r.id&&(x.rptK||0)>(ev.rptK||0)&&x.status!=='完了');
+  const tkn=(ev.tasks||[]).filter(t=>t.st==='req'||t.st==='done').length;
+  const c=await askChoice('繰り返しの予定を削除',`${md(ev.date)} ${ev.title}`+(tkn?`\n\nTask依頼済みの行があります。委託元への削除依頼を忘れずに。`:''),[{k:'one',label:'この回だけ削除'},...(later.length?[{k:'after',label:`この回とこれ以降（${later.length+1}件）を削除`,cls:'danger'}]:[]),{k:null,label:'やめる'}]);if(!c)return;
+  remove('events',ev.id);let x={n:0,tk:0};
+  if(c==='after'){x=rptCutAfter(r,ev.rptK||0,'');const rest=rptOcc(r.id);r.until=rest.length?rest[rest.length-1].date:addDays(ev.date,-1);r.status='ended';r.endedAt=nowISO();r.endedBy=meName();put('rrules',r)}
+  $('#evDlg').close();renderAll();toast(c==='after'?`${x.n+1}件を削除して、繰り返しを終えました`+(x.tk?`（Task依頼済み ${x.tk}件：委託元へ削除依頼を）`:''):'この回を削除しました',5000)}
+/* ---- 延長の確認（最後の回の30日前から、管理者に出す） ---- */
+function rptDue(){const t=today(),lim=addDays(t,RPT_WARN);return live('rrules').filter(r=>r.status!=='ended'&&rptTagOk(r.tagId)).map(r=>{const o=rptOcc(r.id);const last=o.length?o[o.length-1]:null;return {r,o,last}}).filter(x=>x.last&&x.last.date<=lim)}
+function rptHdr(){const b=$('#hdrRpt');if(!b)return;const n=canAdmin()||isAdminStaff()?rptDue().length:0;b.classList.toggle('hidden',!n);b.textContent=`🔁 繰り返しの延長確認 ${n}`}
+function isAdminStaff(){const s=byId('staff',meId());return !!s&&s.access==='admin'}
+function rptDlgHTML(){const L=rptDue();if(!L.length)return '<div class="muted">延長の確認が必要な繰り返しはありません。</div>';
+  return L.map(({r,o,last})=>`<div class="panel" style="margin:6px 0" data-rptr="${r.id}"><div><b>${esc(r.title||last.title)}</b>　<span class="small">${esc(rptText(r))}</span></div>
+   <div class="small">最後の回：${md(last.date)}（あと${Math.max(0,Math.round((parseYmd(last.date)-parseYmd(today()))/864e5))}日）・これまで ${o.length}回・種別：${esc((byId('tags',r.tagId)||{}).name||'')}</div>
+   <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="primary" data-rptgo="cont">さらに2年続ける</button><button data-rptgo="chg">間隔を変えて続ける</button><button class="danger" data-rptgo="end">ここで終わる</button></div>
+   <div class="rptchg hidden" style="margin-top:6px"><span class="row" style="gap:6px;flex-wrap:wrap"><select data-rc="unit"><option value="w">週間ごと</option><option value="m" ${r.unit==='m'?'selected':''}>か月ごと</option><option value="y" ${r.unit==='y'?'selected':''}>毎年</option></select><input type="number" data-rc="n" min="1" max="52" value="${r.n||1}" style="width:56px">
+    <select data-rc="mode"><option value="date">同じ日</option><option value="nth" ${r.mode==='nth'?'selected':''}>同じ曜日</option></select><select data-rc="shift"><option value="keep">土日祝はそのまま</option><option value="prev" ${r.shift==='prev'?'selected':''}>前の平日へ</option><option value="next" ${r.shift==='next'?'selected':''}>次の平日へ</option></select>
+    初回 <input type="date" data-rc="start" value="${rptRaw(r,(last.rptK||0)+1)}"><button class="primary" data-rptgo="chgok">この内容で2年分を登録</button></span></div></div>`).join('')}
+function rptOpen(){let d=$('#rptDlg');if(!d){d=document.createElement('dialog');d.id='rptDlg';d.style.width='min(760px,96vw)';document.body.appendChild(d)}
+  d.innerHTML=`<h2 style="margin:0 0 6px">🔁 繰り返しの延長確認</h2><div class="small muted">「繰返し期限」の種別で、最後の回まで${RPT_WARN}日を切った繰り返しです。管理者モードで選んでください。</div><div id="rptBody">${rptDlgHTML()}</div><div class="row" style="justify-content:flex-end;margin-top:8px"><button data-rptclose>閉じる</button></div>`;if(!d.open)d.showModal()}
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;if(t.closest('#hdrRpt')){rptOpen();return}if(t.closest('[data-rptclose]')){$('#rptDlg').close();return}
+  const g=t.closest('[data-rptgo]');if(!g)return;const box=g.closest('[data-rptr]'),r=byId('rrules',box.dataset.rptr);if(!r)return;
+  if(!canAdmin()){toast('管理者モードで選んでください');return}const o=rptOcc(r.id),last=o[o.length-1];const k=g.dataset.rptgo;
+  if(k==='chg'){box.querySelector('.rptchg').classList.toggle('hidden');return}
+  if(k==='cont'){const from=(last.rptK||0)+1;const nu=rptUntil(addDays(r.until,1));const r2=Object.assign({},r,{until:nu});const cnt=rptDates(r2,from).length;
+    if(!confirm(`「${r.title||last.title}」（${rptText(r)}）を、${md(nu)}まで続けます（${cnt}回分を登録）。よろしいですか？`))return;r.until=nu;r.notifiedAt='';(r.hist=r.hist||[]).push({at:nowISO(),by:meName(),act:'延長'});put('rrules',r);const n=rptGen(r,last,from);toast(`${n}回分を登録しました`,4000)}
+  else if(k==='end'){if(!confirm(`「${r.title||last.title}」の繰り返しを、${md(last.date)}の回で終えます。よろしいですか？`))return;r.status='ended';r.endedAt=nowISO();r.endedBy=meName();(r.hist=r.hist||[]).push({at:nowISO(),by:meName(),act:'終了'});put('rrules',r);toast('繰り返しを終えました')}
+  else if(k==='chgok'){const q=f=>box.querySelector(`[data-rc="${f}"]`).value;const st=q('start');if(!st||st<=last.date){alert(`初回は ${md(last.date)} より後の日にしてください`);return}
+    const rs={unit:q('unit'),n:Math.max(1,Number(q('n'))||1),mode:q('mode'),shift:q('shift')};const r2=Object.assign({id:uid(),status:'active',tagId:r.tagId,title:r.title||last.title,createdAt:nowISO(),createdBy:meName(),from:r.id},rptSpec({date:st},rs));
+    const cnt=rptDates(r2,0).length;if(!confirm(`「${r2.title}」を ${rptText(r2)} に変えて、${md(st)}〜${md(r2.until)} の ${cnt}回分を登録します。よろしいですか？`))return;
+    r.status='ended';r.endedAt=nowISO();r.endedBy=meName();r.to=r2.id;(r.hist=r.hist||[]).push({at:nowISO(),by:meName(),act:'間隔を変えて継続'});put('rrules',r);put('rrules',r2);const n=rptGen(r2,last,0);toast(`${n}回分を登録しました`,4000)}
+  addAudit({id:uid(),at:nowISO(),by:meName()||'',byId:meId(),cat:'events',action:'繰り返しの延長確認',target:(r.title||'')+'：'+({cont:'さらに2年続ける',end:'終わる',chgok:'間隔を変えて続ける'}[k]||k),detail:''});
+  renderAll();if($('#rptDlg').open)$('#rptBody').innerHTML=rptDlgHTML()});
 function seriesSyncAfterSave(e,prev){if(!can('sales')||!e.seriesName)return;const s=e.sales||{},p=(prev&&prev.sales)||{};
   const cid=s.customerId||'',rid=s.revTypeId||'';if(!cid&&!rid)return;if(prev&&cid===(p.customerId||'')&&rid===(p.revTypeId||''))return;
   const T=seriesOthers(e.seriesName,e.id).filter(x=>{const y=x.sales||{};return salesOf(x).st!=='消込済'&&((cid&&y.customerId!==cid)||(rid&&y.revTypeId!==rid))});if(!T.length)return;
@@ -6860,7 +6983,7 @@ function saveStaff(){
 /* ================= マスタ ================= */
 function renderMaster(){
   const c=cfg();try{renderNcrDesc()}catch(e){console.warn(e)}
-  $('#mTags').innerHTML='<table class="tbl"><thead><tr><th class="dhh" title="↑↓で並び替えます">並び替え</th><th>色</th><th>種別名</th><th>記号</th><th title="出番表に出す記号の枠の色（なし＝枠なし）">出番表の枠</th><th title="出番表に、種別の記号を出すか、予定の客先の略語を出すか（略語がない客先は記号）">出番表の表示</th><th class="c">出番に反映</th><th class="c" title="予定の時間が出番の勤務時間からはみ出したとき（オレンジ枠）・休みや必休の日に予定があるとき（赤枠）に警告する。外すと、この種別の予定では警告しません">時間外の<br>警告</th><th class="c">売上対象</th><th class="c" title="この種別の予定は作業報告書の提出が必要">報告書</th><th class="c" title="予定に「開催：💻 Web／📍 会場／？ 未定」を選ぶ欄を出す（会議・MTG・スクールなど）">開催場所</th><th title="予定を新しく入れるとき最初に選ぶ区分（NCR／SCFT／OWN／会議・School／その他）のどれに出すか">登録の区分</th><th class="c" title="NCR委託の作業。予定を入れると客先・店舗を選び、Task番号の発行依頼を確認します">NCR委託</th><th>並び</th><th></th></tr></thead><tbody data-drag="tags">'+tagsSorted().map(t=>`<tr data-tagrow="${t.id}" data-dk="${t.id}" data-dg=""><td class="mv"><button type="button" class="sm" data-mv="-1" title="上へ">↑</button><button type="button" class="sm" data-mv="1" title="下へ">↓</button></td><td>${swatchHTML('tag',t.color,'data-tf="color"')}</td><td><input type="text" value="${esc(t.name)}" data-tf="name" style="width:130px"></td><td><input type="text" value="${esc(t.mark||'')}" data-tf="mark" maxlength="3" style="width:58px" title="出番表に出す記号（3文字まで）"></td><td><span class="row" style="gap:4px">${swatchHTML('frame',t.frame||'','data-tf="frame"')}<span class="shmk" style="--c:${t.color};--ci:${ink(t.color)}${t.frame?';--bd:'+t.frame:''}" title="出番表での見え方">${esc(t.mark||t.name[0]||'')}</span></span></td><td><select data-tf="shDisp"><option value="" ${t.shDisp!=='abbr'?'selected':''}>記号</option><option value="abbr" ${t.shDisp==='abbr'?'selected':''}>客先の略語</option></select></td><td class="c"><input type="checkbox" data-tf="reflect" ${t.reflect!==false?'checked':''}></td><td class="c"><input type="checkbox" data-tf="outChk" ${t.noOut?'':'checked'}></td><td class="c"><input type="checkbox" data-tf="billable" ${t.billable?'checked':''}></td><td class="c"><input type="checkbox" data-tf="needReport" ${t.needReport?'checked':''}></td><td class="c"><input type="checkbox" data-tf="venue" ${venueOn(t)?'checked':''}></td><td><select data-tf="grp">${EV_GRPS.map(g=>`<option value="${g.k}" ${tagGrp(t)===g.k?'selected':''}>${g.l}</option>`).join('')}</select></td><td class="c"><input type="checkbox" data-tf="ncr" ${t.ncr?'checked':''}></td><td><input type="number" value="${t.order??0}" data-tf="order" style="width:56px"></td><td><button class="sm danger" data-tagdel="${t.id}">削除</button></td></tr>`).join('')+'</tbody></table>';
+  $('#mTags').innerHTML='<table class="tbl"><thead><tr><th class="dhh" title="↑↓で並び替えます">並び替え</th><th>色</th><th>種別名</th><th>記号</th><th title="出番表に出す記号の枠の色（なし＝枠なし）">出番表の枠</th><th title="出番表に、種別の記号を出すか、予定の客先の略語を出すか（略語がない客先は記号）">出番表の表示</th><th class="c">出番に反映</th><th class="c" title="予定の時間が出番の勤務時間からはみ出したとき（オレンジ枠）・休みや必休の日に予定があるとき（赤枠）に警告する。外すと、この種別の予定では警告しません">時間外の<br>警告</th><th class="c">売上対象</th><th class="c" title="この種別の予定は作業報告書の提出が必要">報告書</th><th class="c" title="予定に「開催：💻 Web／📍 会場／？ 未定」を選ぶ欄を出す（会議・MTG・スクールなど）">開催場所</th><th title="予定を新しく入れるとき最初に選ぶ区分（NCR／SCFT／OWN／会議・School／その他）のどれに出すか">登録の区分</th><th class="c" title="NCR委託の作業。予定を入れると客先・店舗を選び、Task番号の発行依頼を確認します">NCR委託</th><th class="c" title="この種別の予定は「繰り返し」（〇週間・〇か月・毎年ごと）を選べる。2年後まで登録し、最後の回の30日前に管理者へ延長の確認を出す">繰返し期限</th><th>並び</th><th></th></tr></thead><tbody data-drag="tags">'+tagsSorted().map(t=>`<tr data-tagrow="${t.id}" data-dk="${t.id}" data-dg=""><td class="mv"><button type="button" class="sm" data-mv="-1" title="上へ">↑</button><button type="button" class="sm" data-mv="1" title="下へ">↓</button></td><td>${swatchHTML('tag',t.color,'data-tf="color"')}</td><td><input type="text" value="${esc(t.name)}" data-tf="name" style="width:130px"></td><td><input type="text" value="${esc(t.mark||'')}" data-tf="mark" maxlength="3" style="width:58px" title="出番表に出す記号（3文字まで）"></td><td><span class="row" style="gap:4px">${swatchHTML('frame',t.frame||'','data-tf="frame"')}<span class="shmk" style="--c:${t.color};--ci:${ink(t.color)}${t.frame?';--bd:'+t.frame:''}" title="出番表での見え方">${esc(t.mark||t.name[0]||'')}</span></span></td><td><select data-tf="shDisp"><option value="" ${t.shDisp!=='abbr'?'selected':''}>記号</option><option value="abbr" ${t.shDisp==='abbr'?'selected':''}>客先の略語</option></select></td><td class="c"><input type="checkbox" data-tf="reflect" ${t.reflect!==false?'checked':''}></td><td class="c"><input type="checkbox" data-tf="outChk" ${t.noOut?'':'checked'}></td><td class="c"><input type="checkbox" data-tf="billable" ${t.billable?'checked':''}></td><td class="c"><input type="checkbox" data-tf="needReport" ${t.needReport?'checked':''}></td><td class="c"><input type="checkbox" data-tf="venue" ${venueOn(t)?'checked':''}></td><td><select data-tf="grp">${EV_GRPS.map(g=>`<option value="${g.k}" ${tagGrp(t)===g.k?'selected':''}>${g.l}</option>`).join('')}</select></td><td class="c"><input type="checkbox" data-tf="ncr" ${t.ncr?'checked':''}></td><td class="c"><input type="checkbox" data-tf="repeatOk" ${t.repeatOk?'checked':''}></td><td><input type="number" value="${t.order??0}" data-tf="order" style="width:56px"></td><td><button class="sm danger" data-tagdel="${t.id}">削除</button></td></tr>`).join('')+'</tbody></table>';
   renderCodes();renderSumMaster();
   $('#mShiftCats').value=c.shiftCats.join(',');
   $('#mOfficeName').value=c.officeName;renderOfficeTbl();$('#mCats').value=c.modelCats.join(',');
@@ -7246,6 +7369,7 @@ function renderSettings(){try{renderFeat()}catch(e){console.warn(e)}try{renderPa
   {const x=Object.assign({on:false,days:'30,7,0',time:'08:30'},c.notifyExp||{}),t=Object.assign({on:false,channelId:'',time:'17:00'},c.notifyTeam||{});$('#gxOn').checked=!!x.on;$('#gxDays').value=x.days;$('#gxTime').value=x.time;$('#gtOn').checked=!!t.on;$('#gtTime').value=t.time;$('#gtCh').value=t.channelId}
   {const a=escNoReplyCfg(),d=escDepCfg();$('#geOn').checked=!!a.on;$('#geTime').value=a.time;$('#geIgn').value=Number(a.ignoreDays)||0;document.querySelectorAll('input[name=geWait]').forEach(x=>x.checked=x.value===(a.wait||'daybefore'));$('#geAuto').checked=!!a.autoRemind;$('#geAutoT').value=a.remindTime||'12:00';
    $('#gnOn').checked=!!(cfg().notifyNotice||{}).on;
+   {const k=Object.assign({on:false,to:[]},cfg().notifyRpt||{});$('#grOn').checked=!!k.on;const ids=new Set(k.to||[]);const L=staffSorted().filter(x=>staffStatus(x)==='在職'&&x.lwId&&x.access==='admin');$('#grTo').innerHTML=L.length?L.map(x=>`<label style="color:inherit;margin-right:10px;white-space:nowrap"><input type="checkbox" data-grto="${x.id}" ${ids.has(x.id)?'checked':''}> ${esc(x.name)}</label>`).join(''):'<span class="muted">LINE WORKS ID のある管理者がいません</span>'}
    {const k=Object.assign({on:false,author:true,thread:true,to:[]},cfg().notifyCmt||{});$('#gmOn').checked=!!k.on;$('#gmAuthor').checked=k.author!==false;$('#gmThread').checked=k.thread!==false;const ids=new Set(k.to||[]);const L=staffSorted().filter(x=>staffStatus(x)==='在職'&&x.lwId);$('#gmTo').innerHTML=L.length?L.map(x=>`<label style="color:inherit;margin-right:10px;white-space:nowrap"><input type="checkbox" data-gmto="${x.id}" ${ids.has(x.id)?'checked':''}> ${esc(x.name)}${x.access==='admin'?'<span class="muted">（管理者）</span>':''}</label>`).join(''):'<span class="muted">LINE WORKS ID のある人がいません</span>'}   /* 1.2.0 */
    {const k=cfg().notifyClash||{};$('#gkOn').checked=!!k.on;const ids=new Set(k.to||[]);const L=staffSorted().filter(x=>staffStatus(x)==='在職'&&x.lwId);$('#gkTo').innerHTML=L.length?L.map(x=>`<label style="color:inherit;margin-right:10px;white-space:nowrap"><input type="checkbox" data-gkto="${x.id}" ${ids.has(x.id)?'checked':''}> ${esc(x.name)}${x.access==='admin'?'<span class="muted">（管理者）</span>':''}</label>`).join(''):'<span class="muted">LINE WORKS ID のある人がいません</span>'}
    {const a=depAllCfg();$('#gaOn').checked=!!a.on;$('#gaTo').value=a.to;$('#gaCh').value=a.channelId;$('#gaChW').style.display=a.to==='room'?'':'none'}
@@ -7294,7 +7418,7 @@ function gasPayload(){
     logs:DB.parklogs.filter(l=>l.via!=='LINE WORKS'||l.deleted).filter(l=>Date.parse(l.updatedAt||l.at)>=pkFrom).map(l=>({id:l.id,vehicleId:l.vehicleId,lotId:l.lotId||'',type:l.type,at:l.at,staffId:l.staffId||'',via:l.via||'web',by:l.by||'',deleted:l.deleted?1:0}))};
   /* 管理ボード用：休みの申請（申請中＋60日以内に処理したもの） */
   {const lim=new Date(Date.now()-60*864e5).toISOString();view.reqs=live('reqs').filter(r=>r.status==='申請中'||(r.decidedAt||r.createdAt||'')>=lim).map(r=>{const st=byId('staff',r.staffId)||{};return{id:r.id,s:r.staffId,name:st.name||'',office:st.office||'',affil:staffAffil(st),grp:officeMain(st.office)||staffAffil(st),from:r.from,to:r.to||r.from,label:lrLabel(r),note:(r.note||'').slice(0,80),status:r.status,at:r.createdAt||'',by:r.createdBy||'',dAt:r.decidedAt||'',dBy:r.decidedBy||''}})}
-  view.notifyCfg={cmt:Object.assign({on:false,author:true,thread:true,to:[]},c.notifyCmt||{}),clash:Object.assign({on:false,to:[]},c.notifyClash||{}),park:Object.assign({on:false},c.notifyPark||{}),close:closeCfg(),exp:Object.assign({on:false,days:'30,7,0',time:'08:30'},c.notifyExp||{}),team:Object.assign({on:false,channelId:'',time:'17:00'},c.notifyTeam||{}),noreply:escNoReplyCfg(),depesc:escDepCfg(),mainRoom:c.notifyMainRoom||'',roomMenus:c.roomMenus||{},parts:{room:(c.partsLw||{}).room||''},dest:dstAll(),weekly:weeklyCfg(),depall:(()=>{const a=depAllCfg();return Object.assign({},a,{channelId:a.channelId||(c.notifyTeam||{}).channelId||''})})()};
+  view.notifyCfg={rpt:Object.assign({on:false,to:[]},c.notifyRpt||{}),cmt:Object.assign({on:false,author:true,thread:true,to:[]},c.notifyCmt||{}),clash:Object.assign({on:false,to:[]},c.notifyClash||{}),park:Object.assign({on:false},c.notifyPark||{}),close:closeCfg(),exp:Object.assign({on:false,days:'30,7,0',time:'08:30'},c.notifyExp||{}),team:Object.assign({on:false,channelId:'',time:'17:00'},c.notifyTeam||{}),noreply:escNoReplyCfg(),depesc:escDepCfg(),mainRoom:c.notifyMainRoom||'',roomMenus:c.roomMenus||{},parts:{room:(c.partsLw||{}).room||''},dest:dstAll(),weekly:weeklyCfg(),depall:(()=>{const a=depAllCfg();return Object.assign({},a,{channelId:a.channelId||(c.notifyTeam||{}).channelId||''})})()};
   return{token:c.gasToken,action:'sync',office:c.officeName,sentBy:meName(),sentAt:nowISO(),events,view};
 }
 /* ================= Power Apps 用の書き出し（0.12.0〜・見る専用） =================
@@ -7631,6 +7755,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#evRevive')){doReviveEv();return}
   if(cl('#ppOk')){doPostpone();return}
   if(x=cl('[data-evjump]')){ev.preventDefault();evJump(x.dataset.evjump);return}
+  if(cl('#evDel')&&EV&&EV.rptId&&byId('rrules',EV.rptId)){rptDelete(EV);return}
   if(cl('#evDel')){const tkn=(EV.tasks||[]).filter(t=>t.st==='req'||t.st==='done').length;if(confirm('この予定を削除しますか？'+(tkn?`\n\nTask依頼済みの行が ${tkn}件あります。削除すると Task依頼の「要連絡」に出るので、委託元への削除依頼を忘れずに行ってください。`:''))){remove('events',EV.id);$('#evDlg').close();renderAll();toast('削除しました')}return}
   if(cl('#evDup')){readEvForm();const c=JSON.parse(JSON.stringify(EV));c.id=uid();c._new=true;delete c.createdAt;c.tasks=[];EV=c;$('#evTitleH').textContent='予定の追加（複製）';$('#evMeta').textContent='';$('#evDel').classList.add('hidden');$('#evDup').classList.add('hidden');renderEvForm();toast('複製しました。日付などを変えて保存してください');return}
   if(cl('#n_addc')){readEvForm();const d=EV.date||today();EV.notify.custom.push(`${addDays(d,-2)}T09:00`);renderEvForm();return}
@@ -7827,7 +7952,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#rcLater')){$('#rcDlg').close();showDisc();return}
   if(cl('#sSave1')){setCfg({dayBeforeTime:$('#sDayBefore').value||'17:00',beforeMin:Number($('#sBeforeMin').value||0),allDayStart:$('#sAllDayStart').value||'09:00',shiftCutoff:Number($('#sCutoff').value),xlsxAuto:$('#sXlsxAuto').checked});S.shiftYM='';toast('保存しました');return}
   if(cl('#gSave')||cl('#gSave2')){const days=$('#gxDays').value.split(/[,、，\s]+/).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=365);{const ng=dstCheck();if(ng.length){alert('次の通知は、送り先のルームが選ばれていません：\n\n'+ng.join('\n')+'\n\n「SC Control Calendar ルーム」は一番上の欄で、「指定のルーム」はその通知の欄で、ルームを選んでください（一覧にないルームは「トークルーム（チャンネルID）」で登録）。');return}}
-    setCfg({gasUrl:$('#gUrl').value.trim(),gasToken:$('#gToken').value.trim(),gasAuto:$('#gAuto').checked,guideUrl:$('#gGuide').value.trim(),viewBase:$('#gViewBase').value.trim(),folderName:$('#gFolder').value.trim(),dataFolder:$('#gDataF').value.trim(),notifyExp:{on:$('#gxOn').checked,days:[...new Set(days)].sort((a,b)=>b-a).join(',')||'30,7,0',time:$('#gxTime').value||'08:30'},notifyTeam:{on:$('#gtOn').checked,channelId:$('#gtCh').value.trim(),time:$('#gtTime').value||'17:00'},notifyReq:{on:$('#gqOn').checked},notifyNoReply:{on:$('#geOn').checked,time:$('#geTime').value||'20:00',ignoreDays:Math.max(0,Math.min(60,Math.floor(Number($('#geIgn').value)||0))),wait:(document.querySelector('input[name=geWait]:checked')||{}).value||'daybefore',autoRemind:$('#geAuto').checked,remindTime:$('#geAutoT').value||'12:00'},notifyNotice:{on:$('#gnOn').checked},notifyMainRoom:$('#gMainRoom').value.trim(),notifyDest:dstRead(),notifyDepAll:{on:$('#gaOn').checked,to:$('#gaTo').value==='room'?'room':'each',channelId:$('#gaCh').value.trim()},notifyClash:{on:$('#gkOn').checked,to:$$('[data-gkto]').filter(x=>x.checked).map(x=>x.dataset.gkto)},notifyCmt:{on:$('#gmOn').checked,author:$('#gmAuthor').checked,thread:$('#gmThread').checked,to:$$('[data-gmto]').filter(x=>x.checked).map(x=>x.dataset.gmto)},notifyWeekly:{on:$('#gwOn').checked,dow:Number($('#gwDow').value),time:$('#gwTime').value||'08:00',from:$('#gwFrom').value==='tomorrow'?'tomorrow':'today',empty:$('#gwEmpty').checked},notifyDepEsc:{on:$('#gdOn').checked,min:Math.max(0,Math.min(600,Number($('#gdMin').value)||30))},notifyPark:{on:$('#gpOn').checked},notifyClose:{on:$('#gcOn').checked,before:Math.max(0,Math.min(10,Number($('#gcBefore').value)||0)),time:$('#gcTime').value||'09:00',rules:$('#gcRules').value.split(/\n/).map(l=>{const m=l.trim().match(/^(\d{1,2})\s*[日:：,、\s]\s*(.+)$/);return m&&Number(m[1])>=1&&Number(m[1])<=31?{day:Number(m[1]),label:m[2].trim()}:null}).filter(Boolean)}});toast('保存しました。「今すぐ通知データ送信」で GAS に届きます');return}
+    setCfg({gasUrl:$('#gUrl').value.trim(),gasToken:$('#gToken').value.trim(),gasAuto:$('#gAuto').checked,guideUrl:$('#gGuide').value.trim(),viewBase:$('#gViewBase').value.trim(),folderName:$('#gFolder').value.trim(),dataFolder:$('#gDataF').value.trim(),notifyExp:{on:$('#gxOn').checked,days:[...new Set(days)].sort((a,b)=>b-a).join(',')||'30,7,0',time:$('#gxTime').value||'08:30'},notifyTeam:{on:$('#gtOn').checked,channelId:$('#gtCh').value.trim(),time:$('#gtTime').value||'17:00'},notifyReq:{on:$('#gqOn').checked},notifyNoReply:{on:$('#geOn').checked,time:$('#geTime').value||'20:00',ignoreDays:Math.max(0,Math.min(60,Math.floor(Number($('#geIgn').value)||0))),wait:(document.querySelector('input[name=geWait]:checked')||{}).value||'daybefore',autoRemind:$('#geAuto').checked,remindTime:$('#geAutoT').value||'12:00'},notifyNotice:{on:$('#gnOn').checked},notifyMainRoom:$('#gMainRoom').value.trim(),notifyDest:dstRead(),notifyDepAll:{on:$('#gaOn').checked,to:$('#gaTo').value==='room'?'room':'each',channelId:$('#gaCh').value.trim()},notifyClash:{on:$('#gkOn').checked,to:$$('[data-gkto]').filter(x=>x.checked).map(x=>x.dataset.gkto)},notifyRpt:{on:$('#grOn').checked,to:$$('[data-grto]').filter(x=>x.checked).map(x=>x.dataset.grto)},notifyCmt:{on:$('#gmOn').checked,author:$('#gmAuthor').checked,thread:$('#gmThread').checked,to:$$('[data-gmto]').filter(x=>x.checked).map(x=>x.dataset.gmto)},notifyWeekly:{on:$('#gwOn').checked,dow:Number($('#gwDow').value),time:$('#gwTime').value||'08:00',from:$('#gwFrom').value==='tomorrow'?'tomorrow':'today',empty:$('#gwEmpty').checked},notifyDepEsc:{on:$('#gdOn').checked,min:Math.max(0,Math.min(600,Number($('#gdMin').value)||30))},notifyPark:{on:$('#gpOn').checked},notifyClose:{on:$('#gcOn').checked,before:Math.max(0,Math.min(10,Number($('#gcBefore').value)||0)),time:$('#gcTime').value||'09:00',rules:$('#gcRules').value.split(/\n/).map(l=>{const m=l.trim().match(/^(\d{1,2})\s*[日:：,、\s]\s*(.+)$/);return m&&Number(m[1])>=1&&Number(m[1])<=31?{day:Number(m[1]),label:m[2].trim()}:null}).filter(Boolean)}});toast('保存しました。「今すぐ通知データ送信」で GAS に届きます');return}
   if(cl('#gTest')){setCfg({gasUrl:$('#gUrl').value.trim(),gasToken:$('#gToken').value.trim()});try{const j=await gasFetch({token:cfg().gasToken,action:'ping'});alert('接続OK：'+(j.message||''))}catch(e){alert('接続できませんでした：'+e.message)}return}
   if(cl('#gSync')){syncGas(false);return}
   if(cl('#gLinks')){if(!confirm('LINE WORKS IDが登録されている全員に、携帯用ページ（自分の予定・出番）のリンクを送りますか？'))return;try{await syncGas(true);const j=await gasFetch({token:cfg().gasToken,action:'sendLinks'});toast(`リンクを送信しました（${j.sent||0}名）`);audSecurity('携帯リンク送信','全員',(j.sent||0)+'名')}catch(e){alert('送信できませんでした：'+e.message)}return}
@@ -7927,7 +8052,7 @@ document.addEventListener('change',ev=>{
   if(t.dataset&&t.dataset.furi){if(!can('master')){deny('master');renderFlagMarks();return}const f=Object.assign({},cfg().furiDisp||{},{[t.dataset.furi]:t.dataset.furi==='t'?t.value.trim().slice(0,3):t.dataset.furi==='tt'?t.value.trim().slice(0,4):t.value});setCfg({furiDisp:f});renderFlagMarks();renderShift();return}
   if(t.dataset&&t.dataset.fm){if(!can('master')){deny('master');renderFlagMarks();return}const[k,f]=t.dataset.fm.split('.');const fm=JSON.parse(JSON.stringify(cfg().flagMarks||{}));fm[k]=Object.assign({},fm[k]||{},{[f]:f==='t'?t.value.trim().slice(0,3):t.value});setCfg({flagMarks:fm});renderFlagMarks();renderShift();return}
   const tr=t.closest('[data-tagrow]');if(tr&&t.dataset.tf==='outChk'){const tg=byId('tags',tr.dataset.tagrow);tg.noOut=!t.checked;put('tags',tg);renderShift();return}
-  if(tr&&t.dataset.tf){const tg=byId('tags',tr.dataset.tagrow);const f=t.dataset.tf;tg[f]=(f==='reflect'||f==='billable'||f==='needReport'||f==='ncr'||f==='venue')?t.checked:f==='order'?Number(t.value):t.value;put('tags',tg);if(f==='shDisp')renderShift();{const pv=tr.querySelector('.shmk');if(pv&&/^(frame|color|mark|name)$/.test(f)){pv.style.setProperty('--c',tg.color);pv.style.setProperty('--ci',ink(tg.color));if(tg.frame)pv.style.setProperty('--bd',tg.frame);else pv.style.removeProperty('--bd');pv.textContent=tg.mark||(tg.name||'')[0]||''}}return}
+  if(tr&&t.dataset.tf){const tg=byId('tags',tr.dataset.tagrow);const f=t.dataset.tf;tg[f]=(f==='reflect'||f==='billable'||f==='needReport'||f==='ncr'||f==='venue'||f==='repeatOk')?t.checked:f==='order'?Number(t.value):t.value;put('tags',tg);if(f==='shDisp')renderShift();{const pv=tr.querySelector('.shmk');if(pv&&/^(frame|color|mark|name)$/.test(f)){pv.style.setProperty('--c',tg.color);pv.style.setProperty('--ci',ink(tg.color));if(tg.frame)pv.style.setProperty('--bd',tg.frame);else pv.style.removeProperty('--bd');pv.textContent=tg.mark||(tg.name||'')[0]||''}}return}
   if(t.dataset&&t.dataset.catcol){if(!can('master')){deny('master');renderCodes();return}const k=t.dataset.catcol,col=t.value;const c=cfg();const cats=k==='@hol'?CAT_HOL:[k];
     const L=c.shiftCodes.filter(x=>cats.includes(x.cat));const cc=Object.assign({},c.catColors||{},{[k]:col});if(k==='@hol')CAT_HOL.forEach(x=>delete cc[x]);
     L.forEach(x=>x.color=col);setCfg({shiftCodes:c.shiftCodes,catColors:cc});CODEMAP=null;renderCodes();try{renderShift()}catch(e){}toast(`${k==='@hol'?'休暇関連':k} の出番コード ${L.length}件 をこの色にしました`);return}
@@ -8820,7 +8945,7 @@ document.addEventListener('change',async ev=>{const t=ev.target;
     if(k==='name'){T.work=t.value.trim();return}
     if(k==='sid'){T.sid=t.value;return}}
   if(t.id==='tk_on'){readEvForm();EV.ncr=EV.ncr||{};EV.ncr.on=t.checked;EV.ncr.off=!t.checked;tkRenderBox();return}
-  if(t.name==='e_tag'&&$('#evDlg').open&&EV){const on=venueOn(byId('tags',t.value));$$('#evDlg .vnrow').forEach(x=>x.classList.toggle('hidden',!on))}
+  if(t.name==='e_tag'&&$('#evDlg').open&&EV){const on=venueOn(byId('tags',t.value));$$('#evDlg .vnrow').forEach(x=>x.classList.toggle('hidden',!on));const ro=rptTagOk(t.value)||!!EV.rptId;$$('#evDlg .rptrow').forEach(x=>x.classList.toggle('hidden',!ro));rptInfo()}
   if(t.name==='e_venue'){const m=$('#e_meet');if(m)m.classList.toggle('hidden',t.value!=='web')}
   if(t.name==='e_tag'&&$('#evDlg').open&&EV){readEvForm();EV.ncr=EV.ncr||{};const tg=byId('tags',EV.tagId);if(tg&&tg.ncr&&!EV.ncr.off)EV.ncr.on=true;const b=$('#tk_box');if(b){b.outerHTML=tkBoxHTML(EV);tkRenderBox()}return}
   if(t.closest&&t.closest('#e_staff')){tkRenderAsg()}
@@ -9689,6 +9814,7 @@ function deepGo(){const v=G_DEEP;if(!v||!meId())return;G_DEEP='';
   else if(v==='shift'){S.mobShMode='who';S.mobShWho=meId();if(isMob())mobGo('shift');else{S.tab='shift';renderAll()}}
   else if(v==='team'){S.mobShMode='day';if(isMob())mobGo('shift');else{S.tab='shift';renderAll()}}
   else if(v==='clash'){if(isMob()){toast('予定の重なりは PC（ブラウザ版）で選んでください',4000);return}clashGo()}
+  else if(v==='rpt'){if(isMob()){toast('繰り返しの延長確認は PC（ブラウザ版）で選んでください',4000);return}rptOpen()}
   else if(v.startsWith('nt:')){const id=v.slice(3);if(isMob())mobGo('portal');else{S.tab='portal';renderAll()}setTimeout(()=>{const n=byId('notices',id);if(!(n&&!n.deleted&&ntVisible(n))){toast('その案内は見られません（削除されたか、宛先が変わりました）',4000);return}S.ptExp=S.ptExp||new Set();S.ptExp.add(id);renderAll();const el=document.querySelector(`[data-nt="${CSS.escape(id)}"]`);const card=el;if(card){card.scrollIntoView({block:'center',behavior:'smooth'});card.classList.add('flash');card.style.setProperty('--flt','3s');setTimeout(()=>card.classList.remove('flash'),3000)}else toast('案内板の「'+(n.title||'')+'」にコメントがあります',4000)},300)}}   /* 1.2.0：コメントの通知から（go=nt:案内のID） */
 async function gLoginDone(j,remember){
   try{await gCacheClear();tagShowAll();gSetTok(j,remember);if(j.devToken)gDevSet(j.devToken);
@@ -10183,8 +10309,7 @@ function shSumHTML(sid,d,edit){const s=byId('staff',sid);if(!s)return '';const r
     ${row('予定',evs.length?evs.map(e=>`<div>${esc(e.allDay?'終日':e.timeTbd?'時間未定':(e.startTime||''))}　${esc(e.title||'')}</div>`).join(''):'<span class="muted">なし</span>')}
     <div class="msbtn">${edit?`<button type="button" class="primary" data-shsumed="${sid}|${d}">✏ 編集</button>`:''}<button type="button" data-shsumx="1">閉じる</button></div></div>`}
 function shSumOpen(td){let p=$('#shSum');if(!p){p=document.createElement('div');p.id='shSum';p.className='noprint';document.body.appendChild(p)}
-  p.innerHTML=shSumHTML(td.dataset.sh,td.dataset.d,false);p.classList.remove('hidden');const r=td.getBoundingClientRect(),w=320;
-  let x=r.right+8,y=r.top;if(x+w>innerWidth-8)x=Math.max(8,r.left-w-8);p.style.left=x+'px';p.style.top=Math.max(8,Math.min(y,innerHeight-p.offsetHeight-8))+'px'}
+  p.innerHTML=shSumHTML(td.dataset.sh,td.dataset.d,false);p.classList.remove('hidden');shPopCenter(p)}
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;const p=$('#shSum');
   const e=t.closest('[data-shsumed]');if(e){ev.stopPropagation();const[sid,d]=e.dataset.shsumed.split('|');p.classList.add('hidden');const td=document.querySelector(`#tab-shift .sh td.c[data-sh="${sid}"][data-d="${d}"]`);if(td&&shEditOk())openShPop(td);return}
   if(t.closest('[data-shsumx]')){p.classList.add('hidden');return}

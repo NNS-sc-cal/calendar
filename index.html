@@ -211,7 +211,7 @@ body.mob #gBgBar{bottom:auto;top:calc(var(--hdrH,46px) + 54px)}
 #shSum{position:fixed;z-index:1400;width:320px;max-height:90vh;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 12px 36px rgba(15,40,90,.28);padding:12px 14px}#shSum.hidden{display:none}
 #mobRoBar{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:13px;font-weight:700}
 body.mob .mobro{opacity:.55}
-body.mob #ptNew,body.mob [data-ntedit],body.mob .cmtin,body.mob [data-cmdel]{display:none!important}
+body.mob #ptNew,body.mob [data-ntedit]{display:none!important}
 .msum .mstt{font-size:18px;font-weight:800;line-height:1.35;margin-bottom:6px;border-left:5px solid var(--c);padding-left:8px}
 .msum .mstags{margin-bottom:8px}
 .msr{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
@@ -285,7 +285,10 @@ nav .ti{font-size:16px;line-height:1}
 .tltbl td.tlck{width:28px;text-align:center;padding:0}.tltbl td.tlck input{width:16px;height:16px;cursor:pointer}
 .tlflt{cursor:pointer;border:1px solid transparent;border-radius:6px;padding:1px 6px}.tlflt:hover{border-color:#94a3b8}.tlflt.on{background:#1e293b;color:#fff}
 #tlColDlg table{border-collapse:collapse;table-layout:fixed}#tlColDlg th,#tlColDlg td{border:1px solid #cbd5e1;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tlColDlg th{background:#f1f5f9;font-size:12px}
+#tlNoteBox{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:100002;background:#1e293b;color:#fff;padding:18px 26px;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.3);font-size:15px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}#tlNoteBox.on{opacity:1}
+#tlGetA.tlbusy{opacity:.85;cursor:progress}
 .tsbtn{white-space:nowrap}
+.tlqb{display:inline-flex;gap:0}.tlqb>button:first-child{border-top-right-radius:0;border-bottom-right-radius:0}.tlqb>.tlqbe{border-top-left-radius:0;border-bottom-left-radius:0;border-left:0;padding:0 6px;opacity:.7}.tlqb.on>button:first-child{background:#1e293b;color:#fff;border-color:#1e293b}.tlqbadd{opacity:.65;border-style:dashed}
 .tlbadge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:var(--bc)}
 .tlseen{font-size:10.5px;color:#94a3b8}
 @media (max-width:900px){.tltop{grid-template-columns:1fr}}
@@ -1118,7 +1121,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
       <span class="grow"></span>
       <span class="slopt noprint cgLegW"><button type="button" id="calLegBtn" class="sm" title="予定に付く「T」や「認・前・発」の意味">ⓘ 記号の説明</button>
         <span id="calLeg" class="slmenu hidden">
-          <span class="tklegend" title="予定の右端の「T」＝Task依頼（NCR委託）の状態"><b>Task</b><span><span class="tkb2 green">T</span>反映済</span><span><span class="tkb2 red">T</span>未作成・依頼中</span><span><span class="tkb2 gray">T</span>不要</span><span><span class="tkb2 gray strike">T</span>取消済</span></span>
+          <span class="tklegend" title="予定の右端の「T」＝Task依頼（NCR委託）の状態"><b>Task</b><span><span class="tkb2 green">T</span>反映済</span><span><span class="tkb2 red">T</span>未作成・依頼中</span><span class="muted">（Task が要らない予定には出しません）</span></span>
           <span class="small muted">赤い枠の予定＝Taskを作るべきなのに、まだ作っていない予定</span>
           <span class="tklegend" title="認＝作業認識／前＝前日確認／発＝出発連絡"><b>記録</b><span class="rm"><i class="ok">認</i><i class="ok">前</i><i class="ok">発</i></span>済<span class="rm"><i class="part">認</i></span>一部<span class="rm"><i class="ng">認</i></span>未<span class="rm"><i class="wait">認</i></span>まだ</span>
           <span class="small muted">認＝作業認識／前＝前日確認／発＝出発連絡。緑＝担当者全員済、橙＝一部済、赤＝時期が来たのに未、白＝まだ時期でない</span>
@@ -1151,8 +1154,8 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
       <input type="search" id="tlQ" placeholder="Task番号・SR番号・店舗・住所・CDB・担当で検索" style="width:230px">
       <label class="small" style="color:inherit;white-space:nowrap" title="チェックすると、いまの表示（残／全部・期間・営業所・種類・状態・担当・並べ替え）を覚えて、次に開いたときもこの表示で出します（あなたの分だけ。PC・スマホ共通）"><input type="checkbox" id="tlPin"> 📌 この表示を固定</label>
       <span class="grow"></span>
-      <button class="primary" id="tlGetA" title="ES_TempA.dat（発行中のTask）を読みます">🔄 最新の一覧を取得</button><button id="tlGetAA" title="ES_TempAA.dat（完了を含む・大きいので数十秒かかります）を読みます">完了も取得</button>
-    </div><div class="small muted" id="tlInfo" style="padding:2px 4px"></div><div class="row small hidden" id="tlDelBar" style="gap:6px;padding:2px 4px;align-items:center"></div></div>
+      <button class="primary" id="tlGetA" title="社内の共有フォルダから、最新の一覧（完了を含む全部）を取り込みます。社内か VPN のときだけ使えます">🔄 最新を取り込む</button>
+    </div><div class="small muted" id="tlInfo" style="padding:2px 4px"></div><div class="row small" id="tlQbBar" style="gap:6px;padding:2px 4px;align-items:center"></div><div class="row small hidden" id="tlDelBar" style="gap:6px;padding:2px 4px;align-items:center"></div></div>
     <div class="scroll" id="tlBody"></div>
   </section>
   <section id="tab-task" class="hidden">
@@ -1980,11 +1983,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.7.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.7.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=142;
+const APP_REL=143;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.7.1','2026-12-07','カレンダーの「T」は Task が要る予定だけに表示／Task一覧：タブを開いたときは保存済みのデータを読むだけ・［🔄 最新を取り込む］で全部を取り込む（社外では3秒で「つながらない」と表示）、マイボタン3つ（種類・状態で絞る）、状態の背景色を完了などにも反映、予定とのつながりを見直し（Site IDの書き方の違い・予定の期間・前後14日、完了したTaskも）、つながらない理由を詳細に表示、種類を17種に／案内板のコメントをスマホからも'],
   ['1.7.0','2026-12-07','各タブに「🔐 管理設定」：管理者権限の人だけに出し、押すとパスワード（30分は聞き直さない）。管理者モードに入らずに、そのタブに関係する設定だけを窓で変えられる'],
   ['1.6.1','2026-12-07','色の選び方を全部パレットに統一（見分けやすい22色・蛍光色入り×4段階。左が基本の色、右へ行くほど薄く）。RGBで指定する欄（LINE WORKSメニューのボタン色・Task一覧の色）をやめた'],
   ['1.6.0','2026-12-06','Task一覧：対応予定日から10日以上過ぎた Open を赤く表示・訪問期限切れの表示／チェックして削除依頼メール（.eml・Excel添付）を作り「削除依頼済」の印を残す／種類・状態の色を管理者が設定（初期値は OpenTASK マクロの色）。GAS 1.8.2 が必要'],
@@ -2362,7 +2366,7 @@ async function doLogin(id,pw,remember){
   a.fails=0;a.lockUntil='';a.lastLogin=nowISO();put('accounts',a);setSess(a.id,remember);audSecurity('ログイン',st.name,'ID：'+a.loginId+($('#lgRem')&&$('#lgRem').checked?'（ログイン保持）':''));localStorage.setItem(LS+'me',a.id);localStorage.setItem(LS+'meName',st.name);tagShowAll();markSeen();
   return '';
 }
-function logout(){TL.ok=false;TL.recs=null;TL.fixed=false;TL.want=null;if(isAdminMode())admEnd('logout');if(meId())audSecurity('ログアウト',meName());if(storeMode==='gas'){saveAll().finally(()=>{gCacheClear();gClearTok();clearInterval(G_POLL);COLS.forEach(c=>DB[c]=[]);localStorage.removeItem(LS+'me');showLogin();toast('ログアウトしました')});return}clearSess();localStorage.removeItem(LS+'me');checkLogin();toast('ログアウトしました')}
+function logout(){TL.recs=null;TL.fixed=false;TL.want=null;if(isAdminMode())admEnd('logout');if(meId())audSecurity('ログアウト',meName());if(storeMode==='gas'){saveAll().finally(()=>{gCacheClear();gClearTok();clearInterval(G_POLL);COLS.forEach(c=>DB[c]=[]);localStorage.removeItem(LS+'me');showLogin();toast('ログアウトしました')});return}clearSess();localStorage.removeItem(LS+'me');checkLogin();toast('ログアウトしました')}
 /* 各メンバーが最後に開いた版を記録（seen：本人の従業員IDごとに1件。本人のPCしか書かないので競合しない。変更履歴には残さない） */
 function markSeen(){try{const id=meId();if(!id||(storeMode!=='folder'&&storeMode!=='gas')||!byId('staff',id))return;const o=DB.seen.find(r=>r.id===id);
   if(o&&!o.deleted&&o.rel===APP_REL&&o.ver===APP_VERSION&&o.pc===CID&&o.at&&Date.now()-Date.parse(o.at)<3600e3)return;   /* 0.22.12：3時間→1時間 */
@@ -2849,7 +2853,7 @@ const byId=(c,id)=>DB[c].find(r=>r.id===id&&!r.deleted);
 function meId(){if(loginOn()){const s=getSess();return s?s.sid:''}return localStorage.getItem(LS+'me')||''}
 function meName(){const s=byId('staff',meId());return s?s.name:(localStorage.getItem(LS+'meName')||'')}
 /* スマホで保存してよいもの：予定（入れる・直す）・Task・確認や出発の記録・案内板の確認・最後に開いた版や表示の設定・休みの申請 */
-const MOB_PUT_OK=['events','tksolo','logs','acks','seen','reqs','parklogs','pkstate'];   /* 0.23.1：駐車場の入出庫はスマホでもできる */let MOB_PUT_TOAST=0;
+const MOB_PUT_OK=['events','tksolo','logs','acks','seen','reqs','parklogs','pkstate','comments'];   /* 1.7.1：案内板の返信・コメントはスマホでも全員が書ける */   /* 0.23.1：駐車場の入出庫はスマホでもできる */let MOB_PUT_TOAST=0;
 function put(c,rec){if(!MOVED_OK&&typeof movedInfo==='function'&&movedInfo()){toast('Google版に移りました。この画面（OneDrive版）では入力できません',3500);return rec}
   if(typeof isMob==='function'&&isMob()&&!MOB_PUT_OK.includes(c)&&!(c==='shifts'&&typeof shEditOk==='function'&&shEditOk())){if(c!=='settings'&&Date.now()-MOB_PUT_TOAST>4000){MOB_PUT_TOAST=Date.now();toast('スマホでは見るだけです。直すときは PC（ブラウザ版）で',3500)}return rec}   /* 0.23.0 */
   if(c==='pends'&&typeof pdCanEdit==='function'){const o=DB.pends.find(r=>r.id===rec.id);if(o?!pdCanEdit(o):!pdCanEdit(rec)){toast(`${(o||rec).office||''}の案件は見るだけです（直せるのは自分の営業所の案件）`,3500);return rec}}if(storeMode==='gas'&&ADM_COLS.includes(c)&&rec&&rec.id){const k=c+'|'+rec.id,L=LATE.get(k);if(L&&L.at>viewAt()){const sr=(SNAPREC[c]||new Map()).get(rec.id);if(sr){try{admMerge(c,JSON.parse(L.prev),JSON.parse(sr),rec)}catch(e){console.warn('admMerge',e)}}}LATE.delete(k)}   /* 0.23.27 */
@@ -5580,7 +5584,7 @@ function uiApply(){const de=document.documentElement;de.dataset.theme=UIP.theme=
   if(typeof fitHeader==='function')setTimeout(fitHeader,0)}
 function uiRecId(){return 'ui_'+(meId()||'')}
 function uiSet(p){Object.assign(UIP,p);try{localStorage.setItem(LS+'uip',JSON.stringify(UIP))}catch(e){}uiApply();
-  if(meId()&&DB.seen){const r={id:uiRecId(),staffId:meId(),ui:{theme:UIP.theme,accent:UIP.accent,fsPc:UIP.fsPc,fsMob:UIP.fsMob,flOn:UIP.flOn,flDays:UIP.flDays,flCal:UIP.flCal,flSh:UIP.flSh,scOn:UIP.scOn,sc:UIP.sc||{},tlFix:UIP.tlFix||null}};put('seen',r);UI_AT=r.updatedAt||''}
+  if(meId()&&DB.seen){const r={id:uiRecId(),staffId:meId(),ui:{theme:UIP.theme,accent:UIP.accent,fsPc:UIP.fsPc,fsMob:UIP.fsMob,flOn:UIP.flOn,flDays:UIP.flDays,flCal:UIP.flCal,flSh:UIP.flSh,scOn:UIP.scOn,sc:UIP.sc||{},tlFix:UIP.tlFix||null,tlQb:UIP.tlQb||null}};put('seen',r);UI_AT=r.updatedAt||''}
   uiPanelRefresh()}
 let UI_AT='';
 function uiSync(){try{if(!meId()||!DB.seen)return;const r=DB.seen.find(x=>x.id===uiRecId()&&!x.deleted);if(!r||!r.ui||r.updatedAt===UI_AT)return;UI_AT=r.updatedAt||'';
@@ -6691,7 +6695,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t||!$('#evDlg')||!
 document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='e_rptN')rptInfo()});
 function rptNeed(e,prev,rs){if(prev&&prev.rptId&&byId('rrules',prev.rptId))return true;return !!(rs&&rs.unit!=='none'&&rptTagOk(e.tagId)&&e.date&&!e.dateTbd)}
 /* はい／いいえ以外の選択肢を出す小さな窓 */
-function askChoice(title,msg,btns){return new Promise(res=>{let d=$('#choiceDlg');if(!d){d=document.createElement('dialog');d.id='choiceDlg';d.style.maxWidth='560px';document.body.appendChild(d)}
+function askChoice(title,msg,btns){return new Promise(res=>{let d=$('#choiceDlg');if(!d){d=document.createElement('dialog');d.id='choiceDlg';d.style.maxWidth='560px';d.style.padding='18px 22px';document.body.appendChild(d)}
   d.innerHTML=`<h3 style="margin:0 0 8px">${esc(title)}</h3><div style="white-space:pre-wrap;margin-bottom:12px">${esc(msg)}</div><div class="row" style="gap:8px;justify-content:flex-end;flex-wrap:wrap">${btns.map((b,i)=>`<button data-ch="${i}" class="${b.cls||''}">${esc(b.label)}</button>`).join('')}</div>`;
   const done=v=>{d.close();res(v)};d.onclick=e=>{const b=e.target.closest('[data-ch]');if(b)done(btns[+b.dataset.ch].k)};d.oncancel=()=>res(null);d.showModal()})}
 function rptClone(tpl,rule,k,d){const c=JSON.parse(JSON.stringify(tpl));c.id=uid();const span=tpl.endDate&&tpl.endDate!==tpl.date?Math.round((parseYmd(tpl.endDate)-parseYmd(tpl.date))/864e5):0;
@@ -6764,7 +6768,9 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;if
    ・取り込んだ内容は GAS（col_tl_年.json）に累積。起動時は読まず、このタブを開いたときだけ読む */
 const TL={ok:false,recs:null,last:{},years:[],loading:false,asking:false,prev:'',sel:new Set()};
 /* 1.6.0：種類・状態の色（OpenTASK マクロの TBL シートの色を初期値に。管理者が ⚙ で変えられる＝全員共通） */
-const TL_COLDEF={ty:{'Repair':['メンテナンス','#000000'],'Installation':['設置作業','#e600e6'],'Preventive Maintenance':['点検作業','#e600e6'],'De-Installation':['撤去作業','#008a00'],'Site Prep Visit':['現地調査','#008a00'],'Repair Assist':['メンテナンス補助','#000000'],'Third Party Logistics':['物流（3PL）','#000000']},
+const TL_MAINTY=['CE Support','De-Installation','Installation','Installation OBF','Preventive Maintenance','Relocate','Repair'];   /* よく使う種類（並べるときに先頭） */
+const TL_COLDEF={ty:{'CE Support':['CEサポート','#000000'],'De-Installation':['撤去作業','#008a00'],'Installation':['設置作業','#e600e6'],'Installation OBF':['設置作業（OBF）','#e600e6'],'Preventive Maintenance':['点検作業','#e600e6'],'Relocate':['移設','#000000'],'Repair':['メンテナンス','#000000'],
+  'FLM Repair':['FLM修理','#000000'],'HW/SW Upgrade':['HW/SWアップグレード','#000000'],'Move Add Change':['移設・増設・変更','#000000'],'Repair Assist':['メンテナンス補助','#000000'],'Retrofit':['改造','#000000'],'Site Audit':['現地監査','#000000'],'Site Prep Visit':['現地調査','#008a00'],'Staging':['ステージング','#000000'],'Staging OBF':['ステージング（OBF）','#000000'],'Vendor Meet':['ベンダー打合せ','#000000'],'Third Party Logistics':['物流（3PL）','#000000']},
  st:{'New':['#0033cc',''],'Accepted':['#0033cc',''],'Assigned':['#0033cc',''],'In Planning':['#0033cc',''],'Scheduled':['#000000',''],'Suspended':['#008a00','#d9edd9'],'Traveling':['#e60000',''],'Working':['#e60000',''],'Same Site Arrival':['#e60000',''],'Auto Reject - Others':['#000000',''],'Completed':['#6b7280',''],'Closed':['#6b7280','']}};
 function tlCol(){const c=cfg().tlColors||{};const m=(d,o)=>{const r={};Object.keys(d).forEach(k=>r[k]=d[k].slice());Object.keys(o||{}).forEach(k=>{if(Array.isArray(o[k]))r[k]=o[k].slice()});return r};return {ty:m(TL_COLDEF.ty,c.ty),st:m(TL_COLDEF.st,c.st)}}
 const tlTyJp=t=>{const x=tlCol().ty[t];return x&&x[0]||''};
@@ -6783,17 +6789,31 @@ function tlIdb(){return new Promise((res,rej)=>{const r=indexedDB.open('scc_fs',
 async function tlHGet(){try{const db=await tlIdb();return await new Promise(res=>{const q=db.transaction('h').objectStore('h').get('tlDir');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
 async function tlHSet(h){const db=await tlIdb();await new Promise((res,rej)=>{const t=db.transaction('h','readwrite');t.objectStore('h').put(h,'tlDir');t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 function tlCanFs(){return typeof window.showDirectoryPicker==='function'&&!isMob()}
-function tlTabEnter(){const prev=TL.prev;TL.prev=S.tab;if(S.tab!=='tl'||prev==='tl')return;if(!TL.recs&&!TL.loading)tlLoad();if(!TL.ok&&tlCanFs())setTimeout(tlAsk,80)}
-async function tlAsk(){if(TL.asking||TL.ok||S.tab!=='tl')return;TL.asking=true;try{const c=tlCfg();
-  const k=await askChoice('Task一覧',`${c.path}\n\nこのフォルダにアクセスして、Task一覧を取得できるようにしますか？\nこの確認は、毎回確認する必要があります。`,[{k:'ok',label:'取得できるようにする',cls:'primary'},{k:null,label:'今回はしない'}]);
-  if(k==='ok')await tlEnable()}finally{TL.asking=false}}
-async function tlEnable(repick){const c=tlCfg();let h=repick?null:await tlHGet();
-  try{if(!h){h=await window.showDirectoryPicker({id:'opentask',mode:'read'});const want=String(c.path).split(/[\\/]/).filter(Boolean).pop()||'';
-      if(want&&h.name!==want&&!confirm(`選んだフォルダ「${h.name}」は、設定のフォルダ「${want}」と名前が違います。\nこのフォルダを使いますか？`))return false;await tlHSet(h)}
-    let p=await h.queryPermission({mode:'read'});if(p!=='granted')p=await h.requestPermission({mode:'read'});if(p!=='granted'){toast('フォルダを読む許可がありませんでした');return false}
-    try{await h.getFileHandle('ES_TempA.dat')}catch(e){if(confirm(`選んであるフォルダ「${h.name}」に ES_TempA.dat が見つかりません。\nフォルダを選び直しますか？`))return tlEnable(true);return false}
-    TL.ok=true;renderTl();await tlFetch('A');return true}
-  catch(e){if(e&&e.name==='AbortError')return false;alert('フォルダを開けませんでした：'+(e&&e.message||e));return false}}
+/* 1.7.1：タブを開いたときは、保存してある最新のデータを読むだけ（フォルダには行かない）。フォルダから取り込むのは［🔄 最新を取り込む］を押したときだけ */
+function tlTabEnter(){const prev=TL.prev;TL.prev=S.tab;if(S.tab!=='tl'||prev==='tl')return;if(!TL.loading&&!TL.reading)tlLoad(!!TL.recs).then(()=>{try{tlAutoLink()}catch(e){console.warn('tlAutoLink',e)}})}
+/* 3秒だけ出して自動で閉じるお知らせ（画面の真ん中） */
+function tlNote(msg,ms){let d=$('#tlNoteBox');if(!d){d=document.createElement('div');d.id='tlNoteBox';document.body.appendChild(d)}d.innerHTML=msg;d.classList.add('on');clearTimeout(tlNote.t);tlNote.t=setTimeout(()=>d.classList.remove('on'),ms||3000)}
+const tlNoServer=()=>tlNote('🔌 社内のサーバー（共有フォルダ）につながらないため、取り込めません。<br><span class="small">社外・VPN なしの場所では取り込めません。保存してあるデータはこのまま見られます。</span>');
+const tlWithin=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(Object.assign(new Error('timeout'),{name:'TimeoutError'})),ms))]);
+async function tlDir(){const c=tlCfg();let h=await tlHGet();
+  if(!h){h=await window.showDirectoryPicker({id:'opentask',mode:'read'});const want=String(c.path).split(/[\\/]/).filter(Boolean).pop()||'';
+    if(want&&h.name!==want&&!confirm(`選んだフォルダ「${h.name}」は、設定のフォルダ「${want}」と名前が違います。\nこのフォルダを使いますか？`))return null;await tlHSet(h)}
+  let p=await h.queryPermission({mode:'read'});if(p!=='granted')p=await h.requestPermission({mode:'read'});if(p!=='granted'){toast('フォルダを読む許可がありませんでした');return null}return h}
+async function tlFetch(){if(TL.loading)return;if(!tlCanFs()){toast('取り込みは PC の Chrome・Edge からです');return}
+  if(navigator.onLine===false){tlNoServer();return}
+  let h;try{h=await tlDir();if(!h)return}catch(e){if(e&&e.name==='AbortError')return;tlNoServer();return}
+  TL.loading=true;renderTl();
+  try{/* つながるかを先に確かめる（社外だとここで止まるので、3秒で見切る） */
+    let fa=null,fA=null;try{const [x,y]=await tlWithin(Promise.allSettled([h.getFileHandle('ES_TempAA.dat'),h.getFileHandle('ES_TempA.dat')]),3000);fa=x.status==='fulfilled'?x.value:null;fA=y.status==='fulfilled'?y.value:null}catch(e){tlNoServer();return}
+    if(!fa&&!fA){tlNoServer();return}
+    await busyRun(null,'取込中…（全部を読むので数十秒かかります）',async()=>{await loadXLSX();const scs=tlCfg().scs,msgs=[];
+      const one=async(fh,mode)=>{const f=await fh.getFile();const {made,rows}=tlRowsFromDat(new Uint8Array(await f.arrayBuffer()));const j=await gApi({api:'tlMerge',mode,made,scs,recs:rows.filter(r=>scs.includes(r.own))});const st=j.st||{};
+        msgs.push(`${mode==='AA'?'完了を含む':'発行中'}（${made} 作成）${st.n}件：新規 ${st.add}・変化 ${st.chg}・完了 ${st.done}${st.del?'・削除 '+st.del:''}${st.miss?'・完了か削除 '+st.miss:''}`);return made};
+      let mAA='';if(fa)mAA=await one(fa,'AA');
+      if(fA){const f=await fA.getFile();if(!fa||!mAA||f.lastModified>((await fa.getFile()).lastModified))await one(fA,'A')}   /* 発行中の方が新しいときだけ重ねる */
+      toast('最新を取り込みました：'+msgs.join('／'),7000);await tlLoad(true);try{tlAutoLink()}catch(e){console.warn('tlAutoLink',e)}})}
+  catch(e){if(e&&(e.name==='NotFoundError'||e.name==='NotReadableError'||e.name==='TimeoutError'))tlNoServer();else alert('取り込めませんでした：'+(e&&e.message||e))}
+  finally{TL.loading=false;renderTl()}}
 const TL_XS=v=>{if(typeof v!=='number'||!(v>20000))return '';const d=new Date(Math.round((v-25569)*864e5));const p=n=>String(n).padStart(2,'0');return `${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`};
 const TL_NS=v=>{const t=typeof v==='number'?String(Math.round(v)):String(v??'').trim();return t.replace(/\.0$/,'')};
 function tlRowsFromDat(bytes){if(bytes[0]===0xFF)bytes[0]=0xD0;else if(bytes[0]!==0xD0)throw new Error('ファイルの形が想定と違います（更新の途中かもしれません。2分ほどおいてもう一度）');
@@ -6805,45 +6825,66 @@ function tlRowsFromDat(bytes){if(bytes[0]===0xFF)bytes[0]=0xD0;else if(bytes[0]!
       sst:String(r[17]||''),tst:String(r[18]||''),jc:String(r[19]||''),typ:String(r[20]||''),pri:String(r[21]||''),jk:String(r[24]||''),sS:TL_XS(r[25]),sE:TL_XS(r[26]),rsp:TL_XS(r[27]),rsl:TL_XS(r[28]),vis:TL_XS(r[29]),
       pS:TL_XS(r[30]),pE:TL_XS(r[31]),wS:TL_XS(r[32]),wE:TL_XS(r[33]),aS:TL_XS(r[34]),aE:TL_XS(r[35]),fu:Number(r[42])||0,tn:String(r[44]||''),sn:String(r[45]||''),db:String(r[46]||'')})}
   return {made,rows:out}}
-async function tlFetch(mode){if(!TL.ok){await tlAsk();return}if(TL.loading)return;const file=mode==='AA'?'ES_TempAA.dat':'ES_TempA.dat';TL.loading=true;renderTl();
-  try{await busyRun(null,mode==='AA'?'完了を含む一覧を読んでいます…（数十秒かかります）':'最新の一覧を読んでいます…',async()=>{
-    const h=await tlHGet();if(!h)throw new Error('フォルダが選ばれていません');const fh=await h.getFileHandle(file);const f=await fh.getFile();const bytes=new Uint8Array(await f.arrayBuffer());
-    await loadXLSX();const {made,rows}=tlRowsFromDat(bytes);const scs=tlCfg().scs;const mine=rows.filter(r=>scs.includes(r.own));
-    const j=await gApi({api:'tlMerge',mode,made,scs,recs:mine});const st=j.st||{};
-    toast(`${file}（${made} 作成）を取り込みました：${tlCfg().scs.map(x=>TL_SCN[x]||x).join('・')} ${st.n}件（新規 ${st.add}・変化 ${st.chg}・完了 ${st.done}${st.del?'・削除 '+st.del:''}${st.miss?'・完了か削除 '+st.miss:''}）`,6000);
-    await tlLoad(true);try{tlAutoLink()}catch(e){console.warn('tlAutoLink',e)}})}
-  catch(e){alert('取得できませんでした：'+(e&&e.message||e))}finally{TL.loading=false;renderTl()}}
-async function tlLoad(quiet){if(storeMode!=='gas')return;TL.loading=!quiet||TL.loading;try{const y=new Date().getFullYear();const j=await gApi({api:'tlGet',years:[String(y),String(y-1),'other']});TL.recs=j.recs||{};TL.last=j.last||{};TL.years=j.years||[]}catch(e){toast('Task一覧を読めませんでした：'+(e&&e.message||e),5000)}finally{if(!quiet)TL.loading=false;if(S.tab==='tl')renderTl()}}
+async function tlLoad(quiet){if(storeMode!=='gas')return;TL.reading=true;try{const y=new Date().getFullYear();const j=await gApi({api:'tlGet',years:[String(y),String(y-1),'other']});TL.recs=j.recs||{};TL.last=j.last||{};TL.years=j.years||[]}catch(e){toast('Task一覧を読めませんでした：'+(e&&e.message||e),5000)}finally{TL.reading=false;if(S.tab==='tl')renderTl()}}
 function tlSiteDig(v){return String(v||'').replace(/\D/g,'').replace(/^0+/,'')}
 function tlStaff(csr){const c=String(csr||'').toUpperCase();if(!c)return null;return live('staff').find(s=>String(s.csr||'').toUpperCase()===c)||null}
 function tlEvOf(no){for(const e of [...live('events'),...(DB.tksolo||[]).filter(x=>!x.deleted)])for(const t of (e.tasks||[]))if(String(t.taskNo||'')===String(no))return {e,t};return null}
 function tlX(r){const pool=tkRows();const dig=tlSiteDig(r.cdb);const site=(pool.map(x=>String((x.e.ncr||{}).site||'')).find(v=>v&&tlSiteDig(v)===dig))||r.cdb;
-  return {site,alt:'',date:(r.sS||'').slice(0,10),time:(r.sS||'').slice(11,16),asg:String(r.csr||'').toUpperCase(),taskNo:r.no}}
+  return {site,alt:'',dig,date:(r.sS||'').slice(0,10),time:(r.sS||'').slice(11,16),asg:String(r.csr||'').toUpperCase(),taskNo:r.no}}
+/* 1.7.1：つながらない理由（詳細画面に出す） */
+function tlWhy(r){if(tlEvOf(r.no))return '';const dig=tlSiteDig(r.cdb);if(!dig)return 'CDB（Site ID）がありません';
+  const all=tkRows().filter(x=>tlSiteDig((x.e.ncr||{}).site)===dig);if(!all.length)return `Site ID ${r.cdb} の予定（Task依頼）が見つかりません。予定の「NCR委託」の Site ID を確かめてください`;
+  const lbl={new:'未作成',wait:'依頼メール未作成',req:'依頼済',done:'発行済',skip:'依頼しない',del:'取り消し済み'};
+  const pool=all.filter(x=>x.t.st==='req'||(x.t.st==='done'&&!x.t.taskNo));
+  if(!pool.length)return `同じ店舗の予定はありますが、依頼済（番号待ち）がありません：${all.slice(0,4).map(x=>`${md(x.e.date)} ${tkTName(x.t)||''}（${x.t.st==='done'?'発行済 '+(x.t.taskNo||''):lbl[x.t.st]||x.t.st}）`).join('、')}`;
+  const c=tlCands(r);if(c.length>1)return `候補が ${c.length}件あり、1つに決められません（［候補］から選んでください）`;
+  if(!c.length)return `同じ店舗の依頼済はありますが、日付が離れています（Task の対応予定日 ${tlMd(r.sS)||'なし'}／予定 ${pool.slice(0,3).map(x=>md(x.e.date)).join('、')}）`;
+  return '1件だけ合っています（次の読み込みで自動でつながります）'}
 function tlCands(r){if(tlEvOf(r.no))return [];return tkMatch([tlX(r)])[0].cands}
-function tlAutoLink(){if(!can('task'))return;const L=Object.values(TL.recs||{}).filter(r=>r.state==='open'&&r.cdb&&!tlEvOf(r.no));if(!L.length)return;
+function tlAutoLink(){if(!can('task'))return;const L=Object.values(TL.recs||{}).filter(r=>r.state!=='deleted'&&r.cdb&&!tlEvOf(r.no));if(!L.length)return;
   const M=tkMatch(L.map(tlX));let n=0;const touched=new Set(),at=nowISO();for(const m of M){if(!m.sel||m.cands.length!==1)continue;const f=tkFindT(m.sel);if(!f)continue;f.t.taskNo=m.x.taskNo;f.t.st='done';f.t.doneAt=at;f.t.byTl=1;touched.add(f.e);n++}
-  touched.forEach(e=>tkSave(e));if(n){toast(`Task一覧から、${n}件の予定に Task番号を入れました（店舗・日付が1件だけ合ったもの）`,6000);renderAll()}}
+  touched.forEach(e=>tkSave(e));if(n){toast(`Task一覧から、${n}件の予定に Task番号を入れました（店舗が同じで、日付などから1件に決まったもの）`,6000);renderAll()}}
 function tlState(r){return r.state==='open'?['残','#2563eb']:r.state==='done'?['完了','#64748b']:r.state==='deleted'?['削除','#dc2626']:['完了か削除（未確認）','#b45309']}
 function tlDays(r){const a=r.cr?parseYmd(r.cr.slice(0,10)):null;if(!a)return '';const b=r.state==='open'?parseYmd(today()):r.aE?parseYmd(r.aE.slice(0,10)):r.goneAt?parseYmd(String(r.goneAt).slice(0,10)):parseYmd(today());return Math.max(0,Math.round((b-a)/864e5))}
 const tlMd=v=>v?`${+v.slice(5,7)}/${+v.slice(8,10)} ${v.slice(11,16)}`:'';
 /* 1.5.2：表示の固定（残／全部・期間・営業所・種類・状態・担当・並べ替え。その人の表示設定として保存） */
-function tlFixGet(){return {f:S.tlFlt||'',v:S.tlv,per:$('#tlPer').value,sc:$('#tlSc').value,ty:$('#tlType').value,st:$('#tlSt').value,who:$('#tlWho').value,sort:S.tlSort||null}}
-function tlFixApply(){const f=UIP.tlFix;if(!f||TL.fixed)return;TL.fixed=true;S.tlv=f.v||'open';S.tlFlt=f.f||'';if(f.sort)S.tlSort=f.sort;$('#tlPer').value=f.per||'3';TL.want={sc:f.sc||'',ty:f.ty||'',st:f.st||'',who:f.who||''}}
+function tlFixGet(){return {qb:S.tlQb??null,f:S.tlFlt||'',v:S.tlv,per:$('#tlPer').value,sc:$('#tlSc').value,ty:$('#tlType').value,st:$('#tlSt').value,who:$('#tlWho').value,sort:S.tlSort||null}}
+function tlFixApply(){const f=UIP.tlFix;if(!f||TL.fixed)return;TL.fixed=true;S.tlv=f.v||'open';S.tlFlt=f.f||'';S.tlQb=f.qb??null;if(f.sort)S.tlSort=f.sort;$('#tlPer').value=f.per||'3';TL.want={sc:f.sc||'',ty:f.ty||'',st:f.st||'',who:f.who||''}}
 function tlFixSave(){if(UIP.tlFix)uiSet({tlFix:tlFixGet()})}
 function tlCanDel(){return can('task')}
+/* 1.7.1：自分用の絞り込みボタン（3つ。種類・状態を選んでおき、押すだけで絞る。もう一度押すと全部に戻る。その人の表示設定に保存） */
+const TL_QBN=3;const tlQbs=()=>{const a=Array.isArray(UIP.tlQb)?UIP.tlQb:[];return Array.from({length:TL_QBN},(_,i)=>a[i]||null)};
+const tlQbLab=b=>b.lb||[b.ty?tlTyJp(b.ty)||b.ty:'',b.st||''].filter(Boolean).join('・')||'（すべて）';
+function tlQbBar(){const bar=$('#tlQbBar');if(!bar)return;const B=tlQbs();
+  bar.innerHTML=`<span class="muted">マイボタン：</span>`+B.map((b,i)=>b?`<span class="tlqb${S.tlQb===i?' on':''}"><button class="sm" data-tlqb="${i}" title="押すと「${esc(tlQbLab(b))}」で絞ります。もう一度押すと全部に戻ります">${S.tlQb===i?'✓ ':''}${esc(tlQbLab(b))}</button><button class="sm tlqbe" data-tlqbe="${i}" title="このボタンを編集">✏</button></span>`:`<button class="sm tlqbadd" data-tlqbe="${i}" title="よく使う絞り込みをボタンにします">＋ ボタン${i+1}を作る</button>`).join('')}
+function tlQbPress(i){const b=tlQbs()[i];if(!b)return;if(S.tlQb===i){S.tlQb=null;$('#tlType').value='';$('#tlSt').value='';S.tlFlt=''}else{S.tlQb=i;TL.want=Object.assign(TL.want||{},{ty:b.ty||'',st:b.st||''})}renderTl();tlFixSave()}
+function tlQbEdit(i){const B=tlQbs(),b=B[i]||{lb:'',ty:'',st:''};const C=tlCol();const tyOrd=k=>{const x=TL_MAINTY.indexOf(k);return x<0?99:x};
+  const tys=[...new Set([...Object.keys(C.ty),...Object.values(TL.recs||{}).map(r=>r.typ).filter(Boolean)])].sort((a,c)=>tyOrd(a)-tyOrd(c)||a.localeCompare(c));
+  const sts=[...new Set([...Object.keys(C.st),...Object.values(TL.recs||{}).map(r=>r.tst).filter(Boolean)])];
+  let d=$('#tlQbDlg');if(!d){d=document.createElement('dialog');d.id='tlQbDlg';d.style.width='min(440px,96vw)';d.style.padding='16px 20px';document.body.appendChild(d)}
+  d.innerHTML=`<h3 style="margin:0 0 10px">マイボタン ${i+1}</h3><div style="display:grid;grid-template-columns:90px 1fr;gap:8px 10px;align-items:center">
+   <label>種類</label><select id="qbTy"><option value="">すべて</option>${tys.map(t=>`<option value="${esc(t)}"${t===b.ty?' selected':''}>${TL_MAINTY.includes(t)?'＞ ':''}${esc(tlTyJp(t)?tlTyJp(t)+'（'+t+'）':t)}</option>`).join('')}</select>
+   <label>状態</label><select id="qbSt"><option value="">すべて</option>${sts.map(t=>`<option value="${esc(t)}"${t===b.st?' selected':''}>${esc(t)}</option>`).join('')}</select>
+   <label>ボタン名</label><input id="qbLb" value="${esc(b.lb||'')}" maxlength="16" placeholder="空なら「種類・状態」を表示"></div>
+   <div class="small muted" style="margin-top:8px">押すと、この種類・状態で絞ります。もう一度押すと全部の表示に戻ります（あなたの分だけ。PC・スマホ共通）。</div>
+   <div class="row" style="gap:8px;margin-top:12px">${B[i]?'<button data-qbdel>このボタンを外す</button>':''}<span class="grow"></span><button data-qbx>やめる</button><button class="primary" data-qbok>保存</button></div>`;
+  d.onclick=ev=>{const t=ev.target;if(t.closest('[data-qbx]')){d.close();return}
+    if(t.closest('[data-qbdel]')){if(!confirm(`マイボタン ${i+1}「${tlQbLab(b)}」を外しますか？`))return;B[i]=null;if(S.tlQb===i)S.tlQb=null;uiSet({tlQb:B});d.close();tlQbBar();return}
+    if(t.closest('[data-qbok]')){const nb={lb:d.querySelector('#qbLb').value.trim(),ty:d.querySelector('#qbTy').value,st:d.querySelector('#qbSt').value};if(!nb.ty&&!nb.st){alert('種類か状態のどちらかを選んでください');return}B[i]=nb;uiSet({tlQb:B});d.close();if(S.tlQb===i){S.tlQb=null;tlQbPress(i)}else tlQbBar();toast('マイボタンを保存しました')}};
+  d.showModal()}
 function tlDelBar(){const bar=$('#tlDelBar');if(!bar)return;const on=tlCanDel()&&TL.recs!==null;bar.classList.toggle('hidden',!on);if(!on)return;
   const c=tlCfg(),O=Object.values(TL.recs||{}).filter(r=>r.state==='open'&&c.scs.includes(r.own)),cand=O.filter(r=>tlIsLate(r)&&!r.dreq).length,n=TL.sel.size;
   bar.innerHTML=`<span class="muted">削除依頼：</span><button class="sm" data-tlckall title="対応予定日（スケジュール開始）から${tlLateN()}日以上過ぎた Open の Task にチェックを入れます（もう削除依頼したものは除く）"${cand?'':' disabled'}>☑ 対応予定日から${tlLateN()}日以上にチェック（${cand}件）</button><button class="sm" data-tlcknone${n?'':' disabled'}>チェックを外す</button><button class="sm danger" data-tldelmail${n?'':' disabled'} title="チェックした Task の削除依頼メール（下書き .eml・Excel添付）を作ります。送るのはご自身です">🗑 削除依頼メールを作る（${n}件）</button>`}
 function renderTl(){const body=$('#tlBody');if(!body)return;tlFixApply();$('#tlPin').checked=!!UIP.tlFix;S.tlv=S.tlv||'open';$$('#tlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.tlv===S.tlv));
-  const c=tlCfg(),fs=tlCanFs();['#tlGetA','#tlGetAA'].forEach(x=>{const b=$(x);b.disabled=TL.loading||!fs;b.title=fs?b.title:'フォルダを読むのは PC の Chrome・Edge だけです'});
+  const c=tlCfg(),fs=tlCanFs();{const b=$('#tlGetA');b.disabled=TL.loading||!fs;b.textContent=TL.loading?'⏳ 取込中…':'🔄 最新を取り込む';b.classList.toggle('tlbusy',!!TL.loading);if(!fs)b.title='取り込みは PC の Chrome・Edge からです'}tlQbBar();
   const W=TL.recs!==null&&TL.want||{};{const sel=$('#tlSc'),v=W.sc!=null?W.sc:sel.value;delete W.sc;sel.innerHTML='<option value="">対象の営業所すべて</option>'+c.scs.map(x=>`<option value="${x}">${esc(TL_SCN[x]||x)}（${x}）</option>`).join('');sel.value=c.scs.includes(v)?v:''}
   const L0=Object.values(TL.recs||{}).filter(r=>c.scs.includes(r.own));
-  const fill=(id,all,vals,lab)=>{const sel=$(id),k={'#tlType':'ty','#tlSt':'st','#tlWho':'who'}[id],v=k&&W[k]!=null?W[k]:sel.value;if(k)delete W[k];sel.innerHTML=`<option value="">${all}</option>`+vals.map(x=>`<option value="${esc(x)}">${esc(lab(x))}</option>`).join('');sel.value=vals.includes(v)?v:''};
+  const fill=(id,all,vals,lab)=>{const sel=$(id),k={'#tlType':'ty','#tlSt':'st','#tlWho':'who'}[id],v=k&&W[k]!=null?W[k]:sel.value;if(k)delete W[k];if(v&&!vals.includes(v))vals=vals.concat([v]);sel.innerHTML=`<option value="">${all}</option>`+vals.map(x=>`<option value="${esc(x)}">${esc(lab(x))}</option>`).join('');sel.value=vals.includes(v)?v:''};
   fill('#tlType','種類すべて',[...new Set(L0.map(r=>r.typ).filter(Boolean))].sort(),t=>tlTyJp(t)||t);
   fill('#tlSt','状態すべて',[...new Set(L0.map(r=>r.tst).filter(Boolean))].sort(),t=>t);
   fill('#tlWho','担当すべて',[...new Set(L0.map(r=>String(r.csr||'')||'_none'))].sort((a,b)=>tlWhoName(a).localeCompare(tlWhoName(b),'ja')),c=>tlWhoName(c));
-  const la=TL.last||{};$('#tlInfo').innerHTML=`${TL.ok?'<span class="okc">● フォルダにつながっています</span>':fs?'<a href="#" id="tlAskLink">フォルダにつないで取得できるようにする</a>':'スマホでは見るだけです（取得は PC で）'}　最後の取得：${la.A?`発行中 ${esc(la.A.made||'')} 作成（${esc(la.A.by||'')}）`:'まだありません'}${la.AA?`／完了を含む ${esc(la.AA.made||'')} 作成（${esc(la.AA.by||'')}）`:''}`;
-  if(TL.recs===null){body.innerHTML=`<div class="muted" style="padding:12px">${TL.loading?'読み込んでいます…':'まだ読み込んでいません。'}</div>`;tlDelBar();return}
+  const la=TL.last||{};$('#tlInfo').innerHTML=`${TL.loading?'<b style="color:#2563eb">⏳ 取込中…</b>　':''}${fs?'':'スマホでは見るだけです（取り込みは PC で）　'}最後の取り込み：${(()=>{const x=[la.A,la.AA].filter(Boolean).sort((a,b)=>String(b.made||'').localeCompare(String(a.made||'')))[0];return x?`${esc(x.made||'')} 作成のデータ（${esc(x.by||'')}${x.at?' '+esc(tlMd(String(x.at).replace('T',' ').slice(0,16)))+'に取り込み':''}）`:'まだありません'})()}`;
+  if(TL.recs===null){body.innerHTML=`<div class="muted" style="padding:12px">${TL.reading?'保存してあるデータを読んでいます…':'まだ取り込んだデータがありません。［🔄 最新を取り込む］を押してください（社内か VPN のときだけ）。'}</div>`;tlDelBar();return}
   const q=($('#tlQ').value||'').trim().toLowerCase(),sc=$('#tlSc').value,ty=$('#tlType').value,stf=$('#tlSt').value,wf=$('#tlWho').value,wOn=!!wf;
   const per=Number($('#tlPer').value||3),pf=per?addDays(today(),-Math.round(per*30.5)):'';$('#tlPer').style.display=S.tlv==='all'?'':'none';
   let L=L0.filter(r=>(S.tlv==='all'?(!pf||String(r.cr||'').slice(0,10)>=pf||r.state==='open'):r.state==='open')&&(!sc||r.own===sc)&&(!ty||r.typ===ty)&&(!stf||r.tst===stf)&&(!wOn||(String(r.csr||'')||'_none')===wf));
@@ -6853,8 +6894,8 @@ function renderTl(){const body=$('#tlBody');if(!body)return;tlFixApply();$('#tlP
   const cnt=k=>L0.filter(r=>r.state===k).length;const O=L0.filter(r=>r.state==='open'),nL=O.filter(tlIsLate).length,nV=O.filter(r=>tlVis(r)==='over').length,nD=O.filter(r=>r.dreq).length,ck=tlCanDel();
   [...TL.sel].forEach(no=>{const r=(TL.recs||{})[no];if(!r||r.state!=='open')TL.sel.delete(no)});
   const flt=(k,t,n,c)=>`<span class="tlflt${S.tlFlt===k?' on':''}" data-tlflt="${k}" title="押すと、これだけに絞ります（もう一度押すと戻ります）" style="${n&&S.tlFlt!==k?'color:'+c+';font-weight:700':''}">${t} ${n}件</span>`;const noAA=!(TL.last||{}).AA;
-  body.innerHTML=`<div class="small" style="margin:4px 0 6px">残 <b>${cnt('open')}</b>件　完了 ${cnt('done')}件　削除 ${cnt('deleted')}件${cnt('missing')?`　完了か削除（未確認） ${cnt('missing')}件 <span class="muted">（「完了も取得」で確かめます）</span>`:''}　表示 ${L.length}件　⚠ ${flt('late',`対応予定日から${tlLateN()}日以上`,nL,'#dc2626')} ${flt('vis','訪問期限切れ',nV,'#dc2626')} ${flt('dreq','削除依頼済',nD,'#c2410c')}${noAA?`　<span style="color:#b45309">※完了した Task は、［完了も取得］を押すと入ります（まだ一度も取得されていません）</span>`:''}</div>`+
-   (L.length?`<table class="tbl tltbl"><thead><tr>${ck?'<th class="tlck" title="削除依頼にするTaskにチェック"></th>':''}${TL_COLS.map(c=>{const so=S.tlSort||{k:'cr',d:S.tlv==='open'?1:-1};return `<th data-tlsort="${c.k}" style="cursor:pointer;white-space:nowrap" title="押すと並べ替え（もう一度押すと逆順）">${c.h}${so.k===c.k?(so.d>0?' ▲':' ▼'):''}</th>`}).join('')}</tr></thead><tbody>${L.slice(0,1500).map(r=>{const late=tlIsLate(r),bg=!late&&r.state==='open'&&tlStBg(r.tst);return `<tr data-tlno="${esc(r.no)}" class="${late?'tlrlate':''}" style="cursor:pointer${bg?';--tlbg:'+bg:''}"${bg?' data-bg':''}>${ck?`<td class="tlck">${r.state==='open'?`<input type="checkbox" data-tlck="${esc(r.no)}"${TL.sel.has(r.no)?' checked':''}>`:''}</td>`:''}${TL_COLS.map(c=>c.td(r)).join('')}</tr>`}).join('')}</tbody></table>${L.length>1500?'<div class="small muted">先頭の1500件だけ表示しています。検索で絞ってください。</div>':''}`:'<div class="muted" style="padding:8px">該当する Task はありません。</div>');
+  body.innerHTML=`<div class="small" style="margin:4px 0 6px">残 <b>${cnt('open')}</b>件　完了 ${cnt('done')}件　削除 ${cnt('deleted')}件${cnt('missing')?`　完了か削除（未確認） ${cnt('missing')}件 <span class="muted">（次の取り込みで確かめます）</span>`:''}　表示 ${L.length}件　⚠ ${flt('late',`対応予定日から${tlLateN()}日以上`,nL,'#dc2626')} ${flt('vis','訪問期限切れ',nV,'#dc2626')} ${flt('dreq','削除依頼済',nD,'#c2410c')}</div>`+
+   (L.length?`<table class="tbl tltbl"><thead><tr>${ck?'<th class="tlck" title="削除依頼にするTaskにチェック"></th>':''}${TL_COLS.map(c=>{const so=S.tlSort||{k:'cr',d:S.tlv==='open'?1:-1};return `<th data-tlsort="${c.k}" style="cursor:pointer;white-space:nowrap" title="押すと並べ替え（もう一度押すと逆順）">${c.h}${so.k===c.k?(so.d>0?' ▲':' ▼'):''}</th>`}).join('')}</tr></thead><tbody>${L.slice(0,1500).map(r=>{const late=tlIsLate(r),bg=!late&&tlStBg(r.tst);return `<tr data-tlno="${esc(r.no)}" class="${late?'tlrlate':''}" style="cursor:pointer${bg?';--tlbg:'+bg:''}"${bg?' data-bg':''}>${ck?`<td class="tlck">${r.state==='open'?`<input type="checkbox" data-tlck="${esc(r.no)}"${TL.sel.has(r.no)?' checked':''}>`:''}</td>`:''}${TL_COLS.map(c=>c.td(r)).join('')}</tr>`}).join('')}</tbody></table>${L.length>1500?'<div class="small muted">先頭の1500件だけ表示しています。検索で絞ってください。</div>':''}`:'<div class="muted" style="padding:8px">該当する Task はありません。</div>');
   tlDelBar()}
 function tlWhoName(c){if(!c||c==='_none')return '（担当なし）';const s=tlStaff(c);return s?s.name:c}
 const tlTd=(v,st)=>`<td${st?` style="${st}"`:''}>${v}</td>`;
@@ -6898,6 +6939,7 @@ function tlDetail(no){const r=(TL.recs||{})[no];if(!r)return;let d=$('#tlDlg');i
      <div class="small">${esc(r.adr||'')}</div>
      <div class="tlmeta"><span><b>営業所</b> ${esc(TL_SCN[r.own]||'')} ${esc(r.own)}</span><span><b>担当</b> ${s?esc(s.name)+` <span class="muted">${esc(r.csr)}</span>`:esc(r.csr||'（なし）')}</span><span><b>作成</b> ${esc(tlMd(r.cr))}（経過 ${tlDays(r)}日）</span></div>
      ${r.dreq?`<div class="tlmeta"><span class="tldreq">削除依頼済 ${esc(tlMd(r.dreq.at))} ${esc(r.dreq.by||'')}</span>${tlCanDel()&&r.state==='open'?` <a href="#" class="small" data-tldreqx="${esc(r.no)}">削除依頼済を取り消す</a>`:''}</div>`:''}
+     ${!ev&&tlWhy(r)?`<div class="tlmeta" style="color:#b45309"><span>🔗 予定とつながっていない理由：${esc(tlWhy(r))}</span></div>`:''}
      <div class="tlmeta"><span><b>予定</b> ${ev?`<a href="#" data-tlev="${ev.e.id}">${esc(md(ev.e.date||''))} ${esc(ev.e.title||'')}</a>`:'<span class="muted">結び付いた予定なし</span>'}</span></div>
     </div>
     <details class="tlbox" data-tlbox="st" ${S.tlOpen.st?'open':''}><summary>Task Status</summary>${kv([['TASK Status',`<b style="color:${tlStFg(r.tst)||'inherit'}">${esc(r.tst)}</b>`],['SR Status',esc(r.sst)],['Justf Code',esc(r.jc)],['TASK Type',esc(r.typ)+(tlTyJp(r.typ)?`<br><span class="muted">${esc(tlTyJp(r.typ))}</span>`:'')],['TASK Pri',esc(r.pri)]])}</details>
@@ -6933,7 +6975,7 @@ async function tlDreqCancel(no){const r=(TL.recs||{})[no];if(!r||!r.dreq)return;
 /* 1.6.0：Task一覧の設定（管理者・全員共通）：フォルダ・対象の営業所・赤くする日数・種類／状態の色 */
 function tlSetOpen(){if(!canAdmin()){toast('管理者モードで設定してください');return}const c=tlCfg(),C=tlCol();let d=$('#tlColDlg');if(!d){d=document.createElement('dialog');d.id='tlColDlg';d.style.width='min(780px,97vw)';d.style.padding='14px 18px';document.body.appendChild(d)}
   const seen=k=>[...new Set(Object.values(TL.recs||{}).map(r=>r[k]).filter(Boolean))];seen('typ').forEach(t=>{if(!C.ty[t])C.ty[t]=['','#000000']});seen('tst').forEach(t=>{if(!C.st[t])C.st[t]=['#000000','']});
-  const ty=Object.keys(C.ty),st=Object.keys(C.st);
+  const tyOrd=k=>{const i=TL_MAINTY.indexOf(k);return i<0?99:i};const ty=Object.keys(C.ty).sort((a,b)=>tyOrd(a)-tyOrd(b)||a.localeCompare(b)),st=Object.keys(C.st);
   d.innerHTML=`<h2 style="margin:0 0 8px">Task一覧の設定 <span class="small muted">（管理者・全員共通）</span></h2>
   <div class="grid2" style="display:grid;grid-template-columns:150px 1fr;gap:6px 10px;align-items:center">
    <label>フォルダ</label><input id="tlcPath" style="width:100%;box-sizing:border-box" value="${esc(c.path)}" placeholder="\\\\サーバー\\共有">
@@ -6941,7 +6983,7 @@ function tlSetOpen(){if(!canAdmin()){toast('管理者モードで設定してく
    <label>赤くする日数</label><div><input id="tlcLate" type="number" min="1" max="99" value="${tlLateN()}" style="width:64px"> 日　<span class="small muted">対応予定日（スケジュール開始）からこの日数以上過ぎた Open の Task を赤くします</span></div></div>
   <h3 style="margin:14px 0 4px">TASK Type（種類）の色</h3>
   <table><colgroup><col style="width:220px"><col style="width:180px"><col style="width:80px"><col style="width:160px"></colgroup><thead><tr><th>TASK Type</th><th>表示名</th><th>文字色</th><th>見本</th></tr></thead><tbody>
-  ${ty.map((k,i)=>`<tr><td title="${esc(k)}">${esc(k)}</td><td><input data-tcj="${i}" value="${esc(C.ty[k][0]||'')}" style="width:100%;box-sizing:border-box"></td><td>${swatchHTML('tlfg',C.ty[k][1]||'#000000',`data-tcf="${i}"`)}</td><td data-tcs="${i}" style="color:${esc(C.ty[k][1]||'#000')};font-weight:600">${esc(C.ty[k][0]||k)}</td></tr>`).join('')}</tbody></table>
+  ${ty.map((k,i)=>`<tr><td title="${esc(k)}">${TL_MAINTY.includes(k)?'＞ ':''}${esc(k)}</td><td><input data-tcj="${i}" value="${esc(C.ty[k][0]||'')}" style="width:100%;box-sizing:border-box"></td><td>${swatchHTML('tlfg',C.ty[k][1]||'#000000',`data-tcf="${i}"`)}</td><td data-tcs="${i}" style="color:${esc(C.ty[k][1]||'#000')};font-weight:600">${esc(C.ty[k][0]||k)}</td></tr>`).join('')}</tbody></table>
   <h3 style="margin:14px 0 4px">TASK Status（状態）の色</h3>
   <table><colgroup><col style="width:220px"><col style="width:80px"><col style="width:100px"><col style="width:180px"></colgroup><thead><tr><th>TASK Status</th><th>文字色</th><th>行の背景色</th><th>見本</th></tr></thead><tbody>
   ${st.map((k,i)=>`<tr><td title="${esc(k)}">${esc(k)}</td><td>${swatchHTML('tlfg',C.st[k][0]||'#000000',`data-scf="${i}"`)}</td><td>${swatchHTML('tlbg',C.st[k][1]||'',`data-scb="${i}"`)}</td><td data-scs="${i}" style="color:${esc(C.st[k][0]||'#000')};background:${esc(C.st[k][1]||'transparent')};font-weight:600">${esc(k)}</td></tr>`).join('')}</tbody></table>
@@ -6960,8 +7002,8 @@ function tlSetOpen(){if(!canAdmin()){toast('管理者モードで設定してく
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
   const sg=t.closest('#tlSeg [data-tlv]');if(sg){S.tlv=sg.dataset.tlv;renderTl();tlFixSave();return}
   const sh=t.closest('[data-tlsort]');if(sh){const k=sh.dataset.tlsort,so=S.tlSort||{k:'cr',d:S.tlv==='open'?1:-1};S.tlSort={k,d:so.k===k?-so.d:1};renderTl();tlFixSave();return}
-  if(t.closest('#tlGetA')){tlFetch('A');return}if(t.closest('#tlGetAA')){tlFetch('AA');return}
-  if(t.closest('#tlAskLink')){ev.preventDefault();tlAsk();return}if(t.closest('[data-tlclose]')){$('#tlDlg').close();return}
+  if(t.closest('#tlGetA')){tlFetch();return}
+  if(t.closest('[data-tlclose]')){$('#tlDlg').close();return}
   const a=t.closest('[data-tlev]');if(a){ev.preventDefault();if($('#tlDlg')&&$('#tlDlg').open)$('#tlDlg').close();openEvent(a.dataset.tlev);return}
   const cb=t.closest('[data-tlcand]');if(cb){ev.stopPropagation();const r=TL.recs[cb.dataset.tlcand];TK_IMP=tkMatch([tlX(r)]);tkRenderImp();$('#tkImpDlg').showModal();return}
   const fl=t.closest('[data-tlflt]');if(fl){S.tlFlt=S.tlFlt===fl.dataset.tlflt?'':fl.dataset.tlflt;renderTl();tlFixSave();return}
@@ -6969,11 +7011,12 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
   if(t.closest('td.tlck'))return;
   if(t.closest('[data-tlckall]')){const c=tlCfg();Object.values(TL.recs||{}).filter(r=>r.state==='open'&&c.scs.includes(r.own)&&tlIsLate(r)&&!r.dreq).forEach(r=>TL.sel.add(r.no));renderTl();toast(`${TL.sel.size}件にチェックしました。表示を絞っていても、対象はすべて入っています`);return}
   if(t.closest('[data-tlcknone]')){TL.sel.clear();renderTl();return}
+  const qb=t.closest('[data-tlqb]');if(qb){tlQbPress(+qb.dataset.tlqb);return}const qe=t.closest('[data-tlqbe]');if(qe){tlQbEdit(+qe.dataset.tlqbe);return}
   if(t.closest('[data-tldelmail]')){tlDelMail();return}
   const dx=t.closest('[data-tldreqx]');if(dx){ev.preventDefault();tlDreqCancel(dx.dataset.tldreqx);return}
   const tr=t.closest('[data-tlno]');if(tr&&t.closest('#tlBody')){tlDetail(tr.dataset.tlno);return}});
 document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='tlQ')renderTl()});
-document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;if(['tlSc','tlType','tlSt','tlWho','tlPer'].includes(t.id)){renderTl();tlFixSave()}
+document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;if(['tlSc','tlType','tlSt','tlWho','tlPer'].includes(t.id)){if(t.id==='tlType'||t.id==='tlSt')S.tlQb=null;renderTl();tlFixSave()}
   if(t.id==='tlPin'){if(t.checked){uiSet({tlFix:tlFixGet()});toast('この表示を固定しました。次に開いたときもこの表示で出します')}else{uiSet({tlFix:null});toast('固定をやめました')}}});
 function seriesSyncAfterSave(e,prev){if(!can('sales')||!e.seriesName)return;const s=e.sales||{},p=(prev&&prev.sales)||{};
   const cid=s.customerId||'',rid=s.revTypeId||'';if(!cid&&!rid)return;if(prev&&cid===(p.customerId||'')&&rid===(p.revTypeId||''))return;
@@ -8937,7 +8980,7 @@ function tkState(e){const T=(e.tasks||[]).filter(t=>!(t.st==='new'&&(evDead(e)||
   if(A.every(t=>t.st==='done'))return{k:'green',tip:'Task：発行済・反映済\n'+lines};
   const nw=A.filter(t=>t.st==='new'||t.st==='wait').length,nr=A.filter(t=>t.st==='req').length;
   return{k:'red',tip:`Task：${nw?'未作成 '+nw+'件':''}${nw&&nr?'／':''}${nr?'依頼中 '+nr+'件':''}（全${A.length}件）\n`+lines}}
-function tkBadge(e,tip){const x=tkState(e);return `<span class="tkb2 ${x.k}"${tip?` title="${esc(x.tip)}"`:''}>T</span>`}   /* カレンダーの予定ではマウスを乗せたときの表示（hovCard）に詳細が出るので title は付けない */
+function tkBadge(e,tip){const x=tkState(e);if(/^gray/.test(x.k))return '';return `<span class="tkb2 ${x.k}"${tip?` title="${esc(x.tip)}"`:''}>T</span>`}   /* カレンダーの予定ではマウスを乗せたときの表示（hovCard）に詳細が出るので title は付けない */
 const tkTCode=t=>t.code?String(t.code).toUpperCase():tkCode(t.sid);
 const tkTName=t=>(t.name||(t.sid?sName(t.sid):''))+(t.work?'（'+t.work+'）':'');
 const tkColOf=e=>e.solo?'tksolo':'events';
@@ -9039,7 +9082,10 @@ async function tkRowsFromXlsx(bytes){const X=await tkExcelJS(),wb=new X.Workbook
       if(!site||!(task||sr))continue;out.push({site,alt:sc&&ps&&ps!==sc?ps:'',mcn:tkNorm(g('mcn')).replace(/\.0$/,''),date:col.date?tkXlDate(row.getCell(col.date).value):'',time:col.time?tkXlTime(row.getCell(col.time).value):'',asg:tkNorm(g('asg')).toUpperCase(),taskNo:task||sr})}});
   return out}
 function tkMatch(xr){const pool=tkRows().filter(r=>r.t.st==='req'||(r.t.st==='done'&&!r.t.taskNo));const used=new Set();
-  return xr.map(x=>{const sOk=r=>{const v=String((r.e.ncr||{}).site||'').trim();return v&&(v===x.site||!!x.alt&&v===x.alt)};let c=pool.filter(r=>sOk(r)&&(!x.date||r.e.date===x.date));if(c.length>1&&x.time){const t=c.filter(r=>r.e.startTime===x.time);if(t.length)c=t}
+  return xr.map(x=>{const sOk=r=>{const v=String((r.e.ncr||{}).site||'').trim();return v&&(v===x.site||!!x.alt&&v===x.alt||!!x.dig&&tlSiteDig(v)===x.dig)};
+    /* 1.7.1：日付は予定の期間（開始〜終了日）に入っていればよい。Task一覧からのとき（x.dig）は、合う日が無ければ前後14日の同じ店舗も候補にする */
+    const dOk=r=>!x.date||r.e.date===x.date||(r.e.endDate&&r.e.date<=x.date&&x.date<=r.e.endDate);let c=pool.filter(r=>sOk(r)&&dOk(r));
+    if(!c.length&&x.dig&&x.date){const t0=parseYmd(x.date);c=pool.filter(r=>sOk(r)&&r.e.date&&Math.abs((parseYmd(r.e.date)-t0)/864e5)<=14);x.near=c.length>0}if(c.length>1&&x.time){const t=c.filter(r=>r.e.startTime===x.time);if(t.length)c=t}
     if(c.length>1&&x.asg){const t=c.filter(r=>tkTCode(r.t)===x.asg);if(t.length)c=t}const pick=c.length===1&&!used.has(c[0].t.id)?c[0]:null;if(pick)used.add(pick.t.id);return{x,cands:c,sel:pick?pick.t.id:''}})}
 function tkFindT(tid){for(const e of [...DB.events,...(DB.tksolo||[])])for(const t of (e.tasks||[]))if(t.id===tid)return{e,t};return null}
 

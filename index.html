@@ -289,6 +289,8 @@ nav .ti{font-size:16px;line-height:1}
 #tlGetA.tlbusy{opacity:.85;cursor:progress}
 .tsbtn{white-space:nowrap}
 .tlqb{display:inline-flex;gap:0}.tlqb>button:first-child{border-top-right-radius:0;border-bottom-right-radius:0}.tlqb>.tlqbe{border-top-left-radius:0;border-bottom-left-radius:0;border-left:0;padding:0 6px;opacity:.7}.tlqb.on>button:first-child{background:#1e293b;color:#fff;border-color:#1e293b}.tlqbadd{opacity:.65;border-style:dashed}
+.qbt{width:100%;border-collapse:collapse;table-layout:fixed}.qbt td{padding:3px 4px;vertical-align:top}.qbt select{width:100%}
+.qbms{border:1px solid var(--line);border-radius:6px;background:var(--panel)}.qbms>summary{padding:4px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qbml{max-height:220px;overflow:auto;padding:4px 8px;border-top:1px solid var(--line)}.qbml label{display:block;white-space:nowrap;padding:1px 0}
 .tlbadge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:var(--bc)}
 .tlseen{font-size:10.5px;color:#94a3b8}
 @media (max-width:900px){.tltop{grid-template-columns:1fr}}
@@ -820,7 +822,8 @@ html[data-theme=dark] .swbtn i,html[data-theme=dark] .swopt i,html[data-theme=da
 .chip .ttl{flex:1 1 0;min-width:1.6em;overflow:hidden;text-overflow:ellipsis}
 .chip .ppk{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .chip.hasrm{padding-right:3px}
-.chip .chr{position:static;transform:none;order:9;margin-left:auto;padding-left:3px}
+.chip .chr{position:static;transform:none;order:9;margin-left:auto;padding-left:3px;justify-content:flex-start}
+.chip.hasrm .chr{min-width:58px}   /* 1.7.2：認・前・発・T を左揃え（T が無くても認・前・発の位置をそろえる） */
 .chip .tkb2{margin:0;min-width:13px;padding:0 3px;border-radius:4px;font-size:10px;font-weight:800;line-height:15px;text-align:center;text-decoration:none!important;display:inline-block}
 .tkb2.green{background:#16a34a;color:#fff}.tkb2.red{background:#dc2626;color:#fff}.tkb2.gray{background:#cbd5e1;color:#475569}
 .tkb2.strike{text-decoration:line-through!important;text-decoration-thickness:2px!important;background:#e2e8f0;color:#64748b}
@@ -1983,11 +1986,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.7.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.7.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=143;
+const APP_REL=144;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.7.2','2026-12-07','カレンダーの認・前・発・T を左揃え／削除した Task は赤枠にしない／Task一覧のマイボタンに複合条件（条件を最大4つ、かつ・または、含まれる・含まれない、文字を含む・含まない、表示の範囲）／「＞」の印をなくした'],
   ['1.7.1','2026-12-07','カレンダーの「T」は Task が要る予定だけに表示／Task一覧：タブを開いたときは保存済みのデータを読むだけ・［🔄 最新を取り込む］で全部を取り込む（社外では3秒で「つながらない」と表示）、マイボタン3つ（種類・状態で絞る）、状態の背景色を完了などにも反映、予定とのつながりを見直し（Site IDの書き方の違い・予定の期間・前後14日、完了したTaskも）、つながらない理由を詳細に表示、種類を17種に／案内板のコメントをスマホからも'],
   ['1.7.0','2026-12-07','各タブに「🔐 管理設定」：管理者権限の人だけに出し、押すとパスワード（30分は聞き直さない）。管理者モードに入らずに、そのタブに関係する設定だけを窓で変えられる'],
   ['1.6.1','2026-12-07','色の選び方を全部パレットに統一（見分けやすい22色・蛍光色入り×4段階。左が基本の色、右へ行くほど薄く）。RGBで指定する欄（LINE WORKSメニューのボタン色・Task一覧の色）をやめた'],
@@ -6854,24 +6858,50 @@ function tlFixSave(){if(UIP.tlFix)uiSet({tlFix:tlFixGet()})}
 function tlCanDel(){return can('task')}
 /* 1.7.1：自分用の絞り込みボタン（3つ。種類・状態を選んでおき、押すだけで絞る。もう一度押すと全部に戻る。その人の表示設定に保存） */
 const TL_QBN=3;const tlQbs=()=>{const a=Array.isArray(UIP.tlQb)?UIP.tlQb:[];return Array.from({length:TL_QBN},(_,i)=>a[i]||null)};
-const tlQbLab=b=>b.lb||[b.ty?tlTyJp(b.ty)||b.ty:'',b.st||''].filter(Boolean).join('・')||'（すべて）';
+/* 1.7.2：マイボタンの条件（複数の条件を「すべて満たす（かつ）」か「どれか満たす（または）」で組み合わせる） */
+const TL_QF={ty:{l:'種類',k:'typ',lab:t=>tlTyJp(t)||t},st:{l:'TASK Status',k:'tst'},sst:{l:'SR Status',k:'sst'},own:{l:'営業所',k:'own',lab:t=>TL_SCN[t]||t},
+  who:{l:'担当',k:'csr',lab:t=>tlWhoName(t)},state:{l:'区分',k:'state',lab:t=>tlState({state:t})[0]},pri:{l:'TASK Pri',k:'pri'},jc:{l:'Justf Code',k:'jc'},
+  cu:{l:'顧客（店舗）名',txt:r=>[r.cu,r.pcu].join(' ')},adr:{l:'住所',txt:r=>r.adr||''},note:{l:'ノート',txt:r=>[r.tn,r.sn,r.db].join(' ')}};
+const tlQbNorm=b=>{if(!b)return null;if(Array.isArray(b.conds))return b;const c=[];if(b.ty)c.push({f:'ty',m:'in',v:[b.ty]});if(b.st)c.push({f:'st',m:'in',v:[b.st]});return {lb:b.lb||'',op:'and',view:'',conds:c}};
+function tlQbOne(c,r){const F=TL_QF[c.f];if(!F)return true;if(F.txt){const t=F.txt(r).toLowerCase(),w=String(c.v||'').toLowerCase().trim();if(!w)return true;const h=t.includes(w);return c.m==='nhas'?!h:h}
+  const v=Array.isArray(c.v)?c.v:[];if(!v.length)return true;const h=v.includes(String(r[F.k]??''));return c.m==='nin'?!h:h}
+function tlQbMatch(b,r){b=tlQbNorm(b);const C=(b&&b.conds||[]).filter(c=>TL_QF[c.f]);if(!C.length)return true;return b.op==='or'?C.some(c=>tlQbOne(c,r)):C.every(c=>tlQbOne(c,r))}
+function tlQbDesc(c){const F=TL_QF[c.f];if(!F)return '';if(F.txt)return `${F.l}に「${c.v||''}」を${c.m==='nhas'?'含まない':'含む'}`;const v=(c.v||[]).map(x=>(F.lab||String)(x));return `${F.l}${c.m==='nin'?'≠':'＝'}${v.slice(0,2).join('/')}${v.length>2?'他':''}`}
+const tlQbLab=b0=>{const b=tlQbNorm(b0);if(!b)return '';if(b.lb)return b.lb;const t=(b.conds||[]).map(tlQbDesc).filter(Boolean).join(b.op==='or'?' または ':' かつ ');return (t.length>26?t.slice(0,25)+'…':t)||'（条件なし）'};
 function tlQbBar(){const bar=$('#tlQbBar');if(!bar)return;const B=tlQbs();
-  bar.innerHTML=`<span class="muted">マイボタン：</span>`+B.map((b,i)=>b?`<span class="tlqb${S.tlQb===i?' on':''}"><button class="sm" data-tlqb="${i}" title="押すと「${esc(tlQbLab(b))}」で絞ります。もう一度押すと全部に戻ります">${S.tlQb===i?'✓ ':''}${esc(tlQbLab(b))}</button><button class="sm tlqbe" data-tlqbe="${i}" title="このボタンを編集">✏</button></span>`:`<button class="sm tlqbadd" data-tlqbe="${i}" title="よく使う絞り込みをボタンにします">＋ ボタン${i+1}を作る</button>`).join('')}
-function tlQbPress(i){const b=tlQbs()[i];if(!b)return;if(S.tlQb===i){S.tlQb=null;$('#tlType').value='';$('#tlSt').value='';S.tlFlt=''}else{S.tlQb=i;TL.want=Object.assign(TL.want||{},{ty:b.ty||'',st:b.st||''})}renderTl();tlFixSave()}
-function tlQbEdit(i){const B=tlQbs(),b=B[i]||{lb:'',ty:'',st:''};const C=tlCol();const tyOrd=k=>{const x=TL_MAINTY.indexOf(k);return x<0?99:x};
-  const tys=[...new Set([...Object.keys(C.ty),...Object.values(TL.recs||{}).map(r=>r.typ).filter(Boolean)])].sort((a,c)=>tyOrd(a)-tyOrd(c)||a.localeCompare(c));
-  const sts=[...new Set([...Object.keys(C.st),...Object.values(TL.recs||{}).map(r=>r.tst).filter(Boolean)])];
-  let d=$('#tlQbDlg');if(!d){d=document.createElement('dialog');d.id='tlQbDlg';d.style.width='min(440px,96vw)';d.style.padding='16px 20px';document.body.appendChild(d)}
-  d.innerHTML=`<h3 style="margin:0 0 10px">マイボタン ${i+1}</h3><div style="display:grid;grid-template-columns:90px 1fr;gap:8px 10px;align-items:center">
-   <label>種類</label><select id="qbTy"><option value="">すべて</option>${tys.map(t=>`<option value="${esc(t)}"${t===b.ty?' selected':''}>${TL_MAINTY.includes(t)?'＞ ':''}${esc(tlTyJp(t)?tlTyJp(t)+'（'+t+'）':t)}</option>`).join('')}</select>
-   <label>状態</label><select id="qbSt"><option value="">すべて</option>${sts.map(t=>`<option value="${esc(t)}"${t===b.st?' selected':''}>${esc(t)}</option>`).join('')}</select>
-   <label>ボタン名</label><input id="qbLb" value="${esc(b.lb||'')}" maxlength="16" placeholder="空なら「種類・状態」を表示"></div>
-   <div class="small muted" style="margin-top:8px">押すと、この種類・状態で絞ります。もう一度押すと全部の表示に戻ります（あなたの分だけ。PC・スマホ共通）。</div>
-   <div class="row" style="gap:8px;margin-top:12px">${B[i]?'<button data-qbdel>このボタンを外す</button>':''}<span class="grow"></span><button data-qbx>やめる</button><button class="primary" data-qbok>保存</button></div>`;
+  bar.innerHTML=`<span class="muted">マイボタン：</span>`+B.map((b,i)=>b?`<span class="tlqb${S.tlQb===i?' on':''}"><button class="sm" data-tlqb="${i}" title="${esc((tlQbNorm(b).conds||[]).map(tlQbDesc).join(tlQbNorm(b).op==='or'?'　または　':'　かつ　'))}（もう一度押すと全部に戻ります）">${S.tlQb===i?'✓ ':''}${esc(tlQbLab(b))}</button><button class="sm tlqbe" data-tlqbe="${i}" title="このボタンを編集">✏</button></span>`:`<button class="sm tlqbadd" data-tlqbe="${i}" title="よく使う絞り込みをボタンにします">＋ ボタン${i+1}を作る</button>`).join('')}
+function tlQbPress(i){const b=tlQbNorm(tlQbs()[i]);if(!b)return;$('#tlType').value='';$('#tlSt').value='';S.tlFlt='';
+  if(S.tlQb===i){S.tlQb=null}else{S.tlQb=i;if(b.view==='open'||b.view==='all')S.tlv=b.view;if(b.view==='all')$('#tlPer').value='0'}renderTl();tlFixSave()}
+function tlQbVals(f){const F=TL_QF[f],R=Object.values(TL.recs||{}),C=tlCol();let v;
+  if(f==='ty')v=[...new Set([...Object.keys(C.ty),...R.map(r=>r.typ).filter(Boolean)])].sort((a,b)=>{const x=TL_MAINTY.indexOf(a),y=TL_MAINTY.indexOf(b);return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b)});
+  else if(f==='st')v=[...new Set([...Object.keys(C.st),...R.map(r=>r.tst).filter(Boolean)])];
+  else if(f==='state')v=['open','done','deleted','missing'];else if(f==='own')v=tlCfg().scs.slice();
+  else v=[...new Set(R.map(r=>String(r[F.k]??'')).filter(Boolean))].sort((a,b)=>(F.lab?F.lab(a):a).localeCompare(F.lab?F.lab(b):b,'ja'));return v}
+function tlQbEdit(i){const B=tlQbs(),b=JSON.parse(JSON.stringify(tlQbNorm(B[i])||{lb:'',op:'and',view:'',conds:[{f:'ty',m:'in',v:[]}]}));
+  let d=$('#tlQbDlg');if(!d){d=document.createElement('dialog');d.id='tlQbDlg';d.style.width='min(720px,97vw)';d.style.padding='16px 20px';document.body.appendChild(d)}
+  const row=(c,j)=>{const F=TL_QF[c.f]||TL_QF.ty;const ops=F.txt?[['has','を含む'],['nhas','を含まない']]:[['in','に含まれる'],['nin','に含まれない']];
+    const val=F.txt?`<input data-qv="${j}" value="${esc(c.v||'')}" placeholder="文字を入れる" style="width:100%;box-sizing:border-box">`
+      :`<details class="qbms" data-qd="${j}"><summary>${(c.v||[]).length?esc((c.v||[]).map(x=>(F.lab||String)(x)).join('、')):'<span class="muted">選んでください</span>'}</summary><div class="qbml">${tlQbVals(c.f).map(x=>`<label><input type="checkbox" data-qc="${j}" value="${esc(x)}"${(c.v||[]).includes(x)?' checked':''}> ${esc((F.lab||String)(x))}${c.f==='ty'&&tlTyJp(x)?` <span class="muted small">${esc(x)}</span>`:''}</label>`).join('')}</div></details>`;
+    return `<tr><td class="small muted">${j?(b.op==='or'?'または':'かつ'):'条件'}${j+1}</td><td><select data-qf="${j}">${Object.entries(TL_QF).map(([k,x])=>`<option value="${k}"${k===c.f?' selected':''}>${esc(x.l)}</option>`).join('')}</select></td><td>${val}</td><td><select data-qm="${j}">${ops.map(([k,t])=>`<option value="${k}"${k===c.m?' selected':''}>${t}</option>`).join('')}</select></td><td>${b.conds.length>1?`<button class="sm" data-qdel="${j}" title="この条件を消す">×</button>`:''}</td></tr>`};
+  const draw=()=>{d.innerHTML=`<h3 style="margin:0 0 10px">マイボタン ${i+1}</h3>
+   <table class="qbt"><colgroup><col style="width:56px"><col style="width:150px"><col><col style="width:130px"><col style="width:34px"></colgroup><tbody>${b.conds.map(row).join('')}</tbody></table>
+   <div class="row" style="gap:10px;margin:8px 0;align-items:center">${b.conds.length<4?'<button class="sm" data-qadd>＋ 条件を足す</button>':''}${b.conds.length>1?`<span class="small">組み合わせ：</span><label class="small"><input type="radio" name="qop" value="and"${b.op!=='or'?' checked':''}> すべて満たす（かつ）</label><label class="small"><input type="radio" name="qop" value="or"${b.op==='or'?' checked':''}> どれか満たす（または）</label>`:''}</div>
+   <div style="display:grid;grid-template-columns:90px 1fr;gap:8px 10px;align-items:center">
+    <label>表示の範囲</label><select id="qbView"><option value=""${!b.view?' selected':''}>いまの表示のまま</option><option value="open"${b.view==='open'?' selected':''}>残（Open）だけ</option><option value="all"${b.view==='all'?' selected':''}>全部（完了・削除も・すべての期間）</option></select>
+    <label>ボタン名</label><input id="qbLb" value="${esc(b.lb||'')}" maxlength="16" placeholder="空なら条件を表示"></div>
+   <div class="small muted" style="margin-top:8px">押すと、この条件で絞ります。もう一度押すと全部の表示に戻ります（あなたの分だけ。PC・スマホ共通）。</div>
+   <div class="row" style="gap:8px;margin-top:12px">${B[i]?'<button data-qbdel>このボタンを外す</button>':''}<span class="grow"></span><button data-qbx>やめる</button><button class="primary" data-qbok>保存</button></div>`};
+  const sync=()=>{d.querySelectorAll('[data-qv]').forEach(x=>{b.conds[+x.dataset.qv].v=x.value});d.querySelectorAll('[data-qm]').forEach(x=>{b.conds[+x.dataset.qm].m=x.value});const o=d.querySelector('input[name=qop]:checked');if(o)b.op=o.value;const lb=d.querySelector('#qbLb');if(lb)b.lb=lb.value.trim();const vw=d.querySelector('#qbView');if(vw)b.view=vw.value};
+  d.onchange=ev=>{const t=ev.target;if(t.dataset.qf!=null){sync();const j=+t.dataset.qf;b.conds[j]={f:t.value,m:TL_QF[t.value].txt?'has':'in',v:TL_QF[t.value].txt?'':[]};draw();return}
+    if(t.dataset.qc!=null){const j=+t.dataset.qc,c=b.conds[j];c.v=[...d.querySelectorAll(`[data-qc="${j}"]:checked`)].map(x=>x.value);const F=TL_QF[c.f];const sm=d.querySelector(`[data-qd="${j}"] summary`);sm.innerHTML=c.v.length?esc(c.v.map(x=>(F.lab||String)(x)).join('、')):'<span class="muted">選んでください</span>';return}
+    if(t.name==='qop'){sync();draw()}};
   d.onclick=ev=>{const t=ev.target;if(t.closest('[data-qbx]')){d.close();return}
-    if(t.closest('[data-qbdel]')){if(!confirm(`マイボタン ${i+1}「${tlQbLab(b)}」を外しますか？`))return;B[i]=null;if(S.tlQb===i)S.tlQb=null;uiSet({tlQb:B});d.close();tlQbBar();return}
-    if(t.closest('[data-qbok]')){const nb={lb:d.querySelector('#qbLb').value.trim(),ty:d.querySelector('#qbTy').value,st:d.querySelector('#qbSt').value};if(!nb.ty&&!nb.st){alert('種類か状態のどちらかを選んでください');return}B[i]=nb;uiSet({tlQb:B});d.close();if(S.tlQb===i){S.tlQb=null;tlQbPress(i)}else tlQbBar();toast('マイボタンを保存しました')}};
-  d.showModal()}
+    if(t.closest('[data-qadd]')){sync();b.conds.push({f:'st',m:'in',v:[]});draw();return}
+    const dl=t.closest('[data-qdel]');if(dl){sync();b.conds.splice(+dl.dataset.qdel,1);draw();return}
+    if(t.closest('[data-qbdel]')){if(!confirm(`マイボタン ${i+1}「${tlQbLab(B[i])}」を外しますか？`))return;B[i]=null;if(S.tlQb===i)S.tlQb=null;uiSet({tlQb:B});d.close();renderTl();return}
+    if(t.closest('[data-qbok]')){sync();const C=b.conds.filter(c=>TL_QF[c.f]&&(TL_QF[c.f].txt?String(c.v||'').trim():(c.v||[]).length));if(!C.length){alert('条件を1つ以上入れてください（選ぶか、文字を入れてください）');return}
+      B[i]={lb:b.lb,op:b.op==='or'?'or':'and',view:b.view||'',conds:C};uiSet({tlQb:B});d.close();if(S.tlQb===i){S.tlQb=null;tlQbPress(i)}else tlQbBar();toast('マイボタンを保存しました')}};
+  draw();d.showModal()}
 function tlDelBar(){const bar=$('#tlDelBar');if(!bar)return;const on=tlCanDel()&&TL.recs!==null;bar.classList.toggle('hidden',!on);if(!on)return;
   const c=tlCfg(),O=Object.values(TL.recs||{}).filter(r=>r.state==='open'&&c.scs.includes(r.own)),cand=O.filter(r=>tlIsLate(r)&&!r.dreq).length,n=TL.sel.size;
   bar.innerHTML=`<span class="muted">削除依頼：</span><button class="sm" data-tlckall title="対応予定日（スケジュール開始）から${tlLateN()}日以上過ぎた Open の Task にチェックを入れます（もう削除依頼したものは除く）"${cand?'':' disabled'}>☑ 対応予定日から${tlLateN()}日以上にチェック（${cand}件）</button><button class="sm" data-tlcknone${n?'':' disabled'}>チェックを外す</button><button class="sm danger" data-tldelmail${n?'':' disabled'} title="チェックした Task の削除依頼メール（下書き .eml・Excel添付）を作ります。送るのはご自身です">🗑 削除依頼メールを作る（${n}件）</button>`}
@@ -6889,6 +6919,7 @@ function renderTl(){const body=$('#tlBody');if(!body)return;tlFixApply();$('#tlP
   const per=Number($('#tlPer').value||3),pf=per?addDays(today(),-Math.round(per*30.5)):'';$('#tlPer').style.display=S.tlv==='all'?'':'none';
   let L=L0.filter(r=>(S.tlv==='all'?(!pf||String(r.cr||'').slice(0,10)>=pf||r.state==='open'):r.state==='open')&&(!sc||r.own===sc)&&(!ty||r.typ===ty)&&(!stf||r.tst===stf)&&(!wOn||(String(r.csr||'')||'_none')===wf));
   const FL={late:tlIsLate,vis:r=>tlVis(r)==='over',dreq:r=>r.state==='open'&&!!r.dreq};if(S.tlFlt&&FL[S.tlFlt])L=L.filter(FL[S.tlFlt]);
+  if(S.tlQb!=null){const qb=tlQbs()[S.tlQb];if(qb)L=L.filter(r=>tlQbMatch(qb,r));else S.tlQb=null}
   if(q)L=L.filter(r=>{const s=tlStaff(r.csr);return [r.no,r.sr,r.cu,r.pcu,r.adr,r.cdb,r.csr,s&&s.name,r.tst,tlTyJp(r.typ)].join(' ').toLowerCase().includes(q)});
   {const so=S.tlSort||{k:'cr',d:S.tlv==='open'?1:-1};const C=TL_COLS.find(c=>c.k===so.k)||TL_COLS[2];L.sort((a,b)=>{const x=C.v(a),y=C.v(b);return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'ja',{numeric:true}))*so.d||String(a.cr).localeCompare(String(b.cr))})}
   const cnt=k=>L0.filter(r=>r.state===k).length;const O=L0.filter(r=>r.state==='open'),nL=O.filter(tlIsLate).length,nV=O.filter(r=>tlVis(r)==='over').length,nD=O.filter(r=>r.dreq).length,ck=tlCanDel();
@@ -6983,7 +7014,7 @@ function tlSetOpen(){if(!canAdmin()){toast('管理者モードで設定してく
    <label>赤くする日数</label><div><input id="tlcLate" type="number" min="1" max="99" value="${tlLateN()}" style="width:64px"> 日　<span class="small muted">対応予定日（スケジュール開始）からこの日数以上過ぎた Open の Task を赤くします</span></div></div>
   <h3 style="margin:14px 0 4px">TASK Type（種類）の色</h3>
   <table><colgroup><col style="width:220px"><col style="width:180px"><col style="width:80px"><col style="width:160px"></colgroup><thead><tr><th>TASK Type</th><th>表示名</th><th>文字色</th><th>見本</th></tr></thead><tbody>
-  ${ty.map((k,i)=>`<tr><td title="${esc(k)}">${TL_MAINTY.includes(k)?'＞ ':''}${esc(k)}</td><td><input data-tcj="${i}" value="${esc(C.ty[k][0]||'')}" style="width:100%;box-sizing:border-box"></td><td>${swatchHTML('tlfg',C.ty[k][1]||'#000000',`data-tcf="${i}"`)}</td><td data-tcs="${i}" style="color:${esc(C.ty[k][1]||'#000')};font-weight:600">${esc(C.ty[k][0]||k)}</td></tr>`).join('')}</tbody></table>
+  ${ty.map((k,i)=>`<tr><td title="${esc(k)}">${esc(k)}</td><td><input data-tcj="${i}" value="${esc(C.ty[k][0]||'')}" style="width:100%;box-sizing:border-box"></td><td>${swatchHTML('tlfg',C.ty[k][1]||'#000000',`data-tcf="${i}"`)}</td><td data-tcs="${i}" style="color:${esc(C.ty[k][1]||'#000')};font-weight:600">${esc(C.ty[k][0]||k)}</td></tr>`).join('')}</tbody></table>
   <h3 style="margin:14px 0 4px">TASK Status（状態）の色</h3>
   <table><colgroup><col style="width:220px"><col style="width:80px"><col style="width:100px"><col style="width:180px"></colgroup><thead><tr><th>TASK Status</th><th>文字色</th><th>行の背景色</th><th>見本</th></tr></thead><tbody>
   ${st.map((k,i)=>`<tr><td title="${esc(k)}">${esc(k)}</td><td>${swatchHTML('tlfg',C.st[k][0]||'#000000',`data-scf="${i}"`)}</td><td>${swatchHTML('tlbg',C.st[k][1]||'',`data-scb="${i}"`)}</td><td data-scs="${i}" style="color:${esc(C.st[k][0]||'#000')};background:${esc(C.st[k][1]||'transparent')};font-weight:600">${esc(k)}</td></tr>`).join('')}</tbody></table>
@@ -8958,7 +8989,7 @@ const tkTag=e=>!!(byId('tags',e.tagId)||{}).ncr;
 function tkOn(e){return !!(e.ncr&&e.ncr.on)}
 /* 0.14.35：Task番号が必要なのに、担当者の誰かの Task がまだ発行されていない予定（カレンダーの予定を赤枠に）。仮押さえ・延期・中止・削除は除く */
 function evTkMissing(e){if(!e||evDead(e)||e.deleted||e.tentative||!tkOn(e))return false;const ids=e.staffIds||[];if(!ids.length)return true;
-  return ids.some(sid=>!(e.tasks||[]).some(t=>t.sid===sid&&!t.gone&&(t.st==='done'||t.st==='skip')))}
+  return ids.some(sid=>!(e.tasks||[]).some(t=>t.sid===sid&&!t.gone&&(t.st==='done'||t.st==='skip'||t.st==='del')))}   /* 1.7.2：削除した Task は故意なので赤枠にしない */
 /* カレンダーの予定に出す「T」：
    緑＝Task番号が発行されて反映済み／赤＝未作成・担当者未割当で未作成・依頼中・要連絡（マウスを乗せると今の状況）／
    灰＝Task番号不要（NCR委託でない・依頼しない）／灰＋取り消し線＝Task取り消し済み（削除依頼済み） */

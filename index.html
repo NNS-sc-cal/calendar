@@ -285,6 +285,7 @@ nav .ti{font-size:16px;line-height:1}
 .tltbl td.tlck{width:28px;text-align:center;padding:0}.tltbl td.tlck input{width:16px;height:16px;cursor:pointer}
 .tlflt{cursor:pointer;border:1px solid transparent;border-radius:6px;padding:1px 6px}.tlflt:hover{border-color:#94a3b8}.tlflt.on{background:#1e293b;color:#fff}
 #tlColDlg table{border-collapse:collapse;table-layout:fixed}#tlColDlg th,#tlColDlg td{border:1px solid #cbd5e1;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tlColDlg th{background:#f1f5f9;font-size:12px}
+.tsbtn{white-space:nowrap}
 .tlbadge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:var(--bc)}
 .tlseen{font-size:10.5px;color:#94a3b8}
 @media (max-width:900px){.tltop{grid-template-columns:1fr}}
@@ -1150,7 +1151,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
       <input type="search" id="tlQ" placeholder="Task番号・SR番号・店舗・住所・CDB・担当で検索" style="width:230px">
       <label class="small" style="color:inherit;white-space:nowrap" title="チェックすると、いまの表示（残／全部・期間・営業所・種類・状態・担当・並べ替え）を覚えて、次に開いたときもこの表示で出します（あなたの分だけ。PC・スマホ共通）"><input type="checkbox" id="tlPin"> 📌 この表示を固定</label>
       <span class="grow"></span>
-      <button class="primary" id="tlGetA" title="ES_TempA.dat（発行中のTask）を読みます">🔄 最新の一覧を取得</button><button id="tlGetAA" title="ES_TempAA.dat（完了を含む・大きいので数十秒かかります）を読みます">完了も取得</button><button id="tlSet" class="hidden" title="フォルダ・対象の営業所・赤くする日数・種類／状態の色（管理者）">⚙</button>
+      <button class="primary" id="tlGetA" title="ES_TempA.dat（発行中のTask）を読みます">🔄 最新の一覧を取得</button><button id="tlGetAA" title="ES_TempAA.dat（完了を含む・大きいので数十秒かかります）を読みます">完了も取得</button>
     </div><div class="small muted" id="tlInfo" style="padding:2px 4px"></div><div class="row small hidden" id="tlDelBar" style="gap:6px;padding:2px 4px;align-items:center"></div></div>
     <div class="scroll" id="tlBody"></div>
   </section>
@@ -1589,7 +1590,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
               <label>予定の重なり</label><div><label style="color:inherit"><input type="checkbox" id="gkOn"> 同じ予定を同時に直した・似た予定が2件入ったときに、LINE WORKS で知らせる（どちらが正しいかの確認）</label>
                 <div class="small" style="margin-top:4px">知らせる人（「個人へ」のとき）：<span id="gkTo"></span></div>
                 <div class="small muted">誰も選ばないときは、管理者全員に送ります。押すと「設定 → 管理者 → 予定の重なり」が開きます。</div></div>
-              <label>繰り返しの延長確認</label><div><label style="color:inherit"><input type="checkbox" id="grOn"> 「繰返し期限」の繰り返しが、最後の回の${RPT_WARN}日前になったら、管理者へ LINE WORKS で知らせる（毎晩の処理で1回）</label>
+              <label>繰り返しの延長確認</label><div><label style="color:inherit"><input type="checkbox" id="grOn"> 「繰返し期限」の繰り返しが、最後の回の30日前になったら、管理者へ LINE WORKS で知らせる（毎晩の処理で1回）</label>
                 <div class="small" style="margin-top:4px">知らせる人：<span id="grTo"></span></div><div class="small muted">誰も選ばないときは、管理者全員に送ります。画面の上の「🔁 繰り返しの延長確認」は、この設定に関係なく管理者に出ます。</div></div>
               <label>案内板のコメント</label><div><label style="color:inherit"><input type="checkbox" id="gmOn"> 案内板の案内にコメントが入ったら、LINE WORKS で知らせる（コメントの内容も送ります）</label>
                 <div class="small" style="margin-top:4px">知らせる人（「個人へ」のとき）：<label style="color:inherit;margin-right:10px"><input type="checkbox" id="gmAuthor"> 案内を書いた人</label><label style="color:inherit"><input type="checkbox" id="gmThread"> 同じ案内にコメントした人</label></div>
@@ -1979,11 +1980,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.6.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.7.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=141;
+const APP_REL=142;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.7.0','2026-12-07','各タブに「🔐 管理設定」：管理者権限の人だけに出し、押すとパスワード（30分は聞き直さない）。管理者モードに入らずに、そのタブに関係する設定だけを窓で変えられる'],
   ['1.6.1','2026-12-07','色の選び方を全部パレットに統一（見分けやすい22色・蛍光色入り×4段階。左が基本の色、右へ行くほど薄く）。RGBで指定する欄（LINE WORKSメニューのボタン色・Task一覧の色）をやめた'],
   ['1.6.0','2026-12-06','Task一覧：対応予定日から10日以上過ぎた Open を赤く表示・訪問期限切れの表示／チェックして削除依頼メール（.eml・Excel添付）を作り「削除依頼済」の印を残す／種類・状態の色を管理者が設定（初期値は OpenTASK マクロの色）。GAS 1.8.2 が必要'],
   ['1.5.2','2026-12-06','Task一覧に「📌 この表示を固定」：残／全部・期間・営業所・種類・状態・担当・並べ替えを覚えて、次に開いたときもその表示で出す（その人の分だけ）'],
@@ -2271,9 +2273,9 @@ function isAdminMode(){const v=sessionStorage.getItem(LS+'admin');if(!(!!v&&Numb
 const ADM_MS=5*60000;let ADM_TOUCH=0,ADM_TOUCHING=false,ADM_WAS=false,ADM_OTHERS=[];
 function admGas(){return storeMode==='gas'&&loginOn()}
 function admSet(t){sessionStorage.setItem(LS+'admin',String((t||Date.now())+ADM_MS));ADM_WAS=true}
-function touchAdmin(){if(!isAdminMode())return;if(!admGas()){admSet();return}
+function touchAdmin(){if(!isAdminMode()&&!TS_ON)return;if(!admGas()){admSet();return}
   const t0=Date.now();if(ADM_TOUCHING||t0-ADM_TOUCH<30000)return;ADM_TOUCHING=true;
-  if(ADM_NOLOCK){admSet();return}gApi({api:'admLock',op:'touch'}).then(j=>{if(j&&j.ok){ADM_TOUCH=t0;if(j.others)ADM_OTHERS=j.others;if(isAdminMode())admSet(t0);try{admLeftTxt()}catch(e){}}else if(j&&(j.lost||j.busy))admEnd('lost')}).catch(e=>{console.warn('admLock touch',e)}).finally(()=>{ADM_TOUCHING=false})}
+  if(ADM_NOLOCK){admSet();return}gApi({api:'admLock',op:'touch'}).then(j=>{if(j&&j.ok){ADM_TOUCH=t0;if(j.others)ADM_OTHERS=j.others;if(isAdminMode())admSet(t0);try{admLeftTxt()}catch(e){}}else if(j&&(j.lost||j.busy)){if(TS_ON&&!isAdminMode())tsLost();else admEnd('lost')}}).catch(e=>{console.warn('admLock touch',e)}).finally(()=>{ADM_TOUCHING=false})}
 /* 管理者モードに入れないときの理由をはっきり出す。true＝そのまま入ってよい（GAS が古いとき） */
 let ADM_NOLOCK=false;
 async function admLockErr(e){const m=String(e&&e.message||e);
@@ -2337,7 +2339,8 @@ function tabShownFor(s,t){const o=tabLvOf(s,t);return o.v>=1||o.self}
 function tabShownFull(t){if(t==='set')return true;if(t==='hist')return histCats().length>0;return (TAB_AREAS[t]||[]).some(featA)}
 function can(key){return lv(key)>=2}
 function deny(key){toast(`権限がありません（${PERM_LABEL[KEYMAP[key]||key]||key}の編集）。管理者に権限付与を依頼してください。`,3500)}
-function canAdmin(){return !loginOn()||isAdminMode()}
+let TS_ON=null;   /* 1.7.0：タブの設定（🔐 設定）を開いている間だけ、そのタブの設定を変えられる */
+function canAdmin(){return !loginOn()||isAdminMode()||!!TS_ON}
 function isAdminUser(){const s=byId('staff',meId());return !!s&&s.access==='admin'}
 function acct(sid){return byId('accounts',sid)}
 function acctByLogin(id){const k=String(id||'').trim().toLowerCase();return live('accounts').find(a=>String(a.loginId||'').toLowerCase()===k)}
@@ -3231,6 +3234,7 @@ function applyPermUI(){
   document.body.classList.toggle('ro-sales',!can('sales'));document.body.classList.toggle('ro-skill',!can('skill'));
   $$('.needset').forEach(p=>p.classList.toggle('hidden',!canView('settings')));
   $$('.adminonly').forEach(p=>p.classList.toggle('hidden',!canAdmin()));
+  try{tsBtns()}catch(e){console.warn(e)}
   $('#btnImpEv').classList.toggle('hidden',!can('import'));
   try{clashHdr()}catch(e){}
   sideSync();
@@ -3515,7 +3519,7 @@ let ADM_OPENING=false;
 async function openAdm(mode){
   if(ADM_OPENING)return;ADM_OPENING=true;try{await openAdm_(mode)}finally{ADM_OPENING=false}}
 async function openAdm_(mode){
-  ADM_MODE=mode;$('#admH').textContent='管理者モードに入る';
+  ADM_MODE=mode;$('#admH').textContent=String(mode||'').startsWith('ts:')?`「${TS_DEF[mode.slice(3)].t}」の設定を開く`:'管理者モードに入る';
   $('#admBody').innerHTML=`<div class="small" style="margin-bottom:6px">${esc(meName())} さんのパスワードを入力してください。</div><div class="form"><label>パスワード</label><input type="password" id="admPw" autocomplete="current-password"></div><div class="small muted" style="margin-top:6px">ほかの管理者と同時に入れます（同じところを同時に直したときは、保存のときに確かめます）。5分操作がないか、ブラウザを閉じると終了します。</div>`;
   $('#admDlg').showModal();setTimeout(()=>$('#admPw').focus(),50);
 }
@@ -3530,8 +3534,55 @@ async function admOk(){
       if(!j||!j.ok){$('#admDlg').close();alert(j&&j.busy?admBusyMsg(j.busy)+'\n\n（GAS を 1.4.0 にすると、同時に入れるようになります）':'管理者モードに入れませんでした');return}}
     ADM_OTHERS=(j&&j.others)||[];ADM_TOUCH=t0}
   else if(storeMode==='gas'?!(await gCheckPw(pw)):await pwHash(pw,a.salt)!==a.hash){alert('パスワードが違います');return}
+  if(String(ADM_MODE).startsWith('ts:')){const k=ADM_MODE.slice(3);try{sessionStorage.setItem(LS+'tsPw',String(Date.now()+TS_PW_MS))}catch(e){}$('#admDlg').close();tsShow(k,true);return}
   audSecurity('管理者モード開始',meName());admSet(t0);$('#admDlg').close();S.tab='admin';renderAll();toast(ADM_OTHERS.length?`管理者モードに入りました（${ADM_OTHERS.map(x=>x.name).join('・')}さんも管理者モード中です）`:'管理者モードに入りました',4000);
 }
+/* ---- 1.7.0：各タブの「🔐 設定」：管理者権限の人だけに出す。押すとパスワード（30分は聞き直さない）→ そのタブに関係する設定だけを窓で開く。
+   設定の欄は「設定」タブの欄そのものを窓へ一時的に移して使い、閉じたら元へ戻す（どちらで変えても同じ設定） ---- */
+const TS_PW_MS=30*60000;
+const TS_DEF={
+  cal:{t:'カレンダー',g:[{h:'通知の初期値',save:'#sSave1',ids:['#sDayBefore','#sBeforeMin','#sAllDayStart']},{h:'LINE WORKS の通知',save:'#gSave2',sync:1,ids:['#gkOn','#grOn','#gwOn']}]},
+  portal:{t:'案内板',g:[{h:'LINE WORKS の通知',save:'#gSave2',sync:1,ids:['#gnOn','#gmOn']}]},
+  pend:{t:'未対応案件',g:[{h:'LINE WORKS の通知',save:'#gSave2',sync:1,ids:['#geOn','#gdOn','#gaOn']}]},
+  task:{t:'Task依頼',fn:()=>tkOpenSet(),dlg:'#tkSetDlg'},
+  tl:{t:'Task一覧',fn:()=>tlSetOpen(),dlg:'#tlColDlg'},
+  shift:{t:'出番表',g:[{h:'出番表',save:'#sSave1',ids:['#sCutoff','#sXlsxAuto']},{h:'LINE WORKS の通知',save:'#gSave2',sync:1,ids:['#gtOn']}],extra:[['必要体制の設定を開く',()=>{renderReqPanel();$('#reqDlg').showModal()}]]},
+  leave:{t:'年次休暇',g:[{h:'LINE WORKS の通知',save:'#gSave2',sync:1,ids:['#gqOn']}]},
+  car:{t:'車両',g:[{h:'LINE WORKS の通知',save:'#gSave2',sync:1,ids:['#gpOn','#gxOn']}]},
+  parts:{t:'部品持出',panel:'#ptRoom'},
+  hist:{t:'変更履歴',panel:'#akSave'}};
+let TS_MOVED=[];
+function tsBtns(){const on=!loginOn()||isAdminUser();for(const k of Object.keys(TS_DEF)){const sec=$('#tab-'+k);if(!sec)continue;let b=sec.querySelector('[data-ts]');
+    if(!b){b=document.createElement('button');b.dataset.ts=k;b.className='tsbtn';b.textContent='🔐 管理設定';b.title=`「${TS_DEF[k].t}」タブに関係する設定（管理者・パスワードが要ります。30分は聞き直しません）`;const tb=sec.querySelector('.toolbar');if(tb)tb.appendChild(b);else{const w=document.createElement('div');w.className='row';w.style.justifyContent='flex-end';w.appendChild(b);sec.prepend(w)}}
+    b.classList.toggle('hidden',!on)}}
+async function tsOpen(k){if(!TS_DEF[k])return;if(loginOn()&&!isAdminUser()){toast('タブの設定は管理者権限の人だけです');return}
+  if(!loginOn()||isAdminMode()){tsShow(k,false);return}
+  if(Number(sessionStorage.getItem(LS+'tsPw')||0)>Date.now()){
+    if(admGas()&&!ADM_NOLOCK){try{const j=await gApi({api:'admLock',op:'take'});if(!j||!j.ok){alert(j&&j.busy?admBusyMsg(j.busy):'設定を開けませんでした');return}ADM_OTHERS=j.others||[];ADM_TOUCH=Date.now()}catch(e){if(!(await admLockErr(e)))return}}
+    tsShow(k,true);return}
+  openAdm('ts:'+k)}
+function tsRow(id){let el=$(id);if(!el)return null;while(el.parentElement&&!el.parentElement.classList.contains('form'))el=el.parentElement;if(!el.parentElement)return null;const lab=el.previousElementSibling;return lab&&lab.tagName==='LABEL'?[lab,el]:[el]}
+function tsMove(node,to){const ph=document.createComment('ts');node.parentNode.insertBefore(ph,node);TS_MOVED.push([node,ph]);to.appendChild(node)}
+function tsShow(k,lock){const D=TS_DEF[k];TS_ON=k;TS_ON_LOCK=!!lock;try{renderSettings()}catch(e){console.warn(e)}
+  audSecurity(`タブの設定を開いた（${D.t}）`,meName());
+  if(D.fn){D.fn();const d=$(D.dlg);if(d&&d.open)d.addEventListener('close',()=>tsEnd(),{once:true});else tsEnd();return}
+  let d=$('#tsDlg');if(!d){d=document.createElement('dialog');d.id='tsDlg';d.style.width='min(980px,97vw)';d.style.padding='14px 18px';document.body.appendChild(d);d.addEventListener('close',()=>tsEnd())}
+  d.innerHTML=`<div class="row" style="align-items:center;gap:8px;margin-bottom:6px"><h2 style="margin:0">🔐「${esc(D.t)}」タブの管理設定</h2><span class="small muted">（変えた内容は「設定」タブにも同じように出ます）</span><span class="grow"></span><button data-tsx>閉じる</button></div><div id="tsBody"></div>`;
+  const body=d.querySelector('#tsBody');
+  if(D.panel){const pn=$(D.panel)&&$(D.panel).closest('.panel');if(pn){tsMove(pn,body);pn.classList.remove('hidden')}}
+  for(const g of D.g||[]){const box=document.createElement('div');box.className='savebox';box.style.marginBottom='10px';box.innerHTML=`<h3 style="margin:0 0 6px">${esc(g.h)}</h3>`;const f=document.createElement('div');f.className='form'+(g.save==='#gSave2'?' nbox':'');box.appendChild(f);
+    for(const id of g.ids){const r=tsRow(id);if(r)r.forEach(n=>tsMove(n,f))}
+    const ft=document.createElement('div');ft.className='row';ft.style.marginTop='6px';ft.innerHTML=`${g.sync?'<span class="small muted">LINE WORKS の通知は、保存したあと［GAS へ送る］で届きます（「設定」タブの「今すぐ通知データ送信」と同じ）。</span>':''}<span class="grow"></span>${g.sync?'<button data-tsgsync>GAS へ送る</button>':''}<button class="primary" data-tssave="${esc(g.save)}">保存</button>`;box.appendChild(ft);body.appendChild(box)}
+  if(D.extra){const r=document.createElement('div');r.className='row';r.style.gap='8px';D.extra.forEach(([t,fn],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;r.appendChild(b)});body.appendChild(r)}
+  d.showModal()}
+let TS_ON_LOCK=false;
+function tsEnd(){if(!TS_ON)return;const k=TS_ON;for(const [n,ph] of TS_MOVED.reverse()){if(ph.parentNode){ph.parentNode.insertBefore(n,ph);ph.remove()}}TS_MOVED=[];TS_ON=null;
+  if(TS_ON_LOCK&&!isAdminMode()&&admGas()&&!ADM_NOLOCK)gApi({api:'admLock',op:'release',reason:'タブの設定を閉じた'}).catch(e=>console.warn('admLock release',e));TS_ON_LOCK=false;try{renderAll()}catch(e){}}
+function tsLost(){toast('ほかの管理者が設定中のため、タブの設定を閉じました',4000);const d=$('#tsDlg');if(d&&d.open)d.close();['#tkSetDlg','#tlColDlg'].forEach(x=>{const e=$(x);if(e&&e.open)e.close()});tsEnd()}
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;const b=t.closest('[data-ts]');if(b){tsOpen(b.dataset.ts);return}
+  if(t.closest('[data-tsx]')){$('#tsDlg').close();return}
+  const sv=t.closest('[data-tssave]');if(sv){const o=$(sv.dataset.tssave);if(o)o.click();return}
+  if(t.closest('[data-tsgsync]')){const y=$('#gSync');if(y)y.click();return}});
 let ED_DIRTY=0,ED_PEND=false;
 function edField(t){return !!(t&&t.matches&&t.matches('input,select,textarea')&&t.type!=='search'&&!t.closest('[data-noed]')&&!t.closest('.toolbar,.calhead,#tabs,header,.hdr')&&t.closest('main,dialog,#uiPop,#mobSheet'))}
 function edTyping(a){return edField(a)&&!/^(checkbox|radio|button|submit|color|range|file)$/.test(a.type||'')}
@@ -6784,7 +6835,7 @@ function tlDelBar(){const bar=$('#tlDelBar');if(!bar)return;const on=tlCanDel()&
   const c=tlCfg(),O=Object.values(TL.recs||{}).filter(r=>r.state==='open'&&c.scs.includes(r.own)),cand=O.filter(r=>tlIsLate(r)&&!r.dreq).length,n=TL.sel.size;
   bar.innerHTML=`<span class="muted">削除依頼：</span><button class="sm" data-tlckall title="対応予定日（スケジュール開始）から${tlLateN()}日以上過ぎた Open の Task にチェックを入れます（もう削除依頼したものは除く）"${cand?'':' disabled'}>☑ 対応予定日から${tlLateN()}日以上にチェック（${cand}件）</button><button class="sm" data-tlcknone${n?'':' disabled'}>チェックを外す</button><button class="sm danger" data-tldelmail${n?'':' disabled'} title="チェックした Task の削除依頼メール（下書き .eml・Excel添付）を作ります。送るのはご自身です">🗑 削除依頼メールを作る（${n}件）</button>`}
 function renderTl(){const body=$('#tlBody');if(!body)return;tlFixApply();$('#tlPin').checked=!!UIP.tlFix;S.tlv=S.tlv||'open';$$('#tlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.tlv===S.tlv));
-  const c=tlCfg(),fs=tlCanFs();$('#tlSet').classList.toggle('hidden',!canAdmin());['#tlGetA','#tlGetAA'].forEach(x=>{const b=$(x);b.disabled=TL.loading||!fs;b.title=fs?b.title:'フォルダを読むのは PC の Chrome・Edge だけです'});
+  const c=tlCfg(),fs=tlCanFs();['#tlGetA','#tlGetAA'].forEach(x=>{const b=$(x);b.disabled=TL.loading||!fs;b.title=fs?b.title:'フォルダを読むのは PC の Chrome・Edge だけです'});
   const W=TL.recs!==null&&TL.want||{};{const sel=$('#tlSc'),v=W.sc!=null?W.sc:sel.value;delete W.sc;sel.innerHTML='<option value="">対象の営業所すべて</option>'+c.scs.map(x=>`<option value="${x}">${esc(TL_SCN[x]||x)}（${x}）</option>`).join('');sel.value=c.scs.includes(v)?v:''}
   const L0=Object.values(TL.recs||{}).filter(r=>c.scs.includes(r.own));
   const fill=(id,all,vals,lab)=>{const sel=$(id),k={'#tlType':'ty','#tlSt':'st','#tlWho':'who'}[id],v=k&&W[k]!=null?W[k]:sel.value;if(k)delete W[k];sel.innerHTML=`<option value="">${all}</option>`+vals.map(x=>`<option value="${esc(x)}">${esc(lab(x))}</option>`).join('');sel.value=vals.includes(v)?v:''};
@@ -6909,7 +6960,7 @@ function tlSetOpen(){if(!canAdmin()){toast('管理者モードで設定してく
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
   const sg=t.closest('#tlSeg [data-tlv]');if(sg){S.tlv=sg.dataset.tlv;renderTl();tlFixSave();return}
   const sh=t.closest('[data-tlsort]');if(sh){const k=sh.dataset.tlsort,so=S.tlSort||{k:'cr',d:S.tlv==='open'?1:-1};S.tlSort={k,d:so.k===k?-so.d:1};renderTl();tlFixSave();return}
-  if(t.closest('#tlGetA')){tlFetch('A');return}if(t.closest('#tlGetAA')){tlFetch('AA');return}if(t.closest('#tlSet')){tlSetOpen();return}
+  if(t.closest('#tlGetA')){tlFetch('A');return}if(t.closest('#tlGetAA')){tlFetch('AA');return}
   if(t.closest('#tlAskLink')){ev.preventDefault();tlAsk();return}if(t.closest('[data-tlclose]')){$('#tlDlg').close();return}
   const a=t.closest('[data-tlev]');if(a){ev.preventDefault();if($('#tlDlg')&&$('#tlDlg').open)$('#tlDlg').close();openEvent(a.dataset.tlev);return}
   const cb=t.closest('[data-tlcand]');if(cb){ev.stopPropagation();const r=TL.recs[cb.dataset.tlcand];TK_IMP=tkMatch([tlX(r)]);tkRenderImp();$('#tkImpDlg').showModal();return}
@@ -7935,7 +7986,7 @@ document.addEventListener('click',async ev=>{
   if(x=cl('[data-pvtab]')){S.pvTab=x.dataset.pvtab;renderPermPreview();return}
   if(false&&cl('[data-adm="clear"]')){if(confirm('管理者パスワードを解除しますか？解除すると全員がすべての操作をできる状態に戻ります。')){setCfg({adminHash:'',adminSalt:''});sessionStorage.removeItem(LS+'admin');renderAll()}return}
   if(cl('#admClose')||cl('#admCancel')){$('#admDlg').close();return}
-  if(x=cl('#admOk')){busyRun(x,'管理者モードに入っています…',admOk);return}
+  if(x=cl('#admOk')){busyRun(x,String(ADM_MODE).startsWith('ts:')?'設定を開いています…':'管理者モードに入っています…',admOk);return}
   if(!cl('#shPop')&&!cl('.sh td.c'))$('#shPop').classList.add('hidden');
   if(x=cl('#tabs button[data-tab]')){S.tab=x.dataset.tab;if(S.tab==='sales')S.tab=scFirst();renderTab();return}
   if(x=cl('#scSub [data-sc]')){S.tab=x.dataset.sc;S.scSub=S.tab;renderTab();return}

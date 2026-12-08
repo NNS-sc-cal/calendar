@@ -1986,11 +1986,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.7.3';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.7.4';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=145;
+const APP_REL=146;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.7.4','2026-12-08','客先・店舗の画面の一番上に［📥 GCDBの店舗CSVを取り込む］を置いた／「CSVから入れ直す」で GCDB から取ったままの店舗CSVを選んだときも、「GCDBから更新」の取り込み（集計を見てから取り込む）に進むように'],
   ['1.7.3','2026-12-08','GCDBの店舗CSV（サイトから取ったまま）の取り込みを Google版でもできるように（Task番号依頼ツールと同じ集計：新規／更新、店舗名・住所の日本語／引き継ぎ／ローマ字、無くなった客先・店舗の削除）。取り込む前の中身は1つ前の版として残す'],
   ['1.7.2','2026-12-07','カレンダーの認・前・発・T を左揃え／削除した Task は赤枠にしない／Task一覧のマイボタンに複合条件（条件を最大4つ、かつ・または、含まれる・含まれない、文字を含む・含まない、表示の範囲）／「＞」の印をなくした'],
   ['1.7.1','2026-12-07','カレンダーの「T」は Task が要る予定だけに表示／Task一覧：タブを開いたときは保存済みのデータを読むだけ・［🔄 最新を取り込む］で全部を取り込む（社外では3秒で「つながらない」と表示）、マイボタン3つ（種類・状態で絞る）、状態の背景色を完了などにも反映、予定とのつながりを見直し（Site IDの書き方の違い・予定の期間・前後14日、完了したTaskも）、つながらない理由を詳細に表示、種類を17種に／案内板のコメントをスマホからも'],
@@ -3985,7 +3986,7 @@ function renderSiteMaster(){const box=$('#mSites');if(!box)return;const ed=can('
   if(!TKM&&!TK_ERR){tkLoad().then(()=>renderSiteMaster())}
   const L=cmSearch(S.siteQ||'',300,f);const sel=(k,l)=>`<button data-cmf="${k}" class="${f===k?'on':''}">${l}</button>`;
   const kind=u=>u.src==='own'?'<span class="pill">個別</span>':u.src==='both'?'<span class="pill sent" title="GCDBの店舗に、電話・メモ・★などを足しています">GCDB＋</span>':'<span class="pill sent">GCDB</span>';
-  box.innerHTML=`<div class="row" style="margin-bottom:6px"><input type="search" id="siteQ" placeholder="客先名・店舗名・住所・MCN・Site ID・電話（スペースで絞り込み）" value="${esc(S.siteQ||'')}" style="width:360px"><span class="seg">${sel('','すべて')}${sel('pin','★')}${sel('own','個別に追加')}${sel('gcdb','GCDB')}</span><span class="small muted">${L.length>=300?'300件以上（絞り込んでください）':L.length+'件'}${!S.siteQ&&f!=='own'&&f!=='pin'?'（検索しないときは ★・個別・予定で使ったものだけ）':''}</span><span class="grow"></span>${ed?'<button class="sm primary" id="cmAdd">＋ 個別に追加</button><button class="sm" id="sitePaste">Excelから貼り付けて取込</button>':''}</div>
+  box.innerHTML=`${adm?`<div class="row gxtop" style="margin-bottom:8px;gap:8px;align-items:center"><label class="btnlike" style="background:#2563eb;color:#fff;border-color:#2563eb" title="GCDBのサイトから取ったままの店舗CSV（GCDB_stores_…csv）を選びます。集計を見てから取り込みます">📥 GCDBの店舗CSVを取り込む<input type="file" class="gxTopFile hidden" accept=".csv" multiple></label><button class="sm" id="gxOpenTop" title="CSVの取り方（ブックマーク・客先一覧・店舗一覧）と取り込み">🔄 GCDBから更新（取り方の手順）</button><span class="small muted">${TKM?`今の版 ${esc(TKM.ver||'')}・客先 ${TKM.cust.length.toLocaleString()}件・店舗 ${TKM.nSites.toLocaleString()}件`:'GCDBはまだ入っていません'}</span></div>`:''}<div class="row" style="margin-bottom:6px"><input type="search" id="siteQ" placeholder="客先名・店舗名・住所・MCN・Site ID・電話（スペースで絞り込み）" value="${esc(S.siteQ||'')}" style="width:360px"><span class="seg">${sel('','すべて')}${sel('pin','★')}${sel('own','個別に追加')}${sel('gcdb','GCDB')}</span><span class="small muted">${L.length>=300?'300件以上（絞り込んでください）':L.length+'件'}${!S.siteQ&&f!=='own'&&f!=='pin'?'（検索しないときは ★・個別・予定で使ったものだけ）':''}</span><span class="grow"></span>${ed?'<button class="sm primary" id="cmAdd">＋ 個別に追加</button><button class="sm" id="sitePaste">Excelから貼り付けて取込</button>':''}</div>
    <div id="sitePasteBox" class="hidden box" style="margin-bottom:6px"><div class="small muted">Excel で「客先名・店舗名・住所・電話・店舗番号・メモ・MCN・Site ID」の順に並べた表（MCN・Site ID はなくても可）を、見出しごとコピーして貼り付けてください（同じ客先名＋店舗名、または同じ MCN＋Site ID は上書き）。</div><textarea id="sitePasteText" rows="5"></textarea><div class="row" style="margin-top:4px"><span class="grow"></span><button class="sm primary" id="sitePasteRun">取込</button></div></div>
    <div class="scroll" style="max-height:440px"><table class="tbl"><thead><tr><th class="c" title="★＝よく使う（上に出る）">★</th><th>区分</th><th>客先名</th><th>MCN</th><th>店舗名</th><th>Site ID</th><th>住所</th><th>電話</th><th>メモ</th><th class="c" title="予定で使った回数">使用</th><th></th></tr></thead><tbody>${L.map(u=>`<tr><td class="c"><button class="starbtn ${u.pin?'on':''}" data-cmpin="${esc(u.key)}" title="${u.pin?'★を外す':'★を付ける（よく使う）'}" ${ed?'':'disabled'}>${u.pin?'★':'☆'}</button></td><td>${kind(u)}</td><td class="small">${esc(u.cust)}</td><td class="small">${esc(u.mcn)}</td><td><b>${esc(u.name)}</b></td><td class="small">${esc(u.siteId)}</td><td class="small">${esc(u.addr)}${u.addr?` <a href="${mapUrl(u.addr)}" target="_blank" rel="noopener" title="地図">🗺</a>`:''}</td><td class="small nw">${esc(u.tel)}</td><td class="small">${esc(u.memo)}</td><td class="c small">${u.uses||''}</td><td class="nw">${ed?`<button class="sm" data-cmedit="${esc(u.key)}">編集</button>`:''}</td></tr>`).join('')}</tbody></table></div>${L.length?'':`<p class="small muted">${S.siteQ?'見つかりません。「＋ 個別に追加」で登録できます。':'検索すると GCDB の店舗も出ます。'}</p>`}
    <details style="margin-top:10px"${TKM?'':' open'}><summary class="small"><b>GCDB（NCRの客先・店舗）の管理</b>　${TKM?`版 ${esc(TKM.ver)}・客先 ${TKM.cust.length.toLocaleString()}件・店舗 ${TKM.nSites.toLocaleString()}件（${fmtAt(TKM.importedAt)} ${esc(TKM.importedBy)}）`:`<span class="${TK_ERR?'err':'muted'}">${esc(TK_ERR||'読み込み中…')}</span>`}</summary>
@@ -8313,7 +8314,7 @@ document.addEventListener('click',async ev=>{
   {const o=cl('.optbtn[data-opt]');if(o){optOpen(o.dataset.opt);return}}
   if(cl('#gcCsv')){gcdbCsv();return}
   if(cl('#abCsv')){abbrCsv();return}
-  if(cl('#gxOpen')){openGx();return}
+  if(cl('#gxOpen')||cl('#gxOpenTop')){openGx();return}
   if(cl('#gxUrlSave')){const v=$('#gxUrl').value.trim();if(v&&!/^https?:\/{2}/i.test(v)){alert('http:\/\/ または https:\/\/ で始まるURLを入れてください');return}setCfg({gcdbUrl:v===GCDB_URL_DEF?'':v});$('#gxOpenUrl').href=gcdbUrl();toast('取得先のURLを保存しました（全員に反映）');return}
   if(cl('#gxGo')){gxRun();return}
   if(cl('#gxNo')){GX=null;$('#gxMsg').innerHTML='';return}
@@ -8892,7 +8893,8 @@ function gcdbCsv(){if(!TKM){alert('GCDB が読み込まれていません');retu
   audLogSafe(`GCDB（NCRの客先・店舗）を CSV に書き出し（客先 ${TKM.cust.length}件・店舗 ${TKM.nSites}件）`);toast(`CSV を書き出しました（${(rows.length-1).toLocaleString()}行）`,3500)}
 async function gcdbImportCsv(file){if(!canAdmin()&&!can('master')){deny('master');return}
   const rows=parseDelimited((await file.text()).replace(/^﻿/,''));if(rows.length<2){alert('データがありません');return}
-  const H=rows[0].map(x=>String(x).trim());const ix=k=>H.indexOf(k);if(ix('MCN')<0||ix('Site ID')<0){alert('見出しが違います。「CSVで書き出す」で作ったファイル（MCN・客先名・Site ID・店舗名…）を選んでください');return}
+  const H=rows[0].map(x=>String(x).trim());const ix=k=>H.indexOf(k);if(ix('Address Number')>=0&&ix('Site Name')>=0){openGx();await gxRead([file]);$('#gxMsg').scrollIntoView({block:'center'});toast('GCDBから取ったままのCSVです。「GCDBから更新」の4番で集計を出しました。確かめて［取り込む］を押してください',6000);return}   /* 1.7.4：GCDBの店舗CSV（サイトから取ったまま）を選んだときは、GCDBから更新の取り込みへ */
+  if(ix('MCN')<0||ix('Site ID')<0){alert('見出しが違います。「CSVで書き出す」で作ったファイル（MCN・客先名・Site ID・店舗名…）を選んでください');return}
   const g=(r,k)=>{const i=ix(k);return i<0?'':String(r[i]??'').trim()};const cust=new Map(),sites=[];
   for(const r of rows.slice(1)){const cno=g(r,'MCN');if(!cno)continue;if(!cust.has(cno))cust.set(cno,[cno,g(r,'客先名'),g(r,'客先名（原文）')]);const no=g(r,'Site ID');if(no)sites.push([cno,no,g(r,'店舗名'),g(r,'住所'),g(r,'電話'),g(r,'店舗名（原文）'),g(r,'住所（原文）'),g(r,'郵便番号')])}
   if(!confirm(`CSV の内容で GCDB を入れ直します。\n\n客先 ${cust.size.toLocaleString()}件・店舗 ${sites.length.toLocaleString()}件\n${TKM?`（今：客先 ${TKM.cust.length.toLocaleString()}件・店舗 ${TKM.nSites.toLocaleString()}件。今のデータは置き換わります）`:''}\n\n作業担当者・依頼フォーマット（Excel）は${TKM&&TKM.template?'今のものをそのまま使います':'入っていないため、Task依頼を作るには、あとで Task番号依頼ツールのHTMLの取り込みが必要です'}。\n\n入れ直しますか？`))return;
@@ -9343,6 +9345,7 @@ document.addEventListener('change',async ev=>{const t=ev.target;
   if(t.id==='tkImpFile'){const f=t.files[0];t.value='';if(f)tkImportReply(f);return}
   if(t.id==='gxFile'){const fs=[...t.files];t.value='';if(fs.length)gxRead(fs);return}
   if(t.classList&&t.classList.contains('abCsvFile')){const f=t.files[0];t.value='';if(f){try{await abbrImport(f)}catch(e){alert('読み込めませんでした：'+e.message)}}return}
+  if(t.classList&&t.classList.contains('gxTopFile')){const fs=[...t.files];t.value='';if(fs.length){openGx();await gxRead(fs)}return}
   if(t.classList&&t.classList.contains('gcCsvFile')){const f=t.files[0];t.value='';if(f){toast('読み込み中…',5000);try{await gcdbImportCsv(f)}catch(e){alert('入れ直せませんでした：'+e.message)}}return}
   if(t.id==='tkMasterFile'||(t.classList&&t.classList.contains('tkMasterFile'))){const f=t.files[0];t.value='';if(!f)return;try{toast('取り込み中…（数秒かかります）',8000);const r=await tkImportHtml(f);if(r){if($('#tkSetDlg').open)tkOpenSet();renderAll();toast(`取り込みました（版 ${r.ver}）。CSRコードを ${r.n}人に自動で入れました`,5000)}}catch(e){alert('取り込めませんでした：'+e.message)}return}
 });

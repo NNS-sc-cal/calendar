@@ -1111,6 +1111,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
         <button data-v="month">月</button><button data-v="w2">2週</button><button data-v="w3">3週</button><button data-v="week">週（担当者別）</button><button data-v="list">リスト</button>
       </div>
       <span class="grow"></span>
+      <button id="calCsvBtn" title="期間を選んで、予定を CSV に書き出します">📤 CSV出力</button>
       <span class="slopt"><button id="tplBtn" title="よく使う作業のひな形から予定を作ります">📑 ひな形から ▾</button><span id="tplMenu" class="slmenu hidden"></span></span><button id="tbdBtn" title="日付未定の予定の一覧（カレンダーには出ません）">📌 日付未定 <span id="tbdN" class="badge2">0</span></button><button id="holdBtn" title="仮押さえの予定の一覧。仮押さえだけをカレンダーに出すこともできます">🔖 仮押さえ <span id="holdN" class="badge2">0</span></button><button id="btnImpEv" title="Excel・CSVの予定の表を貼り付けて、まとめて登録します">📥 一括取込</button><button class="primary" id="btnNewEv">＋ 予定追加</button>
     </div>
     <div class="toolbar calf">
@@ -1986,11 +1987,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.7.4';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.7.5';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=146;
+const APP_REL=147;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.7.5','2026-12-08','カレンダーに［📤 CSV出力］：期間を選ぶ画面（今月・先月・1か月分・3か月分・6か月分・1年分・過去1年のボタンと日付指定）、絞り込みの反映・中止/延期を入れるかを選べる。担当者・営業所・Site ID・Task番号も出す'],
   ['1.7.4','2026-12-08','客先・店舗の画面の一番上に［📥 GCDBの店舗CSVを取り込む］を置いた／「CSVから入れ直す」で GCDB から取ったままの店舗CSVを選んだときも、「GCDBから更新」の取り込み（集計を見てから取り込む）に進むように'],
   ['1.7.3','2026-12-08','GCDBの店舗CSV（サイトから取ったまま）の取り込みを Google版でもできるように（Task番号依頼ツールと同じ集計：新規／更新、店舗名・住所の日本語／引き継ぎ／ローマ字、無くなった客先・店舗の削除）。取り込む前の中身は1つ前の版として残す'],
   ['1.7.2','2026-12-07','カレンダーの認・前・発・T を左揃え／削除した Task は赤枠にしない／Task一覧のマイボタンに複合条件（条件を最大4つ、かつ・または、含まれる・含まれない、文字を含む・含まない、表示の範囲）／「＞」の印をなくした'],
@@ -3828,6 +3830,31 @@ function renderList(){
   h+='</tbody></table></div>';
   $('#calBody').innerHTML=h;
 }
+/* 1.7.5：カレンダーの CSV 出力（期間を選ぶ画面。1か月・3か月・6か月・1年のボタンと、日付で指定） */
+const addMon=(s,n)=>{const d=parseYmd(s);const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return ymd(d)};
+function calCsvOpen(){let d=$('#calCsvDlg');if(!d){d=document.createElement('dialog');d.id='calCsvDlg';d.style.width='min(560px,96vw)';d.style.padding='16px 20px';document.body.appendChild(d)}
+  const t=today(),m1=t.slice(0,8)+'01';
+  const pre=[['今月',m1,addDays(addMon(m1,1),-1)],['先月',addMon(m1,-1),addDays(m1,-1)],['1か月分',t,addDays(addMon(t,1),-1)],['3か月分',t,addDays(addMon(t,3),-1)],['6か月分',t,addDays(addMon(t,6),-1)],['1年分',t,addDays(addMon(t,12),-1)],['過去1年',addMon(t,-12),t]];
+  d.innerHTML=`<h3 style="margin:0 0 10px">📤 予定を CSV に書き出す</h3>
+   <div class="small muted" style="margin-bottom:6px">期間を選んでください（「〇か月分」は今日から）</div>
+   <div class="row" style="gap:6px;margin-bottom:10px">${pre.map(([l,a,b])=>`<button class="sm" data-ccp="${a}|${b}">${l}</button>`).join('')}</div>
+   <div class="row" style="gap:6px;align-items:center"><span>期間</span><input type="date" id="ccFrom" value="${m1}"> 〜 <input type="date" id="ccTo" value="${addDays(addMon(m1,1),-1)}"><span class="small muted" id="ccN"></span></div>
+   <label class="small" style="display:block;margin-top:10px"><input type="checkbox" id="ccFlt" checked> いまのカレンダーの絞り込み（自分のみ・営業所・担当・種別・検索）を反映する</label>
+   <label class="small" style="display:block;margin-top:4px"><input type="checkbox" id="ccCancel" checked> 中止・延期の予定も入れる</label>
+   <div class="row" style="gap:8px;margin-top:14px"><span class="grow"></span><button data-ccx>やめる</button><button class="primary" data-ccok>CSV を書き出す</button></div>`;
+  const cnt=()=>{const a=d.querySelector('#ccFrom').value,b=d.querySelector('#ccTo').value;const n=a&&b&&a<=b?calCsvRows(a,b,d.querySelector('#ccFlt').checked,d.querySelector('#ccCancel').checked).length-1:0;d.querySelector('#ccN').textContent=a&&b&&a>b?'開始日が終了日より後です':`${n}件`};
+  d.oninput=cnt;d.onchange=cnt;
+  d.onclick=ev=>{const t=ev.target;const p=t.closest('[data-ccp]');if(p){const [a,b]=p.dataset.ccp.split('|');d.querySelector('#ccFrom').value=a;d.querySelector('#ccTo').value=b;d.querySelectorAll('[data-ccp]').forEach(x=>x.classList.toggle('primary',x===p));cnt();return}
+    if(t.closest('[data-ccx]')){d.close();return}
+    if(t.closest('[data-ccok]')){const a=d.querySelector('#ccFrom').value,b=d.querySelector('#ccTo').value;if(!a||!b||a>b){alert('期間を正しく入れてください');return}
+      const rows=calCsvRows(a,b,d.querySelector('#ccFlt').checked,d.querySelector('#ccCancel').checked);if(rows.length<2&&!confirm('この期間に予定がありません。見出しだけの CSV を書き出しますか？'))return;
+      download(`予定一覧_${a}_${b}.csv`,toCSV(rows));d.close();toast(`予定 ${rows.length-1}件を CSV に書き出しました`)}};
+  d.showModal();cnt()}
+function calCsvRows(from,to,flt,withCancel){const rows=[['開始日','終了日','終日','開始','終了','種別','件名','顧客','場所','機種','担当者','営業所','一連作業','状態','仮押さえ','NCR Site ID','Task番号','メモ']];
+  for(const e of eventsIn(from,to,flt)){if(!withCancel&&e.status&&e.status!=='予定')continue;const ids=e.staffIds||[];
+    rows.push([e.date,evEnd(e),e.allDay?'○':'',e.startTime||'',e.endTime||'',tagOf(e).name,e.title||'',e.customer||'',e.location||'',(e.modelIds||[]).map(mName).join('、'),ids.map(sName).join('、'),
+      [...new Set(ids.map(id=>officeDisp((byId('staff',id)||{}).office||'')).filter(Boolean))].join('、'),e.seriesName||'',e.status||'予定',e.tentative?'○':'',((e.ncr||{}).site)||'',[...new Set((e.tasks||[]).filter(t=>!t.gone&&t.taskNo).map(t=>t.taskNo))].join('、'),e.memo||''])}
+  return rows}
 function listCSV(){
   const [from,to]=listRange();
   const rows=[['開始日','終了日','終日','開始','終了','種別','件名','顧客','場所','機種','担当者','一連作業','状態','メモ']];
@@ -8120,6 +8147,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#calPrev')||cl('#calNext')){const dir=cl('#calPrev')?-1:1;if(S.view==='list'){listMove(dir);renderCal();return}if(S.view==='week'||isWk())S.cur=addDays(S.cur,7*dir);else{const d=parseYmd(S.cur);d.setDate(1);d.setMonth(d.getMonth()+dir);S.cur=ymd(d);S.listFrom=S.listTo=''}renderCal();return}
   if(cl('#calToday')){S.cur=today();S.calJump=true;S.listFrom=S.listTo='';renderCal();return}
   if(cl('#lCsv')){listCSV();return}
+  if(cl('#calCsvBtn')){calCsvOpen();return}
   /* dialog: event */
   if(cl('#evClose')||cl('#evCancel')){$('#evDlg').close();return}
   if(cl('#evSave')){saveEvent();return}

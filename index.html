@@ -1785,7 +1785,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
    <div class="gxstep"><div class="gxh"><span class="gxn">3</span><b>店舗一覧を取る</b><small>約30分〜1時間。GCDBのタブは開いたままに</small></div>
     <ol class="small"><li>店舗が2ページ以上ある客先を1つ開き、店舗一覧の<b>2ページ目</b>を表示（見本に使うだけ）</li><li>ブックマークの <b>📥 GCDB一括取得</b> を押す</li><li>黄色い枠で、2で保存した客先一覧のCSVを選ぶ → 全客先の店舗を順に読み、<code>GCDB_stores_日付_….csv</code> が保存されます</li></ol>
     <p class="small muted">途中で止まったら、枠に出る番号を「開始」に入れて、もう一度CSVを選ぶと続きから取れます（ファイルは分かれて保存されます。4でまとめて選べます）。数百社ごとに「ここまでを保存」を押しておくと安心です。</p></div>
-   <div class="gxstep"><div class="gxh"><span class="gxn">4</span><b>SC Control Calendarに取り込む</b><small>取り込む前の中身は、共有フォルダの「Task依頼/バックアップ」に自動で残します</small></div>
+   <div class="gxstep"><div class="gxh"><span class="gxn">4</span><b>SC Control Calendarに取り込む</b><small>GCDBから取ったままの店舗CSVを選びます。取り込む前の中身は自動で残します（Google版：1つ前の版）</small></div>
     <div class="row"><label class="btnlike" style="background:#2563eb;color:#fff;border-color:#2563eb">店舗のCSVを選ぶ（複数可）<input type="file" id="gxFile" accept=".csv" multiple class="hidden"></label><label class="small"><input type="checkbox" id="gxDel"> 今回のCSVに無い客先・店舗は削除する（閉店などを反映）</label></div>
     <div id="gxMsg" style="margin-top:6px"></div>
     <p class="small muted">GCDBに日本語があればそのまま使います。ローマ字の店舗名・住所は、今のデータで同じSite IDが同じ表記のまま日本語にしてあれば、その日本語を引き継ぎます。それでもローマ字の分は、ローマ字のまま入ります（検索はどちらでも引っかかります）。</p></div>
@@ -1986,11 +1986,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.7.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.7.3';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=144;
+const APP_REL=145;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.7.3','2026-12-08','GCDBの店舗CSV（サイトから取ったまま）の取り込みを Google版でもできるように（Task番号依頼ツールと同じ集計：新規／更新、店舗名・住所の日本語／引き継ぎ／ローマ字、無くなった客先・店舗の削除）。取り込む前の中身は1つ前の版として残す'],
   ['1.7.2','2026-12-07','カレンダーの認・前・発・T を左揃え／削除した Task は赤枠にしない／Task一覧のマイボタンに複合条件（条件を最大4つ、かつ・または、含まれる・含まれない、文字を含む・含まない、表示の範囲）／「＞」の印をなくした'],
   ['1.7.1','2026-12-07','カレンダーの「T」は Task が要る予定だけに表示／Task一覧：タブを開いたときは保存済みのデータを読むだけ・［🔄 最新を取り込む］で全部を取り込む（社外では3秒で「つながらない」と表示）、マイボタン3つ（種類・状態で絞る）、状態の背景色を完了などにも反映、予定とのつながりを見直し（Site IDの書き方の違い・予定の期間・前後14日、完了したTaskも）、つながらない理由を詳細に表示、種類を17種に／案内板のコメントをスマホからも'],
   ['1.7.0','2026-12-07','各タブに「🔐 管理設定」：管理者権限の人だけに出し、押すとパスワード（30分は聞き直さない）。管理者モードに入らずに、そのタブに関係する設定だけを窓で変えられる'],
@@ -8942,16 +8943,22 @@ async function gxRead(files){const box=$('#gxMsg');box.innerHTML='<div class="sm
   catch(e){GX=null;box.innerHTML=`<div class="err">${esc(e.message)}</div>`}}
 async function gxRun(){if(!GX)return;const del=$('#gxDel').checked;
   if(!confirm(del?`取り込んで、今回のCSVに無い分（客先${GX.goneC}・店舗${GX.goneS}）を削除します。よろしいですか？`:'取り込みます。よろしいですか？'))return;
-  if(storeMode!=='folder'||!dirHandle){alert('共有フォルダに接続してから行ってください');return}
-  try{const dir=await dirHandle.getDirectoryHandle(TK_DIR,{create:true});let bk='（前のデータなし）';
-    try{const f=await (await dir.getFileHandle(TK_FILE)).getFile();const bd=await dir.getDirectoryHandle('バックアップ',{create:true});const d=new Date();bk=`task_master_${today().replace(/-/g,'')}_${pad(d.getHours())}${pad(d.getMinutes())}.json.gz`;const w=await (await bd.getFileHandle(bk,{create:true})).createWritable();await w.write(await f.arrayBuffer());await w.close()}catch(e){}
+  if(storeMode==='gas'){if(!canAdmin()&&!can('master')&&!can('task')){deny('master');return}}
+  else if(storeMode!=='folder'||!dirHandle){alert('共有フォルダに接続してから行ってください');return}
+  const btn=$('#gxGo');if(btn){btn.disabled=true;btn.textContent='取込中…'}
+  try{let bk='（前のデータなし）',bkWhere='';
+    /* 1.7.3：Google版（GAS）でも取り込めるように。取り込む前の中身は Googleドライブの「kv_tkMaster_bk.txt」（1つ前の版）に残す */
+    if(storeMode==='gas'){try{const j=await gApi({api:'kvGet',name:'tkMaster'});if(j&&j.data){const r=await gApi({api:'kvPut',name:'tkMaster_bk',data:j.data});if(r&&r.ok){bk=`1つ前の版（${TKM&&TKM.ver||'不明'}）`;bkWhere='Googleドライブの kv_tkMaster_bk.txt'}}}catch(e){console.warn('gx backup',e)}}
+    else{const dir=await dirHandle.getDirectoryHandle(TK_DIR,{create:true});bkWhere=`${TK_DIR}/バックアップ`;
+    try{const f=await (await dir.getFileHandle(TK_FILE)).getFile();const bd=await dir.getDirectoryHandle('バックアップ',{create:true});const d=new Date();bk=`task_master_${today().replace(/-/g,'')}_${pad(d.getHours())}${pad(d.getMinutes())}.json.gz`;const w=await (await bd.getFileHandle(bk,{create:true})).createWritable();await w.write(await f.arrayBuffer());await w.close()}catch(e){}}
     const C=new Map((TKM?TKM.rawC:[]).map(c=>[String(c[0]),c.slice()])),Sm=new Map();if(TKM)for(const[cno,L]of TKM.byC)for(const a of L)Sm.set(cno+'|'+a[1],a.slice(0,8));
     for(const p of GX.plan){C.set(p.mcn,[p.mcn,p.cj,p.cnO]);Sm.set(p.mcn+'|'+p.site,[p.mcn,p.site,p.name,p.addr,p.tel,p.nameO,p.addrO,p.zip])}
     let dS=0,dC=0;if(del){for(const k of [...Sm.keys()])if(!GX.keep.has(k)){Sm.delete(k);dS++}for(const k of [...C.keys()])if(!GX.custIn.has(k)){C.delete(k);dC++}}
     const p={app:'officeCal.task',ver:'GCDB '+today().replace(/-/g,'').slice(2),by:meName()||'',importedAt:nowISO(),importedBy:meName()||'',src:'GCDBから更新',master:{c:[...C.values()],s:[...Sm.values()],cfg:TKM?TKM.cfg:{}},staff:TKM?TKM.staff:[],template:TKM?TKM.template:''};
     await tkStoreMaster(p);const msg=`GCDBから ${GX.plan.length.toLocaleString()}店舗を取り込みました${del?`（無くなった客先${dC}・店舗${dS}を削除）`:''}`;
-    audLogSafe(msg+`／バックアップ：${bk}`);$('#gxMsg').innerHTML=`<div class="okc">${esc(msg)}。取り込む前の中身は「${TK_DIR}/バックアップ」の「${esc(bk)}」に残しています。</div>`;GX=null;toast(msg,4000);if((S.siteView||'own')==='gcdb')renderSiteMaster()}
-  catch(e){$('#gxMsg').innerHTML=`<div class="err">取り込めませんでした：${esc(e.message)}（データは変わっていません）</div>`}}
+    audLogSafe(msg+`／取り込む前の中身：${bkWhere} ${bk}`);$('#gxMsg').innerHTML=`<div class="okc">${esc(msg)}。${bkWhere?`取り込む前の中身は「${esc(bkWhere)}」に${esc(bk)}として残しています。`:'（前のデータはありませんでした）'}</div>`;GX=null;toast(msg,4000);if((S.siteView||'own')==='gcdb')renderSiteMaster()}
+  catch(e){$('#gxMsg').innerHTML=`<div class="err">取り込めませんでした：${esc(e.message)}（データは変わっていません）</div>`}
+  finally{const b=$('#gxGo');if(b){b.disabled=false;b.textContent='取り込む'}}}
 async function tkImportHtml(file){if(!canAdmin()&&!can('master')){toast('取り込みは管理者（または種別・マスタの編集権限）で行ってください',3500);return}
   const t=await file.text();const m=t.match(/<script id="embData" type="application\/json">([\s\S]*?)<\/script>/);if(!m){alert('このファイルには取り込めるデータがありません（Task番号依頼ツールで「配布用のHTML」として作ったファイルを選んでください）');return}
   const e=JSON.parse(m[1]);let d=e;if(e.z)d=JSON.parse(new TextDecoder().decode(await tkGunzip(tkB64ToU8(e.z))));

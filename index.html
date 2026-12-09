@@ -223,12 +223,15 @@ body.mob #ptNew,body.mob [data-ntedit]{display:none!important}
 .gychip.band{display:block;text-align:left}
 tr.gyr td{background:#fffbeb;border-bottom:2px solid #f59e0b;vertical-align:top;padding:1px 2px;height:22px}
 tr.gyr td.nm{font-weight:700;color:#92400e;white-space:nowrap}
-tr.gyr td.gyc{cursor:pointer}tr.gyr td.gyc:hover{outline:2px solid #f59e0b;outline-offset:-2px}
+tr.gyr td.gyc{cursor:pointer}tr.gyr .gyw{width:0;min-width:100%;overflow:hidden}tr.gyr .gyw .gychip{display:block;max-width:100%;box-sizing:border-box}   /* 1.11.0：長い名前で列が広がらない（…で切り、全文はマウスを乗せると出る） */
+tr.gyr td.gyc:hover{outline:2px solid #f59e0b;outline-offset:-2px}
+.ntgy{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.ntgy.on{border:2px solid #f59e0b;background:#fffbeb}.ntgy:not(.on) .ntgyf{display:none}
+.grpdef{border:1px solid #93c5fd;background:#eff6ff;border-radius:8px;padding:8px 10px;margin-bottom:8px}.grpdef .gdrow{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 4px}.grpdef .gd{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.grpdef select{max-width:220px}
 .gylist{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:6px 10px;margin-bottom:8px}
 .gyrow{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
 .mgy{padding:2px 8px}
 .holdbar{background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:6px 10px;margin:4px 0;gap:8px}
-body.ro-shift #gyAdd{display:none}
+
 .pmx{border-collapse:separate;border-spacing:0;font-size:12px;table-layout:fixed;width:max-content!important}
 .pmx th,.pmx td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 3px;text-align:center;white-space:nowrap;background:var(--panel)}
 .pmx thead th{position:sticky;top:0;z-index:2;background:var(--bg);font-weight:600}
@@ -1276,7 +1279,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
       <button id="shPrev">◀</button><button id="shNow">今月度</button><button id="shNext">▶</button>
       <span class="title" id="shTitle"></span>
       <select id="shOffice"></select>
-      <button id="lrNew" class="lrbig" title="休み（年休・振休・午前休・定時など）を申請します。承認されると出番表に入ります">📝 休みを申請する</button><button id="gyAdd" title="営業所全体の行事（ミーティング・大型作業など）を、出番表の担当者の上の段に入れます">＋ 行事の追加</button><button id="lrListBtn" title="申請の一覧（承認・却下はここから）">📋 申請一覧 <span class="badge hidden" id="lrListBadge"></span></button><button id="reqBtn" title="必要体制（不足している日にサインを表示する条件）の設定">👥 必要体制 <span id="reqSummary" class="small" style="font-weight:400"></span></button>
+      <button id="lrNew" class="lrbig" title="休み（年休・振休・午前休・定時など）を申請します。承認されると出番表に入ります">📝 休みを申請する</button><button id="gyAdd" title="行事（ミーティング・大型作業など）を案内板に書き込みます。出番表の担当者の上の段にも出ます">＋ 行事の追加</button><button id="lrListBtn" title="申請の一覧（承認・却下はここから）">📋 申請一覧 <span class="badge hidden" id="lrListBadge"></span></button><button id="reqBtn" title="必要体制（不足している日にサインを表示する条件）の設定">👥 必要体制 <span id="reqSummary" class="small" style="font-weight:400"></span></button>
       <span class="grow"></span>
       <button id="yoinBtn" title="要員体制確認表（Excel）の A3 に、そのまま貼れる表を出します">📋 要員体制</button>
       <button id="shCsv">CSV出力</button>
@@ -1366,6 +1369,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
         <div class="panel">
           <h2>作業種別（タグ）</h2>
           <div class="small muted" style="margin-bottom:6px">色・出番表に出す記号（1〜2文字）を設定します。「出番に反映」を外した種別は出番表に出ません。</div>
+          <div id="mGrpDef" class="grpdef"></div>
           <div id="mTags"></div>
           <button id="mTagAdd" style="margin-top:6px">＋ 種別を追加</button> <button id="mTagSeed" style="margin-top:6px" title="まだ無い初期の種別（点検作業・障害対応など）だけを入れます">初期の種別を入れる</button>
         </div>
@@ -2079,11 +2083,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.10.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.11.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=152;
+const APP_REL=153;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.11.0','2026-12-09','出番表の行事：長い名前でも列が広がらないように（…で切り、全文はマウスを乗せると出る）。案内板の書き込みに「行事として出番表にも出す」（日付・種類・営業所）。出番表の行事の「＋」は案内板の書き込みを開く（これまでの行事はそのまま）。マスタ→作業種別の上に「区分を選んだとき最初に選ばれる種別」（区分ごと、選ばないも可）'],
   ['1.10.0','2026-12-09','カレンダー：表示中の月（期間）を大きく枠で固定、月・2週…の位置を固定、右にボタンを2段（上：予定追加など／下：自分のみ・営業所など）、「日付未定」→「日時未定」、左の今日・明日は自分の作業だけ（［他の人の分も表示］で切り替え、右のカレンダーとは連動しない）。SC管理をタブに（大きく、ドラッグで並び替え）。「定例業務」→「定期業務」：営業所ごとに、その営業所の管理者どうしで共有、年間表の見出しと業務の列を固定、ボタンを大きく、段階の削除は「🗑 この段階を消す」、カレンダー左と案内板に期限が近いものの枠（そこから完了）。マイタスク：自分だけの備忘（案内板・スマホの＋からすぐ登録）。依頼は依頼した人と受けた人だけ、マイタスクは本人だけ、定期業務は管理者だけに GAS が渡す（GAS 1.10.0 が必要）'],
   ['1.9.0','2026-12-09','SC管理に「定例業務」（管理者：ひな形・繰り返し・段階・年間表・今月・遅れ・完了の記録・LINE WORKS の期限通知）と「依頼・割り振り」（マイタスク・依頼したもの・相手ごとの状況・OK／差し戻し・手動と自動の督促・履歴）。GAS 1.9.0 が必要'],
   ['1.8.2','2026-12-09','売上に「作業一覧・確定」：月の作業を客先ごと・種別ごと・日付順に並べ、金額が決まったら単価・台数・内容を入れて確定。確定した実績から、同じ客先・同じ種別の作業に金額の候補を出す（実績のない作業は入力が必要と表示）。候補のまままとめて確定・Excel用コピー・CSV'],
@@ -4008,9 +4013,11 @@ function tbdList(){return live('events').filter(e=>!evDead(e)&&(e.dateTbd||(e.ti
 /* ---- 0.22.0：行事（営業所全体の会議・大型作業など）。出番表の担当者の上の段と、カレンダーに帯で出す。追加・変更は出番表の編集権限がある人 ---- */
 const GY_KINDS=[['会議','#7c3aed'],['大型作業','#ea580c'],['その他','#0891b2']];
 function gyColor(k){return (GY_KINDS.find(x=>x[0]===k)||GY_KINDS[2])[1]}
-function gyIn(from,to,office){return live('gyoji').filter(g=>g.from&&g.from<=to&&(g.to||g.from)>=from&&(!office||!g.office||officeMatch(g.office,office)||g.office===office)).sort((a,b)=>a.from.localeCompare(b.from)||String(a.name).localeCompare(String(b.name),'ja'))}
+/* 1.11.0：案内板の掲示に「行事として出番表にも出す」（n.gy）があれば、行事として扱う（行事の記録は別に作らない。掲示を直す・消すとそのまま反映） */
+function gyFromNotices(){return live('notices').filter(n=>n.gy&&n.gy.from&&(typeof ntVisible!=='function'||ntVisible(n))).map(n=>({id:'nt:'+n.id,_nt:n.id,name:n.title||'',from:n.gy.from,to:n.gy.to||n.gy.from,kind:n.gy.kind||'会議',office:n.gy.office||'',memo:''}))}
+function gyIn(from,to,office){return live('gyoji').concat(gyFromNotices()).filter(g=>g.from&&g.from<=to&&(g.to||g.from)>=from&&(!office||!g.office||officeMatch(g.office,office)||g.office===office)).sort((a,b)=>a.from.localeCompare(b.from)||String(a.name).localeCompare(String(b.name),'ja'))}
 function gyOn(d,office){return gyIn(d,d,office)}
-function gyTip(g){return `【行事】${g.name}（${g.kind||'その他'}）\n${md(g.from)}${g.to&&g.to!==g.from?'〜'+md(g.to):''}${g.office?'　'+officeDisp(g.office):'　全営業所'}${g.memo?'\n'+g.memo:''}`}
+function gyTip(g){return `${g._nt?'【行事・案内板】':'【行事】'}${g.name}（${g.kind||'その他'}）\n${md(g.from)}${g.to&&g.to!==g.from?'〜'+md(g.to):''}${g.office?'　'+officeDisp(g.office):'　全営業所'}${g.memo?'\n'+g.memo:''}${g._nt?'\n（押すと案内板の掲示を開きます）':''}`}
 function gyChip(g,cls){return `<span class="gychip ${cls||''}" data-gy="${g.id}" style="--c:${gyColor(g.kind)}" title="${esc(gyTip(g))}">${esc(g.name)}</span>`}
 let GY=null;
 function openGyoji(id,date){if(!id&&!date){const[f,t2]=shiftRange(S.shiftYM||currentShiftYM());const td=today();date=S.tab==='shift'&&(td<f||td>t2)?f:td}const ed=can('shift');const g=id?Object.assign({},byId('gyoji',id)||{}):{id:uid(),_new:true,from:date||today(),to:date||today(),kind:'会議',office:S.shOffice||'',name:'',memo:''};if(!g.id)return;GY=g;
@@ -4424,8 +4431,8 @@ function grpAskHTML(){const tg=tagsSorted();
   return `<div class="grpask"><h3>どの予定を登録しますか？</h3><div class="small muted" style="margin-bottom:10px">選ぶと、その区分の種別だけが出ます（あとから「変える」で選び直せます）。キーボードの 1〜5 でも選べます。</div>
     <div class="grpbtns">${EV_GRPS.map((g,i)=>{const ts=tg.filter(t=>tagGrp(t)===g.k);return `<button type="button" data-grpk="${g.k}"><span class="gi">${g.i}</span><b>${i+1}. ${esc(g.l)}</b><span class="gd">${esc(g.d)}</span><span class="gt">${ts.length?ts.map(t=>`<i style="--c:${t.color}">${esc(t.name)}</i>`).join(''):'<span class="muted">（この区分の種別がまだありません）</span>'}</span></button>`}).join('')}</div>
     <div style="margin-top:10px"><a href="#" data-grpk="">区分を選ばずに、すべての種別から選ぶ</a>　<span class="small muted">区分の割り当ては「マスタ → 作業種別」の「登録の区分」で変えられます</span></div></div>`}
-function grpPick(k){if(!EV)return;EV._grpAsk=false;EV._grp=k||'';EV._grpAll=!k;
-  if(k){const ts=tagsSorted().filter(t=>tagGrp(t)===k);if(ts.length&&!ts.some(t=>t.id===EV.tagId))EV.tagId=ts[0].id;
+function grpPick(k){if(!EV)return;const first=!!EV._grpAsk||!!EV._new;EV._grpAsk=false;EV._grp=k||'';EV._grpAll=!k;
+  if(k){const ts=tagsSorted().filter(t=>tagGrp(t)===k);const df=(cfg().grpDefTag||{})[k];if(ts.length&&(first&&df!==undefined||!ts.some(t=>t.id===EV.tagId)))EV.tagId=df===''?'':(ts.find(t=>t.id===df)||ts[0]).id;   /* 1.11.0：区分ごとに最初に選ぶ種別（マスタ→作業種別で設定。「選ばない」なら空） */
     EV.ncr=Object.assign(EV.ncr||{},k==='ncr'?{on:true,off:false}:{on:false,off:true})}
   renderEvForm();
   setTimeout(()=>{if(k==='ncr'){const i=$('#e_cust');if(i){i.focus();cmSugShow(i.value)}}else{const t=$('#e_title');if(t)t.focus()}},30)}
@@ -4711,6 +4718,7 @@ function renderEvRec(){
 function saveEvent(){
   readEvForm();const e=EV;
   if(!e.title){alert('件名を入力してください');return}
+  if(!e.tagId&&tagsSorted().length){alert('種別を選んでください');return}   /* 1.11.0：区分で「選ばない」にしたとき */
   if(!e.date&&!e.dateTbd){alert('日付を入力してください（未定なら「日付未定」にチェック）');return}
   if(!e.allDay&&e.startTime&&e.endTime&&!e.endDate&&e.endTime<e.startTime){alert('終了時刻が開始時刻より前です');return}
   if(!e._new&&EV_BASE&&EV_BASE.id===e.id&&EV_BASE.ev0){const b=$('#evSave');b.disabled=true;evConflict(e).then(m=>{b.disabled=false;if(m)saveEventDo(m)},x=>{b.disabled=false;console.error('evConflict',x);saveEventDo(e)});return}
@@ -5843,10 +5851,10 @@ function renderPortal0(){
 }
 function renderPtBadge(){const b=$('#ptBadge');if(!b)return;const n=myMust().length;b.textContent=n;b.classList.toggle('hidden',!n);b.title='確認が必要なお知らせ'}
 let NT=null;
-function openNotice(id){
+function openNotice(id,opt){
   const ex=id&&byId('notices',id);
   if(ex?!ntCanEdit(ex):!ptCanPost()){if(!meId())alert('書き込むには、ログイン（または使用者の選択）が必要です。');else deny('portal');return}
-  const n=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),category:'お知らせ',important:false,pinned:false,offices:[],from:today(),to:'',body:'',links:[],rev:1,_new:true};NT=n;
+  const n=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),category:'お知らせ',important:false,pinned:false,offices:[],from:today(),to:'',body:'',links:[],rev:1,_new:true};if(!ex&&opt&&opt.gy){n.gy=Object.assign({},opt.gy);if(n.gy.to&&n.gy.to>=today())n.to=n.gy.to}NT=n;
   const offs=cfg().offices.filter(o=>!officeParent(o));const mgr=can('portal');
   $('#ntTitleH').textContent=n._new?'案内板に書き込む':'書き込みを編集';$('#ntDel').classList.toggle('hidden',!!n._new);$('#ntSave').textContent=n._new?'書き込む':'保存';
   $('#ntBody').innerHTML=`<div class="form">
@@ -5861,6 +5869,11 @@ function openNotice(id){
      <div id="nt_people" class="${md==='people'?'':'hidden'}" style="margin-top:4px"><div class="small muted" style="margin-bottom:2px">選んだ人と管理者だけに見えます。確認を求めます</div><div class="row" style="gap:4px 10px;flex-wrap:wrap;max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px">${staffSorted().filter(s=>staffStatus(s)==='在職').map(s=>`<label class="small"><input type="checkbox" class="nt_p" value="${s.id}" ${ntTo(n).includes(s.id)?'checked':''}> ${esc(s.name)}<span class="muted">${s.office?'（'+esc(s.office)+'）':''}</span></label>`).join('')}</div></div>`})()}</div>
    <label>LINE WORKS</label><label style="text-align:left"><input type="checkbox" id="nt_lw" ${n._new?'':'data-old="1"'}> LINE WORKS でも知らせる（確認を求める案内には「確認しました」ボタンを付けます）</label>
    <label>掲載期間</label><span class="row"><input type="date" id="nt_from" value="${esc(n.from||'')}"> 〜 <input type="date" id="nt_to" value="${esc(n.to||'')}"><span class="small muted">終了日が空欄なら、削除するまで掲載</span></span>
+   <label>行事</label><div class="ntgy${n.gy?' on':''}"><label style="text-align:left;color:#92400e;font-weight:700"><input type="checkbox" id="nt_gy"${n.gy?' checked':''}> 行事として出番表にも出す</label>
+     <div class="row ntgyf" style="gap:6px 10px;margin-top:6px"><span>日付 <input type="date" id="nt_gyf" value="${esc((n.gy||{}).from||n.from||today())}"> 〜 <input type="date" id="nt_gyt" value="${esc((n.gy||{}).to||(n.gy||{}).from||n.from||today())}"></span>
+       <span>種類 ${GY_KINDS.map(([k,c])=>`<label style="color:inherit;margin-right:6px"><input type="radio" name="nt_gyk" value="${k}" ${((n.gy||{}).kind||'会議')===k?'checked':''}> <span class="gychip" style="--c:${c}">${k}</span></label>`).join('')}</span>
+       <span>営業所 <select id="nt_gyo"><option value="">全営業所</option>${(cfg().offices||[]).map(o=>`<option value="${esc(o)}" ${(n.gy||{}).office===o?'selected':''}>${esc(officeDisp(o))}</option>`).join('')}</select></span></div>
+     <div class="small muted ntgyf">出番表の「行事」の行に、この書き込みのタイトルで出ます。書き込みを消すと、出番表からも消えます</div></div>
    <label>本文</label><textarea id="nt_body" rows="9">${esc(n.body||'')}</textarea>
    <label>関連リンク</label><textarea id="nt_links" rows="3" placeholder="表示名 | URL（1行に1つ。SharePointの資料など）">${esc((n.links||[]).map(x=>(x.name?x.name+' | ':'')+x.url).join('\n'))}</textarea>
    ${n._new||!n.important?'':`<label>再確認</label><label style="text-align:left"><input type="checkbox" id="nt_reack"> 内容を大きく変えたので、確認済みの人にも<b>もう一度確認を求める</b>（第${(n.rev||1)+1}版になります）</label>`}
@@ -5879,11 +5892,13 @@ function saveNotice(){
   const from=$('#nt_from').value,to=$('#nt_to').value;if(from&&to&&to<from){alert('掲載期間の終了日が開始日より前です');return}
   const links=$('#nt_links').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf('|');return i>=0?{name:l.slice(0,i).trim(),url:l.slice(i+1).trim()}:{name:'',url:l}}).filter(x=>/^https?:\/{2}/i.test(x.url));
   const mgr=can('portal');const wasNew=!!n._new,prevImp=!!n.important,prevRev=n.rev||1;
+  let gy=null;if($('#nt_gy')&&$('#nt_gy').checked){const gf=$('#nt_gyf').value,gt=$('#nt_gyt').value||gf;if(!gf){alert('行事の日付を入れてください');return}if(gt<gf){alert('行事の終わりの日付が始まりより前です');return}gy={from:gf,to:gt,kind:(document.querySelector('input[name=nt_gyk]:checked')||{}).value||'会議',office:$('#nt_gyo').value}}
+  if(gy)n.gy=gy;else delete n.gy;
   const prevTo=ntTo(n).slice();Object.assign(n,{title,category:$('#nt_cat').value,offices:offs,toIds,from,to,body:$('#nt_body').value,links});
   if(mgr){n.important=$('#nt_imp').checked;n.pinned=$('#nt_pin').checked}
   if(n._new){delete n._new;n.postedAt=nowISO();n.postedBy=meName();n.postedById=meId()}
   else{n.editedAt=nowISO();n.editedBy=meName();if($('#nt_reack')&&$('#nt_reack').checked)n.rev=(n.rev||1)+1}
-  put('notices',n);$('#ntDlg').close();NT=null;renderPortal();renderPtBadge();toast('書き込みました');
+  put('notices',n);$('#ntDlg').close();NT=null;renderPortal();renderPtBadge();try{if(S.tab==='shift'||S.tab==='cal')renderAll()}catch(e){}toast(gy?'書き込みました（出番表の行事にも出ます）':'書き込みました');
   if(lwOn)ntNotify(n,wasNew?'':(n.rev||1)>prevRev?'（改訂）':'（更新）');
   else if(!pick&&n.important&&(wasNew||!prevImp||(n.rev||1)>prevRev)&&(cfg().notifyNotice||{}).on)ntNotify(n,wasNew?'':(!prevImp?'（重要に変更）':'（改訂）'));
 }
@@ -5895,7 +5910,7 @@ async function ntNotify(n,tag){const c=cfg();if(!c.gasUrl)return;if(storeMode===
   try{const j=await gasFetch({token:c.gasToken,action:'notifyNotice',title:n.title,text,offices:n.offices||[],ids:ntTo(n),noticeId:n.id,rev:n.rev||1,ack:ntNeedAck(n),by:meName()||''});if(j.error)throw new Error(j.error);
     toast(j.stopped?'重要なお知らせ：GAS 側で止めてあるため送っていません':j.room?'重要なお知らせをトークルームに送りました':`重要なお知らせを ${j.n||0}人に送りました`,3500)}
   catch(e){toast('重要なお知らせを送れませんでした：'+e.message,4000)}}
-document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;if(t.name==='nt_mode'){const v=t.value;$('#nt_offs').classList.toggle('hidden',v!=='office');$('#nt_people').classList.toggle('hidden',v!=='people');if(v==='people'){const lw=$('#nt_lw');if(lw&&!lw.dataset.old)lw.checked=true}}if(t.id==='nt_imp'&&t.checked){const lw=$('#nt_lw');if(lw&&!lw.dataset.old)lw.checked=true}});
+document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;if(t.id==='nt_gy'){t.closest('.ntgy').classList.toggle('on',t.checked);return}if(t.name==='nt_mode'){const v=t.value;$('#nt_offs').classList.toggle('hidden',v!=='office');$('#nt_people').classList.toggle('hidden',v!=='people');if(v==='people'){const lw=$('#nt_lw');if(lw&&!lw.dataset.old)lw.checked=true}}if(t.id==='nt_imp'&&t.checked){const lw=$('#nt_lw');if(lw&&!lw.dataset.old)lw.checked=true}});
 function ackNotice(id){
   const me=meId();const s=byId('staff',me);if(!s){alert('確認の記録には、ログイン（または使用者の選択）が必要です。');return}
   const n=byId('notices',id);if(!n)return;const prev=ackOf(id,me);
@@ -6190,7 +6205,7 @@ function renderShift(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   const dcls=d=>{const w=parseYmd(d).getDay();return holName(d)||w==0?'sun':w==6?'sat':''};const tdy=today();const xcls=d=>`${dcls(d)} ${parseYmd(d).getDay()===6||d===to?'wke':''} ${d===tdy?'today':''}`;   /* 0.14.21：週（日〜土）の終わり＝土曜と期間の最後の日に太線 */
   const FK=fkMap(to);
   let h='<table class="sh"><thead><tr><th class="nm">担当者</th>'+days.map(d=>{const dd=parseYmd(d);const i=days.indexOf(d),rq=reqs[i],ng=rq.some(x=>x.ng);return `<th class="${xcls(d)} ${holName(d)?'hol':''} ${ng?'reqng':''}" title="${esc([holName(d),reqTip(rq)].filter(Boolean).join('\n'))}">${dd.getDate()}<div class="small">${WD[dd.getDay()]}</div>${ng?'<div class="reqmk">⚠</div>':''}</th>`}).join('')+sumCols.map(c=>`<th class="small">${esc(c.l)}</th>`).join('')+'</tr></thead><tbody>';
-  {const ed=can('shift');h+=`<tr class="gyr"><td class="nm">行事${ed?' <button type="button" class="sm" data-gyadd="" title="行事を追加">＋</button>':''}</td>`+days.map(d=>`<td class="gyc ${xcls(d)}" data-gyday="${d}" ${ed?'title="押すと、この日に行事を追加"':''}>${gyOn(d,S.shOffice||'').map(g=>gyChip(g)).join('')}</td>`).join('')+(sumCols.length?`<td colspan="${sumCols.length}"></td>`:'')+'</tr>'}   /* 0.22.0：行事の段 */
+  {const ed=ptCanPost();h+=`<tr class="gyr"><td class="nm">行事${ed?' <button type="button" class="sm" data-gyadd="" title="案内板に行事を書き込む（出番表にも出ます）">＋</button>':''}</td>`+days.map(d=>`<td class="gyc ${xcls(d)}" data-gyday="${d}" ${ed?'title="押すと、この日の行事を案内板に書き込みます"':''}><div class="gyw">${gyOn(d,S.shOffice||'').map(g=>gyChip(g)).join('')}</div></td>`).join('')+(sumCols.length?`<td colspan="${sumCols.length}"></td>`:'')+'</tr>'}   /* 0.22.0：行事の段 */
   const dayWork=days.map(()=>0),dayGroup={};shiftGroups.forEach(g=>dayGroup[g]=days.map(()=>0));let lastOff=null,rowN=0;
   for(const s of staff){
     if(s.office!==lastOff){lastOff=s.office;h+=`<tr class="ofc"><td class="nm">${esc(officeDisp(s.office))}</td><td colspan="${days.length+sumCols.length}"></td></tr>`;rowN=0}
@@ -7792,7 +7807,11 @@ function saveStaff(){
 }
 
 /* ================= マスタ ================= */
-function renderMaster(){
+function renderGrpDef(){const b=$('#mGrpDef');if(!b)return;const D=cfg().grpDefTag||{},ed=can('master');
+  b.innerHTML=`<b>予定の区分を選んだとき、最初に選ばれる種別</b><div class="gdrow">${EV_GRPS.map(g=>{const ts=tagsSorted().filter(t=>tagGrp(t)===g.k),v=Object.prototype.hasOwnProperty.call(D,g.k)?D[g.k]:'__top',ok=v==='__top'||v===''||ts.some(t=>t.id===v);
+    return `<label class="gd">${g.i} ${esc(g.l)} <select data-grpdef="${g.k}" ${ed?'':'disabled'}><option value="__top"${v==='__top'||!ok?' selected':''}>（一番上の種別${ts[0]?'：'+esc(ts[0].name):''}）</option><option value=""${v===''?' selected':''}>（選ばない：毎回選ぶ）</option>${ts.map(t=>`<option value="${t.id}"${v===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`}).join('')}</div><div class="small muted">選べるのは、その区分の種別だけです。「選ばない」にすると、予定を入れる人が毎回種別を選びます（選ばずに保存はできません）</div>`}
+document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.grpdef)return;if(!can('master')){deny('master');renderGrpDef();return}const D=Object.assign({},cfg().grpDefTag||{});if(t.value==='__top')delete D[t.dataset.grpdef];else D[t.dataset.grpdef]=t.value;setCfg({grpDefTag:D});const g=EV_GRPS.find(x=>x.k===t.dataset.grpdef)||{};toast(`${g.l||''}：最初に選ぶ種別を保存しました`)});
+function renderMaster(){try{renderGrpDef()}catch(e){}
   const c=cfg();try{renderNcrDesc()}catch(e){console.warn(e)}
   $('#mTags').innerHTML='<table class="tbl"><thead><tr><th class="dhh" title="↑↓で並び替えます">並び替え</th><th>色</th><th>種別名</th><th>記号</th><th title="出番表に出す記号の枠の色（なし＝枠なし）">出番表の枠</th><th title="出番表に、種別の記号を出すか、予定の客先の略語を出すか（略語がない客先は記号）">出番表の表示</th><th class="c">出番に反映</th><th class="c" title="予定の時間が出番の勤務時間からはみ出したとき（オレンジ枠）・休みや必休の日に予定があるとき（赤枠）に警告する。外すと、この種別の予定では警告しません">時間外の<br>警告</th><th class="c">売上対象</th><th class="c" title="この種別の予定は作業報告書の提出が必要">報告書</th><th class="c" title="予定に「開催：💻 Web／📍 会場／？ 未定」を選ぶ欄を出す（会議・MTG・スクールなど）">開催場所</th><th title="予定を新しく入れるとき最初に選ぶ区分（NCR／SCFT／OWN／会議・School／その他）のどれに出すか">登録の区分</th><th class="c" title="NCR委託の作業。予定を入れると客先・店舗を選び、Task番号の発行依頼を確認します">NCR委託</th><th class="c" title="この種別の予定は「繰り返し」（〇週間・〇か月・毎年ごと）を選べる。2年後まで登録し、最後の回の30日前に管理者へ延長の確認を出す">繰返し期限</th><th>並び</th><th></th></tr></thead><tbody data-drag="tags">'+tagsSorted().map(t=>`<tr data-tagrow="${t.id}" data-dk="${t.id}" data-dg=""><td class="mv"><button type="button" class="sm" data-mv="-1" title="上へ">↑</button><button type="button" class="sm" data-mv="1" title="下へ">↓</button></td><td>${swatchHTML('tag',t.color,'data-tf="color"')}</td><td><input type="text" value="${esc(t.name)}" data-tf="name" style="width:130px"></td><td><input type="text" value="${esc(t.mark||'')}" data-tf="mark" maxlength="3" style="width:58px" title="出番表に出す記号（3文字まで）"></td><td><span class="row" style="gap:4px">${swatchHTML('frame',t.frame||'','data-tf="frame"')}<span class="shmk" style="--c:${t.color};--ci:${ink(t.color)}${t.frame?';--bd:'+t.frame:''}" title="出番表での見え方">${esc(t.mark||t.name[0]||'')}</span></span></td><td><select data-tf="shDisp"><option value="" ${t.shDisp!=='abbr'?'selected':''}>記号</option><option value="abbr" ${t.shDisp==='abbr'?'selected':''}>客先の略語</option></select></td><td class="c"><input type="checkbox" data-tf="reflect" ${t.reflect!==false?'checked':''}></td><td class="c"><input type="checkbox" data-tf="outChk" ${t.noOut?'':'checked'}></td><td class="c"><input type="checkbox" data-tf="billable" ${t.billable?'checked':''}></td><td class="c"><input type="checkbox" data-tf="needReport" ${t.needReport?'checked':''}></td><td class="c"><input type="checkbox" data-tf="venue" ${venueOn(t)?'checked':''}></td><td><select data-tf="grp">${EV_GRPS.map(g=>`<option value="${g.k}" ${tagGrp(t)===g.k?'selected':''}>${g.l}</option>`).join('')}</select></td><td class="c"><input type="checkbox" data-tf="ncr" ${t.ncr?'checked':''}></td><td class="c"><input type="checkbox" data-tf="repeatOk" ${t.repeatOk?'checked':''}></td><td><input type="number" value="${t.order??0}" data-tf="order" style="width:56px"></td><td><button class="sm danger" data-tagdel="${t.id}">削除</button></td></tr>`).join('')+'</tbody></table>';
   renderCodes();renderSumMaster();
@@ -8387,10 +8406,10 @@ document.addEventListener('click',async ev=>{
   if(x=cl('[data-mobedit]')){mobSheetClose();openEvent(x.dataset.mobedit);return}
   if(cl('[data-mobsx]')||cl('[data-shsumx]')){mobSheetClose();const p=$('#shSum');if(p)p.classList.add('hidden');return}
   /* 0.22.0：行事・仮押さえ */
-  if(x=cl('[data-gy]')){ev.stopPropagation();openGyoji(x.dataset.gy);return}
-  if(x=cl('[data-gyadd]')){openGyoji(null,x.dataset.gyadd||'');return}
-  if(x=cl('[data-gyday]')){if(can('shift'))openGyoji(null,x.dataset.gyday);return}
-  if(cl('#gyAdd')){openGyoji(null,'');return}
+  if(x=cl('[data-gy]')){ev.stopPropagation();const gid=x.dataset.gy;if(gid.startsWith('nt:'))ntJump(gid.slice(3));else openGyoji(gid);return}
+  if(x=cl('[data-gyadd]')){gyNewNotice(x.dataset.gyadd||'');return}
+  if(x=cl('[data-gyday]')){if(ptCanPost())gyNewNotice(x.dataset.gyday);return}
+  if(cl('#gyAdd')){gyNewNotice('');return}   /* 1.11.0：行事は案内板から */
   if(cl('#gySave')){gySave();return}
   if(cl('#gyDel')){gyDelete();return}
   if(cl('#holdBtn')){renderHold();$('#holdDlg').showModal();return}
@@ -10636,6 +10655,8 @@ async function gLogin(id,pw,remember){
   catch(e){return e.message||String(e)}finally{gLoadingOff()}}
 /* 0.23.15：LINE WORKS のボタンから開いたとき（?go=sched／shift／team。v は新しい版の読み込みに使っているので別の名前）、その画面を出す。ログイン前なら、ログインのあとで出す */
 let G_DEEP='';
+function gyNewNotice(d){if(!ptCanPost()){if(!meId())alert('書き込むには、ログインが必要です。');else deny('portal');return}if(!d){const[f,t2]=shiftRange(S.shiftYM||currentShiftYM());const td=today();d=S.tab==='shift'&&(td<f||td>t2)?f:td}openNotice(null,{gy:{from:d,to:d,kind:'会議',office:S.shOffice||''}})}
+function ntJump(id){const n=byId('notices',id);if(!(n&&!n.deleted&&ntVisible(n))){toast('その案内は見られません（削除されたか、宛先が変わりました）',4000);return}if(isMob())mobGo('portal');else S.tab='portal';S.ptView=ntActive(n)?(S.ptView||'all'):'old';S.ptExp=S.ptExp||new Set();S.ptExp.add(id);renderAll();setTimeout(()=>{const el=document.querySelector(`[data-nt="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');el.style.setProperty('--flt','3s');setTimeout(()=>el.classList.remove('flash'),3000)}},300)}
 function deepGo(){const v=G_DEEP;if(!v||!meId())return;G_DEEP='';
   try{const u=new URL(location.href);u.searchParams.delete('go');history.replaceState(null,'',u.pathname+u.search)}catch(e){}
   if(v==='sched'){S.mine=true;if(isMob())mobGo('cal');else{S.tab='cal';renderAll()}}

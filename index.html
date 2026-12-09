@@ -2083,11 +2083,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.11.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.11.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=153;
+const APP_REL=154;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.11.1','2026-12-09','予定を新しく入れるときは必ず区分を選ぶように（「区分を選ばずに、すべての種別から選ぶ」をなくした）。マスタ→作業種別で「登録の区分」や名前・色を変えたら、上の「最初に選ばれる種別」にすぐ反映'],
   ['1.11.0','2026-12-09','出番表の行事：長い名前でも列が広がらないように（…で切り、全文はマウスを乗せると出る）。案内板の書き込みに「行事として出番表にも出す」（日付・種類・営業所）。出番表の行事の「＋」は案内板の書き込みを開く（これまでの行事はそのまま）。マスタ→作業種別の上に「区分を選んだとき最初に選ばれる種別」（区分ごと、選ばないも可）'],
   ['1.10.0','2026-12-09','カレンダー：表示中の月（期間）を大きく枠で固定、月・2週…の位置を固定、右にボタンを2段（上：予定追加など／下：自分のみ・営業所など）、「日付未定」→「日時未定」、左の今日・明日は自分の作業だけ（［他の人の分も表示］で切り替え、右のカレンダーとは連動しない）。SC管理をタブに（大きく、ドラッグで並び替え）。「定例業務」→「定期業務」：営業所ごとに、その営業所の管理者どうしで共有、年間表の見出しと業務の列を固定、ボタンを大きく、段階の削除は「🗑 この段階を消す」、カレンダー左と案内板に期限が近いものの枠（そこから完了）。マイタスク：自分だけの備忘（案内板・スマホの＋からすぐ登録）。依頼は依頼した人と受けた人だけ、マイタスクは本人だけ、定期業務は管理者だけに GAS が渡す（GAS 1.10.0 が必要）'],
   ['1.9.0','2026-12-09','SC管理に「定例業務」（管理者：ひな形・繰り返し・段階・年間表・今月・遅れ・完了の記録・LINE WORKS の期限通知）と「依頼・割り振り」（マイタスク・依頼したもの・相手ごとの状況・OK／差し戻し・手動と自動の督促・履歴）。GAS 1.9.0 が必要'],
@@ -4430,7 +4431,7 @@ function grpBarHTML(e){if(!e._grp)return '';const g=EV_GRPS.find(x=>x.k===e._grp
 function grpAskHTML(){const tg=tagsSorted();
   return `<div class="grpask"><h3>どの予定を登録しますか？</h3><div class="small muted" style="margin-bottom:10px">選ぶと、その区分の種別だけが出ます（あとから「変える」で選び直せます）。キーボードの 1〜5 でも選べます。</div>
     <div class="grpbtns">${EV_GRPS.map((g,i)=>{const ts=tg.filter(t=>tagGrp(t)===g.k);return `<button type="button" data-grpk="${g.k}"><span class="gi">${g.i}</span><b>${i+1}. ${esc(g.l)}</b><span class="gd">${esc(g.d)}</span><span class="gt">${ts.length?ts.map(t=>`<i style="--c:${t.color}">${esc(t.name)}</i>`).join(''):'<span class="muted">（この区分の種別がまだありません）</span>'}</span></button>`}).join('')}</div>
-    <div style="margin-top:10px"><a href="#" data-grpk="">区分を選ばずに、すべての種別から選ぶ</a>　<span class="small muted">区分の割り当ては「マスタ → 作業種別」の「登録の区分」で変えられます</span></div></div>`}
+    <div style="margin-top:10px"><span class="small muted">区分を選ぶまで、予定の中身は入れられません（あとから「変える」で選び直せます）。区分の割り当ては「マスタ → 作業種別」の「登録の区分」で変えられます</span></div></div>`}
 function grpPick(k){if(!EV)return;const first=!!EV._grpAsk||!!EV._new;EV._grpAsk=false;EV._grp=k||'';EV._grpAll=!k;
   if(k){const ts=tagsSorted().filter(t=>tagGrp(t)===k);const df=(cfg().grpDefTag||{})[k];if(ts.length&&(first&&df!==undefined||!ts.some(t=>t.id===EV.tagId)))EV.tagId=df===''?'':(ts.find(t=>t.id===df)||ts[0]).id;   /* 1.11.0：区分ごとに最初に選ぶ種別（マスタ→作業種別で設定。「選ばない」なら空） */
     EV.ncr=Object.assign(EV.ncr||{},k==='ncr'?{on:true,off:false}:{on:false,off:true})}
@@ -8879,7 +8880,8 @@ document.addEventListener('change',ev=>{
   if(t.dataset&&t.dataset.furi){if(!can('master')){deny('master');renderFlagMarks();return}const f=Object.assign({},cfg().furiDisp||{},{[t.dataset.furi]:t.dataset.furi==='t'?t.value.trim().slice(0,3):t.dataset.furi==='tt'?t.value.trim().slice(0,4):t.value});setCfg({furiDisp:f});renderFlagMarks();renderShift();return}
   if(t.dataset&&t.dataset.fm){if(!can('master')){deny('master');renderFlagMarks();return}const[k,f]=t.dataset.fm.split('.');const fm=JSON.parse(JSON.stringify(cfg().flagMarks||{}));fm[k]=Object.assign({},fm[k]||{},{[f]:f==='t'?t.value.trim().slice(0,3):t.value});setCfg({flagMarks:fm});renderFlagMarks();renderShift();return}
   const tr=t.closest('[data-tagrow]');if(tr&&t.dataset.tf==='outChk'){const tg=byId('tags',tr.dataset.tagrow);tg.noOut=!t.checked;put('tags',tg);renderShift();return}
-  if(tr&&t.dataset.tf){const tg=byId('tags',tr.dataset.tagrow);const f=t.dataset.tf;tg[f]=(f==='reflect'||f==='billable'||f==='needReport'||f==='ncr'||f==='venue'||f==='repeatOk')?t.checked:f==='order'?Number(t.value):t.value;put('tags',tg);if(f==='shDisp')renderShift();{const pv=tr.querySelector('.shmk');if(pv&&/^(frame|color|mark|name)$/.test(f)){pv.style.setProperty('--c',tg.color);pv.style.setProperty('--ci',ink(tg.color));if(tg.frame)pv.style.setProperty('--bd',tg.frame);else pv.style.removeProperty('--bd');pv.textContent=tg.mark||(tg.name||'')[0]||''}}return}
+  if(tr&&t.dataset.tf){const tg=byId('tags',tr.dataset.tagrow);const f=t.dataset.tf;tg[f]=(f==='reflect'||f==='billable'||f==='needReport'||f==='ncr'||f==='venue'||f==='repeatOk')?t.checked:f==='order'?Number(t.value):t.value;put('tags',tg);if(f==='shDisp')renderShift();if(/^(grp|name|color)$/.test(f))try{renderGrpDef()}catch(e){}   /* 1.11.1：登録の区分・名前を変えたら、上の「最初に選ばれる種別」にすぐ反映 */
+  {const pv=tr.querySelector('.shmk');if(pv&&/^(frame|color|mark|name)$/.test(f)){pv.style.setProperty('--c',tg.color);pv.style.setProperty('--ci',ink(tg.color));if(tg.frame)pv.style.setProperty('--bd',tg.frame);else pv.style.removeProperty('--bd');pv.textContent=tg.mark||(tg.name||'')[0]||''}}return}
   if(t.dataset&&t.dataset.catcol){if(!can('master')){deny('master');renderCodes();return}const k=t.dataset.catcol,col=t.value;const c=cfg();const cats=k==='@hol'?CAT_HOL:[k];
     const L=c.shiftCodes.filter(x=>cats.includes(x.cat));const cc=Object.assign({},c.catColors||{},{[k]:col});if(k==='@hol')CAT_HOL.forEach(x=>delete cc[x]);
     L.forEach(x=>x.color=col);setCfg({shiftCodes:c.shiftCodes,catColors:cc});CODEMAP=null;renderCodes();try{renderShift()}catch(e){}toast(`${k==='@hol'?'休暇関連':k} の出番コード ${L.length}件 をこの色にしました`);return}

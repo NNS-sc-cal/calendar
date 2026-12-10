@@ -2107,11 +2107,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.13.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.13.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=156;
+const APP_REL=157;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.13.1','2026-12-10','Task一覧の取り込みで「サーバーにつながりません」のとき、［📁 フォルダを選び直す］を出すように（ネットワークドライブの割り当てを切った・つなぎ直したあとは、前に選んだフォルダが使えなくなるため）'],
   ['1.13.0','2026-12-10','Task一覧に「CDB：客先」「Site ID：店舗」（CDB＝MCN＝客先の番号。Site ID は Task一覧の店舗名・住所で GCDB から出し、決まらないものは［選ぶ］で決めて全員で共有）。Task一覧と予定のひも付けを、CDB ではなく Site ID で照らすように直した。GCDB に無い客先・店舗を「補完」に（Task一覧を取り込んだとき自動、スイッチで止められる。今ある Task依頼の履歴・Task一覧から探す画面も）。GCDB を取り込み直すときに前回と比べ、消えた ID・使い回しの疑いを確認一覧へ。GAS 1.11.0 が必要'],
   ['1.12.0','2026-12-10','定期業務：年度を12月始まりに（2027年度＝2026年12月〜2027年11月）、年間表に内訳の列（営業所・繰り返し・期限・段階・提出先・主担当・次の期限・前回の完了・今年度の済み/予定）、月の列を細く1段に、業務に提出先・資料リンク・主担当。応援：最初は未処理、［未処理・今年度・前年度・今月度・先月度・すべて・もらった・出した］、年度を12月度〜11月度に、一覧の中で直接直す（作業者と時刻は行の下で）、Helpの向きを「⬅もらった（緑）／➡出した（橙）」に。入力が必要な欄を黄色＋オレンジ線で示す（アプリ全体）。仮押さえは毎回まっさら（［前回の内容を入れる］で前回と同じに）。カレンダーの月（期間）の左右に◀▶と［今月］。案内板のリンク集をボタンに（表で編集・ドラッグで並び替え・新しいウィンドウで開くか）'],
   ['1.11.1','2026-12-09','予定を新しく入れるときは必ず区分を選ぶように（「区分を選ばずに、すべての種別から選ぶ」をなくした）。マスタ→作業種別で「登録の区分」や名前・色を変えたら、上の「最初に選ばれる種別」にすぐ反映'],
@@ -7350,8 +7351,10 @@ function tlCanFs(){return typeof window.showDirectoryPicker==='function'&&!isMob
 function tlTabEnter(){const prev=TL.prev;TL.prev=S.tab;if(S.tab!=='tl'||prev==='tl')return;if(!TL.loading&&!TL.reading)tlLoad(!!TL.recs).then(()=>{try{tlAutoLink()}catch(e){console.warn('tlAutoLink',e)}})}
 /* 3秒だけ出して自動で閉じるお知らせ（画面の真ん中） */
 function tlNote(msg,ms){let d=$('#tlNoteBox');if(!d){d=document.createElement('div');d.id='tlNoteBox';document.body.appendChild(d)}d.innerHTML=msg;d.classList.add('on');clearTimeout(tlNote.t);tlNote.t=setTimeout(()=>d.classList.remove('on'),ms||3000)}
-const tlNoServer=()=>tlNote('🔌 社内のサーバー（共有フォルダ）につながらないため、取り込めません。<br><span class="small">社外・VPN なしの場所では取り込めません。保存してあるデータはこのまま見られます。</span>');
+const tlNoServer=()=>{tlNote('🔌 社内のサーバー（共有フォルダ）につながらないため、取り込めません。<br><span class="small">社外・VPN なしの場所では取り込めません。保存してあるデータはこのまま見られます。<br>社内なのにつながらないとき：ネットワークドライブの割り当てを切った・つなぎ直したあとは、前に選んだフォルダが使えなくなります。エクスプローラーで共有フォルダを開けることを確かめてから、Task一覧の上の［📁 フォルダを選び直す］から選び直してください。</span>');TL.noConn=true;try{renderTl()}catch(e){}};
 const tlWithin=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(Object.assign(new Error('timeout'),{name:'TimeoutError'})),ms))]);
+async function tlHClear(){try{const db=await tlIdb();await new Promise(res=>{const t=db.transaction('h','readwrite');t.objectStore('h').delete('tlDir');t.oncomplete=res;t.onerror=res})}catch(e){}}
+document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('[data-tlrepick]');if(!b)return;ev.preventDefault();await tlHClear();try{$('#tlNoteBox').classList.remove('on')}catch(e){}toast('フォルダを選び直します。共有フォルダ（$#OpenTask）を選んでください');tlFetch()});   /* 1.13.1：割り当てを切ったあとなど、前に選んだフォルダが使えないとき */
 async function tlDir(){const c=tlCfg();let h=await tlHGet();
   if(!h){h=await window.showDirectoryPicker({id:'opentask',mode:'read'});const want=String(c.path).split(/[\\/]/).filter(Boolean).pop()||'';
     if(want&&h.name!==want&&!confirm(`選んだフォルダ「${h.name}」は、設定のフォルダ「${want}」と名前が違います。\nこのフォルダを使いますか？`))return null;await tlHSet(h)}
@@ -7368,7 +7371,7 @@ async function tlFetch(){if(TL.loading)return;if(!tlCanFs()){toast('取り込み
         msgs.push(`${mode==='AA'?'完了を含む':'発行中'}（${made} 作成）${st.n}件：新規 ${st.add}・変化 ${st.chg}・完了 ${st.done}${st.del?'・削除 '+st.del:''}${st.miss?'・完了か削除 '+st.miss:''}`);return made};
       let mAA='';if(fa)mAA=await one(fa,'AA');
       if(fA){const f=await fA.getFile();if(!fa||!mAA||f.lastModified>((await fa.getFile()).lastModified))await one(fA,'A')}   /* 発行中の方が新しいときだけ重ねる */
-      toast('最新を取り込みました：'+msgs.join('／'),7000);await tlLoad(true);try{tlAutoLink()}catch(e){console.warn('tlAutoLink',e)}try{setTimeout(()=>gxxAuto(),1500)}catch(e){console.warn('gxxAuto',e)}})}
+      TL.noConn=false;toast('最新を取り込みました：'+msgs.join('／'),7000);await tlLoad(true);try{tlAutoLink()}catch(e){console.warn('tlAutoLink',e)}try{setTimeout(()=>gxxAuto(),1500)}catch(e){console.warn('gxxAuto',e)}})}
   catch(e){if(e&&(e.name==='NotFoundError'||e.name==='NotReadableError'||e.name==='TimeoutError'))tlNoServer();else alert('取り込めませんでした：'+(e&&e.message||e))}
   finally{TL.loading=false;renderTl()}}
 const TL_XS=v=>{if(typeof v!=='number'||!(v>20000))return '';const d=new Date(Math.round((v-25569)*864e5));const p=n=>String(n).padStart(2,'0');return `${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`};
@@ -7466,7 +7469,7 @@ function renderTl(){const body=$('#tlBody');if(!body)return;TL_RES.clear();tlFix
   fill('#tlType','種類すべて',[...new Set(L0.map(r=>r.typ).filter(Boolean))].sort(),t=>tlTyJp(t)||t);
   fill('#tlSt','状態すべて',[...new Set(L0.map(r=>r.tst).filter(Boolean))].sort(),t=>t);
   fill('#tlWho','担当すべて',[...new Set(L0.map(r=>String(r.csr||'')||'_none'))].sort((a,b)=>tlWhoName(a).localeCompare(tlWhoName(b),'ja')),c=>tlWhoName(c));
-  const la=TL.last||{};$('#tlInfo').innerHTML=`${TL.loading?'<b style="color:#2563eb">⏳ 取込中…</b>　':''}${fs?'':'スマホでは見るだけです（取り込みは PC で）　'}最後の取り込み：${(()=>{const x=[la.A,la.AA].filter(Boolean).sort((a,b)=>String(b.made||'').localeCompare(String(a.made||'')))[0];return x?`${esc(x.made||'')} 作成のデータ（${esc(x.by||'')}${x.at?' '+esc(tlMd(String(x.at).replace('T',' ').slice(0,16)))+'に取り込み':''}）`:'まだありません'})()}`;
+  const la=TL.last||{};$('#tlInfo').innerHTML=`${TL.noConn&&fs?'<button type="button" class="sm" data-tlrepick title="ネットワークドライブの割り当てを切った・つなぎ直したあとは、前に選んだフォルダが使えなくなります">📁 フォルダを選び直す</button>　':''}${TL.loading?'<b style="color:#2563eb">⏳ 取込中…</b>　':''}${fs?'':'スマホでは見るだけです（取り込みは PC で）　'}最後の取り込み：${(()=>{const x=[la.A,la.AA].filter(Boolean).sort((a,b)=>String(b.made||'').localeCompare(String(a.made||'')))[0];return x?`${esc(x.made||'')} 作成のデータ（${esc(x.by||'')}${x.at?' '+esc(tlMd(String(x.at).replace('T',' ').slice(0,16)))+'に取り込み':''}）`:'まだありません'})()}`;
   if(TL.recs===null){body.innerHTML=`<div class="muted" style="padding:12px">${TL.reading?'保存してあるデータを読んでいます…':'まだ取り込んだデータがありません。［🔄 最新を取り込む］を押してください（社内か VPN のときだけ）。'}</div>`;tlDelBar();return}
   const q=($('#tlQ').value||'').trim().toLowerCase(),sc=$('#tlSc').value,ty=$('#tlType').value,stf=$('#tlSt').value,wf=$('#tlWho').value,wOn=!!wf;
   const per=Number($('#tlPer').value||3),pf=per?addDays(today(),-Math.round(per*30.5)):'';$('#tlPer').style.display=S.tlv==='all'?'':'none';

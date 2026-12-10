@@ -291,6 +291,9 @@ nav .ti{font-size:16px;line-height:1}
 #tlNoteBox{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:100002;background:#1e293b;color:#fff;padding:18px 26px;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.3);font-size:15px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}#tlNoteBox.on{opacity:1}
 #tlGetA.tlbusy{opacity:.85;cursor:progress}
 .tsbtn{white-space:nowrap}
+.tlid{font-family:ui-monospace,Consolas,monospace;color:#475569}.tlneed{background:#fff7d6;box-shadow:inset 3px 0 0 #f59e0b;padding:0 4px;border-radius:3px}.tlpick{padding:0 8px!important;min-height:0!important;font-size:11.5px}
+.gxtg{display:inline-block;border-radius:5px;padding:0 6px;font-weight:700;font-size:11px;white-space:nowrap}.gxtg.x{background:#e0f2fe;color:#0369a1}.gxtg.m{background:#dcfce7;color:#166534}.gxtg.w{background:#fee2e2;color:#b91c1c}.gxtg.p{background:#ede9fe;color:#6d28d9}
+.gxx{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.gxx summary{cursor:pointer}.gxx h4{margin:10px 0 4px;font-size:13px}.gxxbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px}.gxxt td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
 .jblist{display:flex;flex-direction:column;gap:6px}.jbcard{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;cursor:pointer}.jbcard:hover{border-color:#94a3b8}.jbcard.late{border-color:#fca5a5;background:#fff7f7}.jbcard.done{opacity:.8}
 .jbsteps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px;font-size:12px}.jbst{padding:1px 8px;border-radius:6px;border:1px solid #cbd5e1}.jbst.done{background:#dcfce7;border-color:#86efac;color:#166534}.jbst.now{background:#dbeafe;border-color:#93c5fd;color:#1e40af}.jbst.late{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}.jbst.wait{border-style:dashed;color:#94a3b8}.jbar{color:#94a3b8}
 .jbbtns{display:flex;flex-wrap:wrap;gap:6px}.jbbig{font-size:15px;font-weight:700;padding:8px 18px;border-radius:8px;min-height:40px}.jbbig.on{background:#2563eb;color:#fff;border-color:#2563eb}.jbbigsel{font-size:14px;padding:7px 10px;min-height:40px;border-radius:8px}
@@ -2104,11 +2107,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.12.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.13.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=155;
+const APP_REL=156;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.13.0','2026-12-10','Task一覧に「CDB：客先」「Site ID：店舗」（CDB＝MCN＝客先の番号。Site ID は Task一覧の店舗名・住所で GCDB から出し、決まらないものは［選ぶ］で決めて全員で共有）。Task一覧と予定のひも付けを、CDB ではなく Site ID で照らすように直した。GCDB に無い客先・店舗を「補完」に（Task一覧を取り込んだとき自動、スイッチで止められる。今ある Task依頼の履歴・Task一覧から探す画面も）。GCDB を取り込み直すときに前回と比べ、消えた ID・使い回しの疑いを確認一覧へ。GAS 1.11.0 が必要'],
   ['1.12.0','2026-12-10','定期業務：年度を12月始まりに（2027年度＝2026年12月〜2027年11月）、年間表に内訳の列（営業所・繰り返し・期限・段階・提出先・主担当・次の期限・前回の完了・今年度の済み/予定）、月の列を細く1段に、業務に提出先・資料リンク・主担当。応援：最初は未処理、［未処理・今年度・前年度・今月度・先月度・すべて・もらった・出した］、年度を12月度〜11月度に、一覧の中で直接直す（作業者と時刻は行の下で）、Helpの向きを「⬅もらった（緑）／➡出した（橙）」に。入力が必要な欄を黄色＋オレンジ線で示す（アプリ全体）。仮押さえは毎回まっさら（［前回の内容を入れる］で前回と同じに）。カレンダーの月（期間）の左右に◀▶と［今月］。案内板のリンク集をボタンに（表で編集・ドラッグで並び替え・新しいウィンドウで開くか）'],
   ['1.11.1','2026-12-09','予定を新しく入れるときは必ず区分を選ぶように（「区分を選ばずに、すべての種別から選ぶ」をなくした）。マスタ→作業種別で「登録の区分」や名前・色を変えたら、上の「最初に選ばれる種別」にすぐ反映'],
   ['1.11.0','2026-12-09','出番表の行事：長い名前でも列が広がらないように（…で切り、全文はマウスを乗せると出る）。案内板の書き込みに「行事として出番表にも出す」（日付・種類・営業所）。出番表の行事の「＋」は案内板の書き込みを開く（これまでの行事はそのまま）。マスタ→作業種別の上に「区分を選んだとき最初に選ばれる種別」（区分ごと、選ばないも可）'],
@@ -2585,7 +2589,7 @@ async function hashPass(pw,salt){
   try{if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return 'sha256:'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
   let h1=0x811c9dc5,h2=5381;for(let i=0;i<s.length;i++){h1=Math.imul(h1^s.charCodeAt(i),16777619);h2=((h2<<5)+h2+s.charCodeAt(i))|0}return 'fnv:'+(h1>>>0).toString(16)+(h2>>>0).toString(16);
 }
-const COLS=['fgitems','fghold','fgrecs','settings','tags','models','staff','events','shifts','logs','leaves','accounts','customers','notices','acks','comments','vehicles','licenses','parkings','parklogs','helps','sites','reqs','reports','pkstate','pends','tksolo','seen','gyoji','clashes','rrules','rtpl','rjobs','asks','askst','mytasks'];   /* 0.23.23：clashes＝予定の重なり（サーバーが作る）／1.3.0：rrules＝繰り返しの決まり */
+const COLS=['fgitems','fghold','fgrecs','settings','tags','models','staff','events','shifts','logs','leaves','accounts','customers','notices','acks','comments','vehicles','licenses','parkings','parklogs','helps','sites','reqs','reports','pkstate','pends','tksolo','seen','gyoji','clashes','rrules','rtpl','rjobs','asks','askst','mytasks','gcdbx','tlmap','gcdbchk'];   /* 0.23.23：clashes＝予定の重なり（サーバーが作る）／1.3.0：rrules＝繰り返しの決まり */
 const DB={}; COLS.forEach(c=>DB[c]=[]);
 const dirty=new Set();
 let dirHandle=null, storeMode='local', lastMod={}, saveTimer=null, gasTimer=null, saving=false;
@@ -4395,6 +4399,7 @@ function renderSiteMaster(){const box=$('#mSites');if(!box)return;const ed=can('
    <details style="margin-top:6px"><summary class="small"><b>客先の略語</b>（出番表で「客先の略語」を出す種別に使います）　登録 ${Object.keys(cfg().custAbbr||{}).length}件</summary>
     <div class="small muted" style="margin:4px 0">① 客先の一覧（GCDB の客先＋個別に追加した客先）を CSV で書き出す → ② Excel で「略語」の列に入れて保存（CSVのまま） → ③ 読み込む。略語が空の行は、略語を消します。GCDB を更新しても略語は消えません。</div>
     <div class="row"><button class="sm" id="abCsv">📤 略語のCSVを書き出す</button>${ed?'<label class="btnlike sm">📥 略語のCSVを読み込む<input type="file" class="abCsvFile hidden" accept=".csv,.txt"></label>':''}</div></details>`;
+  try{box.insertAdjacentHTML("beforeend",gxxHTML(adm))}catch(e){console.warn("gxx",e)}   /* 1.13.0：補完と確認一覧 */
   const qi=$('#siteQ');if(qi)qi.oninput=()=>{S.siteQ=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{renderSiteMaster();const n=$('#siteQ');n.focus();n.selectionStart=n.selectionEnd=n.value.length},300)}}
 let CMED=null,CM_FROM_EV=false;
 function cmOpen(key,preset){if(!can('master')){deny('master');CM_FROM_EV=false;return}if(!preset)CM_FROM_EV=false;const u=key?cmGet(key):null;const o=u&&u.ownId?byId('sites',u.ownId):null;
@@ -4552,6 +4557,7 @@ function renderGcdbMaster(){const box=$('#mSites');if(!box)return;const ed=can('
    <div class="row" style="margin-bottom:6px"><input type="search" id="gcQ" placeholder="MCN・客先名・Site ID・店舗名・住所（スペースで絞り込み）" value="${esc(S.gcQ||'')}" style="width:360px"><span class="small muted">${ws.length?`${tot.toLocaleString()}件${tot>100?'（先頭100件を表示）':''}`:'検索すると表示します'}</span></div>
    ${hits.length?`<div class="scroll" style="max-height:420px"><table class="tbl"><thead><tr><th>MCN</th><th>客先名</th><th>Site ID</th><th>店舗名</th><th>住所</th><th></th></tr></thead><tbody>${hits.map(a=>{const x=tkSite(a);const c=TKM.custByNo.get(x.cno)||{};const k=x.cno+':'+x.no;
      return `<tr><td>${esc(x.cno)}</td><td class="small">${esc(c.name||'')}</td><td>${esc(x.no)}</td><td>${esc(x.name)}</td><td class="small">${esc(x.addr)} <a href="${mapUrl(x.addr.replace(/^〒\S+\s*(?:)/,''))}" target="_blank" rel="noopener">🗺</a></td><td class="nw">${own.has(k)?'<span class="pill ok">登録済</span>':ed?`<button class="sm" data-gcadd="${esc(k)}">よく使うに追加</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:''}`;
+  try{box.insertAdjacentHTML('beforeend',gxxHTML(adm))}catch(e){console.warn('gxx',e)}
   const qi=$('#gcQ');if(qi)qi.oninput=()=>{S.gcQ=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{renderSiteMaster();const n=$('#gcQ');n.focus();n.selectionStart=n.selectionEnd=n.value.length},300)}}
 function gcdbToOwn(k){const[cno,no]=k.split(':');const x=tkSiteOf(cno,no);if(!x)return;const c=TKM.custByNo.get(x.cno)||{};const ex=live('sites').find(s=>s.siteId===x.no&&s.mcn===x.cno);
   const o=ex||{id:uid()};Object.assign(o,{customer:o.customer||c.name||'',name:o.name||x.name,address:o.address||x.addr.replace(/^〒\S+\s*(?:)/,''),tel:o.tel||x.tel||'',code:o.code||x.no,mcn:x.cno,siteId:x.no});put('sites',o);renderSiteMaster();toast(`「${siteLabel(o)}」を「よく使う客先・店舗」に追加しました`)}
@@ -7362,7 +7368,7 @@ async function tlFetch(){if(TL.loading)return;if(!tlCanFs()){toast('取り込み
         msgs.push(`${mode==='AA'?'完了を含む':'発行中'}（${made} 作成）${st.n}件：新規 ${st.add}・変化 ${st.chg}・完了 ${st.done}${st.del?'・削除 '+st.del:''}${st.miss?'・完了か削除 '+st.miss:''}`);return made};
       let mAA='';if(fa)mAA=await one(fa,'AA');
       if(fA){const f=await fA.getFile();if(!fa||!mAA||f.lastModified>((await fa.getFile()).lastModified))await one(fA,'A')}   /* 発行中の方が新しいときだけ重ねる */
-      toast('最新を取り込みました：'+msgs.join('／'),7000);await tlLoad(true);try{tlAutoLink()}catch(e){console.warn('tlAutoLink',e)}})}
+      toast('最新を取り込みました：'+msgs.join('／'),7000);await tlLoad(true);try{tlAutoLink()}catch(e){console.warn('tlAutoLink',e)}try{setTimeout(()=>gxxAuto(),1500)}catch(e){console.warn('gxxAuto',e)}})}
   catch(e){if(e&&(e.name==='NotFoundError'||e.name==='NotReadableError'||e.name==='TimeoutError'))tlNoServer();else alert('取り込めませんでした：'+(e&&e.message||e))}
   finally{TL.loading=false;renderTl()}}
 const TL_XS=v=>{if(typeof v!=='number'||!(v>20000))return '';const d=new Date(Math.round((v-25569)*864e5));const p=n=>String(n).padStart(2,'0');return `${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`};
@@ -7380,11 +7386,11 @@ async function tlLoad(quiet){if(storeMode!=='gas')return;TL.reading=true;try{con
 function tlSiteDig(v){return String(v||'').replace(/\D/g,'').replace(/^0+/,'')}
 function tlStaff(csr){const c=String(csr||'').toUpperCase();if(!c)return null;return live('staff').find(s=>String(s.csr||'').toUpperCase()===c)||null}
 function tlEvOf(no){for(const e of [...live('events'),...(DB.tksolo||[]).filter(x=>!x.deleted)])for(const t of (e.tasks||[]))if(String(t.taskNo||'')===String(no))return {e,t};return null}
-function tlX(r){const pool=tkRows();const dig=tlSiteDig(r.cdb);const site=(pool.map(x=>String((x.e.ncr||{}).site||'')).find(v=>v&&tlSiteDig(v)===dig))||r.cdb;
+function tlX(r){const pool=tkRows();const rs=tlRes(r);const base=rs.site||r.cdb;const dig=tlSiteDig(base);const site=(pool.map(x=>String((x.e.ncr||{}).site||'')).find(v=>v&&tlSiteDig(v)===dig))||base;   /* 1.13.0：CDB は客先の番号。店舗は Task一覧の店舗名・住所から出した Site ID で照らす（決まらないときだけ、これまでどおり CDB） */
   return {site,alt:'',dig,date:(r.sS||'').slice(0,10),time:(r.sS||'').slice(11,16),asg:String(r.csr||'').toUpperCase(),taskNo:r.no}}
 /* 1.7.1：つながらない理由（詳細画面に出す） */
-function tlWhy(r){if(tlEvOf(r.no))return '';const dig=tlSiteDig(r.cdb);if(!dig)return 'CDB（Site ID）がありません';
-  const all=tkRows().filter(x=>tlSiteDig((x.e.ncr||{}).site)===dig);if(!all.length)return `Site ID ${r.cdb} の予定（Task依頼）が見つかりません。予定の「NCR委託」の Site ID を確かめてください`;
+function tlWhy(r){if(tlEvOf(r.no))return '';const rs=tlRes(r);if(!rs.site)return rs.how==='amb'?`この店舗の Site ID が1つに決まりません（同じ名前の店舗が ${rs.cands.length}件）。Site ID の［選ぶ］で決めてください`:'この店舗の Site ID が GCDB で見つかりません。Site ID の［選ぶ］で決めてください';const dig=tlSiteDig(rs.site);
+  const all=tkRows().filter(x=>tlSiteDig((x.e.ncr||{}).site)===dig);if(!all.length)return `Site ID ${rs.site}（${rs.siteName||''}）の予定（Task依頼）が見つかりません。予定の「NCR委託」の Site ID を確かめてください`;
   const lbl={new:'未作成',wait:'依頼メール未作成',req:'依頼済',done:'発行済',skip:'依頼しない',del:'取り消し済み'};
   const pool=all.filter(x=>x.t.st==='req'||(x.t.st==='done'&&!x.t.taskNo));
   if(!pool.length)return `同じ店舗の予定はありますが、依頼済（番号待ち）がありません：${all.slice(0,4).map(x=>`${md(x.e.date)} ${tkTName(x.t)||''}（${x.t.st==='done'?'発行済 '+(x.t.taskNo||''):lbl[x.t.st]||x.t.st}）`).join('、')}`;
@@ -7452,7 +7458,7 @@ function tlQbEdit(i){const B=tlQbs(),b=JSON.parse(JSON.stringify(tlQbNorm(B[i])|
 function tlDelBar(){const bar=$('#tlDelBar');if(!bar)return;const on=tlCanDel()&&TL.recs!==null;bar.classList.toggle('hidden',!on);if(!on)return;
   const c=tlCfg(),O=Object.values(TL.recs||{}).filter(r=>r.state==='open'&&c.scs.includes(r.own)),cand=O.filter(r=>tlIsLate(r)&&!r.dreq).length,n=TL.sel.size;
   bar.innerHTML=`<span class="muted">削除依頼：</span><button class="sm" data-tlckall title="対応予定日（スケジュール開始）から${tlLateN()}日以上過ぎた Open の Task にチェックを入れます（もう削除依頼したものは除く）"${cand?'':' disabled'}>☑ 対応予定日から${tlLateN()}日以上にチェック（${cand}件）</button><button class="sm" data-tlcknone${n?'':' disabled'}>チェックを外す</button><button class="sm danger" data-tldelmail${n?'':' disabled'} title="チェックした Task の削除依頼メール（下書き .eml・Excel添付）を作ります。送るのはご自身です">🗑 削除依頼メールを作る（${n}件）</button>`}
-function renderTl(){const body=$('#tlBody');if(!body)return;tlFixApply();$('#tlPin').checked=!!UIP.tlFix;S.tlv=S.tlv||'open';$$('#tlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.tlv===S.tlv));
+function renderTl(){const body=$('#tlBody');if(!body)return;TL_RES.clear();tlFixApply();$('#tlPin').checked=!!UIP.tlFix;S.tlv=S.tlv||'open';$$('#tlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.tlv===S.tlv));
   const c=tlCfg(),fs=tlCanFs();{const b=$('#tlGetA');b.disabled=TL.loading||!fs;b.textContent=TL.loading?'⏳ 取込中…':'🔄 最新を取り込む';b.classList.toggle('tlbusy',!!TL.loading);if(!fs)b.title='取り込みは PC の Chrome・Edge からです'}tlQbBar();
   const W=TL.recs!==null&&TL.want||{};{const sel=$('#tlSc'),v=W.sc!=null?W.sc:sel.value;delete W.sc;sel.innerHTML='<option value="">対象の営業所すべて</option>'+c.scs.map(x=>`<option value="${x}">${esc(TL_SCN[x]||x)}（${x}）</option>`).join('');sel.value=c.scs.includes(v)?v:''}
   const L0=Object.values(TL.recs||{}).filter(r=>c.scs.includes(r.own));
@@ -7482,7 +7488,8 @@ const TL_COLS=[
  {k:'no',h:'Task番号',v:r=>r.no,td:r=>tlTd(esc(r.no))},
  {k:'cr',h:'作成日',v:r=>r.cr||'',td:r=>tlTd(esc((r.cr||'').slice(0,10)))},
  {k:'days',h:'経過',v:r=>{const d=tlDays(r);return d===''?-1:d},td:r=>{const d=tlDays(r);return tlTd(d===''?'':d+'日',r.state==='open'&&d>=10?'color:#dc2626;font-weight:700':r.state==='open'&&d>=5?'color:#b45309;font-weight:700':'')}},
- {k:'cu',h:'顧客（店舗）',v:r=>r.cu||r.pcu||'',td:r=>tlTd(esc(r.cu||r.pcu))},
+ {k:'cdb',h:'CDB：客先',v:r=>r.cdb||'',td:r=>tlTd(`<span class="tlid">${esc(r.cdb||'－')}</span>：${esc(tlCustName(r))}`)},
+ {k:'cu',h:'Site ID：店舗',v:r=>{const x=tlRes(r);return (x.site||'~')+' '+(r.cu||r.pcu||'')},td:r=>tlTd(tlSiteHTML(r))},
  {k:'sst',h:'SR Status',v:r=>r.sst||'',td:r=>tlTd(esc(r.sst),r.sst==='Closed'?'color:#64748b':'color:#2563eb;font-weight:600')},
  {k:'tst',h:'TASK Status',v:r=>r.tst||'',td:r=>tlTd(esc(r.tst),`color:${tlStFg(r.tst)||'inherit'};font-weight:600`)},
  {k:'jc',h:'Justf Code',v:r=>r.jc||'',td:r=>tlTd(esc(r.jc))},
@@ -8010,7 +8017,7 @@ const IMP_FIELDS={
 };
 let IMP={rows:[],head:[],map:{}};
 function parseDelimited(text){
-  text=text.replace(/\r\n?/g,'\n');const delim=text.includes('\t')?'\t':',';
+  text=text.replace(/\r\n?/g,'\n');const fl=text.slice(0,text.indexOf('\n')<0?text.length:text.indexOf('\n'));const delim=fl.includes('\t')?'\t':',';   /* 1.13.0：区切りは1行目で決める（中身にタブがあっても崩れない） */
   const rows=[];let row=[],cell='',q=false;
   for(let i=0;i<text.length;i++){const ch=text[i];
     if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
@@ -9510,7 +9517,8 @@ async function gxRun(){if(!GX)return;const del=$('#gxDel').checked;
     for(const p of GX.plan){C.set(p.mcn,[p.mcn,p.cj,p.cnO]);Sm.set(p.mcn+'|'+p.site,[p.mcn,p.site,p.name,p.addr,p.tel,p.nameO,p.addrO,p.zip])}
     let dS=0,dC=0;if(del){for(const k of [...Sm.keys()])if(!GX.keep.has(k)){Sm.delete(k);dS++}for(const k of [...C.keys()])if(!GX.custIn.has(k)){C.delete(k);dC++}}
     const p={app:'officeCal.task',ver:'GCDB '+today().replace(/-/g,'').slice(2),by:meName()||'',importedAt:nowISO(),importedBy:meName()||'',src:'GCDBから更新',master:{c:[...C.values()],s:[...Sm.values()],cfg:TKM?TKM.cfg:{}},staff:TKM?TKM.staff:[],template:TKM?TKM.template:''};
-    await tkStoreMaster(p);const msg=`GCDBから ${GX.plan.length.toLocaleString()}店舗を取り込みました${del?`（無くなった客先${dC}・店舗${dS}を削除）`:''}`;
+    let chk={reuse:0,gone:0};try{chk=gxxCompare(GX.plan,del?GX.keep:null)}catch(e){console.warn('gxxCompare',e)}
+    await tkStoreMaster(p);const msg=`GCDBから ${GX.plan.length.toLocaleString()}店舗を取り込みました${chk.reuse||chk.gone?`（確認一覧へ：IDの使い回しの疑い ${chk.reuse}件・削除 ${chk.gone}件）`:''}${del?`（無くなった客先${dC}・店舗${dS}を削除）`:''}`;
     audLogSafe(msg+`／取り込む前の中身：${bkWhere} ${bk}`);$('#gxMsg').innerHTML=`<div class="okc">${esc(msg)}。${bkWhere?`取り込む前の中身は「${esc(bkWhere)}」に${esc(bk)}として残しています。`:'（前のデータはありませんでした）'}</div>`;GX=null;toast(msg,4000);if((S.siteView||'own')==='gcdb')renderSiteMaster()}
   catch(e){$('#gxMsg').innerHTML=`<div class="err">取り込めませんでした：${esc(e.message)}（データは変わっていません）</div>`}
   finally{const b=$('#gxGo');if(b){b.disabled=false;b.textContent='取り込む'}}}
@@ -9524,6 +9532,101 @@ async function tkImportHtml(file){if(!canAdmin()&&!can('master')){toast('取り�
   let n=0;const nm=s=>String(s||'').replace(/[\s　]/g,'');for(const s of live('staff')){if(s.csr)continue;const hit=TKM.staff.filter(x=>nm(x.name)===nm(s.name));if(hit.length===1){s.csr=hit[0].code;put('staff',s);n++}}
   audLogSafe(`Task依頼のマスタを取り込み（版 ${p.ver}、客先 ${TKM.cust.length}件・店舗 ${TKM.nSites}件・作業担当者 ${TKM.staff.length}人、CSRコード自動設定 ${n}人）`);
   return{n,ver:p.ver}}
+/* ======================= 1.13.0：GCDB の補完・Task一覧の店舗（Site ID）・確認一覧 =======================
+   CDB＝MCN（客先の番号）、Site ID＝その客先の個々の店舗（GCDB の Address Number）。Task一覧には Site ID の列が無いので、
+   CDB の中から店舗名・住所で GCDB の店舗を探して Site ID を出す。決まらないものは［選ぶ］で決め、tlmap に残して全員で共有する。
+   gcdbx＝GCDB に無い客先・店舗（補完）。GCDB を入れ直しても消えない。gcdbchk＝確認一覧の「確認済み」と、取り込み時に見つけた ID の削除・使い回しの疑い */
+const gxN=s=>String(s||'').normalize('NFKC').replace(/[\s　\-－ー‐・()（）「」]/g,'').toLowerCase();
+const gxA=s=>gxN(String(s||'').replace(/^〒?\s*\d{3}-?\d{4}\s*(?:)/,'')).replace(/^(東京都|北海道|(?:京都|大阪)府|.{2,3}県)/,'');
+const gxAddrEq=(a,b)=>{a=gxA(a);b=gxA(b);return !!(a&&b&&(a===b||(a.length>=8&&b.startsWith(a))||(b.length>=8&&a.startsWith(b))))};
+const TL_RES=new Map();
+function tlKey(r){return String(r.cdb||'').trim()+'|'+gxN(r.cu||r.pcu)+'|'+gxA(r.adr)}
+function gxStores(cdb){/* その客先の GCDB の店舗＋補完（Site ID があるもの） */const L=(TKM&&TKM.byC.get(String(cdb))||[]).map(a=>{const x=tkSite(a);return {site:x.no,name:x.name,nameO:a[5]||'',addr:x.addr,addrO:a[6]||'',src:'gcdb'}});
+  const seen=new Set(L.map(x=>x.site));live('gcdbx').filter(x=>x.kind!=='cust'&&String(x.cdb)===String(cdb)&&x.site&&!seen.has(x.site)).forEach(x=>L.push({site:x.site,name:x.siteName,nameO:'',addr:x.addr||'',addrO:'',src:'x'}));return L}
+function tlCustName(r){const c=TKM&&TKM.custByNo.get(String(r.cdb||'').trim());if(c&&c.name)return c.name;const x=live('gcdbx').find(y=>y.kind==='cust'&&String(y.cdb)===String(r.cdb));return (x&&x.custName)||r.pcu||''}
+function tlRes(r){const k=tlKey(r);if(TL_RES.has(k))return TL_RES.get(k);const out=tlRes0(r,k);TL_RES.set(k,out);return out}
+function tlRes0(r,k){const cdb=String(r.cdb||'').trim(),cu=gxN(r.cu||r.pcu),base={cdb,key:k,site:'',siteName:'',how:'none',cands:[]};
+  const m=byId('tlmap',k);const L=gxStores(cdb);
+  if(m&&m.site){const s=L.find(x=>x.site===m.site);return Object.assign(base,{site:m.site,siteName:s?s.name:(m.siteName||''),how:m.chk?'chk':'map'})}
+  if(m&&m.none){const x=live('gcdbx').find(y=>y.id===m.xid);return Object.assign(base,{how:'x',siteName:(x&&x.siteName)||r.cu||''})}
+  if(!TKM||!L.length){const x=live('gcdbx').find(y=>y.id==='tl:'+k);return Object.assign(base,{how:x?'x':'none',siteName:r.cu||'',noCust:!(TKM&&TKM.custByNo.get(cdb))})}
+  let c=L.filter(x=>cu&&(gxN(x.name)===cu||gxN(x.nameO)===cu));if(c.length>1){const c2=c.filter(x=>gxAddrEq(x.addr,r.adr)||gxAddrEq(x.addrO,r.adr));if(c2.length)c=c2}
+  if(!c.length)c=L.filter(x=>gxAddrEq(x.addr,r.adr)||gxAddrEq(x.addrO,r.adr));
+  if(c.length===1)return Object.assign(base,{site:c[0].site,siteName:c[0].name,how:c[0].src==='x'?'xs':'gcdb'});
+  if(c.length>1)return Object.assign(base,{how:'amb',cands:c.map(x=>x.site)});
+  const x=live('gcdbx').find(y=>y.id==='tl:'+k);return Object.assign(base,{how:x?'x':'none',siteName:r.cu||''})}
+function tlSiteHTML(r){const x=tlRes(r),nm=esc(r.cu||r.pcu||'');const btn=can('tl')||can('task')||can('master')?` <button class="sm tlpick" data-tlpick="${esc(r.no)}">選ぶ</button>`:'';
+  if(x.how==='gcdb'||x.how==='xs')return `<span class="tlid">${esc(x.site)}</span>：${esc(x.siteName||r.cu)}${x.how==='xs'?' <span class="gxtg x">補完</span>':''}`;
+  if(x.how==='map')return `<span class="tlid">${esc(x.site)}</span>：${esc(x.siteName||r.cu)} <span class="gxtg m" title="［選ぶ］で決めた結び付け">手で決めた</span>`;
+  if(x.how==='chk')return `<span class="gxtg w">要確認</span> <span class="tlid">${esc(x.site)}</span>：${esc(x.siteName||r.cu)}（GCDB でこの Site ID の中身が変わりました）${btn}`;
+  if(x.how==='amb')return `<span class="gxtg w">要確認</span> ${nm}　同じ名前の店舗が ${x.cands.length}つ（${x.cands.slice(0,3).map(esc).join('／')}${x.cands.length>3?'…':''}）${btn}`;
+  return `<span class="tlneed">Site ID 未確定：${nm}${x.how==='x'?' <span class="gxtg x">補完</span>':''}</span>${btn}`}
+/* ［選ぶ］：その客先の店舗から選ぶ。選んだ結果は tlmap に残す（全員で共有、次から自動） */
+function tlPick(no){const r=TL.recs&&(TL.recs[no]||Object.values(TL.recs).find(x=>String(x.no)===String(no)));if(!r)return;if(!(can('tl')||can('task')||can('master'))){deny('tl');return}
+  const x=tlRes(r),L=gxStores(r.cdb);let d=$('#tlPickDlg');if(!d){d=document.createElement('dialog');d.id='tlPickDlg';d.style.width='min(860px,97vw)';d.style.padding='14px 18px';document.body.appendChild(d)}
+  const draw=q=>{const ws=gxN(q).split(/\s+/).filter(Boolean),cs=new Set(x.cands||[]);let H=L.filter(s=>!ws.length||ws.every(w=>gxN(s.site+' '+s.name+' '+s.nameO+' '+s.addr+' '+s.addrO).includes(w)));H.sort((a,b)=>(cs.has(b.site)-cs.has(a.site))||String(a.name).localeCompare(String(b.name),'ja'));const tot=H.length;H=H.slice(0,200);
+    d.querySelector('.tpl').innerHTML=`<div class="small muted">${tot.toLocaleString()}件${tot>200?'（先頭200件）':''}</div><div class="scroll" style="max-height:52vh"><table class="tbl"><thead><tr><th>Site ID</th><th>店舗名</th><th>住所</th><th></th></tr></thead><tbody>${H.map(s=>`<tr${cs.has(s.site)?' style="background:#fef9c3"':''}><td class="tlid">${esc(s.site)}</td><td>${esc(s.name)}${s.nameO&&s.nameO!==s.name?`<div class="small muted">${esc(s.nameO)}</div>`:''}${s.src==='x'?' <span class="gxtg x">補完</span>':''}</td><td class="small">${esc(s.addr||s.addrO)}</td><td><button class="sm primary" data-tpsel="${esc(s.site)}">これにする</button></td></tr>`).join('')}</tbody></table></div>`};
+  d.innerHTML=`<div class="row" style="gap:8px"><h3 style="margin:0">Site ID を選ぶ</h3><span class="grow"></span><button data-tpx>閉じる</button></div>
+   <div class="small" style="margin:4px 0 8px">Task一覧：<b>${esc(r.cu||r.pcu)}</b>　${esc(r.adr||'')}<br>客先：<span class="tlid">${esc(r.cdb)}</span>：${esc(tlCustName(r))}　${x.how==='amb'?'<span class="warnTxt">黄色は同じ名前の候補です</span>':''}</div>
+   <input type="search" class="tpq" placeholder="店舗名・住所・Site ID（英字の店舗名でも探せます）" value="${esc(r.cu||'')}" style="width:100%;margin-bottom:6px"><div class="tpl"></div>
+   <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="small muted">GCDB に無いとき：</span><input class="tpsite" placeholder="Site ID が分かれば入れる（任意）" style="width:200px"><button data-tpnone>GCDB に無い店舗として補完に入れる</button>${byId('tlmap',x.key)?'<button data-tpclr>決めた結び付けを外す</button>':''}</div>`;
+  const qi=d.querySelector('.tpq');qi.oninput=()=>draw(qi.value);draw(x.how==='amb'?'':qi.value);if(x.how==='amb'){qi.value=''}
+  d.onclick=ev=>{const t=ev.target;if(t.closest('[data-tpx]')){d.close();return}
+    const se=t.closest('[data-tpsel]');if(se){const site=se.dataset.tpsel,s=L.find(y=>y.site===site)||{};put('tlmap',{id:x.key,cdb:r.cdb,cu:r.cu||r.pcu||'',adr:r.adr||'',site,siteName:s.name||'',chk:false,by:meName()||'',at:nowISO()});audLogSafe(`Task一覧の店舗「${r.cu||r.pcu}」を Site ID ${site} に結び付けました`);d.close();TL_RES.clear();renderTl();toast(`Site ID ${site} に決めました（同じ店舗は次から自動で出ます）`);return}
+    if(t.closest('[data-tpnone]')){const site=d.querySelector('.tpsite').value.trim();const xid='tl:'+x.key;const ex=byId('gcdbx',xid);put('gcdbx',Object.assign({},ex||{},{id:xid,kind:'store',cdb:r.cdb,custName:tlCustName(r),site,siteName:r.cu||r.pcu||'',addr:r.adr||'',src:'hand',firstAt:(ex&&ex.firstAt)||nowISO(),lastSeen:today(),tasks:[...new Set([...((ex&&ex.tasks)||[]),r.no])].slice(-20),by:meName()||''}));
+      put('tlmap',{id:x.key,cdb:r.cdb,cu:r.cu||r.pcu||'',adr:r.adr||'',site,none:!site,xid,siteName:r.cu||'',chk:false,by:meName()||'',at:nowISO()});audLogSafe(`GCDB に無い店舗「${r.cu||r.pcu}」を補完に入れました${site?'（Site ID '+site+'）':''}`);d.close();TL_RES.clear();renderTl();toast('補完に入れました');return}
+    if(t.closest('[data-tpclr]')){if(!confirm('この店舗の決めた結び付けを外しますか？（自動の照らし合わせに戻ります）'))return;remove('tlmap',x.key);d.close();TL_RES.clear();renderTl();return}};
+  d.showModal();setTimeout(()=>qi.focus(),50)}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-tlpick]');if(!b)return;ev.preventDefault();ev.stopPropagation();tlPick(b.dataset.tlpick)},true);
+/* 補完の候補を探す：Task一覧（GCDB に無い客先・店舗）と Task依頼の履歴（予定の NCR委託で、GCDB に無い MCN・Site ID） */
+function gxxScan(){const out=new Map(),t=today(),add=(id,o,no)=>{const c=out.get(id)||Object.assign({id,tasks:[]},o);if(no&&!c.tasks.includes(no))c.tasks.push(no);out.set(id,c)};if(!TKM)return [];
+  for(const r of Object.values(TL.recs||{})){if(r.state==='deleted'||!r.cdb)continue;const cdb=String(r.cdb).trim();
+    if(!TKM.custByNo.get(cdb))add('c:'+cdb,{kind:'cust',cdb,custName:r.pcu||'',site:'',siteName:'',addr:'',src:'tl'},r.no);
+    const x=tlRes(r);if(x.how==='none')add('tl:'+x.key,{kind:'store',cdb,custName:tlCustName(r),site:'',siteName:r.cu||r.pcu||'',addr:r.adr||'',src:'tl'},r.no)}
+  for(const e of live('events')){const n=e.ncr||{};const mcn=String(n.mcn||'').trim(),site=String(n.site||'').trim();if(!mcn||!site)continue;
+    if(!TKM.custByNo.get(mcn))add('c:'+mcn,{kind:'cust',cdb:mcn,custName:n.custName||'',site:'',siteName:'',addr:'',src:'req'});
+    if(!tkSiteOf(mcn,site))add('rq:'+mcn+'|'+site,{kind:'store',cdb:mcn,custName:n.custName||'',site,siteName:n.siteName||'',addr:n.addr||'',src:'req'})}
+  return [...out.values()]}
+function gxxCanWrite(){return can('tl')||can('task')||can('master')}
+function gxxPut(L,how){const at=nowISO(),t=today();let nNew=0,nC=0;for(const c of L){const ex=byId('gcdbx',c.id);if(ex){if(ex.lastSeen!==t)put('gcdbx',Object.assign({},ex,{lastSeen:t,tasks:[...new Set([...(ex.tasks||[]),...c.tasks])].slice(-20)}));continue}
+    put('gcdbx',Object.assign({},c,{firstAt:at,lastSeen:t,tasks:c.tasks.slice(-20),by:meName()||''}));if(c.kind==='cust')nC++;else nNew++}
+  if(nNew||nC)audLogSafe(`GCDB に無い${nC?`客先 ${nC}件`:''}${nC&&nNew?'・':''}${nNew?`店舗 ${nNew}件`:''}を補完に足しました（${how}）`);return {nNew,nC}}
+/* Task一覧を取り込んだあと（自動）。止めるときは「マスタ → 客先・店舗 → GCDB」のスイッチ（cfg.gcdbxAuto=false） */
+async function gxxAuto(){if(cfg().gcdbxAuto===false||!gxxCanWrite())return;try{if(!TKM)await tkLoad().catch(()=>null)}catch(e){}if(!TKM)return;TL_RES.clear();
+  const L=gxxScan().filter(c=>c.src==='tl');if(!L.length)return;const r=gxxPut(L,'Task一覧の取り込みのとき');if(r.nNew||r.nC)toast(`GCDB に無い${r.nC?`客先 ${r.nC}件`:''}${r.nC&&r.nNew?'・':''}${r.nNew?`店舗 ${r.nNew}件`:''}を「補完」に足しました（マスタ → 客先・店舗 → GCDB で見られます）`,7000)}
+/* GCDB を取り込み直すとき：前回と比べて、消えた ID・同じ ID で中身が大きく変わったもの（使い回しの疑い）を確認一覧へ */
+function gxxCompare(plan,keep){if(!TKM)return {reuse:0,gone:0};const at=nowISO(),stamp=today().replace(/-/g,'');let reuse=0,gone=0;const used=new Set(live('events').map(e=>(e.ncr||{}).site).filter(Boolean).map(String)),mapped=new Map(live('tlmap').filter(m=>m.site).map(m=>[m.site,m]));
+  const IX=new Map();for(const[cno,L]of TKM.byC)for(const a of L)IX.set(cno+'|'+a[1],a);   /* 大きい客先でも速く比べられるように */
+  for(const p of plan){const a=IX.get(String(p.mcn)+'|'+String(p.site));if(!a)continue;const o=tkSite(a);const on=gxN(o.name),nn=gxN(p.name),oo=gxN(a[5]),no=gxN(p.nameO);
+    const sameName=(on&&nn&&(on===nn||on.includes(nn)||nn.includes(on)))||(oo&&no&&(oo===no||oo.includes(no)||no.includes(oo)));const sameAddr=gxAddrEq(o.addr,p.addr)||gxAddrEq(a[6],p.addrO);
+    if(!sameName&&!sameAddr){reuse++;put('gcdbchk',{id:'reuse:'+p.mcn+'|'+p.site+':'+stamp,kind:'reuse',cdb:p.mcn,site:p.site,old:{name:o.name,addr:o.addr},now:{name:p.name,addr:p.addr},at,by:meName()||''});const m=mapped.get(String(p.site));if(m)put('tlmap',Object.assign({},m,{chk:true}))}}
+  if(keep)for(const[cno,L]of TKM.byC)for(const a of L){const k=cno+'|'+a[1];if(keep.has(k))continue;gone++;const o=tkSite(a);put('gcdbchk',{id:'gone:'+k+':'+stamp,kind:'gone',cdb:cno,site:String(a[1]),old:{name:o.name,addr:o.addr},used:used.has(String(a[1])),at,by:meName()||''});const m=mapped.get(String(a[1]));if(m)put('tlmap',Object.assign({},m,{chk:true}))}
+  return {reuse,gone}}
+/* 確認一覧（取り込みで見つけたもの＋Task一覧の同じ名前の店舗＋補完に足したもの）。［確認済みにする］で外す */
+function gxxChecks(){const okd=id=>{const c=byId('gcdbchk','ok:'+id);return !!(c&&c.ok)};const out=[];
+  live('gcdbchk').filter(c=>c.kind==='reuse'||c.kind==='gone').forEach(c=>{if(!c.ok)out.push({id:c.id,stored:true,kind:c.kind,ids:`${c.cdb}／${c.site}`,text:c.kind==='reuse'?`前回：${c.old.name}（${c.old.addr||''}）→ 今回：${c.now.name}（${c.now.addr||''}）`:`${c.old.name}（${c.old.addr||''}）${c.used?'　※Task依頼の履歴で使っていた店舗':''}`,at:c.at})});
+  TL_RES.clear();const seen=new Set();for(const r of Object.values(TL.recs||{})){if(r.state==='deleted')continue;const x=tlRes(r);if(x.how!=='amb'||seen.has(x.key))continue;seen.add(x.key);const id='dup:'+x.key;if(!okd(id))out.push({id,kind:'dup',ids:`${r.cdb}／${x.cands.join('・')}`,text:`「${r.cu||r.pcu}」が Site ID ${x.cands.length}つにある（${r.adr||''}）`,no:r.no})}
+  live('tlmap').filter(m=>m.chk).forEach(m=>out.push({id:'map:'+m.id,kind:'chk',ids:`${m.cdb}／${m.site}`,text:`「${m.cu}」を結び付けていた Site ID の中身が GCDB で変わりました（［選ぶ］で決め直してください）`}));
+  live('gcdbx').forEach(x=>{const id='add:'+x.id;if(!okd(id))out.push({id,kind:'add',ids:`${x.cdb}／${x.site||'－'}`,text:`${x.kind==='cust'?'客先：'+(x.custName||''):(x.custName||'')+'　'+(x.siteName||'')+'　'+(x.addr||'')}（${x.src==='req'?'Task依頼の履歴':x.src==='hand'?'手で入れた':'Task一覧'}から）`,at:x.firstAt})});
+  return out}
+const GXX_K={reuse:['IDの使い回しの疑い','w'],gone:['GCDBで削除','p'],dup:['同じ名前の店舗が複数','w'],chk:['結び付けの要確認','w'],add:['補完に追加','x']};
+function gxxHTML(adm){const X=live('gcdbx'),inG=x=>x.kind==='cust'?!!(TKM&&TKM.custByNo.get(String(x.cdb))):!!(x.site&&tkSiteOf(x.cdb,x.site)),C=gxxChecks(),ed=gxxCanWrite();
+  return `<details class="gxx" ${S.gxxOpen?'open':''} id="gxxBox"><summary><b>補完（GCDB に無い客先・店舗）と確認一覧</b>　補完 ${X.length}件・確認 <span class="${C.length?'err':''}">${C.length}件</span></summary>
+   <div class="gxxbar"><label class="small"><input type="checkbox" id="gxxAutoChk" ${cfg().gcdbxAuto===false?'':'checked'} ${adm?'':'disabled'}> Task一覧を取り込んだとき、GCDB に無い客先・店舗を自動で補完に足す</label>${ed?'<button class="sm primary" data-gxx="scan">今ある Task依頼の履歴と Task一覧から探す</button>':''}<span class="small muted">CDB＝MCN（客先）、Site ID＝その客先の店舗。補完は GCDB を入れ直しても消えません</span></div>
+   <h4>確認一覧（${C.length}件）</h4>${C.length?`<div class="scroll" style="max-height:300px"><table class="tbl gxxt"><thead><tr><th>種類</th><th>CDB／Site ID</th><th>内容</th><th>見つけた日</th><th></th></tr></thead><tbody>${C.map(c=>`<tr><td><span class="gxtg ${GXX_K[c.kind][1]}">${GXX_K[c.kind][0]}</span></td><td class="tlid">${esc(c.ids)}</td><td class="small">${esc(c.text)}</td><td class="small">${c.at?md(String(c.at).slice(0,10)):''}</td><td class="nw">${c.no&&ed?`<button class="sm" data-tlpick="${esc(c.no)}">選ぶ</button> `:''}${ed&&c.kind!=='chk'?`<button class="sm" data-gxxok="${esc(c.id)}">確認済みにする</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted">確認するものはありません。</p>'}
+   <h4>補完の一覧（${X.length}件）</h4>${X.length?`<div class="scroll" style="max-height:300px"><table class="tbl gxxt"><thead><tr><th>出どころ</th><th>CDB：客先</th><th>Site ID：店舗</th><th>住所</th><th>足した日</th><th>最後に見た日</th><th>Task</th><th>状態</th></tr></thead><tbody>${X.sort((a,b)=>String(b.firstAt).localeCompare(String(a.firstAt))).map(x=>`<tr><td><span class="gxtg ${x.src==='req'?'p':'x'}">${x.src==='req'?'Task依頼':x.src==='hand'?'手で入れた':'Task一覧'}</span></td><td><span class="tlid">${esc(x.cdb)}</span>：${esc(x.custName||'')}</td><td>${x.kind==='cust'?'<span class="muted">（客先）</span>':`<span class="tlid">${esc(x.site||'不明')}</span>：${esc(x.siteName||'')}`}</td><td class="small">${esc(x.addr||'')}</td><td class="small">${md(String(x.firstAt||'').slice(0,10))}</td><td class="small">${x.lastSeen?md(x.lastSeen):''}</td><td class="c">${(x.tasks||[]).length}</td><td>${inG(x)?'<span class="gxtg m">GCDBに入った</span>':'補完中'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted">まだありません。</p>'}</details>`}
+document.addEventListener('toggle',ev=>{if(ev.target&&ev.target.id==='gxxBox')S.gxxOpen=ev.target.open},true);
+document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='gxxAutoChk'){setCfg({gcdbxAuto:ev.target.checked});audLogSafe(`Task一覧の取り込み時に GCDB に無い客先・店舗を補完に足す：${ev.target.checked?'オン':'オフ'}`);toast(ev.target.checked?'自動で補完に足します':'自動で補完に足すのを止めました')}});
+document.addEventListener('click',async ev=>{const t=ev.target;if(!t.closest)return;const ok=t.closest('[data-gxxok]');if(ok){if(!gxxCanWrite()){deny('tl');return}const id=ok.dataset.gxxok;const c=byId('gcdbchk',id);if(c)put('gcdbchk',Object.assign({},c,{ok:true,okBy:meName()||'',okAt:nowISO()}));else put('gcdbchk',{id:'ok:'+id,ok:true,okBy:meName()||'',okAt:nowISO()});renderSiteMaster();return}
+  const sc=t.closest('[data-gxx="scan"]');if(sc){if(!gxxCanWrite()){deny('tl');return}if(!TKM)await tkLoad().catch(()=>null);if(!TKM){alert('GCDB が読み込めません');return}if(!TL.recs&&typeof tlLoad==='function'){try{await tlLoad(false)}catch(e){}}
+    TL_RES.clear();const L=gxxScan().filter(c=>!byId('gcdbx',c.id));if(!L.length){alert('補完に足すものはありませんでした（Task一覧・Task依頼の履歴の客先・店舗は、GCDB か補完にすべてあります）');return}
+    let d=$('#gxxDlg');if(!d){d=document.createElement('dialog');d.id='gxxDlg';d.style.width='min(900px,97vw)';d.style.padding='14px 18px';document.body.appendChild(d)}
+    d.innerHTML=`<h3 style="margin:0 0 6px">補完に足す候補（${L.length}件）</h3><div class="small muted" style="margin-bottom:6px">チェックしたものだけ足します。Task一覧の店舗で Site ID が分からないものは「不明」で入ります（あとで Task一覧の［選ぶ］で決められます）</div>
+     <div class="scroll" style="max-height:55vh"><table class="tbl"><thead><tr><th><input type="checkbox" id="gxxAll" checked></th><th>出どころ</th><th>CDB：客先</th><th>Site ID：店舗</th><th>住所</th><th>Task</th></tr></thead><tbody>${L.map((c,i)=>`<tr><td><input type="checkbox" class="gxxC" value="${i}" checked></td><td>${c.src==='req'?'Task依頼':'Task一覧'}</td><td><span class="tlid">${esc(c.cdb)}</span>：${esc(c.custName)}</td><td>${c.kind==='cust'?'（客先）':`<span class="tlid">${esc(c.site||'不明')}</span>：${esc(c.siteName)}`}</td><td class="small">${esc(c.addr)}</td><td class="c">${c.tasks.length}</td></tr>`).join('')}</tbody></table></div>
+     <div class="row" style="margin-top:8px"><span class="grow"></span><button data-gxxx>やめる</button><button class="primary" data-gxxgo>チェックした分を足す</button></div>`;
+    d.onclick=e=>{if(e.target.closest('[data-gxxx]')){d.close();return}if(e.target.id==='gxxAll'){d.querySelectorAll('.gxxC').forEach(c=>c.checked=e.target.checked);return}
+      if(e.target.closest('[data-gxxgo]')){const P=[...d.querySelectorAll('.gxxC:checked')].map(c=>L[+c.value]);if(!P.length){alert('足すものにチェックしてください');return}const r=gxxPut(P,'今ある Task依頼の履歴と Task一覧から');d.close();toast(`補完に${r.nC?`客先 ${r.nC}件・`:''}店舗 ${r.nNew}件を足しました`);renderSiteMaster()}};
+    d.showModal()}});
 function audLogSafe(msg){try{addAudit({id:uid(),at:nowISO(),by:meName()||'',byId:meId(),cat:'settings',action:'取込',target:'Task依頼のマスタ',detail:msg})}catch(e){}}
 /* ---- 個人設定（依頼者名・サイト連絡先・追加の宛先）。このPCに保存 ---- */
 function tkPS(){let p={};try{p=JSON.parse(localStorage.getItem(LS+'tkPS')||'{}')}catch(e){}return Object.assign({fromName:'',cFirst:TK_CT_DEF.first,cLast:TK_CT_DEF.last,cPhone:TK_CT_DEF.phone,extraCc:'',bcc:'',dcc:''},p)}

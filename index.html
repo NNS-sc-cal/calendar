@@ -655,6 +655,28 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 .evCols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
 .evCols>div>.box:first-child{margin-top:0!important}
 #evDlg .form{grid-template-columns:78px 1fr;gap:6px 8px}
+/* 1.14.0：予定の画面。枠の境目をはっきり（すき間は薄い灰色、枠は太め＋白地、見出しの左に色の印） */
+#evDlg .db{background:#eef2f6}#evDlg .dh{position:sticky;top:0;z-index:5;background:var(--card,#fff);box-shadow:0 2px 6px rgba(0,0,0,.08);border-bottom:2px solid #f59e0b}
+#evDlg .box{border:2px solid #cbd5e1;border-radius:10px;background:#fff;padding:7px 10px}
+#evDlg .box>h4,#evDlg .box>summary{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:13px;color:#334155}#evDlg .box>h4:before{content:'';width:4px;height:14px;border-radius:2px;background:var(--ac,#64748b);flex:none}
+#evDlg .evg.g1{--ac:#2563eb;border-color:#93c5fd;background:#f8fbff}#evDlg .evg.g2{--ac:#0d9488;border-color:#99f6e4;background:#f7fdfc;margin-top:10px}
+#evDlg .evhist{--ac:#6366f1;border-color:#a5b4fc;background:#fbfbff;margin-top:10px;padding-top:0}#evDlg .evhist>h4{position:sticky;top:0;z-index:1;background:#fbfbff;padding:7px 0 4px;margin:0 0 4px}
+.evtl .it{position:relative;padding:0 0 7px 16px;border-left:2px solid #c7d2fe;margin-left:6px;font-size:12px;line-height:1.45}.evtl .it:before{content:'';position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:#6366f1}.evtl .it.c:before{background:#16a34a}.evtl .it.d:before{background:#dc2626}
+.evtl .tag{font-size:10.5px;border-radius:4px;padding:0 5px;font-weight:700;background:#e0e7ff;color:#3730a3}.evtl .tag.add{background:#dcfce7;color:#166534}.evtl .t{color:#64748b;font-size:11px}.evtl .hc{font-size:11.5px;word-break:break-all}.evtl .hc s{color:#94a3b8}.evtl .hc b{color:#1d4ed8}.evtl .hl{color:#475569}
+#evDlg .evstaff{--ac:#ea580c}.sthead{display:grid;grid-template-columns:minmax(0,1.25fr) 120px minmax(0,1fr);gap:6px;font-size:11px;font-weight:700;color:#64748b;background:#f1f5f9;border-radius:6px;padding:3px 6px;margin-bottom:2px}
+.stafflist label.strow{display:grid;grid-template-columns:minmax(0,1.25fr) 120px minmax(0,1fr);gap:6px;align-items:center;padding:3px 6px;border-bottom:1px solid #f1f5f9}
+.strow .c1{display:flex;align-items:center;gap:5px;min-width:0}.strow .c1 .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}.strow .c2{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+.strow .c3{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}.strow .c3 .warnTxt{font-size:11.5px}
+.recbadge.r1,.recbadge.r2,.recbadge.r3{display:inline-block;min-width:24px;text-align:center;border-radius:5px;font-weight:800;font-size:11px;padding:0 3px;color:#fff;flex:none}.recbadge.r1{background:#15803d}.recbadge.r2{background:#22c55e}.recbadge.r3{background:#86efac;color:#14532d}
+#evDlg .evmodels{--ac:#64748b}#evDlg .evmodels:not([open]){border-style:dashed;background:#f8fafc}
+/* 1.14.0：閉じている欄は「押すと開く」と分かる形に（アプリ全体）。左に ▶、右に「▼ 開く」、開いているときは「▲ 閉じる」 */
+details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:'▶';display:inline-block;font-size:.72em;color:#2563eb;margin-right:5px;transition:transform .15s;flex:none}details[open]>summary::before{transform:rotate(90deg)}
+details>summary::after{content:'▼ 開く';margin-left:8px;font-size:11px;font-weight:600;color:#2563eb;border:1px solid #93c5fd;border-radius:10px;padding:0 7px;background:#eff6ff;white-space:nowrap;flex:none}
+details[open]>summary::after{content:'▲ 閉じる';color:#64748b;border-color:#cbd5e1;background:#f8fafc}
+details:not([open])>summary:hover{background:#eff6ff;border-radius:6px}
+td details>summary::after,.audtbl details>summary::after,.pdmail>summary::after,.qbms>summary::after{display:none}
+#evDlg .evmodels>summary::after{margin-left:auto}
 #evDlg .tagpick label{padding:2px 9px}
 /* 0.22.21：マスタ → 作業種別（タグ）の表は、すべての列を中央揃え */
 #mTags th,#mTags td{text-align:center;vertical-align:middle}#mTags td>.row,#mTags td>span.row,#mTags td>div{justify-content:center}#mTags td input[type=text],#mTags td input[type=number]{text-align:center}#mTags td select{text-align:center;text-align-last:center}
@@ -671,7 +693,8 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 .tagpick .grpall{border-radius:14px}
 
 @media(min-width:1180px){#evDlg .dlg{height:calc(100vh - 28px)}#evDlg .stafflist{max-height:calc(100vh - 330px);min-height:220px}#evDlg .modelbox{max-height:min(200px,22vh)}#evDlg .db{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}#evDlg .evCols{flex:1;min-height:0}
-  #evDlg .evA,#evDlg .evB,#evDlg .evC{max-height:100%;overflow-y:auto;padding-right:4px;scrollbar-width:thin}}
+  #evDlg .evA,#evDlg .evB,#evDlg .evC{max-height:100%;overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+  #evDlg .evCols{align-items:stretch}#evDlg .evA,#evDlg .evC{display:flex;flex-direction:column}#evDlg .evhist{flex:1;min-height:120px;overflow-y:auto}#evDlg .evstaff{flex:1;min-height:0;display:flex;flex-direction:column}#evDlg .evstaff .stafflist{flex:1;max-height:none;min-height:120px}}
 @media(min-width:1180px) and (max-width:1499px){#evDlg{font-size:12.5px}#evDlg .dlg input,#evDlg .dlg select,#evDlg .dlg textarea{font-size:12.5px}}
 @media(min-width:1180px) and (min-height:1000px){#evDlg .dlg{height:auto;max-height:calc(100vh - 28px)}}
 @media(max-width:1179px){.evCols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "a c"}.evA{grid-area:a}.evB{grid-area:b}.evC{grid-area:c}}
@@ -2108,11 +2131,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.13.3';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.14.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=159;
+const APP_REL=160;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.14.0','2026-12-11','予定の画面の配置替え：上の帯を固定、左に「予定（件名・種別・日時）」「行き先と中身」の2つの枠と、左下に「この予定の履歴」（最初の登録から古い順に、何から何へ変えたか。前の月の記録も読む）。真ん中に費用・通知・確認出発記録・作業報告書。右は対象機種（ふだんは閉じる）と担当者（★1＋名前／出勤体制／注意 の3列）。枠の境目をはっきり。閉じている欄は「▶ … ▼ 開く」の形に（アプリ全体）'],
   ['1.13.3','2026-12-11','Task一覧の最新を取り込んだ直後に、Site ID がすべて「未確定」になる不具合を直した（GCDB をまだ読んでいない端末で、読む前に照らしていた。読み終わってから出し直すように）'],
   ['1.13.2','2026-12-11','「Googleの使用量」に、5分ごとの処理の内訳（どこに何秒）とエラーの中身（直近50件）を表示（GAS 1.12.0 が必要）'],
   ['1.13.1','2026-12-10','Task一覧の取り込みで「サーバーにつながりません」のとき、［📁 フォルダを選び直す］を出すように（ネットワークドライブの割り当てを切った・つなぎ直したあとは、前に選んだフォルダが使えなくなるため）'],
@@ -2930,6 +2954,15 @@ async function ensureAudit(from,to){
   let ch=false;for(const m of ms){if(AUD_LOADED.has(m))continue;AUD[m]=mergeAud(AUD[m]||[],await readAudit(m));AUD_LOADED.add(m);ch=true}return ch;
 }
 function auditList(from,to,cats){const fi=new Date(parseYmd(from)).toISOString(),ti=new Date(parseYmd(addDays(to,1))).toISOString();return Object.values(AUD).flat().filter(e=>e.at>=fi&&e.at<ti&&(!cats||cats.includes(e.cat))).sort((a,b)=>b.at.localeCompare(a.at))}
+/* 1.14.0：予定の画面の左下「この予定の履歴」。最初の登録から今までを古い順に。前の月の変更履歴も読みに行く */
+function evHistItems(e){const ok=histCats().concat(canAdmin()?Object.keys(AUD_CATS):[]);const L=auditFor('events:'+e.id).filter(x=>ok.includes(x.cat)).slice().reverse();
+  if(!L.some(x=>/追加|入力|登録/.test(x.action||''))){const ca=e.createdAt?new Date(e.createdAt).getTime():0,f=L[0]?new Date(L[0].at).getTime():0;
+    if(ca&&(!f||ca<f-120000))L.unshift({at:e.createdAt,by:e.createdBy||'',action:'登録',detail:'',_pre:true});else if(L[0])L[0]=Object.assign({},L[0],{_first:true,by:L[0].by||e.createdBy||''});else if(e.createdBy)L.unshift({at:'',by:e.createdBy,action:'登録',detail:'',_pre:true})}   /* まとめて入れた（一括）ときなどは、最初の記録を登録として出す */
+  return L}
+function evHistChg(d,x){if(x&&x.action==='一括')return `<div class="hc">まとめての操作（${(x.refs||[]).length||''}件を一度に）</div>`;return String(d||'').split('／').filter(Boolean).map(p=>{const m=p.match(/^(\S+)\s([\s\S]*?)→([\s\S]*)$/);return m?`<div class="hc"><span class="hl">${esc(m[1])}</span> <s>${esc(m[2])}</s> → <b>${esc(m[3])}</b></div>`:`<div class="hc">${esc(p)}</div>`}).join('')}
+function evHistHTML(e){const L=evHistItems(e);const n=$('#evHistN');if(n)n.textContent=L.length?`（${L.length}件）`:'';if(!L.length)return '<span class="muted small">（記録なし）</span>';
+  return `<div class="evtl">${L.map((x,i)=>{const add=i===0&&(x._pre||x._first||/追加|入力|登録/.test(x.action||''));return `<div class="it ${add?'c':/削除|中止/.test(x.action||'')?'d':''}"><span class="tag ${add?'add':'mod'}">${add?'登録':esc(x.action||'変更')}</span> <b>${esc(x.by||'（不明）')}</b> <span class="t">${x.at?fmtAud(x.at):''}</span>${x._pre?'<span class="small muted">（変更履歴の記録が始まる前に登録）</span>':''}${add&&!x._pre?`<div class="hc">${x.action==='一括'?`まとめて登録（${(x.refs||[]).length}件を一度に）`:esc(x._first&&/→/.test(x.detail||'')?'':(x.detail||x.target||''))}</div>${x._first&&/→/.test(x.detail||'')?evHistChg(x.detail,x):''}`:evHistChg(x.detail,x)}</div>`}).join('')}</div>`}
+async function evHistLoad(e){try{const from=String(e.createdAt||'').slice(0,10)||addDays(today(),-62);const ch=await ensureAudit(from<addDays(today(),-730)?addDays(today(),-730):from,today());if(EV&&EV.id===e.id){const b=$('#evHist');if(b)b.innerHTML=evHistHTML(e)}}catch(err){console.warn('evHistLoad',err)}}
 function auditFor(ref){return Object.values(AUD).flat().filter(e=>e.ref===ref||(e.refs&&e.refs.includes(ref))).sort((a,b)=>b.at.localeCompare(a.at))}
 const ACT_CLS=a=>({追加:'add',入力:'add',削除:'del',消去:'del',一括:'bulk',ログイン:'sec',ログアウト:'sec',ログイン失敗:'del',ロック:'del',管理者モード開始:'sec'}[a]||'mod');
 /* ---- 変更履歴から元に戻す（予定・出番・応援。変更前の内容を履歴に持っている分だけ） ---- */
@@ -4272,12 +4305,14 @@ function renderEvForm(){
   const series=[...new Set(live('events').map(x=>x.seriesName).filter(Boolean))];
   const models=modelsSorted();const cats=[...new Set(models.map(m=>m.category||'その他'))];
   let h=ppBannerHTML(e)+`<div class="evCols"><div class="evA">
-  <div class="form">
+  <div class="box evg g1"><h4>予定（件名・種別・日時）</h4><div class="form">
     ${e._new&&evTpls().length?`<label>ひな形</label><select id="e_tpl"><option value="">（使わない）</option>${evTpls().map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select>`:''}
     <label>件名</label><div class="cmpick"><input type="text" id="e_title" value="${esc(e.title)}" autocomplete="off" placeholder="例：○○店 POS入替（入力すると過去の予定から候補が出ます）"><div class="tksug hidden" id="e_titleSug"></div><div id="e_titleLink" class="small"></div></div>
     <label>種別</label><div class="tagpick">${grpBarHTML(e)}${grpTags(e).map(t=>`<label style="--c:${t.color};--ci:${ink(t.color)}"><input type="radio" name="e_tag" value="${t.id}" ${t.id===e.tagId?'checked':''}><i></i>${esc(t.name)}</label>`).join('')}</div>
     <label>日付</label><div class="row"><span id="e_dateRow" class="row" style="gap:4px"><input type="date" id="e_date" value="${e.date||''}"> 〜 <input type="date" id="e_end" value="${e.endDate||''}" title="複数日にまたがる場合のみ"></span><label class="tbdchk"><input type="checkbox" id="e_dtbd" ${e.dateTbd?'checked':''}> 日付未定</label><input type="text" id="e_dhint" value="${esc(e.dateHint||'')}" placeholder="見込み（例：12月上旬）" style="width:150px;${e.dateTbd?'':'display:none'}"></div>
     <label>時間</label><div class="row"><span class="row" id="e_timeRow" style="gap:4px"><select id="e_st" class="tsel" data-prev="${esc(e.startTime||'')}">${timeOpts15(e.startTime)}</select> 〜 <select id="e_et" class="tsel tselE">${endOpts15(e.startTime,e.endTime,!e.endDate||e.endDate===e.date)}</select></span><label><input type="checkbox" id="e_allday" ${e.allDay?'checked':''}> 終日</label><label class="tbdchk"><input type="checkbox" id="e_ttbd" ${e.timeTbd?'checked':''}> 時間未定</label>${tkOn(e)?`<div class="small" id="e_holdNote" style="flex-basis:100%;color:#b91c1c;${evHold(e)?'':'display:none'}">日付・時間が未定のあいだは Task を作りません（保留）。決まったら入力して保存すると、Task依頼の確認が出ます。</div>`:''}</div>
+  </div></div>
+  <div class="box evg g2"><h4>行き先と中身（顧客・場所・メモ など）</h4><div class="form">
     <label>顧客・店舗</label><div class="cmpick"><input type="text" id="e_cust" value="${esc(e.customer)}" autocomplete="off" placeholder="客先名・店舗名・住所・MCN・Site ID で検索して選ぶ"><div class="tksug hidden" id="e_custSug"></div><div id="e_abbrBox"></div>${(()=>{const u=cmGet(e.siteKey||'');return u?`<div class="small muted">${u.src==='own'?'個別':'GCDB'}${u.siteId?`：MCN ${esc(u.mcn)} / Site ${esc(u.siteId)}`:''}${u.tel?`　☎ ${esc(u.tel)}`:''}${u.memo?`　📝 ${esc(u.memo)}`:''}</div>`:(e.customer?'<div class="small muted">マスタの客先・店舗とはつながっていません（候補から選ぶとつながります）</div>':'')})()}</div>
     <label>場所・住所</label><div class="row"><input type="text" id="e_loc" value="${esc(e.location)}" class="grow"><a id="e_map" class="small" target="_blank" rel="noopener" href="${mapUrl(e.location||e.customer)}" ${e.location||e.customer?'':'style="display:none"'}>🗺 地図</a></div>
     <label class="vnrow ${venueOn(tagOf(e))?'':'hidden'}">開催</label><div class="vnrow row ${venueOn(tagOf(e))?'':'hidden'}" style="gap:6px">${['web','site',''].map(k=>`<label class="vnpick"><input type="radio" name="e_venue" value="${k}" ${(e.venue||'')===k?'checked':''}> ${VENUE[k][0]} ${VENUE[k][1]}</label>`).join('')}<input type="url" id="e_meet" value="${esc(e.meetUrl||'')}" placeholder="Web 会議のURL（任意。Teams など）" class="grow ${e.venue==='web'?'':'hidden'}"></div>
@@ -4288,7 +4323,8 @@ function renderEvForm(){
     <label>持ち物・準備</label><div><textarea id="e_bring" rows="2" placeholder="1行に1つ（例：交換用HDD、検査成績書、入館証）">${esc(e.bring||'')}</textarea><div class="small muted">前日の LINE WORKS 通知に一覧で載ります。ひな形に保存すると毎回入ります。</div></div>
     <label></label><label style="text-align:left;color:inherit"><input type="checkbox" id="e_reflect" ${e.shiftReflect!==false?'checked':''}> 出番表に反映する</label>
     <label></label><label style="text-align:left;color:inherit" title="まだ確定していない予定。カレンダー・出番表に点線と「仮」で表示し、確定するまで LINE WORKS には通知しません"><input type="checkbox" id="e_hold" ${e.tentative?'checked':''}> 📌 仮押さえ（未確定。チェックを外して保存すると確定し、LINE WORKS に通知されます）</label>
-  </div>
+  </div></div>
+  ${e._new?'':`<div class="box evg evhist"><h4>📜 この予定の履歴 <span class="small muted" id="evHistN"></span></h4><div id="evHist">${evHistHTML(e)}</div></div>`}
   </div><div class="evB">
   ${e._grp&&e._grp!=='ncr'&&!(e.tasks||[]).length?'<div id="tk_box"></div>':tkBoxHTML(e)}
   ${canView('sales')&&(isBillable(e)||true)?salesFormHTML(e):''}
@@ -4300,19 +4336,20 @@ function renderEvForm(){
     <div id="n_custom">${(e.notify.custom||[]).map((dt,i)=>`<div class="row" style="margin-top:3px"><input type="datetime-local" class="n_c" value="${dt}"><button class="sm" data-rmc="${i}">削除</button></div>`).join('')}</div>
     <button class="sm" id="n_addc" style="margin-top:4px">＋ 通知日時を追加</button>
   </div>
+  ${e._new?'':`<div class="box evg" style="margin-top:10px"><h4>確認・出発記録</h4><div id="e_rec"></div></div>`}
+  ${e._new?'':`<div class="box evg" style="margin-top:10px"><h4>作業報告書</h4><div id="e_rep">${repBoxHTML(e)}</div></div>`}
   </div><div class="evC">
-  <div class="box"><h4>対象機種 <input type="search" id="e_mq" placeholder="絞込" style="width:120px;font-weight:400"></h4>
+  <details class="box evg evmodels"${(e.modelIds||[]).length&&S.evModelsOpen?' open':''} ontoggle="S.evModelsOpen=this.open"><summary><b>対象機種</b> <span class="small muted" id="e_mcnt">${(e.modelIds||[]).length?`（${(e.modelIds||[]).length}機種を選択中）`:'（未選択）'}</span></summary><div style="margin-top:6px"><input type="search" id="e_mq" placeholder="絞込" style="width:160px"></div>
     <div class="modelbox" id="e_models">${models.length?cats.map(cat=>`<div class="cat">${esc(cat)}</div>`+models.filter(m=>(m.category||'その他')===cat).map(m=>`<label data-mn="${esc((m.maker||'')+' '+m.name).toLowerCase()}"><input type="checkbox" value="${m.id}" ${(e.modelIds||[]).includes(m.id)?'checked':''}>${esc(m.name)}</label>`).join('')).join(''):'<span class="muted small">機種マスタが未登録です（マスタタブ）</span>'}</div>
+  </details>
+  <div class="box evg evstaff" style="margin-top:10px"><h4 class="row">担当者 <span class="grow"></span><select id="e_sort" class="small" style="font-weight:400" title="担当者の並べ方"><option value="rec" ${(S.evSort||'rec')==='rec'?'selected':''}>おすすめ順</option><option value="cap" ${S.evSort==='cap'?'selected':''}>対応機種の熟練度順</option><option value="office" ${S.evSort==='office'?'selected':''}>営業所順</option></select></h4>
+    <div class="sthead"><span>担当者</span><span>出勤体制</span><span>注意</span></div><div class="stafflist" id="e_staff"></div>
   </div>
-  <div class="box" style="margin-top:10px"><h4 class="row">担当者 <span class="grow"></span><select id="e_sort" class="small" style="font-weight:400" title="担当者の並べ方"><option value="rec" ${(S.evSort||'rec')==='rec'?'selected':''}>おすすめ順</option><option value="cap" ${S.evSort==='cap'?'selected':''}>対応機種の熟練度順</option><option value="office" ${S.evSort==='office'?'selected':''}>営業所順</option></select></h4>
-    <div class="stafflist" id="e_staff"></div>
-  </div>
-  ${e._new?'':`<div class="box" style="margin-top:10px"><h4>作業報告書</h4><div id="e_rep">${repBoxHTML(e)}</div></div>`}
-  ${e._new?'':`<div class="box" style="margin-top:10px"><h4>確認・出発記録</h4><div id="e_rec"></div></div><div class="box" style="margin-top:10px"><h4>変更履歴</h4>${miniHistory('events:'+e.id,8)||'<span class="muted small">（記録なし）</span>'}</div>`}
   </div></div>`;
   $('#evBody').innerHTML=h;
-  toggleTime();renderEvStaff();if(!e._new)renderEvRec();tkRenderBox();slCustSug();seriesSug();titleLinkShow();abbrBoxShow();
+  toggleTime();renderEvStaff();if(!e._new){renderEvRec();evHistLoad(e)}tkRenderBox();slCustSug();seriesSug();titleLinkShow();abbrBoxShow();
 }
+document.addEventListener('change',ev=>{if(ev.target.closest&&ev.target.closest('#e_models')){const n=$$('#e_models input:checked').length,c=$('#e_mcnt');if(c)c.textContent=n?`（${n}機種を選択中）`:'（未選択）'}});
 function readEvForm(){
   const e=EV;
   e.title=$('#e_title').value.trim();
@@ -4753,7 +4790,8 @@ function renderEvStaff(){
     const cap=x.lv==null||!canView('skill')?'':`<span class="cap l${x.lv}">${x.lv?LV[x.lv]:'対応外'}</span>`;
     const warn=[x.conf.length?`重複:${x.conf.map(c=>(c.allDay?'終日':c.startTime)+' '+c.title).join('、')}`:'',x.off?(x.sc.lrPend?`休みの申請中（${x.sc.lrPend}・必休）`:x.sc.hikyu?'必休の日':`出番が「${x.sc.code}」（休み）`):'',x.out?`勤務時間外（${x.sc.code} ${shiftLabel(x.sc)}）`:''].filter(Boolean).join(' / ');
     const shb=x.sc.code&&x.sc.ci?`<span class="cap sh" style="--bgc:${x.sc.ci.color}" title="${esc(x.sc.ci.label)}">${esc(x.sc.code)}${x.sc.tm.sm!=null?' '+shFmt(x.sc.tm.sm):''}${x.sc.taiki?'<span class="tkb">待</span>':''}</span>`:(x.sc.taiki?'<span class="cap"><span class="tkb">待機</span></span>':'');
-    h+=`<label class="${cur.has(x.s.id)?'sel':''}"><input type="checkbox" value="${x.s.id}" ${cur.has(x.s.id)?'checked':''}><span class="nm">${x.rec?`<span class="recbadge" title="空いていて対応できる人の上位">おすすめ${x.rec}</span> `:''}${esc(x.s.name)} <span class="muted small">${esc(x.s.role||'')}${mode==='rec'&&x.load?`　この日の予定 ${x.load}件`:''}</span>${warn?`<div class="warnTxt">⚠ ${esc(warn)}</div>`:''}</span>${shb}${cap}</label>`;
+    const dayL=others.filter(o=>(o.staffIds||[]).includes(x.s.id)&&o.date<=probe.date&&evEnd(o)>=probe.date);const dayTip=dayL.slice(0,30).map(o=>(o.allDay?'終日':o.startTime||'')+' '+o.title).join('\n');
+    h+=`<label class="strow ${cur.has(x.s.id)?'sel':''}"><span class="c1"><input type="checkbox" value="${x.s.id}" ${cur.has(x.s.id)?'checked':''}>${x.rec?`<span class="recbadge r${x.rec}" title="おすすめ${x.rec}：空いていて対応できる人の上位">★${x.rec}</span>`:''}<span class="nm" title="${esc(x.s.name+(x.s.role?'（'+x.s.role+'）':''))}">${esc(x.s.name)}${x.s.role?` <span class="muted small">${esc(x.s.role)}</span>`:''}</span></span><span class="c2">${shb||'<span class="muted small">－</span>'}${cap}</span><span class="c3" title="${esc([warn,dayTip?'この日の予定：\n'+dayTip:''].filter(Boolean).join('\n'))}">${warn?`<span class="warnTxt">⚠ ${esc(warn)}</span>`:dayL.length?`<span class="muted small">この日の予定 ${dayL.length}件</span>`:'<span class="muted small">―</span>'}</span></label>`;
   }
   $('#e_staff').innerHTML=h||'<span class="muted small">従業員が未登録です</span>';
   if(typeof tkRenderAsg==='function')tkRenderAsg();

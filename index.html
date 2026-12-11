@@ -650,7 +650,9 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 .form .full{grid-column:1/-1}
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 /* 0.15.12：予定の画面を横長3列に。大きい画面ではスクロールなしで全体が見え、足りないときは列ごとにスクロール */
-#evDlg{max-width:99vw;margin:auto}#evDlg .dlg{width:min(1720px,98vw);max-height:calc(100vh - 28px)}
+#evDlg{max-width:99vw;margin:auto;max-height:100dvh;overflow:hidden}#evDlg .dlg{width:min(1720px,98vw);max-height:calc(100dvh - 20px)}
+/* 1.14.1：下のボタン（削除・複製・ひな形・延期・中止・キャンセル・保存）は常に見える。中身だけがスクロールする */
+.dlg>.dh,.dlg>.df{flex:none}.dlg>.db{min-height:0}#evDlg .dlg>.db{flex:1 1 auto;overflow:auto}#evDlg .df{position:sticky;bottom:0;z-index:5;background:var(--card,#fff);box-shadow:0 -2px 6px rgba(0,0,0,.06)}
 #evDlg .db{padding:10px 14px}
 .evCols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
 .evCols>div>.box:first-child{margin-top:0!important}
@@ -670,13 +672,15 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 .recbadge.r1,.recbadge.r2,.recbadge.r3{display:inline-block;min-width:24px;text-align:center;border-radius:5px;font-weight:800;font-size:11px;padding:0 3px;color:#fff;flex:none}.recbadge.r1{background:#15803d}.recbadge.r2{background:#22c55e}.recbadge.r3{background:#86efac;color:#14532d}
 #evDlg .evmodels{--ac:#64748b}#evDlg .evmodels:not([open]){border-style:dashed;background:#f8fafc}
 /* 1.14.0：閉じている欄は「押すと開く」と分かる形に（アプリ全体）。左に ▶、右に「▼ 開く」、開いているときは「▲ 閉じる」 */
+/* 開く・閉じるのボタン（details 以外で開け閉めするもの）も同じ見た目に */
+.foldpill{font-size:11px!important;font-weight:600;color:#2563eb;border:1px solid #93c5fd!important;border-radius:10px!important;padding:0 8px!important;background:#eff6ff!important;min-height:0!important;line-height:1.6;cursor:pointer;white-space:nowrap}.foldpill.on{color:#64748b;border-color:#cbd5e1!important;background:#f8fafc!important}
 details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
 details>summary::before{content:'▶';display:inline-block;font-size:.72em;color:#2563eb;margin-right:5px;transition:transform .15s;flex:none}details[open]>summary::before{transform:rotate(90deg)}
 details>summary::after{content:'▼ 開く';margin-left:8px;font-size:11px;font-weight:600;color:#2563eb;border:1px solid #93c5fd;border-radius:10px;padding:0 7px;background:#eff6ff;white-space:nowrap;flex:none}
 details[open]>summary::after{content:'▲ 閉じる';color:#64748b;border-color:#cbd5e1;background:#f8fafc}
 details:not([open])>summary:hover{background:#eff6ff;border-radius:6px}
 td details>summary::after,.audtbl details>summary::after,.pdmail>summary::after,.qbms>summary::after{display:none}
-#evDlg .evmodels>summary::after{margin-left:auto}
+#evDlg details.evg>summary::after{margin-left:auto}#evDlg details.evg:not([open]){border-style:dashed;background:#f8fafc}#evDlg details.evg>summary{margin:0}#evDlg .evsales{--ac:#ca8a04}
 #evDlg .tagpick label{padding:2px 9px}
 /* 0.22.21：マスタ → 作業種別（タグ）の表は、すべての列を中央揃え */
 #mTags th,#mTags td{text-align:center;vertical-align:middle}#mTags td>.row,#mTags td>span.row,#mTags td>div{justify-content:center}#mTags td input[type=text],#mTags td input[type=number]{text-align:center}#mTags td select{text-align:center;text-align-last:center}
@@ -2131,11 +2135,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.14.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.14.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=160;
+const APP_REL=161;
 const APP_DATE='2026-12-05';
 const VERSION_HISTORY=[
+  ['1.14.1','2026-12-11','予定の画面：下のボタン（削除・複製・ひな形・延期・中止・キャンセル・保存）を常に見えるように固定。作業費用（売上）の欄を閉じられるように（閉じていても金額・状態・客先が見える）。開く・閉じるの見た目をアプリ全体で統一（案内板の「続きを開く」、応援の作業者の欄も同じ形に）'],
   ['1.14.0','2026-12-11','予定の画面の配置替え：上の帯を固定、左に「予定（件名・種別・日時）」「行き先と中身」の2つの枠と、左下に「この予定の履歴」（最初の登録から古い順に、何から何へ変えたか。前の月の記録も読む）。真ん中に費用・通知・確認出発記録・作業報告書。右は対象機種（ふだんは閉じる）と担当者（★1＋名前／出勤体制／注意 の3列）。枠の境目をはっきり。閉じている欄は「▶ … ▼ 開く」の形に（アプリ全体）'],
   ['1.13.3','2026-12-11','Task一覧の最新を取り込んだ直後に、Site ID がすべて「未確定」になる不具合を直した（GCDB をまだ読んでいない端末で、読む前に照らしていた。読み終わってから出し直すように）'],
   ['1.13.2','2026-12-11','「Googleの使用量」に、5分ごとの処理の内訳（どこに何秒）とエラーの中身（直近50件）を表示（GAS 1.12.0 が必要）'],
@@ -5860,7 +5865,7 @@ function ntCard(n){
   return `<div class="ntc ${n.important?'imp':''} ${n.pinned?'pin':''} ${ended?'ended':''} ${mine?(ok?'acked':'unacked'):''}" data-nt="${n.id}">
    <div class="nh">${n.pinned?'<span class="pill pin">📌 ピン留め</span>':''}${to.length?'<span class="pill imp" style="background:#7c3aed">個別・要確認</span>':n.important?'<span class="pill imp">重要・要確認</span>':''}${myst}<span class="pill cat">${esc(n.category||'お知らせ')}</span><span class="nt">${esc(n.title)}</span><span class="grow"></span>
     ${ntCanEdit(n)?`<button class="sm" data-ntedit="${n.id}">編集</button>`:''}</div>
-   <div class="nb ${long&&!exp?'clamp':''}">${linkify(n.body)}</div>${long?`<button type="button" class="ntmore" data-ntexp="${n.id}">${exp?'▲ たたむ':'▼ 続きを見る'}</button>`:''}${ntLinksHTML(n)}
+   <div class="nb ${long&&!exp?'clamp':''}">${linkify(n.body)}</div>${long?`<button type="button" class="ntmore foldpill ${exp?'on':''}" data-ntexp="${n.id}">${exp?'▲ 閉じる':'▼ 続きを開く'}</button>`:''}${ntLinksHTML(n)}
    <div class="nm"><span>✍ <b>${esc(n.postedBy||'')}</b> ${fmtAtFull(n.postedAt)}${n.rev>1||n.editedAt?`（${n.rev>1?'第'+n.rev+'版 ':''}${fmtAtFull(n.editedAt)}更新${n.editedBy&&n.editedBy!==n.postedBy?' '+esc(n.editedBy):''}）`:''}</span><span>対象：${to.length?'👤 '+esc(to.map(sName).join('・')):(n.offices||[]).length?esc(n.offices.join('・')):'全員'}</span>${n.to?`<span>掲載：〜${md(n.to)}</span>`:''}
     ${ntNeedAck(n)?`<span class="ackbar" title="対象 ${tg.length}人中 ${done}人が確認"><span class="bar"><i style="width:${tg.length?Math.round(done/tg.length*100):0}%"></i></span>確認 ${done}/${tg.length}人</span><button class="sm" data-ackview="${n.id}">確認状況</button>`:''}
     <button class="sm" data-cmtog="${n.id}">💬 返信 ${cm.length}件</button>
@@ -6947,7 +6952,7 @@ function helpCellsHTML(x,ed){const t=helpTotal(x),ws=x.workers||[],done=x.st==='
    <td class="${hpNeed(ed,x.partner)}"><input data-hpe="partner" list="hpPartnersL" value="${esc(x.partner||'')}" placeholder="（未入力）" ${dis}></td>
    <td><select data-hpe="tagId" ${dis}><option value="">（なし）</option>${tagsSorted().map(g=>`<option value="${g.id}" ${g.id===x.tagId?'selected':''}>${esc(g.name)}</option>`).join('')}</select></td>
    <td class="${hpNeed(ed,x.customer)}"><input data-hpe="customer" list="hpCustsL" value="${esc(x.customer||'')}" placeholder="（未入力）" ${dis}></td>
-   <td class="hpws${t.miss||!ws.length?' need':''}" data-hpx="${x.id}" title="押すと、この下で作業者と時刻を直せます">${wsum} <span class="muted">${(S.hpExp||new Set()).has(x.id)?'▲':'▼'}</span></td>
+   <td class="hpws${t.miss||!ws.length?' need':''}" data-hpx="${x.id}" title="押すと、この下で作業者と時刻を直せます">${wsum} <span class="foldpill ${(S.hpExp||new Set()).has(x.id)?'on':''}">${(S.hpExp||new Set()).has(x.id)?'▲ 閉じる':'▼ 開く'}</span></td>
    <td class="num"><b>${yen(t.total)}</b></td>
    <td><select data-hpe="st" class="hpst ${done?'s1':'s0'}" ${dis}><option ${!done?'selected':''}>未処理</option><option ${done?'selected':''}>処理済</option></select>${done&&x.procYm?`<div class="small muted">${ymLabel(x.procYm)}度</div>`:''}</td>
    <td><input data-hpe="note" value="${esc(x.note||'')}" placeholder="" ${dis}></td>`}
@@ -7219,8 +7224,9 @@ function salesCSV(){
 function setSales(id,patch){const e=byId('events',id);if(!e)return;e.sales=Object.assign({},e.sales||{},patch);put('events',e)}
 function salesFormHTML(e){
   const s=e.sales||{};const ed=can('sales');const dis=ed?'':'disabled';const x=salesOf(e);
-  return `<div class="box" style="margin-top:10px"><h4>作業費用（売上）${ed?'':' <span class="ropill">閲覧のみ</span>'}</h4>
-   <div class="form" style="grid-template-columns:90px 1fr">
+  const sumTxt=[x&&x.amount?yen(x.amount):(s.amount?yen(s.amount):''),s.status||'',(byId('customers',s.customerId)||{}).name||''].filter(Boolean).join('・')||'未設定';
+  return `<details class="box evg evsales" style="margin-top:10px" ${S.evSalesOpen?'open':''} ontoggle="S.evSalesOpen=this.open"><summary><b>作業費用（売上）</b>${ed?'':' <span class="ropill">閲覧のみ</span>'} <span class="small muted" style="font-weight:400">（${esc(sumTxt)}）</span></summary>
+   <div class="form" style="grid-template-columns:90px 1fr;margin-top:6px">
     <label>客先</label><div><select id="sl_cust" ${dis}><option value="">（未設定）</option>${custsSorted().map(c=>`<option value="${c.id}" ${c.id===s.customerId?'selected':''}>${esc(c.name)}</option>`).join('')}${ed?'<option value="__new">＋ 新しい客先を登録…</option>':''}</select><div id="sl_custSug" class="small" style="margin-top:3px"></div></div>
     <label>区分</label><select id="sl_rt" ${dis}><option value="">${x.cust&&x.cust.revTypeId?'（客先の既定：'+esc(revLabel(revType(x.cust.revTypeId)))+'）':'（未設定）'}</option>${revOptions(s.revTypeId,{rate:1})}</select>
     <label>作業金額</label><span class="row"><input type="number" id="sl_amount" value="${s.amount??''}" ${dis} style="width:120px" placeholder="総額（円）">　料率 <input type="number" id="sl_rate" value="${s.rate??''}" ${dis} style="width:64px" placeholder="${x.rt&&x.rt.rate!=null?x.rt.rate:''}" step="0.1">%</span>
@@ -7228,7 +7234,7 @@ function salesFormHTML(e){
     <label>計上予定月</label><span class="row"><b id="sl_billv">${x.bill?ymLabel(x.bill):'未定'}</b><input type="month" id="sl_bill" value="${s.billMonth||''}" ${dis}><span class="small muted" id="sl_rule">${esc(ruleText(ruleOf(x.cust)))}</span></span>
     <label>実計上月</label><span class="row"><input type="month" id="sl_actual" value="${s.actualMonth||''}" ${dis}><span class="small muted">実際に計上された月（消込すると計上予定月が初期値で入ります）</span></span>
     <label>状態</label><span class="row"><select id="sl_st" ${dis} data-auto="${x.rt&&x.rt.excluded&&x.st==='対象外'?'1':''}">${SL_ST.map(v=>`<option ${v===x.st?'selected':''}>${v}</option>`).join('')}</select>${x.st==='消込済'?`<span class="small">確定 ${yen(x.recv)}（${ymdSlash(x.recvDate)}）</span>`:''}</span>
-   </div></div>`;
+   </div></details>`;
 }
 /* 売上の客先：予定の「顧客・店舗」から客先名の見当をつける（NCR委託の客先名 → よく使う客先・店舗の客先名 → 入力そのまま） */
 function slCustGuess(){const t=($('#e_cust')&&$('#e_cust').value||'').trim();const n=EV&&EV.ncr||{};const x=t&&siteByLabel(t);return (n.on&&n.custName)||(x&&x.customer)||t}

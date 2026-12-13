@@ -493,6 +493,7 @@ body.mob #mtFab{bottom:calc(var(--mobNavH,58px) + 76px)!important}   /* 1.16.0�
 @media(max-width:1100px){.calbar{flex-wrap:wrap}.calboxes{flex-basis:100%}}
 /* 1.16.1：ノートPCの幅では年月の枠と月・週のボタンを少し小さく。それでも入らないときはボタンの枠を次の段へ */
 @media(max-width:1440px){.calbar .caltt{width:250px}.calbar .caltt .title{font-size:32px}.calbar #viewSeg{width:224px}.calbar #viewSeg button{padding:6px 6px}}
+@media(max-width:1300px){.calbar .caltt{width:186px}.calbar .caltt .title{font-size:28px}.calbar #viewSeg{width:196px}.calbar #viewSeg button{padding:5px 4px;font-size:13px}.calbar{gap:6px}.calnav{width:38px}}
 .calbar{flex-wrap:wrap}.calbar>.calboxes{min-width:340px}
 @media(max-width:760px){.calnavw{width:100%}.calbar .calnavw .caltt{flex:1;width:auto}.calbar .caltt .title{font-size:28px}.calbar #viewSeg{width:100%}}
 .calvlab{font-size:11.5px;padding:1px 8px;border-radius:6px;background:#dbeafe;color:#1e40af;white-space:nowrap}
@@ -2183,11 +2184,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.17.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.17.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=167;
+const APP_REL=169;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.17.2','2026-12-13','スマホの出番表も PC と同じ見られる範囲に（自分の営業所のグループ＋プリセットの「ほかの営業所」）。1180〜1300px くらいの幅でも、カレンダーの上が1段に収まるように'],
+  ['1.17.1','2026-12-13','ログインが切れた端末（ログイン画面のまま開きっぱなし）が、数分おきに保存を送ってはサーバーにエラーを残していたのを止めた。変更は控え（未送信）に残し、ログインし直すと送る'],
   ['1.17.0','2026-12-13','定期業務に大分類・小分類（設定 → 定期業務で登録・名前の変更・絵文字・ドラッグで並べ替え・消す。小分類は共通）。業務の登録で分類を選び、年間表・今月・遅れ・完了の記録は大分類ごとにまとめて表示、分類で絞り込み。絵文字の一覧（ことばで探す・種類のタブ・最近使った。アプリの中に持つ）を作り、分類の絵文字・予定の件名・定期業務の名前で使えるように。カレンダーの日ごとの枠線を濃く'],
   ['1.16.2','2026-12-13','カレンダーの大きな年月にマウスを乗せると、西暦に加えて和暦（例：令和8年）も出るように'],
   ['1.16.1','2026-12-13','カレンダーの上：表示の枠（自分のみ・営業所・担当者・検索・種別・記号の説明）をカレンダーの曜日のすぐ上に1段で横に。ボタンの枠は上の段だけに。画面が狭いとき（ノートPCなど）は［一括取込・CSV出力・設定］を［⋯ その他］にたたみ、押して選ぶ形に。ノートPCの幅では年月の枠と月・週のボタンを少し小さく。大きな年月は「26年12月」（下2けた）に'],
@@ -10964,7 +10967,7 @@ async function gBoot(pre,force){const tb=Date.now();
 }
 /* 0.22.16：画面を閉じた・ほかのアプリに切り替えた瞬間に、まだ送っていない変更を「閉じても届く送り方」（keepalive）で送る。
    返事は受け取れないので、控え（未送信）はそのまま。次に開いたとき、届いていれば自動で消える */
-function gFlushNow(){try{if(storeMode!=='gas'||!IS_WEB||!gTok())return;clearTimeout(saveTimer);
+function gFlushNow(){try{if(storeMode!=='gas'||!IS_WEB||!(gTok()||{}).token)return;clearTimeout(saveTimer);
   const recs={};let n=0;for(const c of COLS){if(c==='accounts')continue;const L=gChanged(c);if(L.length){recs[c]=L;n+=L.length}}if(!n)return;
   const out=gOutLoad();for(const c in recs){out[c]=out[c]||{};recs[c].forEach(r=>out[c][r.id]=r)}gOutSave(out);
   /* 0.23.23：予定は「どの時点の内容をもとに直したか」（受け取った時の更新日時）も送る。サーバーで、その後に別の人が直していたら「重なり」として残す */
@@ -10990,6 +10993,9 @@ async function gSave(cols){
   const out=gOutLoad();for(const c in recs){out[c]=out[c]||{};recs[c].forEach(r=>out[c][r.id]=r)}gOutSave(out);
   /* 0.23.23：予定は「どの時点の内容をもとに直したか」（受け取った時の更新日時）も送る。サーバーで、その後に別の人が直していたら「重なり」として残す */
   for(const bc of ['events',...ADM_COLS])if(recs[bc]&&bc!=='settings')recs[bc]=recs[bc].map(r=>{const b=(G_SNAP[bc]||new Map()).get(r.id);return b===undefined?r:Object.assign({},r,{_base:b})});   /* 0.23.27：マスタなども */
+  /* 1.17.1：ログインが切れている（通行証がない）ときは送らない。控えに残し、ログインし直したら送る。
+     ログイン画面のまま開きっぱなしの端末が、数分おきに送ってはサーバーに「ログインしてください」のエラーを残していたため */
+  if((total||acc.length)&&!gTok()){cols.forEach(c=>dirty.add(c));setState('err',`ログインが切れています（未送信 ${gOutCount()}件）`);try{if($('#loginOv')&&$('#loginOv').classList.contains('hidden'))showLogin()}catch(e){}return false}
   try{
     if(total){setState('busy','送信中…');
       const j=await gApi({api:'put',recs});
@@ -11650,7 +11656,9 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)retur
 function mobShSummary(sid,d){mobSheet('出番',shSumHTML(sid,d,shEditOk()).replace('data-shsumed=','data-mobshed='))}
 function renderMobShift(){const box=$('#mobShift');if(!box)return;setTimeout(()=>{try{flashSoon()}catch(e){}},0);shOffEnsure();if(G_MOBP){try{const[a,b]=shiftRange(S.shiftYM||currentShiftYM());if(!gInMob(a,b))gNeedAll()}catch(e){}}
   const mode=S.mobShMode||'week',day=S.mobShDay||today();const shiftMap=new Map(live('shifts').map(r=>[r.staffId+'_'+r.date,r]));const staff=mobShStaff();
-  const offSel=(()=>{const s=document.createElement('select');officeOptions(s,S.shOffice||'');return s.options.length>1?`<select id="mobShOff">${s.innerHTML}</select>`:''})();
+  /* 1.17.2：スマホも PC と同じ見られる範囲（自分の営業所のグループ＋プリセットの「ほかの営業所」。管理者・全営業所のプリセットは全部） */
+  {const sc=viewScope();if(sc&&!scopeOk(S.shOffice,sc))S.shOffice=viewScopeHome(sc)}
+  const offSel=(()=>{const s=document.createElement('select');const sc=viewScope();if(sc)scopeOfficeOptions(s,S.shOffice||'',sc);else officeOptions(s,S.shOffice||'');return s.options.length>1?`<select id="mobShOff">${s.innerHTML}</select>`:''})();
   let h=`<div class="mseg"><button type="button" data-mobsh="day" class="${mode==='day'?'on':''}">日</button><button type="button" data-mobsh="week" class="${mode==='week'?'on':''}">週</button><button type="button" data-mobsh="who" class="${mode==='who'?'on':''}">人</button>${offSel}</div>`;
   const chip=(rec0,dd)=>{const o=shRecOrDef(rec0,dd||day),rec=o.rec;const c=mobShCode(rec);if(!c.code)return '<span class="mcd none">—</span>';return `<span class="mcd ${o.def?'mdef':''}" style="--bgc:${c.color};--ci:${ink(c.color)}">${esc(furiDisp(c.code,dd||day))}</span>`};
   const tm=(rec0,dd)=>{const rec=shRecOrDef(rec0,dd||day).rec;if(!rec||!rec.code)return '';const ci=codeInfo(rec.code);const t=shiftTimes(rec,ci);return (t.s?shFmt(t.s)+(t.e?'〜'+shFmt(t.e):''):'')+(rec.taiki?' ＋待機':'')+(rec.teiji?' 定時':'')+(rec.hikyu?' 必休':'')};

@@ -63,9 +63,17 @@ body.mob header #uiBtn,body.mob header #verTag,body.mob header #btnFolder,body.m
 body.mob header #saveState{font-size:11px;padding:2px 6px;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.mob #mobMenuBtn{display:inline-block;font-size:20px;padding:2px 10px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
 body.mob nav#tabs{display:none!important}
-body.mob main,html[data-den] body.mob main{padding:8px 8px calc(var(--mobNavH,60px) + 84px)}   /* 0.22.9：下のボタン（メニュー・＋予定）の高さ分あける。文字を大きくしても隠れないよう、実際の高さで */
+body.mob main,html[data-den] body.mob main{padding:8px 8px 84px}   /* 0.22.9：下のボタン（メニュー・＋予定）の高さ分あける。文字を大きくしても隠れないよう、実際の高さで */
 body.mob #tab-cal>:not(.mobOnly):not(#myStrip),body.mob #tab-shift>:not(.mobOnly){display:none!important}
-body.mob #mobNav{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--panel,#fff);border-top:1px solid var(--line);padding:4px 0 calc(4px + env(safe-area-inset-bottom))}
+body.mob #mobNav{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;position:relative;z-index:60;background:var(--panel,#fff);border-top:1px solid var(--line);padding:6px 0 calc(18px + env(safe-area-inset-bottom))}
+/* 1.15.1：スマホの3段（上のバー／中身だけスクロール／下のメニュー）。画面ごと固定するので、横にずれたり、下のメニューが隠れたりしない */
+html:has(body.mob){height:100%;overflow:hidden;overscroll-behavior:none}
+body.mob{position:fixed;inset:0;width:100%;height:100%;height:100dvh;margin:0;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
+body.mob>*{flex:none;max-width:100%}
+body.mob>main{order:50;flex:1 1 auto;min-height:0;width:100%;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+body.mob>#mobNav{order:99}
+body.mob header{position:relative!important;top:auto!important;min-width:0;overflow:hidden}
+body.mob header h1{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
 #mobNav button{border:0;background:transparent;font-size:11px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--sub);position:relative}
 #mobNav button .mi{font-size:20px;line-height:1.1}
 #mobNav button.on{color:var(--accent);font-weight:700}
@@ -445,9 +453,24 @@ body:not(.mob) #tab-cal>#myStrip{display:none}
 .calbar .calvlab{background:#fff;color:#1e40af;font-weight:700}
 .calbar #viewSeg{flex:none;width:262px;display:flex;flex-wrap:wrap;align-content:center;gap:4px;border:none;background:transparent}
 .calbar #viewSeg button{flex:1 1 auto;border:1px solid var(--line);border-radius:8px;min-height:38px;padding:6px 10px}
-.calboxes{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;justify-content:center}
-.calboxes>#calTools{order:-1}
-.calboxes>.cgbox{width:100%;box-sizing:border-box}
+.calboxes{flex:1;min-width:0;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:stretch;container-type:inline-size;container-name:cbx}
+/* 1.16.0：右寄せで［表示の枠］［予定追加・ひな形・日時未定・仮押さえ］［一括取込・CSV出力・設定］の順。幅が足りないときは、ボタンの2つの枠を上、表示の枠を下に */
+.calboxes>.cgfilt{order:1;flex:none;display:flex;flex-direction:column;gap:3px;justify-content:center;align-items:stretch;padding:4px 8px}
+.calboxes>.cgfilt>.cgrp{flex-wrap:nowrap}
+.cgfilt .cgq input{width:100%;box-sizing:border-box}
+.cgfilt .cgr3{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.calboxes>#calTools{order:2;display:flex;gap:6px;align-items:stretch;flex:none}
+@container cbx (max-width:760px){.calboxes>.cgfilt{order:3}.calboxes>#calTools{order:1}}
+.ctbox{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:center;gap:6px;padding:5px 8px!important}
+.ctbox .ctcol{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;min-width:118px}
+.ctbox .ctcol>.ctk,.ctbox .ctcol>.slopt>button{width:100%;box-sizing:border-box;white-space:nowrap;text-align:center;justify-content:center}
+.ctbox .ctcol>.slopt{display:block}
+.ctA #btnNewEv{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:17px;font-weight:800;line-height:1.25;padding:4px 16px;min-width:92px}
+.histsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:8px}.hsg{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg)}.hsh{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}.hst th{width:96px;white-space:nowrap;text-align:left;vertical-align:top}.hst td{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;word-break:normal;line-height:1.5}
+body.mob #mtFab{bottom:calc(var(--mobNavH,58px) + 76px)!important}   /* 1.16.0：スマホで予定の［＋ 予定］と重ならないように上へ */
+.ctk.ctdrag{opacity:.4}.ctcol.ctover{outline:2px dashed #2563eb;outline-offset:2px;border-radius:6px}
+#calSetMenu{left:auto;right:0;min-width:250px;display:flex;flex-direction:column;gap:4px;padding:6px}
+#calSetMenu button{text-align:left;white-space:nowrap}
 .calnavw{display:flex;align-items:center;gap:6px;flex:none}.calnavw .caltt{min-height:68px}
 .calnav{flex:none;width:46px;height:64px;min-height:0;border:1px solid #94a3b8;border-radius:10px;background:#fff;font-size:22px;font-weight:700;color:#1e40af;padding:0}.calnav:hover{background:#eff6ff}
 .calnav2{flex:none;align-self:center;font-size:14px;font-weight:700;padding:8px 12px;border-radius:10px;min-height:44px}
@@ -780,7 +803,7 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 #impDlg .itlabel,#impDlg #iTargetSeg{display:none}
 .sidebody>.panel.sideoff{display:none}
 .sidebody>.panel>h2{border-bottom:1px solid var(--line2);padding-bottom:6px}
-@media(max-width:760px){header,nav,.calhead,.stickhead{position:static!important}body.mob header{position:sticky!important;top:0;z-index:60}.evCols{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important}.evA,.evB,.evC{grid-area:auto!important}#evDlg .dlg{width:100vw!important;max-width:100vw}input,select,textarea{font-size:16px!important}.sidelay{grid-template-columns:1fr}.sidenav{position:static;flex-direction:row;flex-wrap:wrap;max-height:none}.sidenav button{width:auto;padding-left:12px}.sidenav .sidegrp{width:100%}}
+@media(max-width:760px){header,nav,.calhead,.stickhead{position:static!important}body.mob header{position:relative!important;top:auto;z-index:60}.evCols{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important}.evA,.evB,.evC{grid-area:auto!important}#evDlg .dlg{width:100vw!important;max-width:100vw}input,select,textarea{font-size:16px!important}.sidelay{grid-template-columns:1fr}.sidenav{position:static;flex-direction:row;flex-wrap:wrap;max-height:none}.sidenav button{width:auto;padding-left:12px}.sidenav .sidegrp{width:100%}}
 @media print{.sidelay{display:block}}
 /* ---- 案内板 ---- */
 .ptmem h4{margin:8px 0 3px;font-size:12px}.ptmem h4.off{color:var(--danger)}.ptmem h4.na{color:var(--sub)}
@@ -1264,8 +1287,9 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
       <div class="cgrp" title="カレンダーに出す予定の範囲"><span class="cgl">表示</span>
         <button type="button" id="fMine" class="mineTg" aria-pressed="false" title="自分が担当の予定だけを表示（もう一度押すと全員に戻ります）"><span class="mtSw"></span>自分のみ</button>
         <select id="fOffice" title="営業所"></select><select id="fStaff" title="担当者"></select>
-        <input type="search" id="fQ" placeholder="🔍 件名・顧客・場所で検索" style="width:190px">
       </div>
+      <div class="cgq"><input type="search" id="fQ" placeholder="🔍 件名・顧客・場所で検索"></div>
+      <div class="cgr3">
       <span class="slopt cgTagW"><button type="button" id="tagBtn" class="tagBtn" title="表示する作業種別を選びます"><span class="cgl">種別</span><span id="tagSum">すべて</span> ▾</button><button type="button" id="tagAll" class="sm hidden" title="隠している種別をすべて出します">すべて表示</button>
         <span id="tagMenu" class="slmenu hidden"><span class="small muted">押した種別だけを表示します。いくつか押すと、押した順に並びます（もう一度押すと外れます。外を押すと閉じます）</span><div class="tagchips" id="tagFilter"></div></span></span>
       <span class="slopt noprint cgLegW"><button type="button" id="calLegBtn" class="sm" title="予定に付く「T」や「認・前・発」の意味">ⓘ 記号の説明</button>
@@ -1275,8 +1299,8 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
           <span class="tklegend" title="認＝作業認識／前＝前日確認／発＝出発連絡"><b>記録</b><span class="rm"><i class="ok">認</i><i class="ok">前</i><i class="ok">発</i></span>済<span class="rm"><i class="part">認</i></span>一部<span class="rm"><i class="ng">認</i></span>未<span class="rm"><i class="wait">認</i></span>まだ</span>
           <span class="small muted">認＝作業認識／前＝前日確認／発＝出発連絡。緑＝担当者全員済、橙＝一部済、赤＝時期が来たのに未、白＝まだ時期でない</span>
         </span></span>
-      </div>
-      <span class="cgbox" id="calTools"><button class="primary" id="btnNewEv">＋ 予定追加</button><span class="slopt"><button id="tplBtn" title="よく使う作業のひな形から予定を作ります">📑 ひな形から ▾</button><span id="tplMenu" class="slmenu hidden"></span></span><button id="tbdBtn" title="日付・時間が未定の予定の一覧（日付未定の予定はカレンダーには出ません）">📌 日時未定 <span id="tbdN" class="badge2">0</span></button><button id="holdBtn" title="仮押さえの予定の一覧。仮押さえだけをカレンダーに出すこともできます">🔖 仮押さえ <span id="holdN" class="badge2">0</span></button><button id="btnImpEv" title="Excel・CSVの予定の表を貼り付けて、まとめて登録します">📥 一括取込</button><button id="calCsvBtn" title="期間を選んで、予定を CSV に書き出します">📤 CSV出力</button><span class="cgsep"></span><button data-ts="cal" class="tsbtn hidden" title="「カレンダー」タブに関係する設定（管理者・パスワードが要ります。30分は聞き直しません）">🔐 管理設定</button></span>
+      </div></div>
+      <span id="calTools" class="caltools"><span class="cgbox ctbox ctA"><button class="primary" id="btnNewEv" title="新しい予定を入れます"><span>＋ 予定</span><span>追加</span></button><span class="ctcol" data-ctz="a"><span class="slopt ctk" data-ctk="tpl" draggable="true"><button id="tplBtn" title="よく使う作業のひな形から予定を作ります">📑 ひな形から ▾</button><span id="tplMenu" class="slmenu hidden"></span></span><button class="ctk" data-ctk="tbd" draggable="true" id="tbdBtn" title="日付・時間が未定の予定の一覧（日付未定の予定はカレンダーには出ません）">📌 日時未定 <span id="tbdN" class="badge2">0</span></button><button class="ctk" data-ctk="hold" draggable="true" id="holdBtn" title="仮押さえの予定の一覧。仮押さえだけをカレンダーに出すこともできます">🔖 仮押さえ <span id="holdN" class="badge2">0</span></button></span></span><span class="cgbox ctbox ctB"><span class="ctcol" data-ctz="b"><button class="ctk" data-ctk="imp" draggable="true" id="btnImpEv" title="Excel・CSVの予定の表を貼り付けて、まとめて登録します">📥 一括取込</button><button class="ctk" data-ctk="csv" draggable="true" id="calCsvBtn" title="期間を選んで、予定を CSV に書き出します">📤 CSV出力</button><span class="slopt ctk" data-ctk="set" draggable="true"><button type="button" id="calSetBtn" title="カレンダーの設定・ボタンの並び・管理設定">⚙ 設定 ▾</button><span id="calSetMenu" class="slmenu hidden"></span></span></span></span><span class="hidden"><button data-ts="cal" class="tsbtn hidden" title="「カレンダー」タブに関係する設定（管理者・パスワードが要ります。30分は聞き直しません）">🔐 管理設定</button></span></span>
           </div>
     </div>
     </div>
@@ -2139,11 +2163,14 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.15.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.16.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=162;
-const APP_DATE='2026-12-05';
+const APP_REL=164;
+const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.16.0','2026-12-13','カレンダーの上のボタンを右寄せの2つの枠に：［＋予定追加（大きく2段）・ひな形から・日時未定・仮押さえ］と、一番右に［一括取込・CSV出力・⚙設定］。ボタンはドラッグで並べ替え（このPC・自分だけ。⚙設定の「ボタンの並びを元に戻す」で戻る）。🔐 管理設定は ⚙設定の中へ。表示の枠も右寄せにし、下の段の左に種別・右に記号の説明。幅が足りないときは表示の枠を下の段に。版の履歴に「これまでのまとめ」（時期・分野ごと）を追加'],
+  ['1.15.1','2026-12-11','スマホ：上のバーと下のメニューを固定し、中身だけがスクロールするように（画面ごと横にずれたり、下のメニューが隠れたりしていた）。下のメニューを少し上に'],
+  ['1.15.0','2026-12-11','DPC（ディスパッチセンター）向け：権限のプリセットに「ほかの営業所」（カレンダー・出番表で見られる営業所を足す。全営業所も可）と「アカウントのみ」（出番表・担当者・おすすめ・年次休暇などの一覧に出さない）を追加'],
   ['1.14.1','2026-12-11','予定の画面：下のボタン（削除・複製・ひな形・延期・中止・キャンセル・保存）を常に見えるように固定。作業費用（売上）の欄を閉じられるように（閉じていても金額・状態・客先が見える）。開く・閉じるの見た目をアプリ全体で統一（案内板の「続きを開く」、応援の作業者の欄も同じ形に）'],
   ['1.14.0','2026-12-11','予定の画面の配置替え：上の帯を固定、左に「予定（件名・種別・日時）」「行き先と中身」の2つの枠と、左下に「この予定の履歴」（最初の登録から古い順に、何から何へ変えたか。前の月の記録も読む）。真ん中に費用・通知・確認出発記録・作業報告書。右は対象機種（ふだんは閉じる）と担当者（★1＋名前／出勤体制／注意 の3列）。枠の境目をはっきり。閉じている欄は「▶ … ▼ 開く」の形に（アプリ全体）'],
   ['1.13.3','2026-12-11','Task一覧の最新を取り込んだ直後に、Site ID がすべて「未確定」になる不具合を直した（GCDB をまだ読んでいない端末で、読む前に照らしていた。読み終わってから出し直すように）'],
@@ -2321,6 +2348,35 @@ const VERSION_HISTORY=[
   ['0.9.2','2026-11-11','車両タブの上部に駐車場の空き（〇／×・空き台数／収容台数）を常に表示：車両・免許証・駐車場のどの画面でも見られる。自分の営業所の駐車場を先頭に枠付きで表示し、押すと駐車場の画面へ。'],
   ['0.9.1','2026-11-11','権限付与一覧に「👁 イメージを表示」を追加：付与者を選ぶと、その人に見えるタブ（「閲覧」のみのタブは印付き）と、各タブでできること（編集／閲覧／－）を確認できる。ログインID管理に「最後に開いた版」を追加：各メンバーが画面を開くと版・日時・PCが自動で記録され、古い版の人が赤で分かる。'],
   ['0.9.0','2026-11-10','版数を振り直し（試行運用版）。機能は旧 v2.24.2 と同じ。全国展開時に v1.0.0 とする予定。新旧の判定は内部の通し番号で行うように変更。']];
+/* 1.16.0：版の履歴のまとめ（時期ごと・分野ごと）。1件ずつの履歴はその下に閉じて出す */
+const HISTORY_SUMMARY=[
+  {t:'正式版',r:'v1.0.0〜（2026-12-05〜）',items:[
+    ['カレンダー','上の部分を作り直し（大きな年月の枠・月／2週／3週／週／リスト・ボタンを右寄せの枠にまとめて並べ替え可）。左にミニカレンダーと今日・明日の自分の作業、日時未定、CSV出力'],
+    ['予定の画面','左に「予定」「行き先と中身」の枠と、だれが登録しどう変わったかの履歴。担当者は おすすめ・出勤体制・注意 の3列。下のボタン（保存など）は固定、作業費用・対象機種は閉じておける'],
+    ['Task','Task一覧（OpenTask の Dat を各PCのフォルダから読む。CDB：客先・Site ID：店舗を GCDB から出す。GCDB にない客先の補完と、使い回し・重複の確認リスト）'],
+    ['SC管理','定例業務（年度は12月〜11月・年間表・期限通知）、依頼・割り振り、マイタスク（本人だけ）。売上の作業一覧・確定、応援（年度・その場で直す・もらった／出した）'],
+    ['出番表・案内板','行事を案内板から入れる、必要人数のマスの色、案内のコメント通知、ショートカットキー'],
+    ['権限','各タブの 🔐 管理設定、プリセットに「ほかの営業所」「アカウントのみ」（DPC）、マイタスク・依頼・定例業務は Google 側でも見せる人を絞る'],
+    ['スマホ・見た目','色はすべてパレット（22色×4段）から。スマホは上下のバーを固定'],
+    ['Google 側','5分ごとの処理を待たせない・送信記録を整理・使用量に内訳とエラーの中身']]},
+  {t:'Google 版への移行',r:'v0.16.0〜v0.23.29（2026-11-28〜12-05）',items:[
+    ['保存','共有フォルダから Google ドライブ（GAS）へ。全データを送って1件ずつ照らし合わせて移行。書庫・毎晩のバックアップ・容量と使用量の画面'],
+    ['ログイン','全員 ID・パスワード、初めての端末は会社メールに確認コード、移行の案内メール、画面は GitHub（nns-sc-cal.github.io）から'],
+    ['速さ・漏れ','端末に覚えて変更分だけ受け取る・圧縮・今見る分を先に。同時に直したときの確認、設定は項目ごとに新しい方を残す、取りこぼしの直し'],
+    ['権限','権限付与一覧をマトリクスに、プリセットの編集、管理者モード（帯の色・診断）'],
+    ['スマホ版','760px 以下で切り替え、ホーム画面に追加、予定は要約から'],
+    ['機能','仮押さえ、開催（Web／会場）、案内板の個別案内、要員体制の取り込み、出番は押すとまず中身、2週・3週表示'],
+    ['見た目','名前を「SC Control Calendar」に、デザインを一新（青→緑・ゴールドのライン）、アイコン']]},
+  {t:'試行運用版',r:'v0.9.0〜v0.15.16（2026-11-10〜11-28）',items:[
+    ['予定','延期・中止・日付未定／時間未定、件名の候補、区分を最初に選ぶ、予定の画面を3列に、一括取込で客先・店舗を照らす'],
+    ['Task依頼','状態のボタン、作成・削除依頼メール、カレンダーに T と 認・前・発 の印、督促'],
+    ['通知','LINE WORKS の通知を短く、送り先（個人・ルーム）、メニュー・ルームのボタン、返事がないときの知らせ、部品持出'],
+    ['SC管理','応援（HelpInOut）の年度・月度・取り込み、売上の区分を2段に'],
+    ['車両','駐車場の空き・入出庫'],
+    ['その他','タブの並べ替え、Power Apps 用の書き出し、書体、営業所のグループで見える範囲']]},
+  {t:'旧版',r:'v1.0.0〜v2.24.2（〜2026-11-10、共有フォルダ版）',items:[
+    ['土台','カレンダー・出番表・従業員と対応機種・年次休暇・LINE WORKS の通知と認識／出発の記録・管理者モードと権限、Task番号依頼ツールと GCDB（客先・店舗）の取り込み']]}];
+function histSummaryHTML(){return `<div class="histsum">${HISTORY_SUMMARY.map(g=>`<div class="hsg"><div class="hsh"><b>${esc(g.t)}</b><span class="small muted">${esc(g.r)}</span></div><table class="tbl hst"><tbody>${g.items.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`}
 /* 旧版の履歴（v1.0.0〜v2.24.2） */
 const LEGACY_HISTORY=[
   ['2.24.2','2026-11-10','NCRの客先・店舗マスタ（GCDB）を「マスタ・従業員 → 客先・店舗（住所）」に統合：「営業所の登録」と「NCR客先・店舗（GCDB）」を切り替えて表示。GCDBは MCN・客先名・Site ID・店舗名・住所で検索でき、「営業所に登録」でふだんの客先・店舗にも追加。営業所の客先・店舗に MCN・Site ID の欄を追加し、予定で選ぶとNCR委託の客先・店舗も自動で入る。マスタの取り込みもここから可能。'],
@@ -3429,6 +3485,7 @@ function applyPermUI(){
   $$('.needset').forEach(p=>p.classList.toggle('hidden',!canView('settings')));
   $$('.adminonly').forEach(p=>p.classList.toggle('hidden',!canAdmin()));
   try{tsBtns()}catch(e){console.warn(e)}
+  try{ctApply()}catch(e){console.warn(e)}
   $('#btnImpEv').classList.toggle('hidden',!can('import'));
   try{clashHdr()}catch(e){}
   sideSync();
@@ -3444,7 +3501,7 @@ function renderPerm(){try{scRender()}catch(e){}
   $('#admState2').innerHTML=admStateHTML();$('#admPass2').innerHTML=admButtons();
   $('#verSum').textContent=`v${APP_VERSION}（${APP_DATE}）${NEWER_DATA?'　※新しい版があります':''}`;
   $('#verBody').innerHTML=`<div>SC Control Calendar <b>v${APP_VERSION}</b>（${APP_DATE}）　データ形式：${esc(APP)}</div>${NEWER_DATA?`<div class="err">保存先には新しいバージョン v${esc(NEWER_DATA)} で保存されたデータがあります。最新のHTMLに差し替えてください。</div>`:''}
-   <table class="tbl" style="margin-top:6px"><thead><tr><th>版</th><th>日付</th><th>内容</th></tr></thead><tbody>${VERSION_HISTORY.map(v=>`<tr><td>v${v[0]}</td><td>${v[1]}</td><td>${esc(v[2])}</td></tr>`).join('')}</tbody></table><details style="margin-top:6px"><summary>旧版の履歴（v1.0.0〜v2.24.2、${LEGACY_HISTORY.length}件）</summary><table class="tbl" style="margin-top:6px"><thead><tr><th>旧版</th><th>日付</th><th>内容</th></tr></thead><tbody>${LEGACY_HISTORY.map(v=>`<tr><td>v${v[0]}</td><td>${v[1]}</td><td>${esc(v[2])}</td></tr>`).join('')}</tbody></table></details>`;
+   <h4 style="margin:10px 0 4px">これまでのまとめ</h4>${histSummaryHTML()}<details style="margin-top:8px"><summary>1件ずつの履歴（v0.9.0〜v${APP_VERSION}、${VERSION_HISTORY.length}件）</summary><table class="tbl" style="margin-top:6px"><thead><tr><th>版</th><th>日付</th><th>内容</th></tr></thead><tbody>${VERSION_HISTORY.map(v=>`<tr><td>v${v[0]}</td><td>${v[1]}</td><td>${esc(v[2])}</td></tr>`).join('')}</tbody></table></details><details style="margin-top:6px"><summary>旧版の履歴（v1.0.0〜v2.24.2、${LEGACY_HISTORY.length}件）</summary><table class="tbl" style="margin-top:6px"><thead><tr><th>旧版</th><th>日付</th><th>内容</th></tr></thead><tbody>${LEGACY_HISTORY.map(v=>`<tr><td>v${v[0]}</td><td>${v[1]}</td><td>${esc(v[2])}</td></tr>`).join('')}</tbody></table></details>`;
 }
 function renderAdmin(){
   if(!canAdmin()){if(S.tab==='admin'){S.tab='cal';renderTab()}return}
@@ -3755,6 +3812,22 @@ const TS_DEF={
   parts:{t:'部品持出',panel:'#ptRoom'},
   hist:{t:'変更履歴',panel:'#akSave'}};
 let TS_MOVED=[];
+/* 1.16.0：カレンダーのボタンの並び（ドラッグで並べ替え。このPC・自分だけ）。＋予定追加は動かさない */
+const CT_DEF={a:['tpl','tbd','hold'],b:['imp','csv','set']};
+function ctKey(){return LS+'calTools_'+(meId()||'_pc')}
+function ctGet(){try{const v=JSON.parse(localStorage.getItem(ctKey())||'null');if(v&&Array.isArray(v.a)&&Array.isArray(v.b))return v}catch(e){}return null}
+function ctApply(){const A=$('#calTools [data-ctz="a"]'),B=$('#calTools [data-ctz="b"]');if(!A||!B)return;const o=ctGet()||CT_DEF;const all=[...CT_DEF.a,...CT_DEF.b];const seen=new Set();
+  for(const [z,el] of [['a',A],['b',B]])for(const k of (o[z]||[])){if(!all.includes(k)||seen.has(k))continue;const it=$(`#calTools [data-ctk="${k}"]`);if(it){el.appendChild(it);seen.add(k)}}
+  for(const k of all)if(!seen.has(k)){const it=$(`#calTools [data-ctk="${k}"]`);if(it)(CT_DEF.a.includes(k)?A:B).appendChild(it)}}
+function ctSave(){const g=z=>[...$(`#calTools [data-ctz="${z}"]`).querySelectorAll(':scope>[data-ctk]')].map(x=>x.dataset.ctk);try{localStorage.setItem(ctKey(),JSON.stringify({a:g('a'),b:g('b')}))}catch(e){}}
+(function ctDnD(){let drag=null;
+  document.addEventListener('dragstart',e=>{const it=e.target.closest&&e.target.closest('#calTools [data-ctk]');if(!it)return;drag=it;it.classList.add('ctdrag');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',it.dataset.ctk)}catch(x){}});
+  document.addEventListener('dragover',e=>{if(!drag)return;const z=e.target.closest&&e.target.closest('#calTools [data-ctz]');if(!z)return;e.preventDefault();document.querySelectorAll('.ctover').forEach(x=>x!==z&&x.classList.remove('ctover'));z.classList.add('ctover')});
+  document.addEventListener('drop',e=>{if(!drag)return;const z=e.target.closest&&e.target.closest('#calTools [data-ctz]');if(!z)return;e.preventDefault();
+    const L=[...z.querySelectorAll(':scope>[data-ctk]')].filter(x=>x!==drag);const nx=L.find(x=>{const r=x.getBoundingClientRect();return e.clientY<r.top+r.height/2});z.insertBefore(drag,nx||null);ctSave()});
+  document.addEventListener('dragend',()=>{if(drag)drag.classList.remove('ctdrag');drag=null;document.querySelectorAll('.ctover').forEach(x=>x.classList.remove('ctover'))})})();
+function calSetMenu(){const m=$('#calSetMenu');if(!m)return;const n=optList('cal').length;const adm=!loginOn()||isAdminUser();
+  m.innerHTML=`<span class="small muted" style="padding:0 2px">⚙ カレンダーの設定</span>${n?'<button type="button" class="sm" data-calset="opt">⚙ カレンダーの設定を開く</button>':''}<button type="button" class="sm" data-calset="reset" title="ドラッグで変えたボタンの並び（このPC・自分だけ）を元に戻します">↔ ボタンの並びを元に戻す</button>${adm?'<hr style="border:none;border-top:1px solid var(--line);margin:2px 0;width:100%"><button type="button" class="sm" data-calset="ts">🔐 管理設定（管理者・パスワード）</button>':''}<span class="small muted" style="padding:0 2px">ボタンはドラッグで並べ替えられます（このPC・自分だけ）</span>`}
 function tsBtns(){const on=!loginOn()||isAdminUser();for(const k of Object.keys(TS_DEF)){const sec=$('#tab-'+k);if(!sec)continue;let b=sec.querySelector('[data-ts]');
     if(!b){b=document.createElement('button');b.dataset.ts=k;b.className='tsbtn';b.textContent='🔐 管理設定';b.title=`「${TS_DEF[k].t}」タブに関係する設定（管理者・パスワードが要ります。30分は聞き直しません）`;const tb=sec.querySelector('.toolbar');if(tb)tb.appendChild(b);else{const w=document.createElement('div');w.className='row';w.style.justifyContent='flex-end';w.appendChild(b);sec.prepend(w)}}
     b.classList.toggle('hidden',!on)}}
@@ -4105,12 +4178,12 @@ function renderCal(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   /* 0.22.3：同じ表示（同じ月・週・リストの範囲）を描き直すときは、スクロールの位置をそのまま残す。
      カレンダーを開いた・表示を切り替えた・「今日」を押したときは、今日が画面に入る位置へ */
   const key=S.view+'|'+(S.view==='list'?listRange().join('~'):S.view==='week'?weekStart(S.cur):isWk()?wkStart(S.cur):String(S.cur).slice(0,7))+'|'+(S.series||'')+'|'+(S.holdOnly?1:0);
-  const old=$('#calBody .scroll'),keep=CAL_SK===key&&!S.calJump?{st:old?old.scrollTop:0,sl:old?old.scrollLeft:0,wy:window.scrollY}:null;
+  const old=$('#calBody .scroll'),keep=CAL_SK===key&&!S.calJump?{st:old?old.scrollTop:0,sl:old?old.scrollLeft:0,wy:pgY()}:null;
   if(keep&&old){const ot=old.getBoundingClientRect().top;const a=[...old.querySelectorAll('tr[data-open]')].find(t=>t.getBoundingClientRect().bottom>ot+1);if(a){keep.aid=a.dataset.open;keep.aoff=a.getBoundingClientRect().top-ot}}   /* 一番上に見えていた行を目印にする */
   if(S.view==='month')renderMonth();else if(S.view==='w2'||S.view==='w3')renderMonth(S.view==='w2'?2:3);else if(S.view==='week')renderWeek();else renderList();
   CAL_SK=key;
   if(S.calJump){S.calJump=false;requestAnimationFrame(()=>requestAnimationFrame(calScrollToday))}
-  else if(keep)requestAnimationFrame(()=>requestAnimationFrame(()=>{const n=$('#calBody .scroll');if(Math.abs(window.scrollY-keep.wy)>2)window.scrollTo(0,keep.wy);if(n){n.scrollTop=keep.st;n.scrollLeft=keep.sl;const a=keep.aid&&n.querySelector(`tr[data-open="${CSS.escape(keep.aid)}"]`);if(a)n.scrollTop+=a.getBoundingClientRect().top-n.getBoundingClientRect().top-keep.aoff}}));
+  else if(keep)requestAnimationFrame(()=>requestAnimationFrame(()=>{const n=$('#calBody .scroll');if(Math.abs(pgY()-keep.wy)>2)pgScrollTo(0,keep.wy);if(n){n.scrollTop=keep.st;n.scrollLeft=keep.sl;const a=keep.aid&&n.querySelector(`tr[data-open="${CSS.escape(keep.aid)}"]`);if(a)n.scrollTop+=a.getBoundingClientRect().top-n.getBoundingClientRect().top-keep.aoff}}));
 }
 let CAL_SK='',LAST_TAB='';
 function calScrollToday(){if(S.tab!=='cal'||isMob())return;const t=today();let el=null;
@@ -5623,7 +5696,7 @@ function sideGrpApply(nav){
 function sideGo(k,t,sv){delete SIDE_OPEN['tab-'+k];sideSet(k,t);
   if(t==='管理者'){if(sv)S.admView=sv;sideSync();renderAdmin();return}
   if(sv){S.staffView=sv;try{localStorage.setItem(LS+'staffView',sv)}catch(e){}renderStaff()}
-  sideSync();const sec=$('#tab-'+k);if(sec&&sec.getBoundingClientRect().top<0)window.scrollTo({top:0,behavior:'smooth'});requestAnimationFrame(()=>{try{fitScroll()}catch(e){}})}
+  sideSync();const sec=$('#tab-'+k);if(sec&&sec.getBoundingClientRect().top<0)pgScrollTo({top:0,behavior:'smooth'});requestAnimationFrame(()=>{try{fitScroll()}catch(e){}})}
 /* ================= 車両（社有車・私有車） ================= */
 const CAR_KINDS=['社有車','私有車'];
 const CAR_COLS=[['kind','区分'],['staff','使用者・所有者'],['office','営業所'],['maker','メーカー'],['model','車種'],['color','色'],['plate','ナンバー'],['shaken','車検満了日'],['insEnd','任意保険の満期日'],['insChecked','任意保険の確認日'],['insCo','保険会社'],['insNote','補償内容'],['year','年式'],['park','月極駐車場'],['note','メモ']];
@@ -7016,7 +7089,7 @@ function renderHelp(ed){
 /* 1.12.0：応援の一覧の中で直接直す（その場で保存）。作業者と時刻は行の下に開く */
 function hpSaveInline(id,fn){if(!can('sales')){deny('sales');renderSales();return}const h0=byId('helps',id);if(!h0)return;const h=JSON.parse(JSON.stringify(h0));fn(h);
   if(h.st==='処理済'){if(!h.procYm)h.procYm=($('#hpProcYm')||{}).value||helpYmOf(today());h.procBy=h.procBy||meName();h.procAt=h.procAt||nowISO();h.procAmount=helpTotal(h).total}else{h.procYm='';delete h.procBy;delete h.procAt;delete h.procAmount}
-  put('helps',h);const keep=scrollY;renderSales();scrollTo(0,keep)}
+  put('helps',h);const keep=pgY();renderSales();pgScrollTo(0,keep)}
 document.addEventListener('change',ev=>{const t=ev.target;if(!t.closest||!t.closest('.hplist'))return;
   const e=t.dataset&&t.dataset.hpe;if(e){const id=t.closest('[data-hpid]').dataset.hpid;hpSaveInline(id,h=>{if(e==='holiday')h.holiday=t.checked;else if(e==='date'){h.date=t.value;if(t.value)h.holiday=isHolDay(t.value)}else h[e]=e==='partner'||e==='customer'||e==='note'?t.value.trim():t.value});return}
   const wr=t.closest('[data-hpw2]');if(wr){const id=t.closest('[data-hpid]').dataset.hpid,wid=wr.dataset.hpw2;let k=t.dataset.wf2,val=t.value;if(!k){const sp=t.closest('.hmp');if(!sp)return;const I=sp.querySelector('input[type=hidden]');k=I.dataset.wf2;val=I.value}
@@ -8585,7 +8658,7 @@ function dragDone(kind,keys,grp){
   if(kind==='staff'){if(!can('staff')){deny('staff');renderStaff();return}keys.forEach((id,i)=>{const s=byId('staff',id);if(s&&s.order!==i+1){s.order=i+1;put('staff',s)}});note('従業員（'+(grp||'在籍なし')+'）',keys.map(id=>sName(id)).join('→'));renderStaff();renderAll();return}
 }
 document.addEventListener('click',async ev=>{
-  for(const id of ['slOptMenu','tplMenu','calLeg','tagMenu']){const m=document.getElementById(id);if(m&&!m.classList.contains('hidden')&&!ev.target.closest('.slopt'))m.classList.add('hidden')}
+  for(const id of ['slOptMenu','tplMenu','calLeg','tagMenu','calSetMenu']){const m=document.getElementById(id);if(m&&!m.classList.contains('hidden')&&!ev.target.closest('.slopt'))m.classList.add('hidden')}
   const t=ev.target;const cl=s=>t.closest(s);let x;
   /* 0.22.7：スマホは予定を押すと要約から */
   if(isMob()&&(x=cl('.mev[data-open]'))){ev.stopPropagation();mobEvSummary(x.dataset.open);return}
@@ -8712,6 +8785,8 @@ document.addEventListener('click',async ev=>{
   if(cl('#tagBtn')){$('#calLeg').classList.add('hidden');$('#tagMenu').classList.toggle('hidden');return}
   if(cl('#calLegBtn')){$('#tagMenu').classList.add('hidden');$('#calLeg').classList.toggle('hidden');return}
   if(cl('#tplBtn')){renderTplMenu();$('#tplMenu').classList.toggle('hidden');return}
+  if(cl('#calSetBtn')){$('#tplMenu').classList.add('hidden');calSetMenu();$('#calSetMenu').classList.toggle('hidden');return}
+  if(x=cl('[data-calset]')){$('#calSetMenu').classList.add('hidden');const k=x.dataset.calset;if(k==='opt')optOpen('cal');else if(k==='ts')tsOpen('cal');else{try{localStorage.removeItem(ctKey())}catch(e){}ctApply();toast('ボタンの並びを元に戻しました')}return}
   if(x=cl('[data-tplnew]')){$('#tplMenu').classList.add('hidden');if(!can('ev')){deny('ev');return}const t=evTpls().find(y=>y.id===x.dataset.tplnew);if(t)openEvent(null,Object.assign(tplPreset(t,S.cur),{staffIds:S.staff?[S.staff]:[]}));return}
   if(cl('[data-tplmanage]')){$('#tplMenu').classList.add('hidden');S.tab='master';renderAll();sideGo('master','予定のひな形');return}
   if(cl('#evTplSave')){if(!can('ev')){deny('ev');return}readEvForm();const nm=prompt('ひな形の名前を入れてください（例：定期点検（半日）、ATM設置）',EV.title||((byId('tags',EV.tagId)||{}).name||''));if(!nm||!nm.trim())return;const L=evTpls();const ex=L.find(t=>t.name===nm.trim());
@@ -9402,7 +9477,7 @@ document.addEventListener('paste',async ev=>{if(DRAG||!can('pend'))return;const 
   const items=await pdItemsFromDT(ev.clipboardData);if(!items.length)return;ev.preventDefault();if(inDlg)pdAddToDlg(items);else pdImport(items,null)});
 document.addEventListener('click',async ev=>{const cl=s=>ev.target.closest&&ev.target.closest(s);let x;
   if(x=cl('#pdSeg button')){S.pdView=x.dataset.pdv;renderPend();return}
-  if(x=cl('[data-tabgo]')){S.tab=x.dataset.tabgo;renderTab();window.scrollTo({top:0});return}
+  if(x=cl('[data-tabgo]')){S.tab=x.dataset.tabgo;renderTab();pgScrollTo({top:0});return}
   if(cl('#pdNew')){if(!can('pend')){deny('pend');return}pdOpenDlg(null);return}
   if(cl('#pdPaste')){if(!can('pend')){deny('pend');return}$('#pdPasteTx').value='';$('#pdPasteDlg').showModal();setTimeout(()=>$('#pdPasteTx').focus(),50);return}
   if(cl('#pdPasteOk')){const tx=$('#pdPasteTx').value;$('#pdPasteDlg').close();if(tx.trim())pdImport([pdFromText(tx)],null);return}
@@ -9923,7 +9998,7 @@ function tkAsk(e,ask){TK_ASK={eid:e.id,tids:ask.map(t=>t.id)};const rows=ask.map
   $('#tkAskDlg').showModal()}
 function tkAskDo(mode){if(!TK_ASK)return;const e=byId('events',TK_ASK.eid);$('#tkAskDlg').close();if(!e)return;
   for(const t of e.tasks||[])if(TK_ASK.tids.includes(t.id))t.st=mode==='skip'?'skip':'wait';put('events',e);
-  if(mode==='now'){S.tab='task';S.tkView='wait';TK_SEL=new Set(TK_ASK.tids);renderAll();window.scrollTo({top:0})}else{renderAll();toast(mode==='skip'?'Task依頼は「不要」にしました':'「依頼待ち」に入れました（Task依頼の画面からまとめて依頼できます）',3000)}TK_ASK=null}
+  if(mode==='now'){S.tab='task';S.tkView='wait';TK_SEL=new Set(TK_ASK.tids);renderAll();pgScrollTo({top:0})}else{renderAll();toast(mode==='skip'?'Task依頼は「不要」にしました':'「依頼待ち」に入れました（Task依頼の画面からまとめて依頼できます）',3000)}TK_ASK=null}
 /* saveEvent から呼ぶ（put の前） */
 function tkBeforeSave(e){const r=tkReconcile(e);return r}
 function tkAfterSave(e,r){if(!r)return;if(r.ask.length)setTimeout(()=>tkAsk(e,r.ask),150);
@@ -10285,7 +10360,7 @@ function optCanEdit(sec,p){if(!p)return false;if(!sideNeedOk(p.dataset.need))ret
   if(p.classList.contains('adminonly')&&!isAdminMode())return false;
   if(sec==='master')return can('master');return isAdminMode()||can('settings')}
 function optList(tab){return (TAB_OPT[tab]||[]).map(([sec,name])=>({sec,name,p:optPanel(sec,name)})).filter(x=>optCanEdit(x.sec,x.p))}
-function optSync(){Object.keys(TAB_OPT).forEach(tab=>{const sec=$('#tab-'+tab);if(!sec)return;const bar=(tab==='cal'&&sec.querySelector('#calTools'))||sec.querySelector('.stickhead .toolbar')||sec.querySelector('.stickhead .row')||sec.querySelector('.calhead .toolbar')||sec.querySelector('.toolbar')||sec.querySelector('.row');if(!bar)return;
+function optSync(){Object.keys(TAB_OPT).forEach(tab=>{if(tab==='cal')return;const sec=$('#tab-'+tab);if(!sec)return;const bar=(tab==='cal'&&sec.querySelector('#calTools'))||sec.querySelector('.stickhead .toolbar')||sec.querySelector('.stickhead .row')||sec.querySelector('.calhead .toolbar')||sec.querySelector('.toolbar')||sec.querySelector('.row');if(!bar)return;
   let b=bar.querySelector(':scope>.optbtn');const n=optList(tab).length;
   if(!n){if(b)b.remove();return}
   if(!b){b=document.createElement('button');b.type='button';b.className='optbtn noprint';b.dataset.opt=tab;bar.appendChild(b)}
@@ -11212,6 +11287,10 @@ async function renderGUsage(){const m=$('#admMain');if(!m)return;
    上の帯は小さく、タブは画面の下に4つ（予定・出番・案内板・その他）。予定は日ごとのリスト（月の一覧に切り替え可）、出番表は「日・週・人」 */
 function mobOn(){let off='';try{off=localStorage.getItem(LS+'mobOff')||''}catch(e){}return window.innerWidth<=760&&off!=='1'}
 function isMob(){return document.body.classList.contains('mob')}
+/* 1.15.1：スマホは「上のバー・中身・下のメニュー」の3段にして、中身（main）だけをスクロールする。上下はいつも固定。ページの上下の移動はこの3つの関数で */
+function pgEl(){return isMob()?document.querySelector('body>main'):null}
+function pgY(){const m=pgEl();return m?m.scrollTop:window.scrollY}
+function pgScrollTo(a,b){const m=pgEl();const t=m||window;if(a&&typeof a==='object')t.scrollTo(a);else t.scrollTo(0,b||0)}
 function mobApply(){const on=mobOn(),was=isMob();document.body.classList.toggle('mob',on);if(on)mobMount();if(on!==was){try{fitHeader()}catch(e){}renderTab()}}
 function mobMount(){if($('#mobNav'))return;
   {const f=document.createElement('button');f.id='mtFab';f.className='noprint';f.title='マイタスクにすぐ登録';f.textContent='＋';document.body.appendChild(f)}   /* 1.10.0：どの画面からでもマイタスクへすぐ登録 */
@@ -11228,7 +11307,7 @@ window.addEventListener('resize',()=>{try{mobNavH()}catch(e){}});
 function mobNavSync(){if(!isMob())return;mobNavH();$$('#mobNav [data-mobtab]').forEach(b=>{const k=b.dataset.mobtab;if(k!=='_more'){const tb=$(`#tabs button[data-tab="${k}"]`);b.classList.toggle('hidden',!!tb&&tb.classList.contains('hidden'))}b.classList.toggle('on',k===S.tab||(k==='_more'&&!['cal','shift','portal','car'].includes(S.tab)))});
   const bd={portal:'#ptBadge',shift:'#lrBadge'};Object.keys(bd).forEach(k=>{const src=$(bd[k]),dst=$(`[data-mobbadge="${k}"]`);if(dst)dst.textContent=src&&!src.classList.contains('hidden')?src.textContent:''});
   const more=$$('#tabs button[data-tab]').filter(b=>!['cal','shift','portal'].includes(b.dataset.tab)&&!b.classList.contains('hidden')&&b.offsetParent!==null||false).length;}
-function mobGo(k){const b=$(`#tabs button[data-tab="${k}"]`);if(b)b.click();else{S.tab=k;renderTab()}window.scrollTo(0,0)}
+function mobGo(k){const b=$(`#tabs button[data-tab="${k}"]`);if(b)b.click();else{S.tab=k;renderTab()}pgScrollTo(0,0)}
 function mobSheet(t,html){$('#mobSheetT').textContent=t;$('#mobSheetB').innerHTML=html;$('#mobSheet').classList.remove('hidden')}
 function mobSheetClose(){const s=$('#mobSheet');if(s)s.classList.add('hidden')}
 /* 0.23.0：スマホは 予定・出番・車両・案内板 と「休みを申請する」だけ。ほかの画面・設定は PC（ブラウザ版）から。
@@ -11239,7 +11318,7 @@ function mobMore(){const adm=ntAdmin();
    <div class="small muted" style="margin:10px 2px 0">そのほかの画面・設定の変更は、PC（ブラウザ版）で行ってください。</div>`)}
 /* 0.22.9：管理者モード中は「その他」に設定・マスタ・管理者の画面を出す（予定へ移ったあと戻れなかった） */
 /* 0.22.9：スマホで目次の項目を押したら、その中身のところまで下げる（目次の下に出るため、押しても変わっていないように見えた） */
-function mobSideJump(btn){if(!isMob())return;setTimeout(()=>{const nav=btn.closest('.sidenav');if(!nav)return;const r=nav.getBoundingClientRect();window.scrollTo({top:window.scrollY+r.bottom-(($('#admBar')&&!$('#admBar').classList.contains('hidden'))?$('#admBar').offsetHeight:0)-6,behavior:'smooth'})},60)}
+function mobSideJump(btn){if(!isMob())return;setTimeout(()=>{const nav=btn.closest('.sidenav');if(!nav)return;const r=nav.getBoundingClientRect();pgScrollTo({top:pgY()+r.bottom-(($('#admBar')&&!$('#admBar').classList.contains('hidden'))?$('#admBar').offsetHeight:0)-6,behavior:'smooth'})},60)}
 const MOB_ADM=[['staffinfo','👥','社員情報'],['login','🔑','ログインID管理'],['pend','📨','未対応案件'],['gusage','📊','Googleの使用量'],['gdev','📱','端末の登録'],['notify','🔔','通知の詳細設定']];
 function mobAdmTiles(){if(!(typeof isAdminMode==='function'&&isAdminMode()))return '';
   return `<div class="small" style="color:#b91c1c;font-weight:700;margin:2px 2px 4px">🔓 管理者の画面（スマホでは見るだけ）</div><div class="mgrid" style="margin-bottom:10px">${MOB_ADM.map(([k,i,l])=>`<button type="button" data-mobadm="${k}" style="border-color:#fca5a5"><span class="mi">${i}</span>${l}</button>`).join('')}</div>`}
@@ -11500,14 +11579,14 @@ document.addEventListener('click',ev=>{if(!isMob())return;const cl=s=>ev.target.
     if(k==='list'||k==='month'){S.mobCalMode=k;if(k==='list'&&!S.mobFrom)S.mobFrom=today();renderMobCal();return}
     if((S.mobCalMode||'list')==='month'){const d=parseYmd(S.cur);if(k==='today')S.cur=today();else{d.setDate(1);d.setMonth(d.getMonth()+(k==='prev'?-1:1));S.cur=ymd(d)}renderMobCal();setTimeout(gArcCheckSafe,30);return}
     S.mobFrom=k==='today'?today():addDays(S.mobFrom||today(),k==='prev'?-1:1);S.cur=S.mobFrom;renderMobCal();setTimeout(gArcCheckSafe,30);return}
-  if(x=cl('[data-mobday]')){S.mobCalMode='list';S.mobFrom=x.dataset.mobday;renderMobCal();window.scrollTo(0,0);return}
+  if(x=cl('[data-mobday]')){S.mobCalMode='list';S.mobFrom=x.dataset.mobday;renderMobCal();pgScrollTo(0,0);return}
   if(cl('#mobNewEv')){const b=$('#btnNewEv');if(b)b.click();return}
   if(cl('#mobA2hs')){a2hsRun();return}
   if(cl('#mobFreeTg')){S.mobFree=S.mobFree===false;try{localStorage.setItem(LS+'mobFree',S.mobFree?'':'0')}catch(e){}renderMobShift();return}
   if(x=cl('[data-mobsh]')){S.mobShMode=x.dataset.mobsh;renderMobShift();return}
   if(x=cl('[data-mobshd]')){const n=Number(x.dataset.mobshd);S.mobShDay=n?addDays(S.mobShDay||today(),n):today();renderMobShift();return}
   if(x=cl('[data-mobshm]')){const n=Number(x.dataset.mobshm);S.mobShYM=n?ymShift(S.mobShYM||currentShiftYM(),n):currentShiftYM();S.shiftYM=S.mobShYM;renderMobShift();setTimeout(gArcCheckSafe,30);return}
-  if(x=cl('[data-mobwho]')){S.mobShWho=x.dataset.mobwho;S.mobShMode='who';renderMobShift();window.scrollTo(0,0);return}
+  if(x=cl('[data-mobwho]')){S.mobShWho=x.dataset.mobwho;S.mobShMode='who';renderMobShift();pgScrollTo(0,0);return}
   if(x=cl('#mobShift .mcell')){ev.stopPropagation();mobShSummary(x.dataset.sh,x.dataset.d);return}
   if((x=cl('#mobSheet [data-my]'))){ev.stopPropagation();const e=byId('events',x.dataset.ev),type=x.dataset.my,me=meId();if(!e||!me)return;const st=assignState(e,me);const done=type==='ack'?st.ack:st.o.rec[type];
     if(!done&&recordLog(e.id,me,type)){toast(REC_TYPES[type]+'を記録しました');try{renderAll()}catch(er){}}mobEvSummary(e.id);return}

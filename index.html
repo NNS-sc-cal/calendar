@@ -2207,13 +2207,14 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.19.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.19.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=173;
+const APP_REL=174;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.19.1','2026-12-15','予定の画面の担当者の電話番号が出ていなかったのを直した（従業員マスターの「社有携帯」を見るように。古い項目を見ていた）'],
   ['1.19.0','2026-12-15','通知の詳細設定に「🌙 夜は送らない時間」（初めは 22:00〜翌7:00）。予定の割当・変更・依頼・返事がない人への知らせ・案内板の通知は、その時間は待たせて終わりの時刻にまとめて送る（開始まで12時間以内の予定はすぐ送る。使用量のお知らせは90%ならすぐ）。待っている通知の一覧。GAS 1.13.0 と一緒に反映'],
-  ['1.18.0','2026-12-15','予定の画面：日付の欄（または 📅）を押すと、チェックした担当者の出番と空き状況（8時〜22時の帯・選んだ時間に空いているか ○×・日ごとに全員空いているかの枠の色）が見えるカレンダーを出し、日を押して決められるように。担当者の枠を、チェック・おすすめ・担当者・電話番号（会社携帯）・出勤体制・注意 の6列に'],
+  ['1.18.0','2026-12-15','予定の画面：日付の欄（または 📅）を押すと、チェックした担当者の出番と空き状況（8時〜22時の帯・選んだ時間に空いているか ○×・日ごとに全員空いているかの枠の色）が見えるカレンダーを出し、日を押して決められるように。担当者の枠を、チェック・おすすめ・担当者・電話番号（社有携帯）・出勤体制・注意 の6列に'],
   ['1.17.3','2026-12-13','案内板の「今日のメンバー」：出番が入っていない人は「出番未入力」ではなく、平日は出勤（日）、土日祝・会社の休みはお休み（休）として出すように（スマホの出番表と同じ決まり）'],
   ['1.17.2','2026-12-13','スマホの出番表も PC と同じ見られる範囲に（自分の営業所のグループ＋プリセットの「ほかの営業所」）。1180〜1300px くらいの幅でも、カレンダーの上が1段に収まるように'],
   ['1.17.1','2026-12-13','ログインが切れた端末（ログイン画面のまま開きっぱなし）が、数分おきに保存を送ってはサーバーにエラーを残していたのを止めた。変更は控え（未送信）に残し、ログインし直すと送る'],
@@ -5082,7 +5083,7 @@ function renderEvStaff(){
     const warn=[x.conf.length?`重複:${x.conf.map(c=>(c.allDay?'終日':c.startTime)+' '+c.title).join('、')}`:'',x.off?(x.sc.lrPend?`休みの申請中（${x.sc.lrPend}・必休）`:x.sc.hikyu?'必休の日':`出番が「${x.sc.code}」（休み）`):'',x.out?`勤務時間外（${x.sc.code} ${shiftLabel(x.sc)}）`:''].filter(Boolean).join(' / ');
     const shb=x.sc.code&&x.sc.ci?`<span class="cap sh" style="--bgc:${x.sc.ci.color}" title="${esc(x.sc.ci.label)}">${esc(x.sc.code)}${x.sc.tm.sm!=null?' '+shFmt(x.sc.tm.sm):''}${x.sc.taiki?'<span class="tkb">待</span>':''}</span>`:(x.sc.taiki?'<span class="cap"><span class="tkb">待機</span></span>':'');
     const dayL=others.filter(o=>(o.staffIds||[]).includes(x.s.id)&&o.date<=probe.date&&evEnd(o)>=probe.date);const dayTip=dayL.slice(0,30).map(o=>(o.allDay?'終日':o.startTime||'')+' '+o.title).join('\n');
-    h+=`<label class="strow ${cur.has(x.s.id)?'sel':''}"><span class="c0"><input type="checkbox" value="${x.s.id}" ${cur.has(x.s.id)?'checked':''}></span><span class="cr">${x.rec?`<span class="recbadge r${x.rec}" title="おすすめ${x.rec}：空いていて対応できる人の上位">★${x.rec}</span>`:''}</span><span class="c1"><span class="nm" title="${esc(x.s.name+(x.s.role?'（'+x.s.role+'）':''))}">${esc(x.s.name)}${x.s.role?` <span class="muted small">${esc(x.s.role)}</span>`:''}</span></span><span class="cp" title="${esc(x.s.phone?'会社携帯 '+x.s.phone:'会社携帯の番号が未登録（従業員マスタで入れられます）')}">${x.s.phone?esc(x.s.phone):'<span class="muted small">－</span>'}</span><span class="c2">${shb||'<span class="muted small">－</span>'}${cap}</span><span class="c3" title="${esc([warn,dayTip?'この日の予定：\n'+dayTip:''].filter(Boolean).join('\n'))}">${warn?`<span class="warnTxt">⚠ ${esc(warn)}</span>`:dayL.length?`<span class="muted small">この日の予定 ${dayL.length}件</span>`:'<span class="muted small">―</span>'}</span></label>`;
+    h+=`<label class="strow ${cur.has(x.s.id)?'sel':''}"><span class="c0"><input type="checkbox" value="${x.s.id}" ${cur.has(x.s.id)?'checked':''}></span><span class="cr">${x.rec?`<span class="recbadge r${x.rec}" title="おすすめ${x.rec}：空いていて対応できる人の上位">★${x.rec}</span>`:''}</span><span class="c1"><span class="nm" title="${esc(x.s.name+(x.s.role?'（'+x.s.role+'）':''))}">${esc(x.s.name)}${x.s.role?` <span class="muted small">${esc(x.s.role)}</span>`:''}</span></span><span class="cp" title="${esc(x.s.kphone?'社有携帯 '+x.s.kphone:'社有携帯の番号が未登録（従業員マスターの「社有携帯」で入れられます）')}">${x.s.kphone?esc(x.s.kphone):'<span class="muted small">－</span>'}</span><span class="c2">${shb||'<span class="muted small">－</span>'}${cap}</span><span class="c3" title="${esc([warn,dayTip?'この日の予定：\n'+dayTip:''].filter(Boolean).join('\n'))}">${warn?`<span class="warnTxt">⚠ ${esc(warn)}</span>`:dayL.length?`<span class="muted small">この日の予定 ${dayL.length}件</span>`:'<span class="muted small">―</span>'}</span></label>`;
   }
   $('#e_staff').innerHTML=h||'<span class="muted small">従業員が未登録です</span>';
   if(typeof tkRenderAsg==='function')tkRenderAsg();

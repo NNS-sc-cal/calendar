@@ -484,7 +484,27 @@ body:not(.mob) #tab-cal>#myStrip{display:none}
 .ctA #btnNewEv{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:17px;font-weight:800;line-height:1.25;padding:4px 16px;min-width:92px}
 .histsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:8px}.hsg{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg)}.hsh{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}.hst th{width:96px;white-space:nowrap;text-align:left;vertical-align:top}.hst td{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;word-break:normal;line-height:1.5}
 body.mob #mtFab{bottom:calc(var(--mobNavH,58px) + 76px)!important}   /* 1.16.0：スマホで予定の［＋ 予定］と重ならないように上へ */
-.ctk.ctdrag{opacity:.4}.ctcol.ctover{outline:2px dashed #2563eb;outline-offset:2px;border-radius:6px}
+.ctk.ctdrag{opacity:.4}
+/* 1.18.0：予定の画面の日付カレンダー（出番と空き状況） */
+.dppop{position:fixed;z-index:3000;box-sizing:border-box;background:var(--panel,#fff);border:1px solid #94a3b8;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:10px}
+.dph{display:flex;align-items:center;gap:6px;margin-bottom:6px}.dph .dpym{font-size:18px;min-width:110px;text-align:center}
+.dpwho{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-size:12.5px}.dpwho .p{border:1px solid #cbd5e1;border-radius:999px;padding:0 8px;background:#f8fafc}
+.dpgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#a9b4c2;border:1px solid #a9b4c2}
+.dpw{background:#f1f5f9;text-align:center;font-weight:700;font-size:12px;padding:1px 0}.dpw.su{color:#dc2626}.dpw.sa{color:#2563eb}
+.dpd{background:#fff;min-height:62px;padding:2px 4px;box-sizing:border-box;cursor:pointer;overflow:hidden}.dpd:hover{background:#eff6ff}
+.dpd.su{background:#fff7f7}.dpd.sa{background:#f5f8ff}.dpd.out{opacity:.4}.dpd.ok{box-shadow:inset 0 0 0 2px #16a34a}.dpd.ng{box-shadow:inset 0 0 0 2px #f59e0b}.dpd.cur{outline:3px solid #2563eb;outline-offset:-3px}
+.dpd .dn{font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dpd.su .dn{color:#dc2626}.dpd.sa .dn{color:#2563eb}.dpd .dn span{font-weight:400;font-size:10.5px}.dpd.td .dn{text-decoration:underline 2px}
+.dpr{display:grid;grid-template-columns:32px 34px minmax(0,1fr) 12px;gap:3px;align-items:center;font-size:11px;line-height:1.4;white-space:nowrap}
+.dpr .k{text-align:center;border-radius:4px;font-weight:700;font-size:10.5px;overflow:hidden;text-overflow:ellipsis;background:var(--bgc,#dbeafe);color:#1e293b}.dpr .k.o{background:#fee2e2;color:#991b1b}.dpr .k.df{opacity:.7;border:1px dashed #94a3b8}
+.dpr .nm{overflow:hidden;text-overflow:ellipsis}
+.dpbar{position:relative;display:block;height:9px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:3px;overflow:hidden}.dpbar.off{background:repeating-linear-gradient(45deg,#fee2e2 0 3px,#fff 3px 6px)}
+.dpbar i{position:absolute;top:0;bottom:0}.dpbar .sh{background:#bfdbfe}.dpbar .bz{background:#7c3aed}.dpbar .tm{border-left:1.5px solid #dc2626;border-right:1.5px solid #dc2626;box-sizing:border-box}
+.dpbar .nx{position:absolute;right:1px;top:-2px;font-style:normal;font-size:8.5px;line-height:12px;color:#1e293b;background:rgba(255,255,255,.85);padding:0 1px;border-radius:2px}
+.dpr .mk,.dpleg .mk{font-size:12px;text-align:center}.mk.o{color:#16a34a}.mk.x{color:#dc2626}
+.dpev{font-size:10.5px;color:#7c3aed}
+.dpleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:11.5px;color:#475569}.dpleg .sw{display:inline-block;width:13px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:3px}
+.dpleg .okb{box-shadow:inset 0 0 0 2px #16a34a}.dpleg .ngb{box-shadow:inset 0 0 0 2px #f59e0b}.dpleg .shc{background:#bfdbfe}.dpleg .bzc{background:#7c3aed}.dpleg .tmc{border:1.5px solid #dc2626}
+.dpbtn{padding:2px 6px}.ctcol.ctover{outline:2px dashed #2563eb;outline-offset:2px;border-radius:6px}
 #calSetMenu{left:auto;right:0;min-width:250px;display:flex;flex-direction:column;gap:4px;padding:6px}
 #calSetMenu button{text-align:left;white-space:nowrap}
 .calnavw{display:flex;align-items:center;gap:6px;flex:none}.calnavw .caltt{min-height:68px}
@@ -713,8 +733,9 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 #evDlg .evhist{--ac:#6366f1;border-color:#a5b4fc;background:#fbfbff;margin-top:10px;padding-top:0}#evDlg .evhist>h4{position:sticky;top:0;z-index:1;background:#fbfbff;padding:7px 0 4px;margin:0 0 4px}
 .evtl .it{position:relative;padding:0 0 7px 16px;border-left:2px solid #c7d2fe;margin-left:6px;font-size:12px;line-height:1.45}.evtl .it:before{content:'';position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:#6366f1}.evtl .it.c:before{background:#16a34a}.evtl .it.d:before{background:#dc2626}
 .evtl .tag{font-size:10.5px;border-radius:4px;padding:0 5px;font-weight:700;background:#e0e7ff;color:#3730a3}.evtl .tag.add{background:#dcfce7;color:#166534}.evtl .t{color:#64748b;font-size:11px}.evtl .hc{font-size:11.5px;word-break:break-all}.evtl .hc s{color:#94a3b8}.evtl .hc b{color:#1d4ed8}.evtl .hl{color:#475569}
-#evDlg .evstaff{--ac:#ea580c}.sthead{display:grid;grid-template-columns:minmax(0,1.25fr) 120px minmax(0,1fr);gap:6px;font-size:11px;font-weight:700;color:#64748b;background:#f1f5f9;border-radius:6px;padding:3px 6px;margin-bottom:2px}
-.stafflist label.strow{display:grid;grid-template-columns:minmax(0,1.25fr) 120px minmax(0,1fr);gap:6px;align-items:center;padding:3px 6px;border-bottom:1px solid #f1f5f9}
+#evDlg .evstaff{--ac:#ea580c}.sthead{display:grid;grid-template-columns:18px 38px minmax(0,1.1fr) 106px 104px minmax(0,1fr);gap:6px;font-size:11px;font-weight:700;color:#64748b;background:#f1f5f9;border-radius:6px;padding:3px 6px;margin-bottom:2px}
+.stafflist label.strow{display:grid;grid-template-columns:18px 38px minmax(0,1.1fr) 106px 104px minmax(0,1fr);gap:6px;align-items:center;padding:3px 6px;border-bottom:1px solid #f1f5f9}
+.strow .c0{display:flex;align-items:center}.strow .c0 input{margin:0}.strow .cr{display:flex;align-items:center;justify-content:center}.strow .cp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
 .strow .c1{display:flex;align-items:center;gap:5px;min-width:0}.strow .c1 .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}.strow .c2{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
 .strow .c3{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}.strow .c3 .warnTxt{font-size:11.5px}
 .recbadge.r1,.recbadge.r2,.recbadge.r3{display:inline-block;min-width:24px;text-align:center;border-radius:5px;font-weight:800;font-size:11px;padding:0 3px;color:#fff;flex:none}.recbadge.r1{background:#15803d}.recbadge.r2{background:#22c55e}.recbadge.r3{background:#86efac;color:#14532d}
@@ -2184,11 +2205,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.17.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.18.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=169;
+const APP_REL=172;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.18.0','2026-12-15','予定の画面：日付の欄（または 📅）を押すと、チェックした担当者の出番と空き状況（8時〜22時の帯・選んだ時間に空いているか ○×・日ごとに全員空いているかの枠の色）が見えるカレンダーを出し、日を押して決められるように。担当者の枠を、チェック・おすすめ・担当者・電話番号（会社携帯）・出勤体制・注意 の6列に'],
+  ['1.17.3','2026-12-13','案内板の「今日のメンバー」：出番が入っていない人は「出番未入力」ではなく、平日は出勤（日）、土日祝・会社の休みはお休み（休）として出すように（スマホの出番表と同じ決まり）'],
   ['1.17.2','2026-12-13','スマホの出番表も PC と同じ見られる範囲に（自分の営業所のグループ＋プリセットの「ほかの営業所」）。1180〜1300px くらいの幅でも、カレンダーの上が1段に収まるように'],
   ['1.17.1','2026-12-13','ログインが切れた端末（ログイン画面のまま開きっぱなし）が、数分おきに保存を送ってはサーバーにエラーを残していたのを止めた。変更は控え（未送信）に残し、ログインし直すと送る'],
   ['1.17.0','2026-12-13','定期業務に大分類・小分類（設定 → 定期業務で登録・名前の変更・絵文字・ドラッグで並べ替え・消す。小分類は共通）。業務の登録で分類を選び、年間表・今月・遅れ・完了の記録は大分類ごとにまとめて表示、分類で絞り込み。絵文字の一覧（ことばで探す・種類のタブ・最近使った。アプリの中に持つ）を作り、分類の絵文字・予定の件名・定期業務の名前で使えるように。カレンダーの日ごとの枠線を濃く'],
@@ -4523,7 +4546,7 @@ function renderEvForm(){
     ${e._new&&evTpls().length?`<label>ひな形</label><select id="e_tpl"><option value="">（使わない）</option>${evTpls().map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select>`:''}
     <label>件名</label><div class="cmpick emoin"><button type="button" class="emobtn" data-emofor="e_title" title="絵文字を入れる（押すと一覧）">😀</button><input type="text" id="e_title" value="${esc(e.title)}" autocomplete="off" placeholder="例：○○店 POS入替（入力すると過去の予定から候補が出ます）"><div class="tksug hidden" id="e_titleSug"></div><div id="e_titleLink" class="small"></div></div>
     <label>種別</label><div class="tagpick">${grpBarHTML(e)}${grpTags(e).map(t=>`<label style="--c:${t.color};--ci:${ink(t.color)}"><input type="radio" name="e_tag" value="${t.id}" ${t.id===e.tagId?'checked':''}><i></i>${esc(t.name)}</label>`).join('')}</div>
-    <label>日付</label><div class="row"><span id="e_dateRow" class="row" style="gap:4px"><input type="date" id="e_date" value="${e.date||''}"> 〜 <input type="date" id="e_end" value="${e.endDate||''}" title="複数日にまたがる場合のみ"></span><label class="tbdchk"><input type="checkbox" id="e_dtbd" ${e.dateTbd?'checked':''}> 日付未定</label><input type="text" id="e_dhint" value="${esc(e.dateHint||'')}" placeholder="見込み（例：12月上旬）" style="width:150px;${e.dateTbd?'':'display:none'}"></div>
+    <label>日付</label><div class="row"><span id="e_dateRow" class="row" style="gap:4px"><input type="date" id="e_date" value="${e.date||''}"> 〜 <input type="date" id="e_end" value="${e.endDate||''}" title="複数日にまたがる場合のみ"><button type="button" class="sm dpbtn" data-dpopen="e_date" title="カレンダーで選ぶ（チェックした担当者の出番と空き状況が見られます）">📅</button></span><label class="tbdchk"><input type="checkbox" id="e_dtbd" ${e.dateTbd?'checked':''}> 日付未定</label><input type="text" id="e_dhint" value="${esc(e.dateHint||'')}" placeholder="見込み（例：12月上旬）" style="width:150px;${e.dateTbd?'':'display:none'}"></div>
     <label>時間</label><div class="row"><span class="row" id="e_timeRow" style="gap:4px"><select id="e_st" class="tsel" data-prev="${esc(e.startTime||'')}">${timeOpts15(e.startTime)}</select> 〜 <select id="e_et" class="tsel tselE">${endOpts15(e.startTime,e.endTime,!e.endDate||e.endDate===e.date)}</select></span><label><input type="checkbox" id="e_allday" ${e.allDay?'checked':''}> 終日</label><label class="tbdchk"><input type="checkbox" id="e_ttbd" ${e.timeTbd?'checked':''}> 時間未定</label>${tkOn(e)?`<div class="small" id="e_holdNote" style="flex-basis:100%;color:#b91c1c;${evHold(e)?'':'display:none'}">日付・時間が未定のあいだは Task を作りません（保留）。決まったら入力して保存すると、Task依頼の確認が出ます。</div>`:''}</div>
   </div></div>
   <div class="box evg g2"><h4>行き先と中身（顧客・場所・メモ など）</h4><div class="form">
@@ -4557,7 +4580,7 @@ function renderEvForm(){
     <div class="modelbox" id="e_models">${models.length?cats.map(cat=>`<div class="cat">${esc(cat)}</div>`+models.filter(m=>(m.category||'その他')===cat).map(m=>`<label data-mn="${esc((m.maker||'')+' '+m.name).toLowerCase()}"><input type="checkbox" value="${m.id}" ${(e.modelIds||[]).includes(m.id)?'checked':''}>${esc(m.name)}</label>`).join('')).join(''):'<span class="muted small">機種マスタが未登録です（マスタタブ）</span>'}</div>
   </details>
   <div class="box evg evstaff" style="margin-top:10px"><h4 class="row">担当者 <span class="grow"></span><select id="e_sort" class="small" style="font-weight:400" title="担当者の並べ方"><option value="rec" ${(S.evSort||'rec')==='rec'?'selected':''}>おすすめ順</option><option value="cap" ${S.evSort==='cap'?'selected':''}>対応機種の熟練度順</option><option value="office" ${S.evSort==='office'?'selected':''}>営業所順</option></select></h4>
-    <div class="sthead"><span>担当者</span><span>出勤体制</span><span>注意</span></div><div class="stafflist" id="e_staff"></div>
+    <div class="sthead"><span></span><span title="空いていて対応できる人の上位">おすすめ</span><span>担当者</span><span>電話番号</span><span>出勤体制</span><span>注意</span></div><div class="stafflist" id="e_staff"></div>
   </div>
   </div></div>`;
   $('#evBody').innerHTML=h;
@@ -4984,6 +5007,57 @@ function renderRecMaster(){const box=$('#mRec');if(!box)return;const ed=can('mas
   const L=staffSorted();box.innerHTML=L.length?`<table class="tbl" style="max-width:640px"><thead><tr><th>在籍</th><th>氏名</th><th>役職</th><th>おすすめの優先度</th></tr></thead><tbody>${L.map(s=>{const v=recPri(s);return `<tr><td class="small">${esc(s.office||'')}</td><td>${esc(s.name)}</td><td class="small">${esc(s.role||'')}</td><td><select data-recpri="${s.id}" ${ed?'':'disabled'}>${REC_PRI.map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}${!s.recPri&&k===v?'（役職から）':''}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table>`:'<span class="small muted">従業員が未登録です。</span>'}
 function renderTplMaster(){const box=$('#mTpls');if(!box)return;const L=evTpls();const ed=can('master');
   box.innerHTML=L.length?`<table class="tbl"><thead><tr>${ed?'<th class="dhh">並び替え</th>':''}<th>ひな形の名前</th><th>種別</th><th>時間</th><th>顧客・場所</th><th>機種</th><th></th></tr></thead><tbody data-drag="tpls">${L.map(t=>`<tr data-dk="${t.id}" data-dg="">${ed?'<td class="mv"><button type="button" class="sm" data-mv="-1">↑</button><button type="button" class="sm" data-mv="1">↓</button></td>':''}<td>${ed?`<input type="text" data-tplname="${t.id}" value="${esc(t.name)}" style="width:180px">`:esc(t.name)}</td><td>${(byId('tags',t.tagId)||{}).name?`<span class="tagname" style="--c:${byId('tags',t.tagId).color};--ci:${ink(byId('tags',t.tagId).color)}">${esc(byId('tags',t.tagId).name)}</span>`:''}</td><td class="small">${t.allDay?'終日':`${t.startTime||''}〜${t.endTime||''}`}</td><td class="small">${esc([t.customer,t.location].filter(Boolean).join(' / '))}</td><td class="small">${(t.modelIds||[]).map(mName).filter(Boolean).map(esc).join('、')}</td><td>${ed?`<button class="sm danger" data-tpldel="${t.id}">削除</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<span class="small muted">まだありません。予定の画面で内容を入れて「ひな形に保存」を押すと、ここに並びます。</span>';mvMark()}
+/* 1.18.0：予定の画面の日付カレンダー。チェックした担当者の出番と空き状況（8時〜22時の帯）を日ごとに見ながら日付を選ぶ */
+const DP={open:false,ym:'',target:'e_date'};
+const DP_H0=8*60,DP_H1=22*60;
+function dpStaff(){const ids=new Set($$('#e_staff input:checked').map(i=>i.value));return staffSorted(true,true).filter(s=>ids.has(s.id))}   /* 並びは従業員の並び順（おすすめ順で入れ替わらないように） */
+function dpSel(){const ad=$('#e_allday')&&$('#e_allday').checked,tt=$('#e_ttbd')&&$('#e_ttbd').checked;if(ad||tt)return null;const a=shMin($('#e_st')&&$('#e_st').value),b0=shMin($('#e_et')&&$('#e_et').value);if(a==null||b0==null)return null;let b=b0;if(b<=a)b+=1440;return {a,b}}
+function dpBusy(sid,d,others){/* その人のその日の予定の時間（分）。終日・何日にもまたがる予定はその日全部 */const L=[];
+  for(const o of others){if(!(o.staffIds||[]).includes(sid)||!evOnDate(o,d))continue;const multi=o.endDate&&o.endDate!==o.date;
+    if(o.allDay||o.timeTbd||multi||!o.startTime){L.push({a:0,b:2880,t:o.title,ad:true});continue}let a=shMin(o.startTime),b=shMin(o.endTime);if(a==null)continue;if(b==null)b=a+60;if(b<=a)b+=1440;L.push({a,b,t:o.title})}
+  return L.sort((x,y)=>x.a-y.a)}
+function dpPerson(s,d,others,sel){const rr=shRecOrDef(byId('shifts',s.id+'_'+d),d);const rec=rr.rec,code=rec&&rec.code||'',ci=code?codeInfo(code):null;
+  const work=!!(ci&&ci.work)||!!(rec&&rec.taiki);const tm=shiftTimes(rec,ci);const busy=dpBusy(s.id,d,others);
+  let sm=tm.sm!=null?tm.sm:DP_H0,em=tm.em!=null?tm.em:DP_H1;
+  if(code==='AM休')sm=Math.max(sm,720);if(code==='PM休')em=Math.min(em,720);tm.sm=sm;tm.em=em;   /* 午前半休は12時から、午後半休は12時まで（出番表の半日の帯と同じ決まり） */
+  /* 空き＝出番の時間から予定の時間を引いたもの */let free=[];if(work){let cur=sm;for(const b of busy){if(b.b<=cur)continue;if(b.a>cur)free.push([cur,Math.min(b.a,em)]);cur=Math.max(cur,b.b);if(cur>=em)break}if(cur<em)free.push([cur,em]);free=free.filter(([a,b])=>b>a)}
+  let ok;if(!work)ok=false;else if(!sel)ok=!busy.some(b=>b.ad);else ok=sel.a>=sm&&sel.b<=em&&!busy.some(b=>b.a<sel.b&&b.b>sel.a);
+  const why=!work?(code?`出番が「${code}」（休み）`:'出番なし'):!sel?(ok?'出勤':'終日の予定あり'):ok?'この時間は空いている':(sel.a<sm||sel.b>em)?'この時間は出番の外':'この時間に予定あり';
+  return {s,code,ci,def:rr.def,work,sm:tm.sm,em:tm.em,busy,free,ok,why}}
+function dpBar(p,sel){const W=DP_H1-DP_H0,pc=v=>(Math.max(0,Math.min(W,v-DP_H0))/W*100).toFixed(1)+'%',wd=(a,b)=>(Math.max(0,Math.min(DP_H1,b)-Math.max(DP_H0,a))/W*100).toFixed(1)+'%';
+  if(!p.work)return '<span class="dpbar off"></span>';const sm=p.sm!=null?p.sm:DP_H0,em=p.em!=null?p.em:DP_H1;let h=`<i class="sh" style="left:${pc(sm)};width:${wd(sm,em)}"></i>`;
+  for(const b of p.busy)h+=`<i class="bz" style="left:${pc(b.a)};width:${wd(b.a,b.b)}"></i>`;if(sel)h+=`<i class="tm" style="left:${pc(sel.a)};width:${wd(sel.a,sel.b)}"></i>`;
+  const nx=em>DP_H1?`<em class="nx">→${shFmt(em)}</em>`:'';return `<span class="dpbar">${h}${nx}</span>`}
+function dpTip(p){const f=m=>shFmt(m);const L=[`${p.s.name}：${p.code||'出番なし'}${p.def?'（未入力のため'+(p.work?'出勤':'休み')+'扱い）':''}${p.sm!=null&&p.work?' '+f(p.sm)+'〜'+f(p.em):''}`];
+  if(p.work)L.push(p.free.length?'空き '+p.free.map(([a,b])=>f(a)+'〜'+f(b)).join('、'):'空きなし');p.busy.forEach(b=>L.push('予定 '+(b.ad?'終日':f(b.a)+'〜'+f(b.b))+' '+b.t));L.push(p.why);return L.join('\n')}
+function dpDraw(){const P=document.getElementById('dpPop');if(!P||!DP.open)return;const [y,m]=DP.ym.split('-').map(Number);const first=new Date(y,m-1,1),st=new Date(first);st.setDate(1-first.getDay());
+  const ST=dpStaff(),sel=dpSel(),others=live('events').filter(x=>x.id!==(EV&&EV.id)&&!evDead(x));const cur=$('#'+DP.target).value||'',td=today();
+  const show=ST.slice(0,3),more=ST.length-show.length;let g=[...WD].map((w,i)=>`<div class="dpw${i===0?' su':i===6?' sa':''}">${w}</div>`).join('');
+  for(let i=0;i<42;i++){const dt=new Date(st);dt.setDate(st.getDate()+i);const d=ymd(dt);const inM=dt.getMonth()===m-1;if(i>=35&&!inM&&dt.getDay()===0)break;
+    const hol=holName(d),wd=dt.getDay();const PS=ST.map(s=>dpPerson(s,d,others,sel));const allOff=PS.length&&PS.every(p=>!p.work);
+    const st2=!PS.length||allOff?'':PS.every(p=>p.ok)?' ok':' ng';const nEv=new Set(PS.flatMap(p=>p.busy.map(b=>b.t+'|'+b.a))).size;
+    g+=`<div class="dpd${inM?'':' out'}${wd===0||hol?' su':wd===6?' sa':''}${st2}${d===cur?' cur':''}${d===td?' td':''}" data-dpd="${d}" title="${esc(PS.map(dpTip).join('\n\n')||d)}"><div class="dn">${dt.getDate()}${hol?` <span>${esc(hol)}</span>`:''}</div>`+
+      show.map(s=>{const p=PS.find(x=>x.s.id===s.id);return `<div class="dpr" data-dps="${s.id}"><span class="k ${p.work?'w':'o'}${p.def?' df':''}" style="${p.ci&&p.work?`--bgc:${p.ci.color}`:''}">${esc(p.code||'－')}</span><span class="nm">${esc(s.short||s.name)}</span>${dpBar(p,sel)}<b class="mk ${p.ok?'o':'x'}">${p.ok?'○':'×'}</b></div>`}).join('')+
+      (more?`<div class="small muted">ほか ${more}人（${PS.slice(3).filter(p=>p.ok).length}人 ○）</div>`:'')+(nEv?`<div class="dpev">予定 ${nEv}件</div>`:'')+`</div>`}
+  P.querySelector('.dpgrid').innerHTML=g;P.querySelector('.dpym').textContent=`${y}年${m}月`;
+  P.querySelector('.dpwho').innerHTML=ST.length?`チェックした担当者 ${ST.map(s=>`<span class="p">${esc(s.short||s.name)}</span>`).join('')}${sel?`<span class="small muted">　選んでいる時間 ${shFmt(sel.a)}〜${shFmt(sel.b)}</span>`:'<span class="small muted">　時間が未入力・終日なので、出勤しているかで色を付けます</span>'}`:'<span class="small muted">担当者にチェックを入れると、出番と空き状況が出ます</span>'}
+function dpOpen(target){const inp=$('#'+target);if(!inp)return;DP.target=target;const v=inp.value||($('#e_date')&&$('#e_date').value)||today();DP.ym=v.slice(0,7);DP.open=true;
+  let P=document.getElementById('dpPop');if(P)P.remove();const host=inp.closest('dialog')||document.body;P=document.createElement('div');P.id='dpPop';P.className='dppop';host.appendChild(P);
+  P.innerHTML=`<div class="dph"><button type="button" class="sm" data-dpm="-1">◀</button><b class="dpym"></b><button type="button" class="sm" data-dpm="1">▶</button><button type="button" class="sm" data-dpm="0">今日</button><span class="small muted">　${target==='e_end'?'終わりの日':'日付'}を選びます</span><span class="grow"></span><button type="button" class="sm" data-dpx title="閉じる（Esc）">✕</button></div><div class="dpwho"></div><div class="dpgrid"></div>
+   <div class="dpleg"><span><i class="sw okb"></i>選んだ時間に全員空いている</span><span><i class="sw ngb"></i>空いていない人がいる</span><span><b class="mk o">○</b>空いている <b class="mk x">×</b>予定あり・休み・出番の外</span><span>帯（8時〜22時）：<i class="sw shc"></i>出番の時間 <i class="sw bzc"></i>予定 <i class="sw tmc"></i>選んでいる時間</span><span>日に乗せると空いている時間が出ます。日を押すとその日に決まります</span></div>`;
+  const W=Math.min(1040,innerWidth-16);P.style.width=W+'px';const hr=host===document.body?{left:0,top:0}:host.getBoundingClientRect();P.style.left=(Math.max(8,(innerWidth-W)/2)-hr.left)+'px';P.style.top=(Math.max(8,Math.min(70,innerHeight-560))-hr.top)+'px';if(host!==document.body)P.style.position='absolute';
+  P.addEventListener('click',ev=>{const t=ev.target;const mb=t.closest('[data-dpm]');if(mb){const k=Number(mb.dataset.dpm);if(!k)DP.ym=today().slice(0,7);else{const [yy,mm]=DP.ym.split('-').map(Number);const dt=new Date(yy,mm-1+k,1);DP.ym=ymd(dt).slice(0,7)}dpDraw();return}
+    if(t.closest('[data-dpx]')){dpClose();return}const c=t.closest('[data-dpd]');if(c){dpPick(c.dataset.dpd)}});
+  dpDraw();setTimeout(()=>{document.addEventListener('mousedown',dpOutside,true);document.addEventListener('keydown',dpKey,true)},0)}
+function dpPick(d){const inp=$('#'+DP.target);if(!inp)return;inp.value=d;if(DP.target==='e_date'){const e=$('#e_end');if(e&&e.value&&e.value<d)e.value=''}inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));dpClose()}
+function dpClose(){DP.open=false;const P=document.getElementById('dpPop');if(P)P.remove();document.removeEventListener('mousedown',dpOutside,true);document.removeEventListener('keydown',dpKey,true)}
+function dpOutside(ev){const P=document.getElementById('dpPop');if(!P)return;if(P.contains(ev.target))return;if(ev.target.closest&&ev.target.closest('#e_staff,#e_timeRow,#e_allday,#e_ttbd,[data-dpopen],#e_date,#e_end'))return;dpClose()}
+function dpKey(ev){if(ev.key==='Escape'){ev.stopPropagation();ev.preventDefault();dpClose()}}
+/* 日付の欄を押したら、ブラウザのカレンダーの代わりにこれを出す（文字で打つこともできる） */
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;const b=t.closest('[data-dpopen]');if(b){ev.preventDefault();dpOpen(b.dataset.dpopen);return}
+  if((t.id==='e_date'||t.id==='e_end')&&t.closest('#evDlg')&&!isMob()){ev.preventDefault();dpOpen(t.id)}},true);
+document.addEventListener('change',ev=>{if(DP.open&&ev.target.closest&&ev.target.closest('#e_staff,#e_timeRow')||DP.open&&['e_allday','e_ttbd','e_st','e_et'].includes(ev.target.id))setTimeout(dpDraw,0)});
+
 function renderEvStaff(){
   const cur=new Set($$('#e_staff input').length?$$('#e_staff input:checked').map(i=>i.value):EV.staffIds||[]);
   const probe={...EV,date:$('#e_date').value,endDate:$('#e_end').value,allDay:$('#e_allday').checked,startTime:$('#e_st').value,endTime:$('#e_et').value};
@@ -5005,10 +5079,11 @@ function renderEvStaff(){
     const warn=[x.conf.length?`重複:${x.conf.map(c=>(c.allDay?'終日':c.startTime)+' '+c.title).join('、')}`:'',x.off?(x.sc.lrPend?`休みの申請中（${x.sc.lrPend}・必休）`:x.sc.hikyu?'必休の日':`出番が「${x.sc.code}」（休み）`):'',x.out?`勤務時間外（${x.sc.code} ${shiftLabel(x.sc)}）`:''].filter(Boolean).join(' / ');
     const shb=x.sc.code&&x.sc.ci?`<span class="cap sh" style="--bgc:${x.sc.ci.color}" title="${esc(x.sc.ci.label)}">${esc(x.sc.code)}${x.sc.tm.sm!=null?' '+shFmt(x.sc.tm.sm):''}${x.sc.taiki?'<span class="tkb">待</span>':''}</span>`:(x.sc.taiki?'<span class="cap"><span class="tkb">待機</span></span>':'');
     const dayL=others.filter(o=>(o.staffIds||[]).includes(x.s.id)&&o.date<=probe.date&&evEnd(o)>=probe.date);const dayTip=dayL.slice(0,30).map(o=>(o.allDay?'終日':o.startTime||'')+' '+o.title).join('\n');
-    h+=`<label class="strow ${cur.has(x.s.id)?'sel':''}"><span class="c1"><input type="checkbox" value="${x.s.id}" ${cur.has(x.s.id)?'checked':''}>${x.rec?`<span class="recbadge r${x.rec}" title="おすすめ${x.rec}：空いていて対応できる人の上位">★${x.rec}</span>`:''}<span class="nm" title="${esc(x.s.name+(x.s.role?'（'+x.s.role+'）':''))}">${esc(x.s.name)}${x.s.role?` <span class="muted small">${esc(x.s.role)}</span>`:''}</span></span><span class="c2">${shb||'<span class="muted small">－</span>'}${cap}</span><span class="c3" title="${esc([warn,dayTip?'この日の予定：\n'+dayTip:''].filter(Boolean).join('\n'))}">${warn?`<span class="warnTxt">⚠ ${esc(warn)}</span>`:dayL.length?`<span class="muted small">この日の予定 ${dayL.length}件</span>`:'<span class="muted small">―</span>'}</span></label>`;
+    h+=`<label class="strow ${cur.has(x.s.id)?'sel':''}"><span class="c0"><input type="checkbox" value="${x.s.id}" ${cur.has(x.s.id)?'checked':''}></span><span class="cr">${x.rec?`<span class="recbadge r${x.rec}" title="おすすめ${x.rec}：空いていて対応できる人の上位">★${x.rec}</span>`:''}</span><span class="c1"><span class="nm" title="${esc(x.s.name+(x.s.role?'（'+x.s.role+'）':''))}">${esc(x.s.name)}${x.s.role?` <span class="muted small">${esc(x.s.role)}</span>`:''}</span></span><span class="cp" title="${esc(x.s.phone?'会社携帯 '+x.s.phone:'会社携帯の番号が未登録（従業員マスタで入れられます）')}">${x.s.phone?esc(x.s.phone):'<span class="muted small">－</span>'}</span><span class="c2">${shb||'<span class="muted small">－</span>'}${cap}</span><span class="c3" title="${esc([warn,dayTip?'この日の予定：\n'+dayTip:''].filter(Boolean).join('\n'))}">${warn?`<span class="warnTxt">⚠ ${esc(warn)}</span>`:dayL.length?`<span class="muted small">この日の予定 ${dayL.length}件</span>`:'<span class="muted small">―</span>'}</span></label>`;
   }
   $('#e_staff').innerHTML=h||'<span class="muted small">従業員が未登録です</span>';
   if(typeof tkRenderAsg==='function')tkRenderAsg();
+  if(DP.open)dpDraw();
 }
 function renderEvRec(){
   const e=byId('events',EV.id);if(!e){$('#e_rec').innerHTML='';return}
@@ -6096,7 +6171,8 @@ function ptMembers(d){
     else if(ci)(off[o]=off[o]||[]).push(chip(s,ci,r.code+extra));
     else if(r&&r.taiki)(work[o]=work[o]||[]).push(chip(s,null,'待機'));
     else if(evs.some(e=>(e.staffIds||[]).includes(s.id)))(work[o]=work[o]||[]).push(chip(s,null,'出（予定あり）'));
-    else (na[o]=na[o]||[]).push(chip(s,null,''))}
+    else{/* 1.17.3：出番が入っていない人は、平日は出勤（日）、土日祝・会社の休みはお休み（休）として出す（スマホの出番表と同じ決まり） */const dc=shDefCode(d),dci=dc&&codeInfo(dc);
+      if(dci&&dci.work)(work[o]=work[o]||[]).push(chip(s,dci,dc));else if(dci)(off[o]=off[o]||[]).push(chip(s,dci,dc));else (na[o]=na[o]||[]).push(chip(s,null,''))}}
   const blk=(t,cls,m)=>{const n=Object.values(m).reduce((a,l)=>a+l.length,0);return `<h4 class="${cls}">${t}（${n}人）</h4>${n?Object.entries(m).map(([o,l])=>`<div class="of">${esc(officeDisp(o))}</div>${l.join('')}`).join(''):'<span class="muted">－</span>'}`};
   return `<div class="ptsh ptmem">${blk('出勤','',work)}${blk('お休み','off',off)}${Object.keys(na).length?blk('出番未入力','na',na):''}</div>`;
 }

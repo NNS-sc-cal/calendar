@@ -485,6 +485,7 @@ body:not(.mob) #tab-cal>#myStrip{display:none}
 .histsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:8px}.hsg{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg)}.hsh{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}.hst th{width:96px;white-space:nowrap;text-align:left;vertical-align:top}.hst td{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;word-break:normal;line-height:1.5}
 body.mob #mtFab{bottom:calc(var(--mobNavH,58px) + 76px)!important}   /* 1.16.0：スマホで予定の［＋ 予定］と重ならないように上へ */
 .ctk.ctdrag{opacity:.4}
+.qhk{display:flex;flex-wrap:wrap;gap:4px 14px}.qhk label{text-align:left;color:inherit;white-space:nowrap}
 /* 1.18.0：予定の画面の日付カレンダー（出番と空き状況） */
 .dppop{position:fixed;z-index:3000;box-sizing:border-box;background:var(--panel,#fff);border:1px solid #94a3b8;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:10px}
 .dph{display:flex;align-items:center;gap:6px;margin-bottom:6px}.dph .dpym{font-size:18px;min-width:110px;text-align:center}
@@ -1779,6 +1780,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
           </div>
           <div class="row" style="margin-top:8px"><span class="grow"></span><button class="primary" id="sSave1">保存</button></div>
         </div>
+          <div class="savebox adminonly rsub" id="qhPanel"><h3>🌙 夜は送らない時間</h3><div id="qhBody"></div></div>
           <div><b class="small">どれも最初はオフです</b>
             <div class="small" style="margin:2px 0 4px;padding:6px 8px;border-radius:6px;background:var(--accent2)">これらは<b>連絡用の Bot</b>（GAS のスクリプトプロパティ <code>LW_BOT2_ID</code>）から送ります。作業の割当・前日・出発の通知とは別のトークになるので、混ざりません（未設定の間は今の Bot から送ります）。</div>
             <div class="small muted" style="margin:2px 0 6px">オンにして「保存」→「今すぐ通知データ送信」で GAS に届きます。止めるときはチェックを外して保存・送信（すぐに全部止めたいときは、GAS のスクリプトプロパティ <code>EXTRA_NOTIFY_OFF</code> を <code>1</code>）。送った記録は「確認・出発記録」→「通知送信履歴」に残ります。</div>
@@ -2205,11 +2207,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.18.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.19.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=172;
+const APP_REL=173;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.19.0','2026-12-15','通知の詳細設定に「🌙 夜は送らない時間」（初めは 22:00〜翌7:00）。予定の割当・変更・依頼・返事がない人への知らせ・案内板の通知は、その時間は待たせて終わりの時刻にまとめて送る（開始まで12時間以内の予定はすぐ送る。使用量のお知らせは90%ならすぐ）。待っている通知の一覧。GAS 1.13.0 と一緒に反映'],
   ['1.18.0','2026-12-15','予定の画面：日付の欄（または 📅）を押すと、チェックした担当者の出番と空き状況（8時〜22時の帯・選んだ時間に空いているか ○×・日ごとに全員空いているかの枠の色）が見えるカレンダーを出し、日を押して決められるように。担当者の枠を、チェック・おすすめ・担当者・電話番号（会社携帯）・出勤体制・注意 の6列に'],
   ['1.17.3','2026-12-13','案内板の「今日のメンバー」：出番が入っていない人は「出番未入力」ではなく、平日は出勤（日）、土日祝・会社の休みはお休み（休）として出すように（スマホの出番表と同じ決まり）'],
   ['1.17.2','2026-12-13','スマホの出番表も PC と同じ見られる範囲に（自分の営業所のグループ＋プリセットの「ほかの営業所」）。1180〜1300px くらいの幅でも、カレンダーの上が1段に収まるように'],
@@ -4196,7 +4199,7 @@ function akOpen(id){const a=byId('asks',id);if(!a){toast('依頼が見つかり�
        ${owner&&!a.closed?`<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button data-akrmall>未完了の人に今すぐ督促</button><label class="small"><input type="checkbox" id="akAuto2"${a.remind&&a.remind.auto?' checked':''}> 自動督促（期限の ${(a.remind||{}).from??2}日前から、未完了の人へ毎朝1回）</label><span class="grow"></span><button data-akedit>依頼を直す</button><button data-akclose>締める（終わりにする）</button></div>`:''}`:''}
      <details style="margin-top:10px"><summary class="small muted">履歴（${H.length}件）</summary><div class="akhist">${H.map(h=>`<div class="small">${fmtAt(h.at)}　${esc(h.who?h.who+'：':'')}${esc(h.what)}${h.by&&!h.who?'（'+esc(h.by)+'）':''}</div>`).join('')}</div></details>
      <div class="row" style="margin-top:12px"><span class="grow"></span><button data-akx2>閉じる</button></div>`};
-  const rem=async sids=>{if(!sids.length){toast('督促する相手がいません');return}if(!confirm(`${sids.map(sName).join('・')} に督促を送りますか？（LINE WORKS）`))return;try{const j=await gApi({api:'askRemind',id:a.id,sids});if(j.error)throw new Error(j.error);toast(`督促を送りました（${j.n}人）`);setTimeout(()=>{try{draw()}catch(e){}},1500)}catch(e){alert('督促を送れませんでした：'+e.message)}};
+  const rem=async sids=>{if(!sids.length){toast('督促する相手がいません');return}if(!confirm(`${sids.map(sName).join('・')} に督促を送りますか？（LINE WORKS）`))return;try{const j=await gApi({api:'askRemind',id:a.id,sids});if(j.error)throw new Error(j.error);toast(j.queued?`夜は送らない時間なので、督促は ${j.until||'朝'} に送ります`:`督促を送りました（${j.n}人）`);setTimeout(()=>{try{draw()}catch(e){}},1500)}catch(e){alert('督促を送れませんでした：'+e.message)}};
   d.onclick=ev=>{const x=ev.target;if(x.closest('[data-akx2]')){d.close();renderAsks();return}
     const st=mine?akSt(a,me):null;
     if(x.closest('[data-akdoing]')){akPut(st,{doing:nowISO(),back:''},'対応中にした');draw();return}
@@ -6290,7 +6293,7 @@ async function ntNotify(n,tag){const c=cfg();if(!c.gasUrl)return;if(storeMode===
   const head=ntTo(n).length?'【SC Control Calendar：あなたへの案内】':n.important?'【重要なお知らせ】':'【SC Control Calendar：お知らせ】';
   const text=[`${head}${tag||''}`,n.title,'',body.length>300?body.slice(0,300)+'…':body,'',`（${n.postedBy||meName()||''}　SC Control Calendarの案内板で全文を確認できます）`].join('\n');
   try{const j=await gasFetch({token:c.gasToken,action:'notifyNotice',title:n.title,text,offices:n.offices||[],ids:ntTo(n),noticeId:n.id,rev:n.rev||1,ack:ntNeedAck(n),by:meName()||''});if(j.error)throw new Error(j.error);
-    toast(j.stopped?'重要なお知らせ：GAS 側で止めてあるため送っていません':j.room?'重要なお知らせをトークルームに送りました':`重要なお知らせを ${j.n||0}人に送りました`,3500)}
+    toast(j.stopped?'重要なお知らせ：GAS 側で止めてあるため送っていません':j.queued?`重要なお知らせ：夜は送らない時間なので、${j.until||'朝'} に送ります`:j.room?'重要なお知らせをトークルームに送りました':`重要なお知らせを ${j.n||0}人に送りました`,3500)}
   catch(e){toast('重要なお知らせを送れませんでした：'+e.message,4000)}}
 document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;if(t.id==='nt_gy'){t.closest('.ntgy').classList.toggle('on',t.checked);return}if(t.name==='nt_mode'){const v=t.value;$('#nt_offs').classList.toggle('hidden',v!=='office');$('#nt_people').classList.toggle('hidden',v!=='people');if(v==='people'){const lw=$('#nt_lw');if(lw&&!lw.dataset.old)lw.checked=true}}if(t.id==='nt_imp'&&t.checked){const lw=$('#nt_lw');if(lw&&!lw.dataset.old)lw.checked=true}});
 function ackNotice(id){
@@ -8634,7 +8637,28 @@ function importTemplate(){
 }
 
 /* ================= 設定連携 ================= */
-function renderSettings(){try{renderJbCats()}catch(e){console.warn(e)}try{renderFeat()}catch(e){console.warn(e)}try{renderPaPanel()}catch(e){console.warn(e)}try{lwmModeApply()}catch(e){console.warn(e)}try{if(canAdmin()&&admShown())renderAdmin()}catch(e){console.warn(e)}try{renderRooms()}catch(e){console.warn(e)}try{renderDst()}catch(e){console.warn(e)}try{renderLwm()}catch(e){console.warn(e)}
+/* 1.19.0：夜は送らない時間（settings.quiet）。判定・待ち・送るのは GAS の5分ごとの見回り（GAS 1.13.0〜） */
+const QH_KINDS=[['assign','予定の割当・変更'],['ask','依頼（新しい依頼・督促）'],['noreply','返事がない人への知らせ'],['board','案内板（重要なお知らせ・コメント）']];
+function qhGet(){const q=cfg().quiet||{};return {on:!!q.on,saved:!!cfg().quiet,from:q.from||'22:00',to:q.to||'07:00',k:Object.assign({assign:true,ask:true,noreply:true,board:true},q.k||{}),soon:q.soon!==false,soonH:Number(q.soonH)||12}}
+function renderQuiet(){const b=$('#qhBody');if(!b||b.contains(document.activeElement))return;const q=qhGet();
+  b.innerHTML=`<div class="form">
+   <label>使う</label><label style="text-align:left;color:inherit"><input type="checkbox" id="qhOn" ${q.on||!q.saved?'checked':''}> 送らない時間に出た通知は、終わりの時刻にまとめて送る${q.saved?'':' <b class="err small">（まだ保存していません。保存すると使い始めます）</b>'}</label>
+   <label>送らない時間</label><span><input type="time" id="qhFrom" value="${q.from}" style="width:110px"> 〜 翌 <input type="time" id="qhTo" value="${q.to}" style="width:110px"></span>
+   <label>待たせる通知</label><span class="qhk">${QH_KINDS.map(([k,l])=>`<label><input type="checkbox" data-qhk="${k}" ${q.k[k]?'checked':''}> ${l}</label>`).join('')}</span>
+   <label>すぐ送るもの</label><span><label><input type="checkbox" id="qhSoon" ${q.soon?'checked':''}> 開始まで <input type="number" id="qhSoonH" min="1" max="48" value="${q.soonH}" style="width:60px"> 時間以内の予定の割当・変更は、夜でもすぐ送る</label><div class="small muted">使用量のお知らせは、90%を超えたらすぐ、70%は朝に送ります。前日通知・作業前通知・毎朝の期限通知・ボタンを押したときの返事は、今までどおりすぐ送ります。</div></span>
+  </div>
+  <div class="row" style="margin-top:8px"><button class="sm" id="qhList">待っている通知を見る</button><span class="grow"></span><button class="primary" id="qhSave">保存</button></div><div id="qhListBox"></div>
+  <div class="small muted" style="margin-top:4px">GAS 1.13.0 以降で動きます。止めるときは「使う」を外して保存（待っている通知は5分以内に送ります）。待たせた・送ったことは全体ログに残ります。</div>`}
+async function qhShowList(){const box=$('#qhListBox');if(!box)return;if(storeMode!=='gas'){box.innerHTML='<p class="small muted">Google 版で見られます</p>';return}box.innerHTML='<p class="small muted">読み込み中…</p>';
+  try{const j=await gApi({api:'quietList'});const L=[...(j.q||[]).map(x=>({at:x.at,label:x.label||x.t,who:''})),...(j.ev||[]).map(x=>({at:x.at,label:x.label,who:x.name}))].sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+    box.innerHTML=`<div class="small" style="margin:6px 0 2px"><b>待っている通知</b>（${L.length}件${j.now?'。今は送らない時間です':''}）</div>`+(L.length?`<table class="tbl"><colgroup><col style="width:130px"><col style="width:110px"><col></colgroup><thead><tr><th>待たせた時刻</th><th>相手</th><th>中身</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(fmtAt(x.at))}</td><td>${esc(x.who||'（決めた相手）')}</td><td title="${esc(x.label)}">${esc(x.label)}</td></tr>`).join('')}</tbody></table>`:'<p class="small muted">ありません</p>')}
+  catch(e){box.innerHTML=`<p class="err small">${esc(e.message)}${/api|不明|unknown/i.test(e.message)?'（GAS が古い可能性があります。GAS 1.13.0 にしてください）':''}</p>`}}
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
+  if(t.closest('#qhList')){qhShowList();return}
+  if(t.closest('#qhSave')){if(!canAdmin()){toast('この設定は管理者モードで行ってください');return}const f=$('#qhFrom').value,to=$('#qhTo').value;if(!f||!to||f===to){alert('送らない時間の始まりと終わりを、ちがう時刻で入れてください');return}
+    const k={};$$('[data-qhk]').forEach(c=>k[c.dataset.qhk]=c.checked);const q={on:$('#qhOn').checked,from:f,to,k,soon:$('#qhSoon').checked,soonH:Math.max(1,Math.min(48,Number($('#qhSoonH').value)||12))};
+    setCfg({quiet:q});toast(q.on?`夜は送らない時間を保存しました（${f}〜翌${to}）。GAS に効くまで最大2分`:'夜は送らない時間を止めました（待っている通知は5分以内に送ります）',4500);renderQuiet()}});
+function renderSettings(){try{renderQuiet()}catch(e){console.warn(e)}try{renderJbCats()}catch(e){console.warn(e)}try{renderFeat()}catch(e){console.warn(e)}try{renderPaPanel()}catch(e){console.warn(e)}try{lwmModeApply()}catch(e){console.warn(e)}try{if(canAdmin()&&admShown())renderAdmin()}catch(e){console.warn(e)}try{renderRooms()}catch(e){console.warn(e)}try{renderDst()}catch(e){console.warn(e)}try{renderLwm()}catch(e){console.warn(e)}
   const c=cfg();renderPerm();if(canAdmin())renderBackupPanel();
   try{renderMigBox()}catch(e){console.warn(e)}
   $('#setStore').innerHTML=storeMode==='gas'?(G_TARGET==='reh'?'<b class="err">● 予行演習の保存箱（Google）に保存中</b>（本番ではありません）':'<span class="okc">● Google ドライブに保存中</span>（全員で共有）'):storeMode==='folder'?`<span class="okc">● 共有フォルダに保存中</span>：<b>${esc(dirHandle.name)}</b>`:`<span class="err">● このPCのブラウザに一時保存中</span>（他の人とは共有されません）`;

@@ -2209,11 +2209,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.20.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.20.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=176;
+const APP_REL=177;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.20.1','2026-12-15','「使い始める前の休日出勤」の画面が、✕で閉じても画面に残って見えていたのを直した。振休とひも付いた日も消せるように（その振休は、ほかの休日出勤とひも付け直す）'],
   ['1.20.0','2026-12-15','出番の入力画面の「振休残」に［＋ 使い始める前の休日出勤］。SCC を使い始める前に土日祝に出勤して、まだ振休を取っていない日を日付で入れられるように（振休残に足し、振休を入れるときにひも付けられる。出番表には書き込まない）'],
   ['1.19.2','2026-12-15','予定の画面の担当者：電話番号に乗せると［📋 コピー］が出て、「社員名 電話番号」だけをコピーできるように'],
   ['1.19.1','2026-12-15','予定の画面の担当者の電話番号が出ていなかったのを直した（従業員マスターの「社有携帯」を見るように。古い項目を見ていた）'],
@@ -6744,10 +6745,10 @@ function fkPreHTML(sid){const L=fkPreOf(sid,true);const st=byId('staff',sid);
   return `<div class="dh"><b>使い始める前の休日出勤（${esc(st?st.name:sName(sid))}）</b><span class="grow"></span><button type="button" class="sm" data-fkprex>✕</button></div><div class="db">
    <p class="small muted" style="margin:0 0 8px">SCC を使い始める前に土日祝に出勤して、まだ振休を取っていない日を入れます。振休残に足され、振休を入れるときにひも付けられます。出番表には書き込みません。</p>
    <table class="tbl"><colgroup><col style="width:150px"><col style="width:60px"><col><col style="width:110px"><col style="width:56px"></colgroup><thead><tr><th>出勤した日</th><th>日数</th><th>メモ</th><th>振休</th><th></th></tr></thead><tbody>
-   ${L.map(r=>{const u=fkPreUsedBy(sid,r.fkPreDate);return `<tr><td>${esc(r.fkPreDate.replace(/-/g,'/'))}（${'日月火水木金土'[parseYmd(r.fkPreDate).getDay()]}${holName(r.fkPreDate)?'・祝':''}）</td><td class="c">${fmtDay(Number(r.fkPreN)||1)}</td><td title="${esc(r.memo||'')}">${esc(r.memo||'')}</td><td>${u?md(u.date)+' に取得':'<span class="muted">まだ</span>'}</td><td class="c"><button type="button" class="sm" data-fkpredel="${r.id}" ${u?'disabled title="振休とひも付いています。先に振休の方を外してください"':''}>消す</button></td></tr>`}).join('')||'<tr><td colspan="5" class="muted small">まだありません</td></tr>'}</tbody></table>
+   ${L.map(r=>{const u=fkPreUsedBy(sid,r.fkPreDate);return `<tr><td>${esc(r.fkPreDate.replace(/-/g,'/'))}（${'日月火水木金土'[parseYmd(r.fkPreDate).getDay()]}${holName(r.fkPreDate)?'・祝':''}）</td><td class="c">${fmtDay(Number(r.fkPreN)||1)}</td><td title="${esc(r.memo||'')}">${esc(r.memo||'')}</td><td>${u?md(u.date)+' に取得':'<span class="muted">まだ</span>'}</td><td class="c"><button type="button" class="sm" data-fkpredel="${r.id}" title="${u?md(u.date)+' の振休とひも付いています。消すと、その振休はほかの休日出勤とひも付け直します':'この日を消します'}">消す</button></td></tr>`}).join('')||'<tr><td colspan="5" class="muted small">まだありません</td></tr>'}</tbody></table>
    <div class="row" style="gap:6px;margin-top:8px"><input type="date" id="fkPreD" max="${today()}"><select id="fkPreN"><option value="1">1日</option><option value="0.5">0.5日</option></select><input id="fkPreM" placeholder="メモ（任意）" style="flex:1"><button type="button" class="primary sm" data-fkpreadd="${sid}">＋ 足す</button></div>
-   <p class="small muted" style="margin:6px 0 0">土日祝でない日、出番表にすでに出勤が入っている日は入れられません（二重に数えないため）。振休とひも付いた日は、先に振休の方を外さないと消せません。</p></div>`}
-function fkPreOpen(sid){let d=$('#fkPreDlg');if(!d){d=document.createElement('dialog');d.id='fkPreDlg';d.className='dlg';d.style.width='min(640px,96vw)';document.body.appendChild(d)}d.dataset.sid=sid;d.innerHTML=fkPreHTML(sid);if(!d.open)d.showModal()}
+   <p class="small muted" style="margin:6px 0 0">土日祝でない日、出番表にすでに出勤が入っている日は入れられません（二重に数えないため）。振休とひも付いた日も消せます（その振休は、ほかの休日出勤とひも付け直します）。</p></div>`}
+function fkPreOpen(sid){let d=$('#fkPreDlg');if(!d){d=document.createElement('dialog');d.id='fkPreDlg';document.body.appendChild(d)}d.dataset.sid=sid;d.innerHTML=`<div class="dlg" style="width:min(640px,96vw)">${fkPreHTML(sid)}</div>`;   /* 1.20.1：dlg の見た目は中の div に（dialog に付けると、閉じても表示されたままになっていた） */if(!d.open)d.showModal()}
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
   const o=t.closest('[data-fkpre]');if(o){ev.preventDefault();if(!shEditOk()){toast('出番表を直す権限がありません');return}fkPreOpen(o.dataset.fkpre);return}
   if(t.closest('[data-fkprex]')){$('#fkPreDlg').close();try{renderShift()}catch(e){}return}
@@ -6756,7 +6757,9 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
     const sr=byId('shifts',sid+'_'+d),sci=sr&&codeInfo(sr.code);if(sci&&hwDays(d,sci)){alert(`${md(d)} は出番表に「${sr.code}」が入っていて、もう休日出勤として数えています`);return}
     if(fkPreOf(sid,true).some(x=>x.fkPreDate===d)){alert(`${md(d)} はもう入っています`);return}
     put('shifts',{id:sid+'__pre_'+d,staffId:sid,date:'',code:'',fkPreDate:d,fkPreN:n,memo:m});fkRebalance(sid);fkPreOpen(sid);toast(`${md(d)} の休日出勤（${fmtDay(n)}）を足しました`);try{renderShift()}catch(e){}return}
-  const x=t.closest('[data-fkpredel]');if(x){const r=byId('shifts',x.dataset.fkpredel);if(!r)return;if(fkPreUsedBy(r.staffId,r.fkPreDate)){alert('振休とひも付いています。先に振休の方を外してください');return}if(!confirm(`${md(r.fkPreDate)} の休日出勤を消しますか？`))return;remove('shifts',r.id);fkRebalance(r.staffId);fkPreOpen(r.staffId);try{renderShift()}catch(e){}return}});
+  const x=t.closest('[data-fkpredel]');if(x){const r=byId('shifts',x.dataset.fkpredel);if(!r)return;const u=fkPreUsedBy(r.staffId,r.fkPreDate);
+    if(!confirm(`${md(r.fkPreDate)} の休日出勤を消しますか？${u?`\n\n${md(u.date)} の振休とひも付いています。消すと、その振休はほかのまだひも付いていない休日出勤とひも付け直します（なければ「未選択」になります）。`:''}`))return;
+    if(u)setShift(r.staffId,u.date,undefined,{pair:'',pairFixed:false});remove('shifts',r.id);fkRebalance(r.staffId);fkPreOpen(r.staffId);try{renderShift()}catch(e){}return}});
 function fkPairButtons(sid,d,rec){
   const open=fkOpen(sid,d);const cur=rec.pair?byId('shifts',sid+'_'+rec.pair):null;
   const list=(cur&&!open.some(r=>r.date===cur.date)?[cur]:[]).concat(open).sort((a,b)=>a.date.localeCompare(b.date));

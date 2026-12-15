@@ -488,7 +488,7 @@ body.mob #mtFab{bottom:calc(var(--mobNavH,58px) + 76px)!important}   /* 1.16.0�
 .fkpre{color:#b45309;font-weight:700}.fkb.fkpreb{border-color:#f59e0b;background:#fffbeb}
 .qhk{display:flex;flex-wrap:wrap;gap:4px 14px}.qhk label{text-align:left;color:inherit;white-space:nowrap}
 /* 1.18.0：予定の画面の日付カレンダー（出番と空き状況） */
-.dppop{position:fixed;z-index:3000;box-sizing:border-box;background:var(--panel,#fff);border:1px solid #94a3b8;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:10px}
+.dppop{position:fixed;z-index:3000;box-sizing:border-box;overflow-y:auto;background:var(--panel,#fff);border:1px solid #94a3b8;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:10px}
 .dph{display:flex;align-items:center;gap:6px;margin-bottom:6px}.dph .dpym{font-size:18px;min-width:110px;text-align:center}
 .dpwho{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-size:12.5px}.dpwho .p{border:1px solid #cbd5e1;border-radius:999px;padding:0 8px;background:#f8fafc}
 .dpgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#a9b4c2;border:1px solid #a9b4c2}
@@ -2209,11 +2209,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.20.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.20.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=177;
+const APP_REL=178;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.20.2','2026-12-15','予定の画面の日付カレンダーの上が見切れていたのを直した（予定の画面の中に収め、高いときは中をスクロール）'],
   ['1.20.1','2026-12-15','「使い始める前の休日出勤」の画面が、✕で閉じても画面に残って見えていたのを直した。振休とひも付いた日も消せるように（その振休は、ほかの休日出勤とひも付け直す）'],
   ['1.20.0','2026-12-15','出番の入力画面の「振休残」に［＋ 使い始める前の休日出勤］。SCC を使い始める前に土日祝に出勤して、まだ振休を取っていない日を日付で入れられるように（振休残に足し、振休を入れるときにひも付けられる。出番表には書き込まない）'],
   ['1.19.2','2026-12-15','予定の画面の担当者：電話番号に乗せると［📋 コピー］が出て、「社員名 電話番号」だけをコピーできるように'],
@@ -5048,16 +5049,23 @@ function dpDraw(){const P=document.getElementById('dpPop');if(!P||!DP.open)retur
     g+=`<div class="dpd${inM?'':' out'}${wd===0||hol?' su':wd===6?' sa':''}${st2}${d===cur?' cur':''}${d===td?' td':''}" data-dpd="${d}" title="${esc(PS.map(dpTip).join('\n\n')||d)}"><div class="dn">${dt.getDate()}${hol?` <span>${esc(hol)}</span>`:''}</div>`+
       show.map(s=>{const p=PS.find(x=>x.s.id===s.id);return `<div class="dpr" data-dps="${s.id}"><span class="k ${p.work?'w':'o'}${p.def?' df':''}" style="${p.ci&&p.work?`--bgc:${p.ci.color}`:''}">${esc(p.code||'－')}</span><span class="nm">${esc(s.short||s.name)}</span>${dpBar(p,sel)}<b class="mk ${p.ok?'o':'x'}">${p.ok?'○':'×'}</b></div>`}).join('')+
       (more?`<div class="small muted">ほか ${more}人（${PS.slice(3).filter(p=>p.ok).length}人 ○）</div>`:'')+(nEv?`<div class="dpev">予定 ${nEv}件</div>`:'')+`</div>`}
-  P.querySelector('.dpgrid').innerHTML=g;P.querySelector('.dpym').textContent=`${y}年${m}月`;
+  P.querySelector('.dpgrid').innerHTML=g;P.querySelector('.dpym').textContent=`${y}年${m}月`;setTimeout(dpPlace,0);
   P.querySelector('.dpwho').innerHTML=ST.length?`チェックした担当者 ${ST.map(s=>`<span class="p">${esc(s.short||s.name)}</span>`).join('')}${sel?`<span class="small muted">　選んでいる時間 ${shFmt(sel.a)}〜${shFmt(sel.b)}</span>`:'<span class="small muted">　時間が未入力・終日なので、出勤しているかで色を付けます</span>'}`:'<span class="small muted">担当者にチェックを入れると、出番と空き状況が出ます</span>'}
 function dpOpen(target){const inp=$('#'+target);if(!inp)return;DP.target=target;const v=inp.value||($('#e_date')&&$('#e_date').value)||today();DP.ym=v.slice(0,7);DP.open=true;
   let P=document.getElementById('dpPop');if(P)P.remove();const host=inp.closest('dialog')||document.body;P=document.createElement('div');P.id='dpPop';P.className='dppop';host.appendChild(P);
   P.innerHTML=`<div class="dph"><button type="button" class="sm" data-dpm="-1">◀</button><b class="dpym"></b><button type="button" class="sm" data-dpm="1">▶</button><button type="button" class="sm" data-dpm="0">今日</button><span class="small muted">　${target==='e_end'?'終わりの日':'日付'}を選びます</span><span class="grow"></span><button type="button" class="sm" data-dpx title="閉じる（Esc）">✕</button></div><div class="dpwho"></div><div class="dpgrid"></div>
    <div class="dpleg"><span><i class="sw okb"></i>選んだ時間に全員空いている</span><span><i class="sw ngb"></i>空いていない人がいる</span><span><b class="mk o">○</b>空いている <b class="mk x">×</b>予定あり・休み・出番の外</span><span>帯（8時〜22時）：<i class="sw shc"></i>出番の時間 <i class="sw bzc"></i>予定 <i class="sw tmc"></i>選んでいる時間</span><span>日に乗せると空いている時間が出ます。日を押すとその日に決まります</span></div>`;
-  const W=Math.min(1040,innerWidth-16);P.style.width=W+'px';const hr=host===document.body?{left:0,top:0}:host.getBoundingClientRect();P.style.left=(Math.max(8,(innerWidth-W)/2)-hr.left)+'px';P.style.top=(Math.max(8,Math.min(70,innerHeight-560))-hr.top)+'px';if(host!==document.body)P.style.position='absolute';
+  if(host!==document.body)P.style.position='absolute';DP.host=host;DP.inp=inp;
   P.addEventListener('click',ev=>{const t=ev.target;const mb=t.closest('[data-dpm]');if(mb){const k=Number(mb.dataset.dpm);if(!k)DP.ym=today().slice(0,7);else{const [yy,mm]=DP.ym.split('-').map(Number);const dt=new Date(yy,mm-1+k,1);DP.ym=ymd(dt).slice(0,7)}dpDraw();return}
     if(t.closest('[data-dpx]')){dpClose();return}const c=t.closest('[data-dpd]');if(c){dpPick(c.dataset.dpd)}});
   dpDraw();setTimeout(()=>{document.addEventListener('mousedown',dpOutside,true);document.addEventListener('keydown',dpKey,true)},0)}
+/* 1.20.2：出す位置。予定の画面（dialog）の中に収める（上が見切れていた）。高すぎるときは中をスクロール */
+function dpPlace(){const P=document.getElementById('dpPop');if(!P)return;const host=DP.host||document.body,inp=DP.inp;const inD=host!==document.body;
+  const box=inD?host.getBoundingClientRect():{left:0,top:0,right:innerWidth,bottom:innerHeight,width:innerWidth,height:innerHeight};
+  const W=Math.min(1040,box.width-16);P.style.width=W+'px';P.style.maxHeight=(Math.min(box.bottom,innerHeight)-Math.max(box.top,0)-16)+'px';
+  const H=P.offsetHeight,ir=inp?inp.getBoundingClientRect():{left:box.left,bottom:box.top+8};
+  let left=Math.max(box.left+8,Math.min(ir.left,box.right-W-8)),top=ir.bottom+4;if(top+H>Math.min(box.bottom,innerHeight)-8)top=Math.min(box.bottom,innerHeight)-8-H;top=Math.max(Math.max(box.top,0)+8,top);
+  P.style.left=(left-(inD?box.left:0))+'px';P.style.top=(top-(inD?box.top:0))+'px'}
 function dpPick(d){const inp=$('#'+DP.target);if(!inp)return;inp.value=d;if(DP.target==='e_date'){const e=$('#e_end');if(e&&e.value&&e.value<d)e.value=''}inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));dpClose()}
 function dpClose(){DP.open=false;const P=document.getElementById('dpPop');if(P)P.remove();document.removeEventListener('mousedown',dpOutside,true);document.removeEventListener('keydown',dpKey,true)}
 function dpOutside(ev){const P=document.getElementById('dpPop');if(!P)return;if(P.contains(ev.target))return;if(ev.target.closest&&ev.target.closest('#e_staff,#e_timeRow,#e_allday,#e_ttbd,[data-dpopen],#e_date,#e_end'))return;dpClose()}

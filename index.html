@@ -1624,7 +1624,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
   <!-- history -->
   <section id="tab-parts" class="hidden">
     <div class="stickhead"><div class="toolbar" id="ptsBar"></div></div>
-    <div class="small muted hint" style="margin-bottom:6px">部品持出のトークルーム（または Bot との1対1のトーク）に部品の写真を送ると「持出中」で登録され、出てきたボタンかルームで「部品」と送って「使用」「未使用返却」を押すと完了になります（誰が押しても記録でき、押した人が「完了」に残ります）。写真は GAS のドライブに保存されています（写真を押すと大きく表示・保存できます）。</div>
+    <div class="small muted hint" style="margin-bottom:6px">部品持出のトークルーム（または Bot との1対1のトーク）に部品の写真を送ると「持出中」で登録され、出てきたボタンかルームで「部品」と送って「使用」「未使用返却」「他の営業所へ転送」（転送先は文字で送る）を押すと完了になります（誰が押しても記録でき、押した人が「完了」に残ります）。写真は GAS のドライブに保存されています（写真を押すと大きく表示・保存できます）。</div>
     <div id="ptsBody"></div>
   </section>
   <section id="tab-hist" class="hidden">
@@ -2209,11 +2209,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.20.3';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.21.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=179;
+const APP_REL=180;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.21.0','2026-12-16','Task一覧を自動で取り込む（担当のPC・予備の管理者PC、日中15分・夜間1時間おき、ファイルが変わったときだけ。止まったら管理者のトークルームに知らせて、直ったら復旧を知らせる）。フォルダを選ぶ画面の前に場所をコピー（ドライブの割り当てなしで選べる）／部品持出に「転送」（転送先は手入力）。GAS 1.14.0 が必要'],
   ['1.20.3','2026-12-16','スマホでも案内板に書き込み・編集ができるようにした（入力欄は1列。重要・LINE WORKS で知らせるときは、送る前に1回確認）'],
   ['1.20.2','2026-12-15','予定の画面の日付カレンダーの上が見切れていたのを直した（予定の画面の中に収め、高いときは中をスクロール）'],
   ['1.20.1','2026-12-15','「使い始める前の休日出勤」の画面が、✕で閉じても画面に残って見えていたのを直した。振休とひも付いた日も消せるように（その振休は、ほかの休日出勤とひも付け直す）'],
@@ -5407,7 +5408,8 @@ async function lwmApply(){
    データは GAS（parts シート・ドライブの写真）にあり、このタブを開いたときに取りに行く（共有フォルダには保存しない）。
    直す（状態・メモ）のは「部品持出」の編集権限がある人だけ。直した記録は GAS の logs と、このカレンダーの変更履歴に残る */
 const PTS={items:null,at:0,loading:false,err:'',img:new Map(),sel:new Set(),f:{st:'持出中',staff:'',office:null,from:'',to:'',q:''}};
-const PTS_ST=['持出中','使用','未使用返却','取消'];
+const PTS_ST=['持出中','使用','未使用返却','転送','取消'];   /* 1.21.0：転送（他の営業所へ。転送先は手入力）で完了 */
+function ptsStTxt(o){return o.status==='転送'?`転送（${o.toOff||'転送先未入力'}）`:o.status}
 async function ptsLoad(force){const c=cfg();if(!c.gasUrl){PTS.err='GASのURLが未設定です（設定 → LINE WORKS連携）';return}
   if(PTS.loading||(!force&&PTS.items&&Date.now()-PTS.at<60000))return;PTS.loading=true;PTS.err='';
   try{const r=await fetch(`${c.gasUrl}?action=parts&token=${encodeURIComponent(c.gasToken)}`);const j=await r.json();if(j.error)throw new Error(j.error);PTS.items=j.items||[];PTS.at=Date.now()}
@@ -5415,7 +5417,7 @@ async function ptsLoad(force){const c=cfg();if(!c.gasUrl){PTS.err='GASのURLが�
 function ptsDays(o){return Math.floor((Date.now()-Date.parse(o.outAt))/864e5)}
 function ptsFiltered(){const f=PTS.f,L=PTS.items||[];const off=f.office==null?myScope():f.office;
   return L.filter(o=>(!f.st||o.status===f.st)&&(!f.staff||o.staffId===f.staff)&&(!off||officeMatch((byId('staff',o.staffId)||{}).office||o.grp,off)||o.grp===off.replace(/^@/,''))
-    &&(!f.from||String(o.outAt).slice(0,10)>=f.from)&&(!f.to||String(o.outAt).slice(0,10)<=f.to)&&(!f.q||(`No.${o.no} ${o.name} ${o.memo||''}`).includes(f.q))).sort((a,b)=>b.no-a.no)}
+    &&(!f.from||String(o.outAt).slice(0,10)>=f.from)&&(!f.to||String(o.outAt).slice(0,10)<=f.to)&&(!f.q||(`No.${o.no} ${o.name} ${o.memo||''} ${o.toOff||''}`).includes(f.q))).sort((a,b)=>b.no-a.no)}
 async function ptsImg(id,size){const k=id+'|'+(size||'thumb');if(PTS.img.has(k))return PTS.img.get(k);const c=cfg();
   const p=fetch(`${c.gasUrl}?action=partimg&token=${encodeURIComponent(c.gasToken)}&id=${encodeURIComponent(id)}&size=${size||'thumb'}`).then(r=>r.json()).then(j=>{if(j.error)throw new Error(j.error);return `data:${j.mime};base64,${j.b64}`});
   PTS.img.set(k,p);p.catch(()=>PTS.img.delete(k));return p}
@@ -5435,7 +5437,7 @@ async function renderParts(){const bar=$('#ptsBar'),body=$('#ptsBody');if(!bar)r
   body.innerHTML=sum+(L.length?`<div class="scroll" data-nodirty="1"><table class="tbl"><thead><tr>${ed?'<th><input type="checkbox" id="ptsAll" title="表示中をすべて選ぶ"></th>':''}<th>No.</th><th>写真</th><th>持出</th><th>担当</th><th>状態</th><th>経過</th><th>完了</th><th>メモ</th>${ptsOdOn()?'<th>OneDrive</th>':''}${ed?'<th></th>':''}</tr></thead><tbody>${L.slice(0,300).map(o=>{const d=ptsDays(o);
     return `<tr>${ed?`<td><input type="checkbox" data-ptssel="${esc(o.id)}" ${PTS.sel.has(o.id)?'checked':''}></td>`:''}<td class="num"><b>${o.no}</b></td><td><img data-ptsimg="${esc(o.id)}" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:4px;background:#eef0f3;cursor:zoom-in" title="押すと大きく表示"></td>
       <td class="nw">${fmtAt(o.outAt)}</td><td class="nw">${esc(o.name||sName(o.staffId))}</td>
-      <td>${ed?`<select data-ptsset="${esc(o.id)}">${PTS_ST.map(x=>`<option ${x===o.status?'selected':''}>${x}</option>`).join('')}</select>`:esc(o.status)}</td>
+      <td class="nw">${ed?`<select data-ptsset="${esc(o.id)}">${PTS_ST.map(x=>`<option ${x===o.status?'selected':''}>${x}</option>`).join('')}</select>${o.status==='転送'?` <a href="#" data-ptsto="${esc(o.id)}" title="押すと転送先を直せます">→ ${esc(o.toOff||'（未入力）')}</a>`:''}`:esc(ptsStTxt(o))}</td>
       <td class="nw ${o.status==='持出中'&&d>=7?'err':''}">${o.status==='持出中'?d+'日':''}</td>
       <td class="small nw">${o.doneAt?fmtAt(o.doneAt)+'<br>'+esc(o.doneBy||'')+(o.doneVia==='PC'?'（PC）':''):''}</td>
       <td>${ed?`<input type="text" data-ptsmemo="${esc(o.id)}" value="${esc(o.memo||'')}" placeholder="（任意）" style="width:160px">`:esc(o.memo||'')}</td>${ptsOdOn()?`<td class="small nw">${o.odPath?`<a href="#" data-ptsod="${esc(o.id)}" title="${esc(o.odPath)}">保存済</a>`:'<span class="muted">未</span>'}</td>`:''}${ed?`<td><button class="sm" data-ptsdel="${esc(o.id)}" title="この行を削除">🗑</button></td>`:''}</tr>`}).join('')}</tbody></table></div>${L.length>300?'<div class="small muted">新しい300件を表示しています。絞り込むか、CSVで全件を見てください。</div>':''}`:'<div class="muted small">該当する記録はありません。</div>');
@@ -5445,7 +5447,7 @@ async function renderParts(){const bar=$('#ptsBar'),body=$('#ptsBody');if(!bar)r
   const imgs=[...body.querySelectorAll('img[data-ptsimg]')];const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;io.unobserve(en.target);ptsImg(en.target.dataset.ptsimg).then(u=>en.target.src=u).catch(()=>{en.target.alt='×';en.target.title='写真を読めませんでした'})}),{rootMargin:'200px'});imgs.forEach(i=>io.observe(i));
 }
 async function ptsShowBig(id){const o=(PTS.items||[]).find(x=>x.id===id);if(!o)return;const d=document.createElement('dialog');
-  d.innerHTML=`<div class="dlg" style="width:min(92vw,900px)"><div class="dh"><h2>No.${o.no}　${esc(o.name||'')}　${fmtAt(o.outAt)} 持出（${esc(o.status)}）</h2><button data-x>✕</button></div><div class="db" style="text-align:center"><div class="muted small">読み込んでいます…</div></div><div class="df"><span class="grow"></span><a class="btn" download="部品_No${o.no}.jpg" style="display:none">⬇ 写真を保存</a><button data-x>閉じる</button></div></div>`;
+  d.innerHTML=`<div class="dlg" style="width:min(92vw,900px)"><div class="dh"><h2>No.${o.no}　${esc(o.name||'')}　${fmtAt(o.outAt)} 持出（${esc(ptsStTxt(o))}）</h2><button data-x>✕</button></div><div class="db" style="text-align:center"><div class="muted small">読み込んでいます…</div></div><div class="df"><span class="grow"></span><a class="btn" download="部品_No${o.no}.jpg" style="display:none">⬇ 写真を保存</a><button data-x>閉じる</button></div></div>`;
   document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target.closest('[data-x]')||e.target===d){d.close();d.remove()}});d.showModal();
   try{const u=await ptsImg(id,'full');d.querySelector('.db').innerHTML=`<img src="${u}" style="max-width:100%;max-height:72vh">`;const a=d.querySelector('a[download]');a.href=u;a.style.display=''}catch(e){d.querySelector('.db').innerHTML=`<div class="err">写真を読めませんでした：${esc(e.message)}</div>`}}
 /* 0.14.13：行の削除（「部品持出」の編集権限がある人）。GAS の parts シートから消し、Googleドライブの写真はごみ箱へ。OneDrive の写真は残す */
@@ -5461,13 +5463,13 @@ async function ptsDelete(ids){if(!can('parts')){deny('parts');return}const c=cfg
     toast(del.size===L.length?`${del.size} 件を削除しました`:`${del.size} / ${L.length} 件を削除しました（残りは見つかりませんでした。⟳更新してください）`,4000)}
   catch(e){alert('削除できませんでした：'+e.message)}renderParts()}
 async function ptsUpdate(id,patch){if(!can('parts')){deny('parts');renderParts();return}const c=cfg();const o=(PTS.items||[]).find(x=>x.id===id);if(!o)return;
-  if(patch.status&&!confirm(`No.${o.no} の状態を「${o.status}」→「${patch.status}」に変えますか？`)){renderParts();return}
+  if(patch.status&&!confirm(`No.${o.no} の状態を「${ptsStTxt(o)}」→「${patch.status==='転送'?`転送（${patch.toOff}）`:patch.status}」に変えますか？`)){renderParts();return}
   try{const j=await gasFetch(Object.assign({token:c.gasToken,action:'partsUpdate',id,by:meName()||'PC'},patch));if(j.error)throw new Error(j.error);Object.assign(o,j.item||patch);
-    addAudit({id:uid(),at:nowISO(),by:meName()||'',byId:meId(),cat:'settings',action:'部品持出の修正',target:'No.'+o.no,detail:patch.status?'状態→'+patch.status:'メモ：'+(patch.memo||'')});toast('記録しました');}
+    addAudit({id:uid(),at:nowISO(),by:meName()||'',byId:meId(),cat:'settings',action:'部品持出の修正',target:'No.'+o.no,detail:patch.status?'状態→'+patch.status+(patch.toOff?'（'+patch.toOff+'）':''):patch.toOff!=null?'転送先→'+patch.toOff:'メモ：'+(patch.memo||'')});toast('記録しました');}
   catch(e){alert('記録できませんでした：'+e.message)}renderParts()}
 function ptsCsv(){const L=ptsFiltered();if(!L.length){toast('出力する記録がありません');return}
-  download(`部品持出_${today()}.csv`,toCSV([['No.','持出日時','担当','営業所','状態','経過日数','完了日時','完了した人','完了の方法','メモ','写真（OneDrive）','写真（Googleドライブ）'],
-    ...L.map(o=>[o.no,fmtAtFull(o.outAt),o.name,o.grp,o.status,o.status==='持出中'?ptsDays(o):'',o.doneAt?fmtAtFull(o.doneAt):'',o.doneBy||'',o.doneVia||'',o.memo||'',o.odPath||'',o.driveId?'https:\/\/drive.google.com/file/d/'+o.driveId+'/view':''])]))}
+  download(`部品持出_${today()}.csv`,toCSV([['No.','持出日時','担当','営業所','状態','転送先','経過日数','完了日時','完了した人','完了の方法','メモ','写真（OneDrive）','写真（Googleドライブ）'],
+    ...L.map(o=>[o.no,fmtAtFull(o.outAt),o.name,o.grp,o.status,o.toOff||'',o.status==='持出中'?ptsDays(o):'',o.doneAt?fmtAtFull(o.doneAt):'',o.doneBy||'',o.doneVia||'',o.memo||'',o.odPath||'',o.driveId?'https:\/\/drive.google.com/file/d/'+o.driveId+'/view':''])]))}
 
 /* ================= 通知ごとの送り先（0.14.0〜） =================
    each＝今までどおり人ごと／main＝SC Control Calendar ルーム（notifyMainRoom）／room＝指定のルーム（ch）。設定は cfg().notifyDest[項目] */
@@ -7743,22 +7745,66 @@ const tlWithin=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(Obj
 async function tlHClear(){try{const db=await tlIdb();await new Promise(res=>{const t=db.transaction('h','readwrite');t.objectStore('h').delete('tlDir');t.oncomplete=res;t.onerror=res})}catch(e){}}
 document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('[data-tlrepick]');if(!b)return;ev.preventDefault();await tlHClear();try{$('#tlNoteBox').classList.remove('on')}catch(e){}toast('フォルダを選び直します。共有フォルダ（$#OpenTask）を選んでください');tlFetch()});   /* 1.13.1：割り当てを切ったあとなど、前に選んだフォルダが使えないとき */
 async function tlDir(){const c=tlCfg();let h=await tlHGet();
-  if(!h){h=await window.showDirectoryPicker({id:'opentask',mode:'read'});const want=String(c.path).split(/[\\/]/).filter(Boolean).pop()||'';
+  if(!h){try{if(c.path&&navigator.clipboard)navigator.clipboard.writeText(c.path);toast(`フォルダの場所をコピーしました。開いた画面の上のアドレス欄に貼り付けて Enter →［フォルダーの選択］（${c.path}）`,12000)}catch(e){}   /* 1.21.0：ドライブを割り当てていなくても選べるように */
+    h=await window.showDirectoryPicker({id:'opentask',mode:'read'});const want=String(c.path).split(/[\\/]/).filter(Boolean).pop()||'';
     if(want&&h.name!==want&&!confirm(`選んだフォルダ「${h.name}」は、設定のフォルダ「${want}」と名前が違います。\nこのフォルダを使いますか？`))return null;await tlHSet(h)}
   let p=await h.queryPermission({mode:'read'});if(p!=='granted')p=await h.requestPermission({mode:'read'});if(p!=='granted'){toast('フォルダを読む許可がありませんでした');return null}return h}
+/* ================= 1.21.0：Task一覧の自動取り込み =================
+   ・取り込むのは「担当のPC」（Task一覧の管理設定で登録）。担当から2時間取り込みがないときは、フォルダを選んだことのある管理者のPCが代わりに（予備）
+   ・日中は15分おき・それ以外は1時間おき（設定で変更）。元のファイルの更新時刻だけを見て、新しいときだけ GAS に送る
+   ・止め方：Task一覧の管理設定で「自動で取り込む」をオフ（全部のPCで止まる）。記録：同じ画面の「記録」（GAS の tl_auto.json） */
+const TLA={busy:false,last:0,importing:false,res:'',at:0};
+function tlaPc(){try{let id=localStorage.getItem('scc_pcid');if(!id){id='pc_'+uid();localStorage.setItem('scc_pcid',id)}return id}catch(e){return 'pc_tmp'}}
+function tlaCfg(){return Object.assign({on:false,dayFrom:'07:00',dayTo:'20:00',dayMin:15,nightMin:60,backup:true,alert:true,alertCh:'',host:null},cfg().tlAuto||{})}
+function tlaIsDay(c){const d=new Date(),t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),f=c.dayFrom||'07:00',to=c.dayTo||'20:00';if(f===to)return true;return f<to?(t>=f&&t<to):(t>=f||t<to)}
+function tlaIsHost(c){c=c||tlaCfg();return !!(c.host&&c.host.pc===tlaPc())}
+async function tlaBeat(b){if(storeMode!=='gas'||!isAdminUser())return null;try{const j=await gApi(Object.assign({api:'tlAutoBeat',pc:tlaPc(),name:meName()||''},b));return j&&!j.error?j:null}catch(e){return null}}
+async function tlaTick(force){const c=tlaCfg();if(!c.on||storeMode!=='gas'||!isAdminUser()||!tlCanFs()||TL.loading||TLA.busy)return;
+  try{if(!gTok()||!gTok().token)return}catch(e){return}
+  const host=tlaIsHost(c);if(!host&&c.backup===false)return;
+  const iv=Math.max(1,Number(tlaIsDay(c)?c.dayMin:c.nightMin)||15)*60000;if(!force&&Date.now()-TLA.last<iv)return;
+  TLA.busy=true;TLA.last=Date.now();
+  try{const h=await tlHGet();
+    if(!h){if(host){TLA.res='フォルダ未選択';TLA.at=Date.now();await tlaBeat({status:'noperm',msg:'このPCでフォルダがまだ選ばれていません'})}return}   /* 予備のPCは、フォルダを選んだことがなければ何もしない */
+    let p='prompt';try{p=await h.queryPermission({mode:'read'})}catch(e){}
+    if(p!=='granted'){if(host){TLA.res='許可が切れている';TLA.at=Date.now();await tlaBeat({status:'noperm'})}return}
+    if(navigator.onLine===false){if(host){TLA.res='オフライン';TLA.at=Date.now();await tlaBeat({status:'noconn',msg:'オフライン'})}return}
+    let F;try{F=await tlOpenFiles(h)}catch(e){if(host){TLA.res='つながらない';TLA.at=Date.now();await tlaBeat({status:'noconn',msg:'共有フォルダに届かない'})}return}
+    if(!F.fa&&!F.fA){if(host){TLA.res='ファイルがない';TLA.at=Date.now();await tlaBeat({status:'noconn',msg:'ファイルが見つからない'})}return}
+    const mAA=F.fa?(await F.fa.getFile()).lastModified:0,mA=F.fA?(await F.fA.getFile()).lastModified:0;
+    const j=await tlaBeat({status:'check',mAA,mA});TLA.at=Date.now();
+    if(!j){TLA.res='GASにつながらない';return}
+    if(j.off)return;
+    if(!j.go){TLA.res='変わりなし';if(S.tab==='tl')tlaInfo();return}
+    if(TL.loading)return;TL.loading=true;TLA.importing=true;if(S.tab==='tl')renderTl();
+    try{const r=await tlImportRun(F.fa,F.fA);TL.noConn=false;TLA.res='取り込んだ';await tlaBeat({status:'imported',mAA,mA,st:r.msgs.join('／')});
+      TL.loading=false;TLA.importing=false;await tlAfterImport();if(S.tab==='tl')toast('自動で最新を取り込みました：'+r.msgs.join('／'),5000)}
+    catch(e){const nc=e&&(e.name==='NotFoundError'||e.name==='NotReadableError'||e.name==='TimeoutError');TLA.res=nc?'つながらない':'エラー';await tlaBeat({status:nc?'noconn':'error',msg:String(e&&e.message||e).slice(0,120)})}
+    finally{TL.loading=false;TLA.importing=false;if(S.tab==='tl')renderTl()}}
+  catch(e){console.warn('自動取り込み',e)}
+  finally{TLA.busy=false;if(S.tab==='tl')tlaInfo()}}
+setInterval(()=>{tlaTick()},60000);setTimeout(()=>{tlaTick()},30000);
+function tlaInfoTxt(){const c=tlaCfg();if(!c.on)return '';const host=tlaIsHost(c);
+  return `<span class="muted" title="自動取り込み：日中（${esc(c.dayFrom)}〜${esc(c.dayTo)}）${esc(c.dayMin)}分おき・それ以外 ${esc(c.nightMin)}分おき。担当：${esc(c.host&&c.host.name||'未登録')}のPC">🔄 自動：${TLA.importing?'<b style="color:#2563eb">取込中…</b>':host?'このPCが担当':isAdminUser()&&c.backup!==false?'予備のPC':'担当 '+esc(c.host&&c.host.name||'未登録')+'のPC'}${TLA.at?`（${esc(fmtAt(new Date(TLA.at).toISOString()))} ${esc(TLA.res)}）`:''}</span>　`}
+function tlaInfo(){const e=$('#tlaInfo');if(e)e.innerHTML=tlaInfoTxt()}
+/* 1.21.0：取り込みを部品に分けた（手で押したとき・自動のとき共通） */
+async function tlOpenFiles(h){const [x,y]=await tlWithin(Promise.allSettled([h.getFileHandle('ES_TempAA.dat'),h.getFileHandle('ES_TempA.dat')]),3000);return {fa:x.status==='fulfilled'?x.value:null,fA:y.status==='fulfilled'?y.value:null}}
+async function tlImportRun(fa,fA){await loadXLSX();const scs=tlCfg().scs,msgs=[];let mAA=0,mA=0;
+  const one=async(f,mode)=>{const {made,rows}=tlRowsFromDat(new Uint8Array(await f.arrayBuffer()));const j=await gApi({api:'tlMerge',mode,made,scs,recs:rows.filter(r=>scs.includes(r.own))});const st=j.st||{};
+    msgs.push(`${mode==='AA'?'完了を含む':'発行中'}（${made} 作成）${st.n}件：新規 ${st.add}・変化 ${st.chg}・完了 ${st.done}${st.del?'・削除 '+st.del:''}${st.miss?'・完了か削除 '+st.miss:''}`);return made};
+  let madeAA='';const fAA=fa?await fa.getFile():null;if(fAA){mAA=fAA.lastModified;madeAA=await one(fAA,'AA')}
+  if(fA){const f=await fA.getFile();mA=f.lastModified;if(!fAA||!madeAA||f.lastModified>fAA.lastModified)await one(f,'A')}   /* 発行中の方が新しいときだけ重ねる */
+  return {msgs,mAA,mA}}
+async function tlAfterImport(){await tlLoad(true);try{await tkLoad()}catch(e){}TL_RES.clear();try{if(S.tab==='tl')renderTl()}catch(e){}try{tlAutoLink()}catch(e){console.warn('tlAutoLink',e)}try{setTimeout(()=>gxxAuto(),1500)}catch(e){console.warn('gxxAuto',e)}}
 async function tlFetch(){if(TL.loading)return;if(!tlCanFs()){toast('取り込みは PC の Chrome・Edge からです');return}
   if(navigator.onLine===false){tlNoServer();return}
   let h;try{h=await tlDir();if(!h)return}catch(e){if(e&&e.name==='AbortError')return;tlNoServer();return}
   TL.loading=true;renderTl();
   try{/* つながるかを先に確かめる（社外だとここで止まるので、3秒で見切る） */
-    let fa=null,fA=null;try{const [x,y]=await tlWithin(Promise.allSettled([h.getFileHandle('ES_TempAA.dat'),h.getFileHandle('ES_TempA.dat')]),3000);fa=x.status==='fulfilled'?x.value:null;fA=y.status==='fulfilled'?y.value:null}catch(e){tlNoServer();return}
-    if(!fa&&!fA){tlNoServer();return}
-    await busyRun(null,'取込中…（全部を読むので数十秒かかります）',async()=>{await loadXLSX();const scs=tlCfg().scs,msgs=[];
-      const one=async(fh,mode)=>{const f=await fh.getFile();const {made,rows}=tlRowsFromDat(new Uint8Array(await f.arrayBuffer()));const j=await gApi({api:'tlMerge',mode,made,scs,recs:rows.filter(r=>scs.includes(r.own))});const st=j.st||{};
-        msgs.push(`${mode==='AA'?'完了を含む':'発行中'}（${made} 作成）${st.n}件：新規 ${st.add}・変化 ${st.chg}・完了 ${st.done}${st.del?'・削除 '+st.del:''}${st.miss?'・完了か削除 '+st.miss:''}`);return made};
-      let mAA='';if(fa)mAA=await one(fa,'AA');
-      if(fA){const f=await fA.getFile();if(!fa||!mAA||f.lastModified>((await fa.getFile()).lastModified))await one(fA,'A')}   /* 発行中の方が新しいときだけ重ねる */
-      TL.noConn=false;toast('最新を取り込みました：'+msgs.join('／'),7000);await tlLoad(true);try{await tkLoad()}catch(e){}TL_RES.clear();try{renderTl()}catch(e){}try{tlAutoLink()}catch(e){console.warn('tlAutoLink',e)}try{setTimeout(()=>gxxAuto(),1500)}catch(e){console.warn('gxxAuto',e)}})}
+    let F;try{F=await tlOpenFiles(h)}catch(e){tlNoServer();return}
+    if(!F.fa&&!F.fA){tlNoServer();return}
+    await busyRun(null,'取込中…（全部を読むので数十秒かかります）',async()=>{const r=await tlImportRun(F.fa,F.fA);
+      TL.noConn=false;toast('最新を取り込みました：'+r.msgs.join('／'),7000);tlaBeat({status:'imported',mAA:r.mAA,mA:r.mA,st:r.msgs.join('／'),manual:true});await tlAfterImport()})}
   catch(e){if(e&&(e.name==='NotFoundError'||e.name==='NotReadableError'||e.name==='TimeoutError'))tlNoServer();else alert('取り込めませんでした：'+(e&&e.message||e))}
   finally{TL.loading=false;renderTl()}}
 const TL_XS=v=>{if(typeof v!=='number'||!(v>20000))return '';const d=new Date(Math.round((v-25569)*864e5));const p=n=>String(n).padStart(2,'0');return `${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`};
@@ -7857,7 +7903,7 @@ function renderTl(){const body=$('#tlBody');if(!body)return;TL_RES.clear();
   fill('#tlType','種類すべて',[...new Set(L0.map(r=>r.typ).filter(Boolean))].sort(),t=>tlTyJp(t)||t);
   fill('#tlSt','状態すべて',[...new Set(L0.map(r=>r.tst).filter(Boolean))].sort(),t=>t);
   fill('#tlWho','担当すべて',[...new Set(L0.map(r=>String(r.csr||'')||'_none'))].sort((a,b)=>tlWhoName(a).localeCompare(tlWhoName(b),'ja')),c=>tlWhoName(c));
-  const la=TL.last||{};$('#tlInfo').innerHTML=`${TL.noConn&&fs?'<button type="button" class="sm" data-tlrepick title="ネットワークドライブの割り当てを切った・つなぎ直したあとは、前に選んだフォルダが使えなくなります">📁 フォルダを選び直す</button>　':''}${TL.loading?'<b style="color:#2563eb">⏳ 取込中…</b>　':''}${fs?'':'スマホでは見るだけです（取り込みは PC で）　'}最後の取り込み：${(()=>{const x=[la.A,la.AA].filter(Boolean).sort((a,b)=>String(b.made||'').localeCompare(String(a.made||'')))[0];return x?`${esc(x.made||'')} 作成のデータ（${esc(x.by||'')}${x.at?' '+esc(tlMd(String(x.at).replace('T',' ').slice(0,16)))+'に取り込み':''}）`:'まだありません'})()}`;
+  const la=TL.last||{};$('#tlInfo').innerHTML=`<span id="tlaInfo">${tlaInfoTxt()}</span>${TL.noConn&&fs?'<button type="button" class="sm" data-tlrepick title="ネットワークドライブの割り当てを切った・つなぎ直したあとは、前に選んだフォルダが使えなくなります">📁 フォルダを選び直す</button>　':''}${TL.loading?'<b style="color:#2563eb">⏳ 取込中…</b>　':''}${fs?'':'スマホでは見るだけです（取り込みは PC で）　'}最後の取り込み：${(()=>{const x=[la.A,la.AA].filter(Boolean).sort((a,b)=>String(b.made||'').localeCompare(String(a.made||'')))[0];return x?`${esc(x.made||'')} 作成のデータ（${esc(x.by||'')}${x.at?' '+esc(tlMd(String(x.at).replace('T',' ').slice(0,16)))+'に取り込み':''}）`:'まだありません'})()}`;
   if(TL.recs===null){body.innerHTML=`<div class="muted" style="padding:12px">${TL.reading?'保存してあるデータを読んでいます…':'まだ取り込んだデータがありません。［🔄 最新を取り込む］を押してください（社内か VPN のときだけ）。'}</div>`;tlDelBar();return}
   const q=($('#tlQ').value||'').trim().toLowerCase(),sc=$('#tlSc').value,ty=$('#tlType').value,stf=$('#tlSt').value,wf=$('#tlWho').value,wOn=!!wf;
   const per=Number($('#tlPer').value||3),pf=per?addDays(today(),-Math.round(per*30.5)):'';$('#tlPer').style.display=S.tlv==='all'?'':'none';
@@ -7957,6 +8003,7 @@ function tlSetOpen(){if(!canAdmin()){toast('管理者モードで設定してく
    <label>フォルダ</label><input id="tlcPath" style="width:100%;box-sizing:border-box" value="${esc(c.path)}" placeholder="\\\\サーバー\\共有">
    <label>対象の営業所</label><input id="tlcScs" style="width:100%;box-sizing:border-box" value="${esc(c.scs.join(','))}" placeholder="JP921A,JP921D">
    <label>赤くする日数</label><div><input id="tlcLate" type="number" min="1" max="99" value="${tlLateN()}" style="width:64px"> 日　<span class="small muted">対応予定日（スケジュール開始）からこの日数以上過ぎた Open の Task を赤くします</span></div></div>
+  ${tlaCfgHTML()}
   <h3 style="margin:14px 0 4px">TASK Type（種類）の色</h3>
   <table><colgroup><col style="width:220px"><col style="width:180px"><col style="width:80px"><col style="width:160px"></colgroup><thead><tr><th>TASK Type</th><th>表示名</th><th>文字色</th><th>見本</th></tr></thead><tbody>
   ${ty.map((k,i)=>`<tr><td title="${esc(k)}">${esc(k)}</td><td><input data-tcj="${i}" value="${esc(C.ty[k][0]||'')}" style="width:100%;box-sizing:border-box"></td><td>${swatchHTML('tlfg',C.ty[k][1]||'#000000',`data-tcf="${i}"`)}</td><td data-tcs="${i}" style="color:${esc(C.ty[k][1]||'#000')};font-weight:600">${esc(C.ty[k][0]||k)}</td></tr>`).join('')}</tbody></table>
@@ -7968,13 +8015,43 @@ function tlSetOpen(){if(!canAdmin()){toast('管理者モードで設定してく
   const upd=()=>{ty.forEach((k,i)=>{const e=d.querySelector(`[data-tcs="${i}"]`);e.style.color=d.querySelector(`[data-tcf="${i}"]`).value;e.textContent=d.querySelector(`[data-tcj="${i}"]`).value||k});
     st.forEach((k,i)=>{const e=d.querySelector(`[data-scs="${i}"]`);e.style.color=d.querySelector(`[data-scf="${i}"]`).value;e.style.background=d.querySelector(`[data-scb="${i}"]`).value||'transparent'})};
   d.oninput=upd;d.onchange=upd;
-  d.onclick=ev=>{if(ev.target.closest('[data-tlcx]')){d.close();return}if(!ev.target.closest('[data-tlcok]'))return;
+  d.onclick=ev=>{if(ev.target.closest('[data-tlcx]')){d.close();return}
+    if(ev.target.closest('[data-tlahost]')){if(!confirm(`このPC（${meName()||''}）を、Task一覧を自動で取り込む「担当のPC」にしますか？\n・このPCで SC Control Calendar を開いている間、日中は${tlaCfg().dayMin}分おき・それ以外は${tlaCfg().nightMin}分おきに取りに行きます\n・このPCで一度［🔄 最新を取り込む］を押して、フォルダを選んでおいてください`))return;
+      setCfg({tlAuto:Object.assign(tlaCfg(),{host:{pc:tlaPc(),name:meName()||'',staffId:meId(),at:nowISO()}})});const e=d.querySelector('#tlaHost');if(e)e.innerHTML=tlaHostHTML();toast('このPCを担当にしました');TLA.last=0;return}
+    if(ev.target.closest('[data-tlast]')){tlaStateLoad(d);return}
+    if(!ev.target.closest('[data-tlcok]'))return;
+    const A=tlaFromDlg(d);if(A.on&&A.alert&&!A.alertCh){alert('「止まったら知らせる」の送り先のトークルームを選んでください');return}
     const scs=d.querySelector('#tlcScs').value.split(/[,、\s]+/).map(x=>x.trim().toUpperCase()).filter(x=>/^JP\d{3}[A-Z]$/.test(x));if(!scs.length){alert('対象の営業所の SC コードが正しくありません（例：JP921A,JP921D）');return}
     const late=Math.max(1,Math.min(99,Math.round(Number(d.querySelector('#tlcLate').value)||10)));
     const o={ty:{},st:{}};ty.forEach((k,i)=>o.ty[k]=[d.querySelector(`[data-tcj="${i}"]`).value.trim(),d.querySelector(`[data-tcf="${i}"]`).value]);
     st.forEach((k,i)=>o.st[k]=[d.querySelector(`[data-scf="${i}"]`).value,d.querySelector(`[data-scb="${i}"]`).value]);
-    setCfg({tlPath:d.querySelector('#tlcPath').value.trim(),tlScs:scs,tlLateDays:late,tlColors:o});d.close();toast('Task一覧の設定を保存しました');renderTl()};
-  d.showModal()}
+    setCfg({tlPath:d.querySelector('#tlcPath').value.trim(),tlScs:scs,tlLateDays:late,tlColors:o,tlAuto:A});d.close();toast('Task一覧の設定を保存しました');TLA.last=0;renderTl()};
+  d.showModal();tlaStateLoad(d)}
+/* 1.21.0：Task一覧の設定の「自動で取り込む」 */
+function tlaHostHTML(){const A=tlaCfg();return `<b>${A.host?esc(A.host.name||'')+' のPC':'未登録'}</b> <span class="small muted">${A.host&&A.host.at?'（'+esc(fmtAt(A.host.at))+' 登録）':''}</span>${tlaIsHost(A)?' <span class="small" style="color:#15803d;font-weight:700">← このPC</span>':''}`}
+function tlaCfgHTML(){const A=tlaCfg();const opt=(L,v)=>L.map(x=>`<option value="${x}" ${Number(v)===x?'selected':''}>${x}</option>`).join('');
+  return `<h3 style="margin:14px 0 4px">🔄 自動で取り込む</h3>
+  <div style="display:grid;grid-template-columns:150px 1fr;gap:6px 10px;align-items:center">
+   <label>自動取り込み</label><div><label style="color:inherit"><input type="checkbox" id="tlaOn" ${A.on?'checked':''}> オン</label> <span class="small muted">オフにすると全部のPCで止まります。PC で SC Control Calendar を開いている間だけ動きます</span></div>
+   <label>担当のPC</label><div><span id="tlaHost">${tlaHostHTML()}</span> <button type="button" class="sm" data-tlahost>このPCを担当にする</button></div>
+   <label>予備</label><div><label style="color:inherit"><input type="checkbox" id="tlaBk" ${A.backup!==false?'checked':''}> 担当のPCから2時間取り込みがないときは、ほかの管理者のPC（フォルダを選んだことがあるPC）が代わりに取りに行く</label></div>
+   <label>間隔</label><div>日中 <input type="time" id="tlaDf" value="${esc(A.dayFrom)}"> 〜 <input type="time" id="tlaDt" value="${esc(A.dayTo)}"> は <select id="tlaDm">${opt([5,10,15,20,30,60],A.dayMin)}</select> 分おき、それ以外は <select id="tlaNm">${opt([15,30,60,90,120,180],A.nightMin)}</select> 分おき <span class="small muted">（毎日。元のファイルが変わったときだけ GAS に送ります）</span></div>
+   <label>止まったら知らせる</label><div><label style="color:inherit"><input type="checkbox" id="tlaAl" ${A.alert!==false?'checked':''}> 管理者のトークルームに LINE WORKS で知らせる（夜でもすぐ）</label> <select id="tlaCh" data-roomsel="1" style="min-width:220px">${roomOpts(A.alertCh)}</select></div>
+   <label>今の状態</label><div id="tlaState" class="small">読み込んでいます…</div>
+  </div>`}
+function tlaFromDlg(d){const A=tlaCfg();const v=id=>d.querySelector('#'+id);
+  return Object.assign(A,{on:v('tlaOn').checked,backup:v('tlaBk').checked,dayFrom:v('tlaDf').value||'07:00',dayTo:v('tlaDt').value||'20:00',dayMin:Number(v('tlaDm').value)||15,nightMin:Number(v('tlaNm').value)||60,alert:v('tlaAl').checked,alertCh:v('tlaCh').value||''})}
+const TLA_R={imported:['取り込んだ','#15803d'],manual:['手で取り込んだ','#15803d'],backup:['取り込んだ（予備）','#15803d'],nochange:['変わりなし',''],skip:['待った（ほかのPCが取り込み中）',''],noconn:['つながらない','#b91c1c'],noperm:['許可が切れている','#b45309'],error:['エラー','#b91c1c']};
+async function tlaStateLoad(d){const box=d.querySelector('#tlaState');if(!box)return;if(storeMode!=='gas'){box.textContent='Google 版のときだけ使えます';return}
+  box.innerHTML='読み込んでいます…';let j;try{j=await gApi({api:'tlAutoState'})}catch(e){box.innerHTML=`<span class="err">読めませんでした：${esc(e.message||e)}</span>`;return}
+  if(!j||j.error){box.innerHTML=`<span class="err">${esc(j&&j.error||'読めませんでした')}</span>`;return}
+  const KIND={nobrowser:'ブラウザが開かれていない',noconn:'共有フォルダにつながらない',noperm:'フォルダの許可が切れている',error:'エラーが続いている'};
+  const al=j.alert,lo=j.lastOk,li=j.lastImp;
+  const head=al?`<b style="color:#b91c1c">⚠ 止まっています：${esc(KIND[al.kind]||al.kind)}（${esc(fmtAt(al.since))}から・知らせ ${al.n||1}回）</b>${(al.acts||[]).length?'　'+al.acts.map(a=>esc(a.by)+'「'+(a.act==='work'?'対応します':'復旧しました')+'」').join('・'):''}`:`<b style="color:#15803d">● ${tlaCfg().on?'動いています':'オフです'}</b>`;
+  const rows=(j.log||[]).map(e=>{const r=TLA_R[e.r]||[e.r,''];return `<tr><td class="nw">${esc(fmtAt(e.at))}</td><td class="nw">${esc(e.name||'')}</td><td class="nw" style="${r[1]?'color:'+r[1]+';font-weight:700':''}">${esc(r[0])}${e.n>1?` ×${e.n}`:''}</td><td title="${esc(e.st||e.msg||'')}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.st||e.msg||'')}</td></tr>`}).join('');
+  box.innerHTML=`${head}　<span class="muted">最後の確認 ${lo?esc(fmtAt(lo.at))+'（'+esc(lo.name)+'）':'—'}／最後の取り込み ${li?esc(fmtAt(li.at))+'（'+esc(li.name)+(li.manual?'・手':li.backup?'・予備':'')+'）':'—'}</span> <button type="button" class="sm" data-tlast>⟳</button>
+   ${rows?`<table style="width:100%;table-layout:fixed;margin-top:4px"><colgroup><col style="width:110px"><col style="width:90px"><col style="width:170px"><col></colgroup><thead><tr><th>時刻</th><th>PC</th><th>結果</th><th>内容</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="muted">まだ記録はありません</div>'}`}
+
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
   const sg=t.closest('#tlSeg [data-tlv]');if(sg){S.tlv=sg.dataset.tlv;renderTl();tlFixSave();return}
   const sh=t.closest('[data-tlsort]');if(sh){const k=sh.dataset.tlsort,so=S.tlSort||{k:'cr',d:S.tlv==='open'?1:-1};S.tlSort={k,d:so.k===k?-so.d:1};renderTl();tlFixSave();return}
@@ -9215,6 +9292,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#ptsCsv')){ptsCsv();return}
   if(cl('#ptsDelSel')){ptsDelete([...PTS.sel]);return}
   {const d=cl('[data-ptsdel]');if(d){ptsDelete([d.dataset.ptsdel]);return}}
+  if(x=cl('[data-ptsto]')){ev.preventDefault();const o=(PTS.items||[]).find(y=>y.id===x.dataset.ptsto);if(o){const v=(prompt(`No.${o.no} の転送先の営業所名`,o.toOff||'')||'').trim();if(v&&v!==o.toOff)ptsUpdate(o.id,{toOff:v})}return}   /* 1.21.0：転送先を直す */
   if(x=cl('[data-ptsod]')){const o=(PTS.items||[]).find(y=>y.id===x.dataset.ptsod);if(o)ptsOdOpen(o);return}
   if(x=cl('img[data-ptsimg]')){ptsShowBig(x.dataset.ptsimg);return}
   if(cl('#ptRoomSave')){setCfg({partsLw:Object.assign({},cfg().partsLw||{},{room:$('#ptRoom').value})});try{renderRooms()}catch(e){}
@@ -9448,7 +9526,7 @@ document.addEventListener('change',ev=>{
     addAudit({id:uid(),at:nowISO(),by:meName()||'',byId:meId(),cat:'settings',action:t.checked?'機能を再開':'機能を停止',target:nm,detail:''});renderAll();toast(`「${nm}」を${t.checked?'使うようにしました':'止めました'}`);return}
   if(t.dataset&&t.dataset.ptssel){if(t.checked)PTS.sel.add(t.dataset.ptssel);else PTS.sel.delete(t.dataset.ptssel);ptsSelUi();return}
   if(t.id==='ptsAll'){document.querySelectorAll('[data-ptssel]').forEach(x=>{x.checked=t.checked;if(t.checked)PTS.sel.add(x.dataset.ptssel);else PTS.sel.delete(x.dataset.ptssel)});ptsSelUi();return}
-  if(t.dataset&&t.dataset.ptsset){ptsUpdate(t.dataset.ptsset,{status:t.value});return}
+  if(t.dataset&&t.dataset.ptsset){if(t.value==='転送'){const o=(PTS.items||[]).find(x=>x.id===t.dataset.ptsset);const v=(prompt(`No.${o?o.no:''} の転送先の営業所名を入れてください`,o&&o.toOff||'')||'').trim();if(!v){renderParts();return}ptsUpdate(t.dataset.ptsset,{status:'転送',toOff:v});return}ptsUpdate(t.dataset.ptsset,{status:t.value});return}
   if(t.dataset&&t.dataset.ptsmemo!=null&&t.dataset.ptsmemo){ptsUpdate(t.dataset.ptsmemo,{memo:t.value.trim()});return}
   if(t.id==='ptsOd'){if(!can('parts')){deny('parts');t.checked=!t.checked;return}setCfg({partsOd:t.checked});if(t.checked&&!folderOk())toast('共有フォルダにつながっていないため、つながったときに保存します',3500);renderParts();return}
   if(t.id==='ptsOff'){PTS.f.office=t.value;renderParts();return}if(t.id==='ptsStaff'){PTS.f.staff=t.value;renderParts();return}

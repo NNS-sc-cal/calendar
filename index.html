@@ -712,6 +712,7 @@ dialog::backdrop{background:rgba(15,23,42,.45)}
 .dlg .db{padding:12px 16px;overflow:auto}
 .dlg .df{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
 .form{display:grid;grid-template-columns:110px 1fr;gap:7px 10px;align-items:center}
+a.lnk{display:inline-block;max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;padding:0 7px;margin:1px 2px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;color:#1d4ed8;font-size:.92em;line-height:1.6;text-decoration:none}a.lnk:hover{background:#dbeafe;text-decoration:underline}   /* 1.21.1 */
 .form>label{color:var(--sub);font-size:12px;text-align:right}
 /* 追加の通知：項目ごとに灰色の枠で囲む（左の見出し＋右の内容で1つの箱） */
 .form.nbox{column-gap:0;row-gap:10px;align-items:stretch;grid-template-columns:150px 1fr}
@@ -2209,11 +2210,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.21.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.21.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=180;
+const APP_REL=181;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.21.1','2026-12-16','案内板の本文・返信に貼ったリンクを、短い表示（🔗付き。ファイル名があればファイル名、なければサイト名の先頭）にした。全部の URL はマウスを乗せると出る。日本語の文字の手前で URL を切るように'],
   ['1.21.0','2026-12-16','Task一覧を自動で取り込む（担当のPC・予備の管理者PC、日中15分・夜間1時間おき、ファイルが変わったときだけ。止まったら管理者のトークルームに知らせて、直ったら復旧を知らせる）。フォルダを選ぶ画面の前に場所をコピー（ドライブの割り当てなしで選べる）／部品持出に「転送」（転送先は手入力）。GAS 1.14.0 が必要'],
   ['1.20.3','2026-12-16','スマホでも案内板に書き込み・編集ができるようにした（入力欄は1列。重要・LINE WORKS で知らせるときは、送る前に1回確認）'],
   ['1.20.2','2026-12-15','予定の画面の日付カレンダーの上が見切れていたのを直した（予定の画面の中に収め、高いときは中をスクロール）'],
@@ -6161,14 +6163,21 @@ function ptCanPost(){return canView('portal')&&!!meId()}
 function ackOf(nid,sid){return byId('acks',nid+'_'+sid)}
 function ackDone(n,sid){const a=ackOf(n.id,sid);return !!(a&&(a.rev||1)>=(n.rev||1))}
 function myMust(){const me=meId();if(!me)return [];return live('notices').filter(n=>ntNeedAck(n)&&ntVisible(n)&&ntActive(n)&&ntTargets(n).some(s=>s.id===me)&&!ackDone(n,me)).sort((a,b)=>(b.postedAt||'').localeCompare(a.postedAt||''))}
-function linkify(t){return esc(t||'').replace(/(https?:\/\/[^\s<>"']+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
-function ntLinksHTML(n){const L=(n.links||[]).filter(x=>x.url);return L.length?`<div class="nl small" style="margin-top:6px">🔗 ${L.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name||x.url)}</a>`).join('')}</div>`:''}
+/* 1.21.1：本文のリンクは、先頭10文字ほどの短い表示に（全部の URL はマウスを乗せると出る）。日本語の文字や句読点の手前で URL を切る */
+function urlShort(u){const raw=String(u||'').replace(/&amp;/g,'&');const dec=x=>{try{return decodeURIComponent(x)}catch(e){return x}};
+  let lab='';try{const U=new URL(raw);const q=U.searchParams;const f=q.get('file')||q.get('q')||q.get('query');   /* 同じサイトのリンクが並んでも見分けられるよう、ファイル名などがあればそれを出す */
+    const segs=U.pathname.split('/').filter(Boolean).map(dec);const last=segs[segs.length-1]||'';
+    lab=f?dec(f):/\.[A-Za-z0-9]{2,5}$/.test(last)&&!/\.aspx$/i.test(last)?last:U.hostname.replace(/^www\./,'')}catch(e){lab=raw.replace(/^https?:\/\/(www\.)?/i,'')}
+  return lab.length>14?lab.slice(0,12)+'…':lab}
+function linkify(t){return esc(t||'').replace(/https?:\/\/[A-Za-z0-9\-._~:/?#\[\]@!$&*+,;=%()]+/g,m=>{let tail='';const k=m.match(/[.,;:!?)\]]+$/);if(k&&!/\([^)]*$/.test(m.slice(0,-k[0].length))){tail=k[0];m=m.slice(0,-tail.length)}
+  return `<a href="${m}" target="_blank" rel="noopener" class="lnk" title="${m}">🔗 ${esc(urlShort(m))}</a>${tail}`})}
+function ntLinksHTML(n){const L=(n.links||[]).filter(x=>x.url);return L.length?`<div class="nl small" style="margin-top:6px">🔗 ${L.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.url)}">${esc(x.name||urlShort(x.url))}</a>`).join('')}</div>`:''}
 function cmtsOf(nid){return live('comments').filter(c=>c.noticeId===nid).sort((a,b)=>(a.at||'').localeCompare(b.at||''))}
 function ntCard(n){
   const me=meId();const tg=ntTargets(n);const done=tg.filter(s=>ackDone(n,s.id)).length;const mine=ntNeedAck(n)&&tg.some(s=>s.id===me);const to=ntTo(n);const a=me&&ackOf(n.id,me);const ok=me&&ackDone(n,me);
   const ended=!ntActive(n);const cm=cmtsOf(n.id);const open=(S.ptOpen||new Set()).has(n.id);
   /* 0.23.20：長い本文は最初の3行だけ（［続きを見る］で全部）。自分が確認する案内は、件名の横に「未確認／確認済み」 */
-  const body=String(n.body||'');const long=body.split('\n').length>3||body.length>140;const exp=(S.ptExp||new Set()).has(n.id);
+  const body=String(n.body||'');const long=body.split('\n').length>3||body.replace(/https?:\/\/[\x21-\x7e]+/g,'0123456789abcd').length>140;   /* 1.21.1：リンクは短く出すので、長さは短くした形で数える */const exp=(S.ptExp||new Set()).has(n.id);
   const myst=mine?(ok?'<span class="pill myok">✓ 確認済み</span>':'<span class="pill myng">未確認</span>'):'';
   return `<div class="ntc ${n.important?'imp':''} ${n.pinned?'pin':''} ${ended?'ended':''} ${mine?(ok?'acked':'unacked'):''}" data-nt="${n.id}">
    <div class="nh">${n.pinned?'<span class="pill pin">📌 ピン留め</span>':''}${to.length?'<span class="pill imp" style="background:#7c3aed">個別・要確認</span>':n.important?'<span class="pill imp">重要・要確認</span>':''}${myst}<span class="pill cat">${esc(n.category||'お知らせ')}</span><span class="nt">${esc(n.title)}</span><span class="grow"></span>

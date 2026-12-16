@@ -219,7 +219,7 @@ body.mob #gBgBar{bottom:auto;top:calc(var(--hdrH,46px) + 54px)}
 #shSum{position:fixed;z-index:1400;width:320px;max-height:90vh;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 12px 36px rgba(15,40,90,.28);padding:12px 14px}#shSum.hidden{display:none}
 #mobRoBar{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:13px;font-weight:700}
 body.mob .mobro{opacity:.55}
-body.mob #ptNew,body.mob [data-ntedit]{display:none!important}
+/* 1.20.3：スマホでも案内板に書き込み・編集できる。入力欄は1列に */ body.mob #ntDlg .form{grid-template-columns:1fr;gap:4px 0} body.mob #ntDlg .form>label{text-align:left;margin-top:6px;font-weight:700} body.mob #ntDlg .form>label:has(input){font-weight:400}
 .msum .mstt{font-size:18px;font-weight:800;line-height:1.35;margin-bottom:6px;border-left:5px solid var(--c);padding-left:8px}
 .msum .mstags{margin-bottom:8px}
 .msr{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
@@ -2209,11 +2209,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.20.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.20.3';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=178;
+const APP_REL=179;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.20.3','2026-12-16','スマホでも案内板に書き込み・編集ができるようにした（入力欄は1列。重要・LINE WORKS で知らせるときは、送る前に1回確認）'],
   ['1.20.2','2026-12-15','予定の画面の日付カレンダーの上が見切れていたのを直した（予定の画面の中に収め、高いときは中をスクロール）'],
   ['1.20.1','2026-12-15','「使い始める前の休日出勤」の画面が、✕で閉じても画面に残って見えていたのを直した。振休とひも付いた日も消せるように（その振休は、ほかの休日出勤とひも付け直す）'],
   ['1.20.0','2026-12-15','出番の入力画面の「振休残」に［＋ 使い始める前の休日出勤］。SCC を使い始める前に土日祝に出勤して、まだ振休を取っていない日を日付で入れられるように（振休残に足し、振休を入れるときにひも付けられる。出番表には書き込まない）'],
@@ -3156,7 +3157,7 @@ const byId=(c,id)=>DB[c].find(r=>r.id===id&&!r.deleted);
 function meId(){if(loginOn()){const s=getSess();return s?s.sid:''}return localStorage.getItem(LS+'me')||''}
 function meName(){const s=byId('staff',meId());return s?s.name:(localStorage.getItem(LS+'meName')||'')}
 /* スマホで保存してよいもの：予定（入れる・直す）・Task・確認や出発の記録・案内板の確認・最後に開いた版や表示の設定・休みの申請 */
-const MOB_PUT_OK=['events','tksolo','logs','acks','seen','reqs','parklogs','pkstate','comments','askst','mytasks'];   /* 1.7.1：案内板の返信・コメントはスマホでも全員が書ける */   /* 0.23.1：駐車場の入出庫はスマホでもできる */let MOB_PUT_TOAST=0;
+const MOB_PUT_OK=['events','tksolo','logs','acks','seen','reqs','parklogs','pkstate','comments','askst','mytasks','notices'];   /* 1.20.3：案内板の書き込み・編集もスマホでできる */   /* 1.7.1：案内板の返信・コメントはスマホでも全員が書ける */   /* 0.23.1：駐車場の入出庫はスマホでもできる */let MOB_PUT_TOAST=0;
 function put(c,rec){if(!MOVED_OK&&typeof movedInfo==='function'&&movedInfo()){toast('Google版に移りました。この画面（OneDrive版）では入力できません',3500);return rec}
   if(typeof isMob==='function'&&isMob()&&!MOB_PUT_OK.includes(c)&&!(c==='shifts'&&typeof shEditOk==='function'&&shEditOk())){if(c!=='settings'&&Date.now()-MOB_PUT_TOAST>4000){MOB_PUT_TOAST=Date.now();toast('スマホでは見るだけです。直すときは PC（ブラウザ版）で',3500)}return rec}   /* 0.23.0 */
   if(c==='pends'&&typeof pdCanEdit==='function'){const o=DB.pends.find(r=>r.id===rec.id);if(o?!pdCanEdit(o):!pdCanEdit(rec)){toast(`${(o||rec).office||''}の案件は見るだけです（直せるのは自分の営業所の案件）`,3500);return rec}}if(storeMode==='gas'&&ADM_COLS.includes(c)&&rec&&rec.id){const k=c+'|'+rec.id,L=LATE.get(k);if(L&&L.at>viewAt()){const sr=(SNAPREC[c]||new Map()).get(rec.id);if(sr){try{admMerge(c,JSON.parse(L.prev),JSON.parse(sr),rec)}catch(e){console.warn('admMerge',e)}}}LATE.delete(k)}   /* 0.23.27 */
@@ -6295,6 +6296,12 @@ function saveNotice(){
   const links=$('#nt_links').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf('|');return i>=0?{name:l.slice(0,i).trim(),url:l.slice(i+1).trim()}:{name:'',url:l}}).filter(x=>/^https?:\/{2}/i.test(x.url));
   const mgr=can('portal');const wasNew=!!n._new,prevImp=!!n.important,prevRev=n.rev||1;
   let gy=null;if($('#nt_gy')&&$('#nt_gy').checked){const gf=$('#nt_gyf').value,gt=$('#nt_gyt').value||gf;if(!gf){alert('行事の日付を入れてください');return}if(gt<gf){alert('行事の終わりの日付が始まりより前です');return}gy={from:gf,to:gt,kind:(document.querySelector('input[name=nt_gyk]:checked')||{}).value||'会議',office:$('#nt_gyo').value}}
+  {const willImp=mgr?!!$('#nt_imp').checked:!!n.important;const reack=!!($('#nt_reack')&&$('#nt_reack').checked);
+   const autoLw=!lwOn&&!pick&&willImp&&(wasNew||!prevImp||reack)&&!!(cfg().notifyNotice||{}).on;
+   const impNew=willImp&&(wasNew||!prevImp||reack);if(isMob()&&(impNew||lwOn||autoLw)){const L=['この内容で'+(wasNew?'書き込みます':'保存します')+'。','',`「${title}」`];
+     if(impNew)L.push('・重要：対象の全員に「確認しました」を求めます');
+     if(lwOn||autoLw)L.push('・LINE WORKS にも送ります（送ったあとは取り消せません）');
+     L.push('','よろしいですか？');if(!confirm(L.join('\n')))return}}   /* 1.20.3：スマホでは、重要・LINE WORKS のときだけ送る前に1回確認 */
   if(gy)n.gy=gy;else delete n.gy;
   const prevTo=ntTo(n).slice();Object.assign(n,{title,category:$('#nt_cat').value,offices:offs,toIds,from,to,body:$('#nt_body').value,links});
   if(mgr){n.important=$('#nt_imp').checked;n.pinned=$('#nt_pin').checked}

@@ -369,6 +369,9 @@ dialog.mtsheet .mtin{font-size:16px}
 .tagpick.need,.aktos.need{border-radius:6px}
 .rbtn input:checked+span{background:#1e293b;color:#fff;border-color:#1e293b}.rbtn input:focus-visible+span{outline:2px solid #2563eb}
 .scsub2{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;padding:3px 8px;background:#f1f5f9;border-radius:8px}.scsub2 .sep{color:#94a3b8;margin:0 2px}.scsub2 .lb{font-size:11.5px;color:#64748b}
+.tlscpick{display:flex;flex-direction:column;gap:5px}.tlscg{display:grid;grid-template-columns:112px 1fr;gap:6px;align-items:start}.tlscw{display:flex;flex-wrap:wrap;gap:4px}.tlscgl{font-size:12px;font-weight:700;color:#475569;padding-top:4px}
+.tlscc{display:inline-flex;align-items:center;gap:4px;border:1.5px solid #cbd5e1;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;cursor:pointer;background:#fff;color:#334155}.tlscc input{display:none}.tlscc small{font-weight:500;color:#94a3b8;font-size:10.5px}
+.tlscc.on{background:#0369a1;border-color:#0369a1;color:#fff}.tlscc.on small{color:#bae6fd}
 .offbtns{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;vertical-align:middle}
 .offb{display:inline-flex;align-items:center;gap:4px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;cursor:pointer;line-height:1.3}
 .offb:hover{border-color:#0ea5e9;background:#f0f9ff}.offb.on{background:#0369a1;border-color:#0369a1;color:#fff;box-shadow:0 1px 3px rgba(3,105,161,.35)}
@@ -2224,11 +2227,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.22.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.22.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=182;
+const APP_REL=183;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.22.1','2026-12-16','Task一覧の設定：対象の営業所を、全国の SC コード一覧（地域ごと）から押して選ぶ形に（いくつでも）。営業所名も全国分を表示'],
   ['1.22.0','2026-12-16','営業所のボタン（自分の所属営業所・サブ営業所。カレンダーは表示の枠、出番表・Task一覧にも）／出番表の出勤人数を営業所ごとに、グループ別・必要体制の内訳は閉じておき押すと開く／Task一覧：マイボタンをやめ、全員共通の基本ボタン（🔧 メンテ・📦 設置・⚠ 要対応、件数つき）と［並び順を戻す］に。並びの初めは経過日数が少ない順／開いている間は10分おきに最新のデータを読み直す（表示あり）／［最新を取り込む］は管理者だけ。押すと「○時○分のデータが入っていますが、改めて取得しますか？次の自動取込は○分後」と聞く'],
   ['1.21.1','2026-12-16','案内板の本文・返信に貼ったリンクを、短い表示（🔗付き。ファイル名があればファイル名、なければサイト名の先頭）にした。全部の URL はマウスを乗せると出る。日本語の文字の手前で URL を切るように'],
   ['1.21.0','2026-12-16','Task一覧を自動で取り込む（担当のPC・予備の管理者PC、日中15分・夜間1時間おき、ファイルが変わったときだけ。止まったら管理者のトークルームに知らせて、直ったら復旧を知らせる）。フォルダを選ぶ画面の前に場所をコピー（ドライブの割り当てなしで選べる）／部品持出に「転送」（転送先は手入力）。GAS 1.14.0 が必要'],
@@ -7773,7 +7777,8 @@ const tlIsLate=r=>{const d=tlLate(r);return d!==''&&d>=tlLateN()};
 /* 訪問期限：'over'＝切れた／'soon'＝3日以内 */
 function tlVis(r){if(r.state!=='open'||!r.vis)return '';const n=nowLocal();if(r.vis.slice(0,16)<n)return 'over';return r.vis.slice(0,10)<=addDays(today(),3)?'soon':''}
 function tlCfg(){const c=cfg();return {path:c.tlPath||'\\\\153.63.126.234\\$#OpenTask',scs:Array.isArray(c.tlScs)&&c.tlScs.length?c.tlScs:['JP921A','JP921D']}}
-const TL_SCN={JP921A:'横浜',JP921C:'町田',JP921D:'藤沢',JP921E:'秋葉原',JP921H:'新宿'};
+const TL_SCN={JP921A:'横浜',JP921C:'町田',JP921D:'藤沢',JP921E:'秋葉原',JP921H:'新宿',JP922A:'大宮',JP922B:'所沢',JP922C:'柏',JP922D:'水戸',JP922E:'西東京',JP922F:'甲府',JP922G:'千葉',JP922H:'前橋',JP922J:'長野',JP923A:'札幌/旭川',JP923B:'青森/盛岡',JP923C:'仙台',JP923D:'郡山',JP923E:'宇都宮',JP923F:'山形',JP923G:'新潟',JP923H:'秋田',JP924A:'大阪',JP924B:'堺/奈良',JP924C:'神戸/姫路',JP924D:'岡山/松江/鳥取',JP924E:'高松/徳島',JP924F:'京都',JP924G:'高知/松山',JP925A:'名古屋',JP925B:'岐阜',JP925C:'四日市',JP925D:'金沢/富山',JP925E:'静岡',JP925F:'浜松',JP926A:'福岡/久留米',JP926B:'北九州/大分',JP926C:'広島/福山',JP926D:'山口/小郡',JP926E:'長崎/佐世保',JP926F:'鹿児島/宮崎',JP926G:'熊本',JP926H:'那覇'};   /* 1.22.1：全国の SC コードと営業所名 */
+const TL_SCG={JP921:'関東（南）',JP922:'関東（北）・甲信',JP923:'北海道・東北',JP924:'近畿・中四国',JP925:'中部・北陸',JP926:'九州・中国・沖縄'};
 function tlIdb(){return new Promise((res,rej)=>{const r=indexedDB.open('scc_fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function tlHGet(){try{const db=await tlIdb();return await new Promise(res=>{const q=db.transaction('h').objectStore('h').get('tlDir');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
 async function tlHSet(h){const db=await tlIdb();await new Promise((res,rej)=>{const t=db.transaction('h','readwrite');t.objectStore('h').put(h,'tlDir');t.oncomplete=res;t.onerror=()=>rej(t.error)})}
@@ -8074,7 +8079,7 @@ function tlSetOpen(){if(!canAdmin()){toast('管理者モードで設定してく
   d.innerHTML=`<h2 style="margin:0 0 8px">Task一覧の設定 <span class="small muted">（管理者・全員共通）</span></h2>
   <div class="grid2" style="display:grid;grid-template-columns:150px 1fr;gap:6px 10px;align-items:center">
    <label>フォルダ</label><input id="tlcPath" style="width:100%;box-sizing:border-box" value="${esc(c.path)}" placeholder="\\\\サーバー\\共有">
-   <label>対象の営業所</label><input id="tlcScs" style="width:100%;box-sizing:border-box" value="${esc(c.scs.join(','))}" placeholder="JP921A,JP921D">
+   <label>対象の営業所</label><div id="tlcScs" class="tlscpick">${Object.keys(TL_SCG).map(g=>`<div class="tlscg"><span class="tlscgl">${esc(TL_SCG[g])}</span><div class="tlscw">${Object.keys(TL_SCN).filter(k=>k.startsWith(g)).map(k=>`<label class="tlscc${c.scs.includes(k)?' on':''}" title="${k}"><input type="checkbox" value="${k}" ${c.scs.includes(k)?'checked':''}>${esc(TL_SCN[k])}<small>${k}</small></label>`).join('')}</div></div>`).join('')}${c.scs.filter(k=>!TL_SCN[k]).map(k=>`<label class="tlscc on"><input type="checkbox" value="${esc(k)}" checked>${esc(k)}</label>`).join('')}<div class="small muted">押して選ぶ（いくつでも）。選んだ営業所の Task を取り込み・表示します</div></div>
    <label>赤くする日数</label><div><input id="tlcLate" type="number" min="1" max="99" value="${tlLateN()}" style="width:64px"> 日　<span class="small muted">対応予定日（スケジュール開始）からこの日数以上過ぎた Open の Task を赤くします</span></div></div>
   ${tlaCfgHTML()}
   <h3 style="margin:14px 0 4px">TASK Type（種類）の色</h3>
@@ -8088,13 +8093,14 @@ function tlSetOpen(){if(!canAdmin()){toast('管理者モードで設定してく
   const upd=()=>{ty.forEach((k,i)=>{const e=d.querySelector(`[data-tcs="${i}"]`);e.style.color=d.querySelector(`[data-tcf="${i}"]`).value;e.textContent=d.querySelector(`[data-tcj="${i}"]`).value||k});
     st.forEach((k,i)=>{const e=d.querySelector(`[data-scs="${i}"]`);e.style.color=d.querySelector(`[data-scf="${i}"]`).value;e.style.background=d.querySelector(`[data-scb="${i}"]`).value||'transparent'})};
   d.oninput=upd;d.onchange=upd;
+  d.onchange=ev=>{const l=ev.target.closest&&ev.target.closest('.tlscc');if(l)l.classList.toggle('on',ev.target.checked)};
   d.onclick=ev=>{if(ev.target.closest('[data-tlcx]')){d.close();return}
     if(ev.target.closest('[data-tlahost]')){if(!confirm(`このPC（${meName()||''}）を、Task一覧を自動で取り込む「担当のPC」にしますか？\n・このPCで SC Control Calendar を開いている間、日中は${tlaCfg().dayMin}分おき・それ以外は${tlaCfg().nightMin}分おきに取りに行きます\n・このPCで一度［🔄 最新を取り込む］を押して、フォルダを選んでおいてください`))return;
       setCfg({tlAuto:Object.assign(tlaCfg(),{host:{pc:tlaPc(),name:meName()||'',staffId:meId(),at:nowISO()}})});const e=d.querySelector('#tlaHost');if(e)e.innerHTML=tlaHostHTML();toast('このPCを担当にしました');TLA.last=0;return}
     if(ev.target.closest('[data-tlast]')){tlaStateLoad(d);return}
     if(!ev.target.closest('[data-tlcok]'))return;
     const A=tlaFromDlg(d);if(A.on&&A.alert&&!A.alertCh){alert('「止まったら知らせる」の送り先のトークルームを選んでください');return}
-    const scs=d.querySelector('#tlcScs').value.split(/[,、\s]+/).map(x=>x.trim().toUpperCase()).filter(x=>/^JP\d{3}[A-Z]$/.test(x));if(!scs.length){alert('対象の営業所の SC コードが正しくありません（例：JP921A,JP921D）');return}
+    const scs=[...d.querySelectorAll('#tlcScs input:checked')].map(x=>x.value);if(!scs.length){alert('対象の営業所を1つ以上選んでください');return}
     const late=Math.max(1,Math.min(99,Math.round(Number(d.querySelector('#tlcLate').value)||10)));
     const o={ty:{},st:{}};ty.forEach((k,i)=>o.ty[k]=[d.querySelector(`[data-tcj="${i}"]`).value.trim(),d.querySelector(`[data-tcf="${i}"]`).value]);
     st.forEach((k,i)=>o.st[k]=[d.querySelector(`[data-scf="${i}"]`).value,d.querySelector(`[data-scb="${i}"]`).value]);

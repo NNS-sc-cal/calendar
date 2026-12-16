@@ -369,6 +369,20 @@ dialog.mtsheet .mtin{font-size:16px}
 .tagpick.need,.aktos.need{border-radius:6px}
 .rbtn input:checked+span{background:#1e293b;color:#fff;border-color:#1e293b}.rbtn input:focus-visible+span{outline:2px solid #2563eb}
 .scsub2{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;padding:3px 8px;background:#f1f5f9;border-radius:8px}.scsub2 .sep{color:#94a3b8;margin:0 2px}.scsub2 .lb{font-size:11.5px;color:#64748b}
+.offbtns{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;vertical-align:middle}
+.offb{display:inline-flex;align-items:center;gap:4px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;cursor:pointer;line-height:1.3}
+.offb:hover{border-color:#0ea5e9;background:#f0f9ff}.offb.on{background:#0369a1;border-color:#0369a1;color:#fff;box-shadow:0 1px 3px rgba(3,105,161,.35)}
+.offsep{width:1px;height:24px;background:#cbd5e1;margin:0 4px}
+#fOffBtns .offbtns,#shOffBtns .offbtns{margin-right:6px}
+tfoot tr.shtot td{font-weight:800;font-size:14px;background:#e0f2fe}tfoot tr.shoff td{font-weight:700;background:#f0f9ff}tfoot tr.shoff td.nm{color:#0369a1}
+tfoot tr.shdettg td{background:#fff;text-align:left;padding:4px 6px}.shdetbtn{border-radius:999px;font-weight:700}
+.tlbbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 4px 4px}
+.tlbb{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--bbc,#94a3b8);background:#fff;color:#0f172a;border-radius:999px;padding:5px 14px 5px 10px;font-size:14px;font-weight:700;cursor:pointer;line-height:1.2;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.tlbb .ic{font-size:17px}.tlbb .n{min-width:26px;text-align:center;background:var(--bbc,#94a3b8);color:#fff;border-radius:999px;padding:1px 8px;font-size:13px}
+.tlbb:hover{background:color-mix(in srgb,var(--bbc) 10%,#fff)}.tlbb.on{background:var(--bbc);color:#fff}.tlbb.on .n{background:#fff;color:var(--bbc)}
+.tlbb.reset{--bbc:#64748b;border-style:dashed;font-weight:600;font-size:13px}.tlbb .sub{font-weight:500;font-size:11.5px;opacity:.85}
+.tlauto{display:flex;align-items:center;gap:10px;margin:4px 4px 2px;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,#ecfeff,#f0f9ff);border:1px solid #bae6fd;font-size:14px;color:#0c4a6e}
+.tlauto b{color:#0369a1}.tlauto .big{font-size:18px}
 .tlqb{display:inline-flex;gap:0}.tlqb>button:first-child{border-top-right-radius:0;border-bottom-right-radius:0}.tlqb>.tlqbe{border-top-left-radius:0;border-bottom-left-radius:0;border-left:0;padding:0 6px;opacity:.7}.tlqb.on>button:first-child{background:#1e293b;color:#fff;border-color:#1e293b}.tlqbadd{opacity:.65;border-style:dashed}
 .qbt{width:100%;border-collapse:collapse;table-layout:fixed}.qbt td{padding:3px 4px;vertical-align:top}.qbt select{width:100%}
 .qbms{border:1px solid var(--line);border-radius:6px;background:var(--panel)}.qbms>summary{padding:4px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qbml{max-height:220px;overflow:auto;padding:4px 8px;border-top:1px solid var(--line)}.qbml label{display:block;white-space:nowrap;padding:1px 0}
@@ -1335,7 +1349,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
       <div class="cgbox cgfilt calfilt">
       <div class="cgrp" title="カレンダーに出す予定の範囲"><span class="cgl">表示</span>
         <button type="button" id="fMine" class="mineTg" aria-pressed="false" title="自分が担当の予定だけを表示（もう一度押すと全員に戻ります）"><span class="mtSw"></span>自分のみ</button>
-        <select id="fOffice" title="営業所"></select><select id="fStaff" title="担当者"></select>
+        <span id="fOffBtns"></span><select id="fOffice" title="営業所（ほかの営業所もここから選べます）"></select><select id="fStaff" title="担当者"></select>
       </div>
       <div class="cgq"><input type="search" id="fQ" placeholder="🔍 件名・顧客・場所で検索"></div>
       <span class="slopt cgTagW"><button type="button" id="tagBtn" class="tagBtn" title="表示する作業種別を選びます"><span class="cgl">種別</span><span id="tagSum">すべて</span> ▾</button><button type="button" id="tagAll" class="sm hidden" title="隠している種別をすべて出します">すべて表示</button>
@@ -1403,7 +1417,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
     <div class="stickhead"><div class="toolbar">
       <button id="shPrev">◀</button><button id="shNow">今月度</button><button id="shNext">▶</button>
       <span class="title" id="shTitle"></span>
-      <select id="shOffice"></select>
+      <span id="shOffBtns"></span><select id="shOffice" title="営業所（ほかの営業所もここから選べます）"></select>
       <button id="lrNew" class="lrbig" title="休み（年休・振休・午前休・定時など）を申請します。承認されると出番表に入ります">📝 休みを申請する</button><button id="gyAdd" title="行事（ミーティング・大型作業など）を案内板に書き込みます。出番表の担当者の上の段にも出ます">＋ 行事の追加</button><button id="lrListBtn" title="申請の一覧（承認・却下はここから）">📋 申請一覧 <span class="badge hidden" id="lrListBadge"></span></button><button id="reqBtn" title="必要体制（不足している日にサインを表示する条件）の設定">👥 必要体制 <span id="reqSummary" class="small" style="font-weight:400"></span></button>
       <span class="grow"></span>
       <button id="yoinBtn" title="要員体制確認表（Excel）の A3 に、そのまま貼れる表を出します">📋 要員体制</button>
@@ -2210,11 +2224,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.21.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.22.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=181;
+const APP_REL=182;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.22.0','2026-12-16','営業所のボタン（自分の所属営業所・サブ営業所。カレンダーは表示の枠、出番表・Task一覧にも）／出番表の出勤人数を営業所ごとに、グループ別・必要体制の内訳は閉じておき押すと開く／Task一覧：マイボタンをやめ、全員共通の基本ボタン（🔧 メンテ・📦 設置・⚠ 要対応、件数つき）と［並び順を戻す］に。並びの初めは経過日数が少ない順／開いている間は10分おきに最新のデータを読み直す（表示あり）／［最新を取り込む］は管理者だけ。押すと「○時○分のデータが入っていますが、改めて取得しますか？次の自動取込は○分後」と聞く'],
   ['1.21.1','2026-12-16','案内板の本文・返信に貼ったリンクを、短い表示（🔗付き。ファイル名があればファイル名、なければサイト名の先頭）にした。全部の URL はマウスを乗せると出る。日本語の文字の手前で URL を切るように'],
   ['1.21.0','2026-12-16','Task一覧を自動で取り込む（担当のPC・予備の管理者PC、日中15分・夜間1時間おき、ファイルが変わったときだけ。止まったら管理者のトークルームに知らせて、直ったら復旧を知らせる）。フォルダを選ぶ画面の前に場所をコピー（ドライブの割り当てなしで選べる）／部品持出に「転送」（転送先は手入力）。GAS 1.14.0 が必要'],
   ['1.20.3','2026-12-16','スマホでも案内板に書き込み・編集ができるようにした（入力欄は1列。重要・LINE WORKS で知らせるときは、送る前に1回確認）'],
@@ -4267,6 +4282,18 @@ function scopeOk(f,sc){if(!sc)return true;if(Array.isArray(sc))return sc.some(x=
 /* 1.15.0：カレンダー・出番表で見られる範囲。自分の営業所のグループ＋プリセットの「ほかの営業所」。全営業所なら ''（制限なし）。1つだけなら文字列、複数なら配列 */
 function viewScope(){const sc=myScope();if(!sc)return '';const p=staffPreset(byId('staff',meId()));const offs=p?pmOffsNorm(p.offs):[];if(offs[0]==='*')return '';
   const L=[sc];for(const o of offs){if(!cfg().offices.includes(o))continue;if(!L.some(x=>officeMatch(o,x)))L.push('@'+o)}return L.length===1?L[0]:L}
+document.addEventListener('click',ev=>{const t=ev.target&&ev.target.closest&&ev.target.closest('[data-calof],[data-shof],[data-shdet]');if(!t)return;
+  if(t.dataset.calof!=null){S.office=t.dataset.calof;S.staff='';renderCal();return}
+  if(t.dataset.shof!=null){S.shOffice=t.dataset.shof;renderShift();return}
+  if(t.hasAttribute('data-shdet')){S.shDet=!S.shDet;renderShift();return}});
+/* 1.22.0：営業所のボタン（自分の所属営業所と、そのサブ営業所）。カレンダー・出番表・Task一覧で共通。値は ''＝全部、'@M'＝Mとサブ全体、'M'＝Mだけ */
+function myOffGroup(){const me=byId('staff',meId());const o=me?(me.office||me.affil||''):'';const m=officeMain(o)||(me&&staffAffil?staffAffil(me):'')||'';return m&&cfg().offices.includes(m)?{m,ch:officeChildren(m)}:null}
+function offBtnList(){const g=myOffGroup(),sc=viewScope(),L=[];
+  if(!sc)L.push({v:'',l:'全営業所',ic:'🗾'});
+  if(g){if(g.ch.length)L.push({v:'@'+g.m,l:g.m+'＋サブ',ic:'🏢',t:g.m+' と '+g.ch.join('・')+' をまとめて'});L.push({v:g.m,l:g.m,ic:'🏠',t:g.m+' だけ（所属営業所）'});g.ch.forEach(c=>L.push({v:c,l:c,ic:'📍',t:c+' だけ（サブ営業所）'}))}
+  return L}
+function offBtnsHTML(cur,attr){const L=offBtnList();if(L.length<2)return '';const norm=v=>String(v||'');
+  return `<span class="offbtns">${L.map(b=>`<button type="button" class="offb${norm(cur)===b.v?' on':''}" ${attr}="${esc(b.v)}" title="${esc(b.t||b.l)}"><span>${b.ic}</span>${esc(b.l)}</button>`).join('')}</span>`}
 function viewScopeHome(sc){return Array.isArray(sc)?sc[0]:sc}
 function scopeOfficeOptions(sel,val,sc){if(Array.isArray(sc)){sel.innerHTML=sc.map(x=>scopeOptsHTML(val,x)).join('');sel.title='自分の営業所と、見られるように設定された営業所を表示しています';return}scopeOptsHTML(val,sc,sel)}
 function scopeOptsHTML(val,sc,sel){const m=sc.slice(1),ch=officeChildren(m);const h=(ch.length?`<option value="@${esc(m)}" ${val==='@'+m?'selected':''}>${esc(m)}（${esc(ch.join('・'))}を含む）</option><option value="${esc(m)}" ${val===m?'selected':''}>　${esc(m)} のみ</option>`+ch.map(c=>`<option value="${esc(c)}" ${val===c?'selected':''}>　${esc(c)}</option>`).join(''):`<option value="${esc(m)}" ${val===m||val==='@'+m?'selected':''}>${esc(m)}</option>`);if(!sel)return h;sel.innerHTML=h;sel.title='自分の所属営業所だけ表示しています（管理者は全営業所）'}
@@ -4314,7 +4341,7 @@ function renderTagFilter(){tagAutoReset();holdAutoReset();renderHoldBar();
 function renderCal(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   if(isMob()){try{renderMyStrip()}catch(e){}renderMobCal();return}
   renderTagFilter();renderTbdBadge();
-  {const sc=viewScope();if(sc){if(!scopeOk(S.office,sc)){S.office=viewScopeHome(sc);S.staff=''}scopeOfficeOptions($('#fOffice'),S.office,sc)}else officeOptions($('#fOffice'),S.office)}staffOptions($('#fStaff'),S.staff,'全担当者',S.office);
+  {const sc=viewScope();if(sc){if(!scopeOk(S.office,sc)){S.office=viewScopeHome(sc);S.staff=''}scopeOfficeOptions($('#fOffice'),S.office,sc)}else officeOptions($('#fOffice'),S.office)}{const e=$('#fOffBtns');if(e)e.innerHTML=offBtnsHTML(S.office,'data-calof')}staffOptions($('#fStaff'),S.staff,'全担当者',S.office);
   {const b=$('#fMine'),me=meId();if(!me&&S.mine)S.mine=false;b.classList.toggle('on',!!S.mine);b.setAttribute('aria-pressed',S.mine?'true':'false');b.disabled=!me;b.title=me?(S.mine?'いまは自分の予定だけを表示中（押すと全員に戻ります）':'自分が担当の予定だけを表示'):'「自分」が決まっていないため使えません（ログイン、または「自分」を選んでください）'}$('#fQ').value=S.q;
   $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
   {const vl=$('#calVLab');if(vl)vl.textContent={month:'月表示',w2:'2週表示',w3:'3週表示',week:'週表示（担当者別）',list:'リスト表示'}[S.view]||''}
@@ -6643,7 +6670,7 @@ function renderShift(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   const[from,to]=shiftRange(S.shiftYM);const[y,m]=S.shiftYM.split('-');
   $('#shTitle').textContent=`${y}年${Number(m)}月度（${md(from)}〜${md(to)}）`;
   shOffEnsure();
-  {const sc=viewScope();if(sc){if(!scopeOk(S.shOffice,sc))S.shOffice=viewScopeHome(sc);scopeOfficeOptions($('#shOffice'),S.shOffice,sc)}else officeOptions($('#shOffice'),S.shOffice)}
+  {const sc=viewScope();if(sc){if(!scopeOk(S.shOffice,sc))S.shOffice=viewScopeHome(sc);scopeOfficeOptions($('#shOffice'),S.shOffice,sc)}else officeOptions($('#shOffice'),S.shOffice)}{const e=$('#shOffBtns');if(e)e.innerHTML=offBtnsHTML(S.shOffice,'data-shof')}
   const groups=codeGroups(true);const ps=$('#shPaint');const pv=ps.value;
   ps.innerHTML='<option value="">オフ（クリックで選択）</option>'+groups.map(g=>`<optgroup label="${esc(g.cat+'：'+g.group)}">${g.codes.map(c=>`<option value="${esc(c.code)}">${esc(c.code)}　${esc(c.start?shFmt(c.start)+'〜'+shFmt(c.end):c.label)}</option>`).join('')}</optgroup>`).join('')+'<option value="__taiki">＋待機（付ける／外す）</option><option value="__teiji">定時（付ける／外す）</option><option value="__hikyu">必休（付ける／外す）</option><option value="__clear">消去</option>';ps.value=pv;renderPaintBar();
   const days=[];for(let d=from;d<=to;d=addDays(d,1))days.push(d);
@@ -6662,18 +6689,18 @@ function renderShift(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   const FK=fkMap(to);
   let h='<table class="sh"><thead><tr><th class="nm">担当者</th>'+days.map(d=>{const dd=parseYmd(d);const i=days.indexOf(d),rq=reqs[i],ng=rq.some(x=>x.ng);return `<th class="${xcls(d)} ${holName(d)?'hol':''} ${ng?'reqng':''}" title="${esc([holName(d),reqTip(rq)].filter(Boolean).join('\n'))}">${dd.getDate()}<div class="small">${WD[dd.getDay()]}</div>${ng?'<div class="reqmk">⚠</div>':''}</th>`}).join('')+sumCols.map(c=>`<th class="small">${esc(c.l)}</th>`).join('')+'</tr></thead><tbody>';
   {const ed=ptCanPost();h+=`<tr class="gyr"><td class="nm">行事${ed?' <button type="button" class="sm" data-gyadd="" title="案内板に行事を書き込む（出番表にも出ます）">＋</button>':''}</td>`+days.map(d=>`<td class="gyc ${xcls(d)}" data-gyday="${d}" ${ed?'title="押すと、この日の行事を案内板に書き込みます"':''}><div class="gyw">${gyOn(d,S.shOffice||'').map(g=>gyChip(g)).join('')}</div></td>`).join('')+(sumCols.length?`<td colspan="${sumCols.length}"></td>`:'')+'</tr>'}   /* 0.22.0：行事の段 */
-  const dayWork=days.map(()=>0),dayGroup={};shiftGroups.forEach(g=>dayGroup[g]=days.map(()=>0));let lastOff=null,rowN=0;
+  const dayWork=days.map(()=>0),dayGroup={},dayOff={};const offW=(s,i)=>{const k=s.office||'（営業所未設定）';(dayOff[k]=dayOff[k]||days.map(()=>0))[i]++};shiftGroups.forEach(g=>dayGroup[g]=days.map(()=>0));let lastOff=null,rowN=0;
   for(const s of staff){
     if(s.office!==lastOff){lastOff=s.office;h+=`<tr class="ofc"><td class="nm">${esc(officeDisp(s.office))}</td><td colspan="${days.length+sumCols.length}"></td></tr>`;rowN=0}
     const sum={days:0,leave:0,night:0};h+=`<tr class="st ${rowN++%2?'odd':''}"><td class="nm">${esc(s.name)}<span class="rl">${esc(s.role||'')}</span></td>`;
     days.forEach((d,i)=>{
       const my=evs.filter(e=>evOnDate(e,d)&&e.staffIds.includes(s.id));const c=shiftCellInfo(s.id,d,my,shiftMap);const ci=c.ci;
       if(c.taiki)sum.taiki=(sum.taiki||0)+1;
-      if(c.auto){sum.days+=1;dayWork[i]++}
+      if(c.auto){sum.days+=1;dayWork[i]++;offW(s,i)}
       else if(ci){sum.days+=Number(ci.days||0);sum.leave+=Number(ci.leave||0);if(!c.tm.ov)sum.night+=hm2h(ci.night);
         const gk='g:'+(ci.group||ci.code),ck='c:'+ci.cat;sum[gk]=(sum[gk]||0)+1;sum[ck]=(sum[ck]||0)+1;
         sum.hw=(sum.hw||0)+hwDays(d,ci);
-        if(ci.work){dayWork[i]++;if(dayGroup[ci.group])dayGroup[ci.group][i]++}}
+        if(ci.work){dayWork[i]++;offW(s,i);if(dayGroup[ci.group])dayGroup[ci.group][i]++}}
       /* 0.14.20：予定の記号を「午前（中段）」「午後（下段）」に分ける。12:00 より前に始まる＝午前、12:00 より後まで続く・12:00 以降に始まる＝午後。終日・時間未定は両方 */
       const tkNgE=e=>!evDead(e)&&!e.deleted&&!e.tentative&&tkOn(e)&&!(e.tasks||[]).some(t=>t.sid===s.id&&!t.gone&&(t.st==='done'||t.st==='skip'));   /* 0.14.33：この人の Task が未発行の予定（記号を赤枠に） */
       const mkTxt=(e,t)=>t.shDisp==='abbr'?(evAbbr(e)||t.mark||t.name[0]):(t.mark||t.name[0]);   /* 0.14.27：種別の設定で「客先の略語」のときは略語（なければ記号） */
@@ -6708,9 +6735,15 @@ function renderShift(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
       return `<td class="sum">${txt}</td>`}).join('')+'</tr>';
   }
   const wkc=i=>parseYmd(days[i]).getDay()===6||days[i]===to?'wke':'';
-  h+=`</tbody><tfoot><tr><td class="nm">出勤人数</td>${dayWork.map((n,i)=>`<td class="${wkc(i)}">${n}</td>`).join('')}<td colspan="${sumCols.length}"></td></tr>`;
-  for(const g of shiftGroups){if(!dayGroup[g].some(n=>n))continue;h+=`<tr class="grp"><td class="nm">　${esc(g)}</td>${dayGroup[g].map((n,i)=>`<td class="${wkc(i)}">${n||''}</td>`).join('')}<td colspan="${sumCols.length}"></td></tr>`}
-  for(const r of (cfg().reqShow===false?[]:(cfg().reqRules||[]).filter(r=>r.on&&reqRelevant(r.office,S.shOffice||'')))){h+=`<tr class="req"><td class="nm">必要：${esc(r.name||'')}${r.office?'（'+esc(officeLabel(r.office))+'）':''}</td>`+reqs.map((l,i)=>{const x=l.find(y=>y.r.id===r.id);if(!x)return `<td class="muted ${wkc(i)}">－</td>`;return `<td class="${x.ng?'ng':'ok'} ${wkc(i)}" title="${esc(reqTip([x]))}">${x.ng?'⚠'+x.have+'/'+x.need:'✓'}</td>`}).join('')+`<td colspan="${sumCols.length}"></td></tr>`}
+  /* 1.22.0：出勤人数は営業所ごと（2つ以上あるとき）。グループ別・必要体制の細かい行は閉じておき、押すと開く */
+  const offKs=cfg().offices.filter(o=>dayOff[o]).concat(Object.keys(dayOff).filter(o=>!cfg().offices.includes(o)));
+  h+=`</tbody><tfoot><tr class="shtot"><td class="nm">出勤人数${offKs.length>1?'（合計）':''}</td>${dayWork.map((n,i)=>`<td class="${wkc(i)}">${n}</td>`).join('')}<td colspan="${sumCols.length}"></td></tr>`;
+  if(offKs.length>1)for(const o of offKs)h+=`<tr class="shoff"><td class="nm">　${officeParent(o)?'📍':'🏠'} ${esc(o)}</td>${dayOff[o].map((n,i)=>`<td class="${wkc(i)}">${n||''}</td>`).join('')}<td colspan="${sumCols.length}"></td></tr>`;
+  const detN=shiftGroups.filter(g=>dayGroup[g].some(n=>n)).length+(cfg().reqShow===false?0:(cfg().reqRules||[]).filter(r=>r.on&&reqRelevant(r.office,S.shOffice||'')).length);
+  if(detN)h+=`<tr class="shdettg"><td class="nm" colspan="${days.length+1+sumCols.length}"><button type="button" class="sm shdetbtn" data-shdet>${S.shDet?'▲ 内訳を閉じる':'▼ 内訳を開く'}（グループ別・必要体制 ${detN}行）</button></td></tr>`;
+  const DET=S.shDet?'':' hidden';
+  for(const g of shiftGroups){if(!dayGroup[g].some(n=>n))continue;h+=`<tr class="grp${DET}"><td class="nm">　${esc(g)}</td>${dayGroup[g].map((n,i)=>`<td class="${wkc(i)}">${n||''}</td>`).join('')}<td colspan="${sumCols.length}"></td></tr>`}
+  for(const r of (cfg().reqShow===false?[]:(cfg().reqRules||[]).filter(r=>r.on&&reqRelevant(r.office,S.shOffice||'')))){h+=`<tr class="req${DET}"><td class="nm">必要：${esc(r.name||'')}${r.office?'（'+esc(officeLabel(r.office))+'）':''}</td>`+reqs.map((l,i)=>{const x=l.find(y=>y.r.id===r.id);if(!x)return `<td class="muted ${wkc(i)}">－</td>`;return `<td class="${x.ng?'ng':'ok'} ${wkc(i)}" title="${esc(reqTip([x]))}">${x.ng?'⚠'+x.have+'/'+x.need:'✓'}</td>`}).join('')+`<td colspan="${sumCols.length}"></td></tr>`}
   h+='</tfoot></table>';
   if(!staff.length)h='<p class="muted" style="padding:12px">従業員が未登録です。</p>';
   $('#shBody').innerHTML=h;shSelApply();renderLeaveReqs();fitScroll();
@@ -7827,7 +7860,7 @@ function tlRowsFromDat(bytes){if(bytes[0]===0xFF)bytes[0]=0xD0;else if(bytes[0]!
       sst:String(r[17]||''),tst:String(r[18]||''),jc:String(r[19]||''),typ:String(r[20]||''),pri:String(r[21]||''),jk:String(r[24]||''),sS:TL_XS(r[25]),sE:TL_XS(r[26]),rsp:TL_XS(r[27]),rsl:TL_XS(r[28]),vis:TL_XS(r[29]),
       pS:TL_XS(r[30]),pE:TL_XS(r[31]),wS:TL_XS(r[32]),wE:TL_XS(r[33]),aS:TL_XS(r[34]),aE:TL_XS(r[35]),fu:Number(r[42])||0,tn:String(r[44]||''),sn:String(r[45]||''),db:String(r[46]||'')})}
   return {made,rows:out}}
-async function tlLoad(quiet){if(storeMode!=='gas')return;TL.reading=true;try{const y=new Date().getFullYear();const j=await gApi({api:'tlGet',years:[String(y),String(y-1),'other']});TL.recs=j.recs||{};TL.last=j.last||{};TL.years=j.years||[]}catch(e){toast('Task一覧を読めませんでした：'+(e&&e.message||e),5000)}finally{TL.reading=false;if(S.tab==='tl')renderTl()}}
+async function tlLoad(quiet){if(storeMode!=='gas')return;TL.reading=true;TL.lastRead=Date.now();try{const y=new Date().getFullYear();const j=await gApi({api:'tlGet',years:[String(y),String(y-1),'other']});TL.recs=j.recs||{};TL.last=j.last||{};TL.years=j.years||[]}catch(e){toast('Task一覧を読めませんでした：'+(e&&e.message||e),5000)}finally{TL.reading=false;if(S.tab==='tl')renderTl()}}
 function tlSiteDig(v){return String(v||'').replace(/\D/g,'').replace(/^0+/,'')}
 function tlStaff(csr){const c=String(csr||'').toUpperCase();if(!c)return null;return live('staff').find(s=>String(s.csr||'').toUpperCase()===c)||null}
 function tlEvOf(no){for(const e of [...live('events'),...(DB.tksolo||[]).filter(x=>!x.deleted)])for(const t of (e.tasks||[]))if(String(t.taskNo||'')===String(no))return {e,t};return null}
@@ -7850,11 +7883,12 @@ function tlState(r){return r.state==='open'?['残','#2563eb']:r.state==='done'?[
 function tlDays(r){const a=r.cr?parseYmd(r.cr.slice(0,10)):null;if(!a)return '';const b=r.state==='open'?parseYmd(today()):r.aE?parseYmd(r.aE.slice(0,10)):r.goneAt?parseYmd(String(r.goneAt).slice(0,10)):parseYmd(today());return Math.max(0,Math.round((b-a)/864e5))}
 const tlMd=v=>v?`${+v.slice(5,7)}/${+v.slice(8,10)} ${v.slice(11,16)}`:'';
 /* 1.5.2：表示の固定（残／全部・期間・営業所・種類・状態・担当・並べ替え。その人の表示設定として保存） */
-function tlFixGet(){return {qb:S.tlQb??null,f:S.tlFlt||'',v:S.tlv,per:$('#tlPer').value,sc:$('#tlSc').value,ty:$('#tlType').value,st:$('#tlSt').value,who:$('#tlWho').value,sort:S.tlSort||null}}
-function tlFixApply(){const f=UIP.tlFix;if(!f||TL.fixed)return;TL.fixed=true;S.tlv=f.v||'open';S.tlFlt=f.f||'';S.tlQb=f.qb??null;if(f.sort)S.tlSort=f.sort;$('#tlPer').value=f.per||'3';TL.want={sc:f.sc||'',ty:f.ty||'',st:f.st||'',who:f.who||''}}
+function tlFixGet(){return {bb:S.tlBb||'',f:S.tlFlt||'',v:S.tlv,per:$('#tlPer').value,sc:$('#tlSc').value,ty:$('#tlType').value,st:$('#tlSt').value,who:$('#tlWho').value,sort:S.tlSort||null}}
+function tlFixApply(){const f=UIP.tlFix;if(!f||TL.fixed)return;TL.fixed=true;S.tlv=f.v||'open';S.tlFlt=f.f||'';S.tlBb=f.bb||'';if(f.sort)S.tlSort=f.sort;$('#tlPer').value=f.per||'3';TL.want={sc:f.sc||'',ty:f.ty||'',st:f.st||'',who:f.who||''}}
 function tlFixSave(){if(UIP.tlFix)uiSet({tlFix:tlFixGet()})}
 function tlCanDel(){return can('task')}
 /* 1.7.1：自分用の絞り込みボタン（3つ。種類・状態を選んでおき、押すだけで絞る。もう一度押すと全部に戻る。その人の表示設定に保存） */
+const TL_SORT0={k:'days',d:1};   /* 1.22.0：並びの初め＝経過日数が少ない順（上が新しい） */
 const TL_QBN=3;const tlQbs=()=>{const a=Array.isArray(UIP.tlQb)?UIP.tlQb:[];return Array.from({length:TL_QBN},(_,i)=>a[i]||null)};
 /* 1.7.2：マイボタンの条件（複数の条件を「すべて満たす（かつ）」か「どれか満たす（または）」で組み合わせる） */
 const TL_QF={ty:{l:'種類',k:'typ',lab:t=>tlTyJp(t)||t},st:{l:'TASK Status',k:'tst'},sst:{l:'SR Status',k:'sst'},own:{l:'営業所',k:'own',lab:t=>TL_SCN[t]||t},
@@ -7866,8 +7900,38 @@ function tlQbOne(c,r){const F=TL_QF[c.f];if(!F)return true;if(F.txt){const t=F.t
 function tlQbMatch(b,r){b=tlQbNorm(b);const C=(b&&b.conds||[]).filter(c=>TL_QF[c.f]);if(!C.length)return true;return b.op==='or'?C.some(c=>tlQbOne(c,r)):C.every(c=>tlQbOne(c,r))}
 function tlQbDesc(c){const F=TL_QF[c.f];if(!F)return '';if(F.txt)return `${F.l}に「${c.v||''}」を${c.m==='nhas'?'含まない':'含む'}`;const v=(c.v||[]).map(x=>(F.lab||String)(x));return `${F.l}${c.m==='nin'?'≠':'＝'}${v.slice(0,2).join('/')}${v.length>2?'他':''}`}
 const tlQbLab=b0=>{const b=tlQbNorm(b0);if(!b)return '';if(b.lb)return b.lb;const t=(b.conds||[]).map(tlQbDesc).filter(Boolean).join(b.op==='or'?' または ':' かつ ');return (t.length>26?t.slice(0,25)+'…':t)||'（条件なし）'};
-function tlQbBar(){const bar=$('#tlQbBar');if(!bar)return;const B=tlQbs();
-  bar.innerHTML=`<span class="muted">マイボタン：</span>`+B.map((b,i)=>b?`<span class="tlqb${S.tlQb===i?' on':''}"><button class="sm" data-tlqb="${i}" title="${esc((tlQbNorm(b).conds||[]).map(tlQbDesc).join(tlQbNorm(b).op==='or'?'　または　':'　かつ　'))}（もう一度押すと全部に戻ります）">${S.tlQb===i?'✓ ':''}${esc(tlQbLab(b))}</button><button class="sm tlqbe" data-tlqbe="${i}" title="このボタンを編集">✏</button></span>`:`<button class="sm tlqbadd" data-tlqbe="${i}" title="よく使う絞り込みをボタンにします">＋ ボタン${i+1}を作る</button>`).join('')}
+/* 1.22.0：全員共通の基本ボタン（マイボタンはやめた）。TaskStatus が Completed・Closed のものは、メンテ・設置に入れない */
+const tlNotDone=r=>!/^(completed|closed)$/i.test(String(r.tst||'').trim());
+const TL_BB={
+  mt:{ic:'🔧',l:'メンテ',sub:'Repair',c:'#2563eb',f:r=>r.typ==='Repair'&&tlNotDone(r)},
+  in:{ic:'📦',l:'設置',sub:'Installation',c:'#7c3aed',f:r=>/^Installation/i.test(String(r.typ||''))&&tlNotDone(r)},
+  due:{ic:'⚠',l:'要対応',sub:'期限切れ・訪問期限切れ',c:'#dc2626',f:r=>r.state==='open'&&(tlIsLate(r)||tlVis(r)==='over')}};
+function tlQbBar(){const bar=$('#tlQbBar');if(!bar)return;bar.className='tlbbar';
+  if(UIP.tlQb&&!TL.qbGone){TL.qbGone=true;try{uiSet({tlQb:null})}catch(e){}}   /* 各自のマイボタンは消す */
+  const c=tlCfg(),L0=Object.values(TL.recs||{}).filter(r=>c.scs.includes(r.own)&&(S.tlv==='all'||r.state==='open'));
+  const so=S.tlSort||TL_SORT0,isDef=so.k===TL_SORT0.k&&so.d===TL_SORT0.d;
+  const g=myOffGroup(),codes=g?c.scs.filter(x=>[g.m,...g.ch].includes(TL_SCN[x])):[];const scNow=$('#tlSc').value;
+  const offH=codes.length?`<span class="offbtns">${[{v:'',l:'全部',ic:'🗾'}].concat(codes.map(x=>({v:x,l:TL_SCN[x],ic:TL_SCN[x]===g.m?'🏠':'📍'}))).map(b=>`<button type="button" class="offb${scNow===b.v?' on':''}" data-tlof="${esc(b.v)}" title="${esc(b.v?b.l+'（'+b.v+'）だけ':'対象の営業所すべて')}"><span>${b.ic}</span>${esc(b.l)}</button>`).join('')}</span><span class="offsep"></span>`:'';
+  bar.innerHTML=offH+Object.entries(TL_BB).map(([k,b])=>`<button type="button" class="tlbb${S.tlBb===k?' on':''}" style="--bbc:${b.c}" data-tlbb="${k}" title="${esc(b.l)}（${esc(b.sub)}）に絞ります。もう一度押すと全部に戻ります"><span class="ic">${b.ic}</span>${esc(b.l)}<span class="sub">${esc(b.sub)}</span><span class="n">${L0.filter(b.f).length}</span></button>`).join('')
+   +`<button type="button" class="tlbb reset" data-tlsortreset title="並び順を、初めの順（経過日数が少ない順。下へ行くほど日数がたったもの）に戻します"${isDef?' disabled style="opacity:.55;cursor:default"':''}>↕ 並び順を戻す</button>`
+   +`<span class="small muted">並び：${esc((TL_COLS.find(x=>x.k===so.k)||{}).h||'')}${so.d>0?' ▲':' ▼'}${isDef?'（初めの順）':''}</span>`}
+/* 1.22.0：開いている間は10分おきに、保存してあるデータ（担当のPCが取り込んだ最新）を読み直す */
+const TL_RELOAD=10*60000;TL.lastRead=0;
+setInterval(()=>{if(S.tab==='tl'){const e=$('#tlAutoB');if(e)e.innerHTML=tlAutoBanner()}if(storeMode!=='gas'||S.tab!=='tl'||document.hidden||TL.loading||TL.reading)return;if(Date.now()-(TL.lastRead||0)>=TL_RELOAD)tlReload()},30000);
+async function tlReload(){TL.lastRead=Date.now();await tlLoad(true)}
+function tlAutoBanner(){const nx=Math.max(0,Math.ceil(((TL.lastRead||Date.now())+TL_RELOAD-Date.now())/60000)),A=tlaCfg();
+  return `<div class="tlauto"><span class="big">🔁</span><div><b>この画面は10分おきに、最新の Task データを自動で読み直します</b>（次は約${nx}分後）<br><span class="small">${A.on?`最新のデータは、${esc(A.host&&A.host.name||'担当')}さんのPCが共有フォルダから自動で取り込んでいます。［最新を取り込む］を押す必要はありません。`:'自動取り込みは今オフです。最新にするには、管理者が［最新を取り込む］を押します。'}</span></div></div>`}
+/* 1.22.0：［最新を取り込む］は管理者だけ。押すと今のデータの時刻と次の自動取込までの時間を出して聞く */
+async function tlGetAsk(){if(!isAdminUser()){toast('取り込みは管理者だけができます');return}
+  const la=TL.last||{},x=[la.A,la.AA].filter(Boolean).sort((a,b)=>String(b.made||'').localeCompare(String(a.made||'')))[0];
+  const made=x&&x.made?String(x.made).replace(/^\d{4}-(\d{2})-(\d{2}) (\d{1,2}):(\d{2}).*$/,(m,M,D,H,Mi)=>`${+M}/${+D} ${+H}時${Mi}分`):'（まだありません）';
+  let nxt='';const A=tlaCfg();
+  if(A.on){try{const j=await gApi({api:'tlAutoState'});const lo=j&&j.lastOk&&Date.parse(j.lastOk.at);const iv=(tlaIsDay(A)?A.dayMin:A.nightMin)*60000;
+      if(lo){const m=Math.ceil((lo+iv-Date.now())/60000);nxt=m>0?`次の最新データ取込は約${m}分後です。`:'次の最新データ取込は、まもなくです。'}else nxt='自動取り込みの記録がまだありません。'}catch(e){nxt=''}}
+  else nxt='自動取り込みはオフです。';
+  if(!confirm(`${made}作成のデータが取り込まれていますが、改めて取得しますか？\n${nxt}`))return;
+  tlFetch()}
+
 function tlQbPress(i){const b=tlQbNorm(tlQbs()[i]);if(!b)return;$('#tlType').value='';$('#tlSt').value='';S.tlFlt='';
   if(S.tlQb===i){S.tlQb=null}else{S.tlQb=i;if(b.view==='open'||b.view==='all')S.tlv=b.view;if(b.view==='all')$('#tlPer').value='0'}renderTl();tlFixSave()}
 function tlQbVals(f){const F=TL_QF[f],R=Object.values(TL.recs||{}),C=tlCol();let v;
@@ -7905,27 +7969,27 @@ function tlDelBar(){const bar=$('#tlDelBar');if(!bar)return;const on=tlCanDel()&
   bar.innerHTML=`<span class="muted">削除依頼：</span><button class="sm" data-tlckall title="対応予定日（スケジュール開始）から${tlLateN()}日以上過ぎた Open の Task にチェックを入れます（もう削除依頼したものは除く）"${cand?'':' disabled'}>☑ 対応予定日から${tlLateN()}日以上にチェック（${cand}件）</button><button class="sm" data-tlcknone${n?'':' disabled'}>チェックを外す</button><button class="sm danger" data-tldelmail${n?'':' disabled'} title="チェックした Task の削除依頼メール（下書き .eml・Excel添付）を作ります。送るのはご自身です">🗑 削除依頼メールを作る（${n}件）</button>`}
 function renderTl(){const body=$('#tlBody');if(!body)return;TL_RES.clear();
   if(!TKM&&!TL_TKWAIT){TL_TKWAIT=true;tkLoad().then(()=>{TL_TKWAIT=false;TL_RES.clear();if(TKM&&S.tab==='tl')renderTl()}).catch(()=>{TL_TKWAIT=false})}   /* 1.13.3：GCDB をまだ読んでいない端末（取り込んだ直後など）は、読み終わってから Site ID を出し直す */tlFixApply();$('#tlPin').checked=!!UIP.tlFix;S.tlv=S.tlv||'open';$$('#tlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.tlv===S.tlv));
-  const c=tlCfg(),fs=tlCanFs();{const b=$('#tlGetA');b.disabled=TL.loading||!fs;b.textContent=TL.loading?'⏳ 取込中…':'🔄 最新を取り込む';b.classList.toggle('tlbusy',!!TL.loading);if(!fs)b.title='取り込みは PC の Chrome・Edge からです'}tlQbBar();
+  const c=tlCfg(),fs=tlCanFs();{const b=$('#tlGetA');b.classList.toggle('hidden',!isAdminUser());b.disabled=TL.loading||!fs;b.textContent=TL.loading?'⏳ 取込中…':'🔄 最新を取り込む';b.classList.toggle('tlbusy',!!TL.loading);if(!fs)b.title='取り込みは PC の Chrome・Edge からです'}tlQbBar();
   const W=TL.recs!==null&&TL.want||{};{const sel=$('#tlSc'),v=W.sc!=null?W.sc:sel.value;delete W.sc;sel.innerHTML='<option value="">対象の営業所すべて</option>'+c.scs.map(x=>`<option value="${x}">${esc(TL_SCN[x]||x)}（${x}）</option>`).join('');sel.value=c.scs.includes(v)?v:''}
   const L0=Object.values(TL.recs||{}).filter(r=>c.scs.includes(r.own));
   const fill=(id,all,vals,lab)=>{const sel=$(id),k={'#tlType':'ty','#tlSt':'st','#tlWho':'who'}[id],v=k&&W[k]!=null?W[k]:sel.value;if(k)delete W[k];if(v&&!vals.includes(v))vals=vals.concat([v]);sel.innerHTML=`<option value="">${all}</option>`+vals.map(x=>`<option value="${esc(x)}">${esc(lab(x))}</option>`).join('');sel.value=vals.includes(v)?v:''};
   fill('#tlType','種類すべて',[...new Set(L0.map(r=>r.typ).filter(Boolean))].sort(),t=>tlTyJp(t)||t);
   fill('#tlSt','状態すべて',[...new Set(L0.map(r=>r.tst).filter(Boolean))].sort(),t=>t);
   fill('#tlWho','担当すべて',[...new Set(L0.map(r=>String(r.csr||'')||'_none'))].sort((a,b)=>tlWhoName(a).localeCompare(tlWhoName(b),'ja')),c=>tlWhoName(c));
-  const la=TL.last||{};$('#tlInfo').innerHTML=`<span id="tlaInfo">${tlaInfoTxt()}</span>${TL.noConn&&fs?'<button type="button" class="sm" data-tlrepick title="ネットワークドライブの割り当てを切った・つなぎ直したあとは、前に選んだフォルダが使えなくなります">📁 フォルダを選び直す</button>　':''}${TL.loading?'<b style="color:#2563eb">⏳ 取込中…</b>　':''}${fs?'':'スマホでは見るだけです（取り込みは PC で）　'}最後の取り込み：${(()=>{const x=[la.A,la.AA].filter(Boolean).sort((a,b)=>String(b.made||'').localeCompare(String(a.made||'')))[0];return x?`${esc(x.made||'')} 作成のデータ（${esc(x.by||'')}${x.at?' '+esc(tlMd(String(x.at).replace('T',' ').slice(0,16)))+'に取り込み':''}）`:'まだありません'})()}`;
+  const la=TL.last||{};$('#tlInfo').innerHTML=`<div id="tlAutoB">${tlAutoBanner()}</div><span id="tlaInfo">${tlaInfoTxt()}</span>${TL.noConn&&fs?'<button type="button" class="sm" data-tlrepick title="ネットワークドライブの割り当てを切った・つなぎ直したあとは、前に選んだフォルダが使えなくなります">📁 フォルダを選び直す</button>　':''}${TL.loading?'<b style="color:#2563eb">⏳ 取込中…</b>　':''}${fs?'':'スマホでは見るだけです（取り込みは PC で）　'}最後の取り込み：${(()=>{const x=[la.A,la.AA].filter(Boolean).sort((a,b)=>String(b.made||'').localeCompare(String(a.made||'')))[0];return x?`${esc(x.made||'')} 作成のデータ（${esc(x.by||'')}${x.at?' '+esc(tlMd(String(x.at).replace('T',' ').slice(0,16)))+'に取り込み':''}）`:'まだありません'})()}`;
   if(TL.recs===null){body.innerHTML=`<div class="muted" style="padding:12px">${TL.reading?'保存してあるデータを読んでいます…':'まだ取り込んだデータがありません。［🔄 最新を取り込む］を押してください（社内か VPN のときだけ）。'}</div>`;tlDelBar();return}
   const q=($('#tlQ').value||'').trim().toLowerCase(),sc=$('#tlSc').value,ty=$('#tlType').value,stf=$('#tlSt').value,wf=$('#tlWho').value,wOn=!!wf;
   const per=Number($('#tlPer').value||3),pf=per?addDays(today(),-Math.round(per*30.5)):'';$('#tlPer').style.display=S.tlv==='all'?'':'none';
   let L=L0.filter(r=>(S.tlv==='all'?(!pf||String(r.cr||'').slice(0,10)>=pf||r.state==='open'):r.state==='open')&&(!sc||r.own===sc)&&(!ty||r.typ===ty)&&(!stf||r.tst===stf)&&(!wOn||(String(r.csr||'')||'_none')===wf));
   const FL={late:tlIsLate,vis:r=>tlVis(r)==='over',dreq:r=>r.state==='open'&&!!r.dreq};if(S.tlFlt&&FL[S.tlFlt])L=L.filter(FL[S.tlFlt]);
-  if(S.tlQb!=null){const qb=tlQbs()[S.tlQb];if(qb)L=L.filter(r=>tlQbMatch(qb,r));else S.tlQb=null}
+  if(S.tlBb&&TL_BB[S.tlBb])L=L.filter(TL_BB[S.tlBb].f);   /* 1.22.0：基本ボタン */
   if(q)L=L.filter(r=>{const s=tlStaff(r.csr);return [r.no,r.sr,r.cu,r.pcu,r.adr,r.cdb,r.csr,s&&s.name,r.tst,tlTyJp(r.typ)].join(' ').toLowerCase().includes(q)});
-  {const so=S.tlSort||{k:'cr',d:S.tlv==='open'?1:-1};const C=TL_COLS.find(c=>c.k===so.k)||TL_COLS[2];L.sort((a,b)=>{const x=C.v(a),y=C.v(b);return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'ja',{numeric:true}))*so.d||String(a.cr).localeCompare(String(b.cr))})}
+  {const so=(S.tlSort||TL_SORT0);const C=TL_COLS.find(c=>c.k===so.k)||TL_COLS[2];L.sort((a,b)=>{const x=C.v(a),y=C.v(b);return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'ja',{numeric:true}))*so.d||String(a.cr).localeCompare(String(b.cr))})}
   const cnt=k=>L0.filter(r=>r.state===k).length;const O=L0.filter(r=>r.state==='open'),nL=O.filter(tlIsLate).length,nV=O.filter(r=>tlVis(r)==='over').length,nD=O.filter(r=>r.dreq).length,ck=tlCanDel();
   [...TL.sel].forEach(no=>{const r=(TL.recs||{})[no];if(!r||r.state!=='open')TL.sel.delete(no)});
   const flt=(k,t,n,c)=>`<span class="tlflt${S.tlFlt===k?' on':''}" data-tlflt="${k}" title="押すと、これだけに絞ります（もう一度押すと戻ります）" style="${n&&S.tlFlt!==k?'color:'+c+';font-weight:700':''}">${t} ${n}件</span>`;const noAA=!(TL.last||{}).AA;
   body.innerHTML=`<div class="small" style="margin:4px 0 6px">残 <b>${cnt('open')}</b>件　完了 ${cnt('done')}件　削除 ${cnt('deleted')}件${cnt('missing')?`　完了か削除（未確認） ${cnt('missing')}件 <span class="muted">（次の取り込みで確かめます）</span>`:''}　表示 ${L.length}件　⚠ ${flt('late',`対応予定日から${tlLateN()}日以上`,nL,'#dc2626')} ${flt('vis','訪問期限切れ',nV,'#dc2626')} ${flt('dreq','削除依頼済',nD,'#c2410c')}</div>`+
-   (L.length?`<table class="tbl tltbl"><thead><tr>${ck?'<th class="tlck" title="削除依頼にするTaskにチェック"></th>':''}${TL_COLS.map(c=>{const so=S.tlSort||{k:'cr',d:S.tlv==='open'?1:-1};return `<th data-tlsort="${c.k}" style="cursor:pointer;white-space:nowrap" title="押すと並べ替え（もう一度押すと逆順）">${c.h}${so.k===c.k?(so.d>0?' ▲':' ▼'):''}</th>`}).join('')}</tr></thead><tbody>${L.slice(0,1500).map(r=>{const late=tlIsLate(r),bg=!late&&tlStBg(r.tst);return `<tr data-tlno="${esc(r.no)}" class="${late?'tlrlate':''}" style="cursor:pointer${bg?';--tlbg:'+bg:''}"${bg?' data-bg':''}>${ck?`<td class="tlck">${r.state==='open'?`<input type="checkbox" data-tlck="${esc(r.no)}"${TL.sel.has(r.no)?' checked':''}>`:''}</td>`:''}${TL_COLS.map(c=>c.td(r)).join('')}</tr>`}).join('')}</tbody></table>${L.length>1500?'<div class="small muted">先頭の1500件だけ表示しています。検索で絞ってください。</div>':''}`:'<div class="muted" style="padding:8px">該当する Task はありません。</div>');
+   (L.length?`<table class="tbl tltbl"><thead><tr>${ck?'<th class="tlck" title="削除依頼にするTaskにチェック"></th>':''}${TL_COLS.map(c=>{const so=(S.tlSort||TL_SORT0);return `<th data-tlsort="${c.k}" style="cursor:pointer;white-space:nowrap" title="押すと並べ替え（もう一度押すと逆順）">${c.h}${so.k===c.k?(so.d>0?' ▲':' ▼'):''}</th>`}).join('')}</tr></thead><tbody>${L.slice(0,1500).map(r=>{const late=tlIsLate(r),bg=!late&&tlStBg(r.tst);return `<tr data-tlno="${esc(r.no)}" class="${late?'tlrlate':''}" style="cursor:pointer${bg?';--tlbg:'+bg:''}"${bg?' data-bg':''}>${ck?`<td class="tlck">${r.state==='open'?`<input type="checkbox" data-tlck="${esc(r.no)}"${TL.sel.has(r.no)?' checked':''}>`:''}</td>`:''}${TL_COLS.map(c=>c.td(r)).join('')}</tr>`}).join('')}</tbody></table>${L.length>1500?'<div class="small muted">先頭の1500件だけ表示しています。検索で絞ってください。</div>':''}`:'<div class="muted" style="padding:8px">該当する Task はありません。</div>');
   tlDelBar()}
 function tlWhoName(c){if(!c||c==='_none')return '（担当なし）';const s=tlStaff(c);return s?s.name:c}
 const tlTd=(v,st)=>`<td${st?` style="${st}"`:''}>${v}</td>`;
@@ -8063,8 +8127,8 @@ async function tlaStateLoad(d){const box=d.querySelector('#tlaState');if(!box)re
 
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
   const sg=t.closest('#tlSeg [data-tlv]');if(sg){S.tlv=sg.dataset.tlv;renderTl();tlFixSave();return}
-  const sh=t.closest('[data-tlsort]');if(sh){const k=sh.dataset.tlsort,so=S.tlSort||{k:'cr',d:S.tlv==='open'?1:-1};S.tlSort={k,d:so.k===k?-so.d:1};renderTl();tlFixSave();return}
-  if(t.closest('#tlGetA')){tlFetch();return}
+  const sh=t.closest('[data-tlsort]');if(sh){const k=sh.dataset.tlsort,so=(S.tlSort||TL_SORT0);S.tlSort={k,d:so.k===k?-so.d:1};renderTl();tlFixSave();return}
+  if(t.closest('#tlGetA')){tlGetAsk();return}
   if(t.closest('[data-tlclose]')){$('#tlDlg').close();return}
   const a=t.closest('[data-tlev]');if(a){ev.preventDefault();if($('#tlDlg')&&$('#tlDlg').open)$('#tlDlg').close();openEvent(a.dataset.tlev);return}
   const cb=t.closest('[data-tlcand]');if(cb){ev.stopPropagation();const r=TL.recs[cb.dataset.tlcand];TK_IMP=tkMatch([tlX(r)]);tkRenderImp();$('#tkImpDlg').showModal();return}
@@ -8073,12 +8137,14 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
   if(t.closest('td.tlck'))return;
   if(t.closest('[data-tlckall]')){const c=tlCfg();Object.values(TL.recs||{}).filter(r=>r.state==='open'&&c.scs.includes(r.own)&&tlIsLate(r)&&!r.dreq).forEach(r=>TL.sel.add(r.no));renderTl();toast(`${TL.sel.size}件にチェックしました。表示を絞っていても、対象はすべて入っています`);return}
   if(t.closest('[data-tlcknone]')){TL.sel.clear();renderTl();return}
-  const qb=t.closest('[data-tlqb]');if(qb){tlQbPress(+qb.dataset.tlqb);return}const qe=t.closest('[data-tlqbe]');if(qe){tlQbEdit(+qe.dataset.tlqbe);return}
+  const tof=t.closest('[data-tlof]');if(tof){$('#tlSc').value=tof.dataset.tlof;renderTl();tlFixSave();return}
+  const bb=t.closest('[data-tlbb]');if(bb){const k=bb.dataset.tlbb;S.tlBb=S.tlBb===k?'':k;renderTl();tlFixSave();return}
+  if(t.closest('[data-tlsortreset]')){S.tlSort=null;renderTl();tlFixSave();toast('並び順を初めの順（経過日数が少ない順）に戻しました');return}
   if(t.closest('[data-tldelmail]')){tlDelMail();return}
   const dx=t.closest('[data-tldreqx]');if(dx){ev.preventDefault();tlDreqCancel(dx.dataset.tldreqx);return}
   const tr=t.closest('[data-tlno]');if(tr&&t.closest('#tlBody')){tlDetail(tr.dataset.tlno);return}});
 document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='tlQ')renderTl()});
-document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;if(['tlSc','tlType','tlSt','tlWho','tlPer'].includes(t.id)){if(t.id==='tlType'||t.id==='tlSt')S.tlQb=null;renderTl();tlFixSave()}
+document.addEventListener('change',ev=>{const t=ev.target;if(!t)return;if(['tlSc','tlType','tlSt','tlWho','tlPer'].includes(t.id)){if(t.id==='tlType'||t.id==='tlSt')S.tlBb='';renderTl();tlFixSave()}
   if(t.id==='tlPin'){if(t.checked){uiSet({tlFix:tlFixGet()});toast('この表示を固定しました。次に開いたときもこの表示で出します')}else{uiSet({tlFix:null});toast('固定をやめました')}}});
 function seriesSyncAfterSave(e,prev){if(!can('sales')||!e.seriesName)return;const s=e.sales||{},p=(prev&&prev.sales)||{};
   const cid=s.customerId||'',rid=s.revTypeId||'';if(!cid&&!rid)return;if(prev&&cid===(p.customerId||'')&&rid===(p.revTypeId||''))return;

@@ -1800,6 +1800,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
           </div>
           <div class="row" style="margin-top:8px"><span class="grow"></span><button class="primary" id="sSave1">保存</button></div>
         </div>
+          <div class="savebox adminonly rsub" id="orPanel"><h3>📡 営業所ごとの送り先（LINE WORKS のトークルーム）</h3><div id="orBody"></div></div>
           <div class="savebox adminonly rsub" id="qhPanel"><h3>🌙 夜は送らない時間</h3><div id="qhBody"></div></div>
           <div><b class="small">どれも最初はオフです</b>
             <div class="small" style="margin:2px 0 4px;padding:6px 8px;border-radius:6px;background:var(--accent2)">これらは<b>連絡用の Bot</b>（GAS のスクリプトプロパティ <code>LW_BOT2_ID</code>）から送ります。作業の割当・前日・出発の通知とは別のトークになるので、混ざりません（未設定の間は今の Bot から送ります）。</div>
@@ -2227,11 +2228,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.22.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.23.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=183;
+const APP_REL=184;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.23.0','2026-12-16','営業所ごとの送り先：通知の詳細設定の表で、営業所ごとに「いつもの通知ルーム」「出発連絡ルーム」を選べる（営業所を追加すると行も増える。空欄は共通の送り先）。営業所の登録に「LINE WORKS 通知なし」（Guest・DPC など）。GAS 1.15.0 が必要'],
   ['1.22.1','2026-12-16','Task一覧の設定：対象の営業所を、全国の SC コード一覧（地域ごと）から押して選ぶ形に（いくつでも）。営業所名も全国分を表示'],
   ['1.22.0','2026-12-16','営業所のボタン（自分の所属営業所・サブ営業所。カレンダーは表示の枠、出番表・Task一覧にも）／出番表の出勤人数を営業所ごとに、グループ別・必要体制の内訳は閉じておき押すと開く／Task一覧：マイボタンをやめ、全員共通の基本ボタン（🔧 メンテ・📦 設置・⚠ 要対応、件数つき）と［並び順を戻す］に。並びの初めは経過日数が少ない順／開いている間は10分おきに最新のデータを読み直す（表示あり）／［最新を取り込む］は管理者だけ。押すと「○時○分のデータが入っていますが、改めて取得しますか？次の自動取込は○分後」と聞く'],
   ['1.21.1','2026-12-16','案内板の本文・返信に貼ったリンクを、短い表示（🔗付き。ファイル名があればファイル名、なければサイト名の先頭）にした。全部の URL はマウスを乗せると出る。日本語の文字の手前で URL を切るように'],
@@ -8545,10 +8547,10 @@ function parseCodeTable(text){
 }
 function renderOfficeTbl(){
   const c=cfg();const types=c.officeType||{};
-  $('#mOfficeTbl').innerHTML='<table class="tbl"><thead><tr><th>営業所名</th><th>区分</th><th>親営業所</th><th class="c">在籍</th><th></th></tr></thead><tbody data-drag="offices">'+c.offices.map((o,i)=>{const p=officeParent(o);const n=live('staff').filter(s=>s.office===o).length;
+  $('#mOfficeTbl').innerHTML='<table class="tbl"><thead><tr><th>営業所名</th><th>区分</th><th>親営業所</th><th class="c">在籍</th><th class="c" title="チェックすると、この営業所には LINE WORKS のルームへの通知を送りません（Guest・DPC など）">LINE WORKS<br>通知なし</th><th></th></tr></thead><tbody data-drag="offices">'+c.offices.map((o,i)=>{const p=officeParent(o);const n=live('staff').filter(s=>s.office===o).length;
     return `<tr data-ofrow="${esc(o)}" data-dk="${esc(o)}" data-dg=""><td><input type="text" data-of="name" value="${esc(o)}" style="width:100px"></td><td><select data-of="type">${['メイン','サブ営業所','出張所'].map(t=>`<option ${t===(types[o]||(p?'サブ営業所':'メイン'))?'selected':''}>${t}</option>`).join('')}</select></td>
     <td><select data-of="parent" ${p||types[o]&&types[o]!=='メイン'?'':'disabled'}><option value="">－</option>${c.offices.filter(x=>x!==o&&!officeParent(x)).map(x=>`<option ${x===p?'selected':''}>${esc(x)}</option>`).join('')}</select></td>
-    <td class="c">${n}</td><td><button class="sm" data-ofmv="-1" ${i?'':'disabled'}>↑</button><button class="sm" data-ofmv="1" ${i<c.offices.length-1?'':'disabled'}>↓</button><button class="sm danger" data-ofdel="1">削除</button></td></tr>`}).join('')+'</tbody></table>';
+    <td class="c">${n}</td><td class="c"><input type="checkbox" data-of="nolw" ${(c.officeNoLw||[]).includes(o)?'checked':''}></td><td><button class="sm" data-ofmv="-1" ${i?'':'disabled'}>↑</button><button class="sm" data-ofmv="1" ${i<c.offices.length-1?'':'disabled'}>↓</button><button class="sm danger" data-ofdel="1">削除</button></td></tr>`}).join('')+'</tbody></table>';
 }
 function renameOffice(oldN,newN){
   const c=cfg();c.offices=c.offices.map(o=>o===oldN?newN:o);const op={};for(const[k,v]of Object.entries(c.officeParent||{}))op[k===oldN?newN:k]=v===oldN?newN:v;const ot={};for(const[k,v]of Object.entries(c.officeType||{}))ot[k===oldN?newN:k]=v;
@@ -8849,6 +8851,18 @@ function importTemplate(){
 /* 1.19.0：夜は送らない時間（settings.quiet）。判定・待ち・送るのは GAS の5分ごとの見回り（GAS 1.13.0〜） */
 const QH_KINDS=[['assign','予定の割当・変更'],['ask','依頼（新しい依頼・督促）'],['noreply','返事がない人への知らせ'],['board','案内板（重要なお知らせ・コメント）']];
 function qhGet(){const q=cfg().quiet||{};return {on:!!q.on,saved:!!cfg().quiet,from:q.from||'22:00',to:q.to||'07:00',k:Object.assign({assign:true,ask:true,noreply:true,board:true},q.k||{}),soon:q.soon!==false,soonH:Number(q.soonH)||12}}
+/* 1.23.0：営業所ごとの送り先。ルームに送る通知は、関係する人の営業所のルームへ（空欄なら親の営業所、それもなければ共通の送り先） */
+function renderOffRooms(){const b=$('#orBody');if(!b||b.contains(document.activeElement))return;const c=cfg(),R=c.offRooms||{},no=c.officeNoLw||[];
+  const sel=(o,k)=>`<select data-orsel="${esc(o)}" data-ork="${k}" style="width:100%"><option value="">（${officeParent(o)?esc(officeParent(o))+' と同じ／':''}共通の送り先）</option>${roomOpts((R[o]||{})[k]||'').replace(/<option value=""[^>]*>[^<]*<\/option>/,'')}</select>`;
+  const L=c.offices.filter(o=>!no.includes(o));
+  b.innerHTML=`<div class="small muted" style="margin-bottom:6px">営業所を追加すると、ここに行が自動で増えます。ルームに送る通知（休みの申請・案内板・返事なし・出発連絡がない・コメント・出発を全員へ）は、関係する人の営業所のルームに届きます。空欄の営業所は、親の営業所のルーム → 「通知ごとの送り先」で選んだルームの順に送ります。</div>
+   <table class="tbl" style="table-layout:fixed;width:100%"><colgroup><col style="width:150px"><col><col></colgroup><thead><tr><th>営業所</th><th>いつもの通知ルーム</th><th>出発連絡（直行連絡）ルーム</th></tr></thead><tbody>
+   ${L.map(o=>`<tr><td class="nw"><b>${officeParent(o)?'📍':'🏠'} ${esc(o)}</b>${officeParent(o)?`<div class="small muted">${esc(officeParent(o))} のサブ</div>`:''}</td><td>${sel(o,'main')}</td><td>${sel(o,'dep')}</td></tr>`).join('')}
+   ${no.length?`<tr><td colspan="3" class="small muted">送らない営業所：${no.map(esc).join('・')}（営業所の登録で「LINE WORKS 通知なし」）</td></tr>`:''}</tbody></table>
+   <div class="small muted" style="margin-top:4px">ルームは「トークルーム（チャンネルID）」に登録したものから選びます。Bot（SCC）をそのルームに招待しておいてください。</div>`}
+document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.dataset||t.dataset.orsel==null)return;if(!can('settings')&&!isAdminUser()){toast('管理者だけが変えられます');renderOffRooms();return}
+  const R=JSON.parse(JSON.stringify(cfg().offRooms||{})),o=t.dataset.orsel,k=t.dataset.ork;R[o]=R[o]||{};if(t.value)R[o][k]=t.value;else delete R[o][k];if(!Object.keys(R[o]).length)delete R[o];
+  setCfg({offRooms:R});toast(`「${o}」の${k==='dep'?'出発連絡':'いつもの通知'}の送り先を保存しました（通知データの送信後に GAS に効きます）`)});
 function renderQuiet(){const b=$('#qhBody');if(!b||b.contains(document.activeElement))return;const q=qhGet();
   b.innerHTML=`<div class="form">
    <label>使う</label><label style="text-align:left;color:inherit"><input type="checkbox" id="qhOn" ${q.on||!q.saved?'checked':''}> 送らない時間に出た通知は、終わりの時刻にまとめて送る${q.saved?'':' <b class="err small">（まだ保存していません。保存すると使い始めます）</b>'}</label>
@@ -8867,7 +8881,7 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
   if(t.closest('#qhSave')){if(!canAdmin()){toast('この設定は管理者モードで行ってください');return}const f=$('#qhFrom').value,to=$('#qhTo').value;if(!f||!to||f===to){alert('送らない時間の始まりと終わりを、ちがう時刻で入れてください');return}
     const k={};$$('[data-qhk]').forEach(c=>k[c.dataset.qhk]=c.checked);const q={on:$('#qhOn').checked,from:f,to,k,soon:$('#qhSoon').checked,soonH:Math.max(1,Math.min(48,Number($('#qhSoonH').value)||12))};
     setCfg({quiet:q});toast(q.on?`夜は送らない時間を保存しました（${f}〜翌${to}）。GAS に効くまで最大2分`:'夜は送らない時間を止めました（待っている通知は5分以内に送ります）',4500);renderQuiet()}});
-function renderSettings(){try{renderQuiet()}catch(e){console.warn(e)}try{renderJbCats()}catch(e){console.warn(e)}try{renderFeat()}catch(e){console.warn(e)}try{renderPaPanel()}catch(e){console.warn(e)}try{lwmModeApply()}catch(e){console.warn(e)}try{if(canAdmin()&&admShown())renderAdmin()}catch(e){console.warn(e)}try{renderRooms()}catch(e){console.warn(e)}try{renderDst()}catch(e){console.warn(e)}try{renderLwm()}catch(e){console.warn(e)}
+function renderSettings(){try{renderOffRooms()}catch(e){console.warn(e)}try{renderQuiet()}catch(e){console.warn(e)}try{renderJbCats()}catch(e){console.warn(e)}try{renderFeat()}catch(e){console.warn(e)}try{renderPaPanel()}catch(e){console.warn(e)}try{lwmModeApply()}catch(e){console.warn(e)}try{if(canAdmin()&&admShown())renderAdmin()}catch(e){console.warn(e)}try{renderRooms()}catch(e){console.warn(e)}try{renderDst()}catch(e){console.warn(e)}try{renderLwm()}catch(e){console.warn(e)}
   const c=cfg();renderPerm();if(canAdmin())renderBackupPanel();
   try{renderMigBox()}catch(e){console.warn(e)}
   $('#setStore').innerHTML=storeMode==='gas'?(G_TARGET==='reh'?'<b class="err">● 予行演習の保存箱（Google）に保存中</b>（本番ではありません）':'<span class="okc">● Google ドライブに保存中</span>（全員で共有）'):storeMode==='folder'?`<span class="okc">● 共有フォルダに保存中</span>：<b>${esc(dirHandle.name)}</b>`:`<span class="err">● このPCのブラウザに一時保存中</span>（他の人とは共有されません）`;
@@ -8929,7 +8943,7 @@ function gasPayload(){
     logs:DB.parklogs.filter(l=>l.via!=='LINE WORKS'||l.deleted).filter(l=>Date.parse(l.updatedAt||l.at)>=pkFrom).map(l=>({id:l.id,vehicleId:l.vehicleId,lotId:l.lotId||'',type:l.type,at:l.at,staffId:l.staffId||'',via:l.via||'web',by:l.by||'',deleted:l.deleted?1:0}))};
   /* 管理ボード用：休みの申請（申請中＋60日以内に処理したもの） */
   {const lim=new Date(Date.now()-60*864e5).toISOString();view.reqs=live('reqs').filter(r=>r.status==='申請中'||(r.decidedAt||r.createdAt||'')>=lim).map(r=>{const st=byId('staff',r.staffId)||{};return{id:r.id,s:r.staffId,name:st.name||'',office:st.office||'',affil:staffAffil(st),grp:officeMain(st.office)||staffAffil(st),from:r.from,to:r.to||r.from,label:lrLabel(r),note:(r.note||'').slice(0,80),status:r.status,at:r.createdAt||'',by:r.createdBy||'',dAt:r.decidedAt||'',dBy:r.decidedBy||''}})}
-  view.notifyCfg={rpt:Object.assign({on:false,to:[]},c.notifyRpt||{}),cmt:Object.assign({on:false,author:true,thread:true,to:[]},c.notifyCmt||{}),clash:Object.assign({on:false,to:[]},c.notifyClash||{}),park:Object.assign({on:false},c.notifyPark||{}),close:closeCfg(),exp:Object.assign({on:false,days:'30,7,0',time:'08:30'},c.notifyExp||{}),team:Object.assign({on:false,channelId:'',time:'17:00'},c.notifyTeam||{}),noreply:escNoReplyCfg(),depesc:escDepCfg(),mainRoom:c.notifyMainRoom||'',roomMenus:c.roomMenus||{},parts:{room:(c.partsLw||{}).room||''},dest:dstAll(),weekly:weeklyCfg(),depall:(()=>{const a=depAllCfg();return Object.assign({},a,{channelId:a.channelId||(c.notifyTeam||{}).channelId||''})})()};
+  view.notifyCfg={offRooms:c.offRooms||{},offPar:c.officeParent||{},noLw:c.officeNoLw||[],rpt:Object.assign({on:false,to:[]},c.notifyRpt||{}),cmt:Object.assign({on:false,author:true,thread:true,to:[]},c.notifyCmt||{}),clash:Object.assign({on:false,to:[]},c.notifyClash||{}),park:Object.assign({on:false},c.notifyPark||{}),close:closeCfg(),exp:Object.assign({on:false,days:'30,7,0',time:'08:30'},c.notifyExp||{}),team:Object.assign({on:false,channelId:'',time:'17:00'},c.notifyTeam||{}),noreply:escNoReplyCfg(),depesc:escDepCfg(),mainRoom:c.notifyMainRoom||'',roomMenus:c.roomMenus||{},parts:{room:(c.partsLw||{}).room||''},dest:dstAll(),weekly:weeklyCfg(),depall:(()=>{const a=depAllCfg();return Object.assign({},a,{channelId:a.channelId||(c.notifyTeam||{}).channelId||''})})()};
   return{token:c.gasToken,action:'sync',office:c.officeName,sentBy:meName(),sentAt:nowISO(),events,view};
 }
 /* ================= Power Apps 用の書き出し（0.12.0〜・見る専用） =================
@@ -9584,6 +9598,7 @@ document.addEventListener('change',ev=>{
   const ofr=t.closest('[data-ofrow]');if(ofr&&t.dataset.of){if(!can('master')){deny('master');renderOfficeTbl();return}const o=ofr.dataset.ofrow;const c=cfg();if(!c.offices.includes(o)||!document.body.contains(t))return;
     if(t.dataset.of==='name'){const n=t.value.trim();if(!n||(n!==o&&c.offices.includes(n))){alert('名前が空か、同じ名前があります');t.value=o;return}if(n!==o){renameOffice(o,n);toast('営業所名を変更しました（在籍者も更新）')}renderOfficeTbl();return}
     if(t.dataset.of==='type'){const ot=Object.assign({},c.officeType,{[o]:t.value});const op=Object.assign({},c.officeParent);if(t.value==='メイン')delete op[o];else if(officeChildren(o).length){alert('サブ営業所を持つ営業所はサブにできません');renderOfficeTbl();return}setCfg({officeType:ot,officeParent:op});renderOfficeTbl();return}
+    if(t.dataset.of==='nolw'){const L=(c.officeNoLw||[]).filter(x=>x!==o);if(t.checked)L.push(o);setCfg({officeNoLw:L});toast(t.checked?`「${o}」には LINE WORKS のルームへ通知しません`:`「${o}」にも通知します`);try{renderOffRooms()}catch(e){}return}   /* 1.23.0 */
     if(t.dataset.of==='parent'){const op=Object.assign({},c.officeParent);if(t.value)op[o]=t.value;else delete op[o];setCfg({officeParent:op});
       live('staff').filter(s=>s.office===o&&!s.affilFixed).forEach(s=>{s.affil=officeMain(o);put('staff',s)});renderOfficeTbl();toast('親営業所を設定しました（在籍者の所属も更新）');return}}
   if(t.id==='s_affil'){const cur=$('#s_office').value;$('#s_office').innerHTML=stOfficeOpts(t.value,cur);return}

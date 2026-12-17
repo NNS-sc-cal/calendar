@@ -2229,11 +2229,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.23.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.23.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=185;
+const APP_REL=186;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.23.2','2026-12-17','共有フォルダ・OneDrive版（.html をそのまま開いたとき）は、保存先フォルダに関係なく、いつも「Google版に移りました」と出して見るだけにする（Google版のアドレス付き）。別のフォルダを選んでいたPCで、古いデータのまま見え続けていたため'],
   ['1.23.1','2026-12-17','スマホ：出番表・案内板などから予定を開いても、スケジュールと同じ「見るだけの画面」（認識・前日確認・出発のボタン付き）を出す。［✏ 編集］で初めて編集画面へ'],
   ['1.23.0','2026-12-16','営業所ごとの送り先：通知の詳細設定の表で、営業所ごとに「いつもの通知ルーム」「出発連絡ルーム」を選べる（営業所を追加すると行も増える。空欄は共通の送り先）。営業所の登録に「LINE WORKS 通知なし」（Guest・DPC など）。GAS 1.15.0 が必要'],
   ['1.22.1','2026-12-16','Task一覧の設定：対象の営業所を、全国の SC コード一覧（地域ごと）から押して選ぶ形に（いくつでも）。営業所名も全国分を表示'],
@@ -12186,11 +12187,14 @@ async function migGoLive(){if(!canAdmin()){toast('管理者モードで操作し
 /* 移行を確定したあとの OneDrive 版：見るだけ。開くと案内を出す */
 var MOVED_OK=false,MIG_LAST=null;
 setInterval(()=>{try{if(movedInfo()&&!$('#movedOv'))movedShow()}catch(e){}},60000);
-function movedInfo(){return storeMode!=='gas'?cfg().movedToGoogle:null}
+/* 1.23.2：Google版へ移ったので、フォルダ保存（OneDrive版・共有フォルダの .html を開いたとき）は、保存先フォルダの設定に関係なくいつも「移りました」と出して見るだけにする。
+   （移行の印がない別のフォルダ（例：Tmp）を選んでいたPCで、古いデータのまま使い続けていたため） */
+const WEB_HOME='https:\/\/nns-sc-cal.github.io/calendar/';   /* 「//」をそのまま書くと、コメントを消す道具が壊すため \/ で書く */
+function movedInfo(){return storeMode!=='gas'?(cfg().movedToGoogle||{at:'',by:'',url:WEB_HOME}):null}
 function movedShow(){const m=movedInfo();if(!m)return;let o=$('#movedOv');if(!o){o=document.createElement('div');o.id='movedOv';document.body.appendChild(o)}
-  const u=m.url||gasAppUrl(false);
-  o.innerHTML=`<div class="box"><h2 style="margin:0 0 8px">SC Control Calendarは Google版に移りました</h2><div class="small" style="margin-bottom:12px">${esc(fmtAt?fmtAt(m.at):m.at)} ${esc(m.by||'')}。この画面（OneDrive版）は見るだけです。入力・変更は Google版で行ってください。</div>
-   ${u?`<a class="btnlike primary" href="${esc(u)}" target="_blank" rel="noopener">Google版を開く</a>`:''}<button type="button" id="movedView" style="margin-left:8px">このまま見る（入力はできません）</button></div>`;o.classList.remove('hidden')}
+  const u=WEB_HOME;
+  o.innerHTML=`<div class="box"><h2 style="margin:0 0 8px">SC Control Calendarは Google版に移りました</h2><div class="small" style="margin-bottom:12px">${m.at?esc(fmtAt?fmtAt(m.at):m.at)+' '+esc(m.by||'')+'。':''}この画面（共有フォルダ・OneDrive版）のデータは古いままで、見るだけです。<b>いつもは下のアドレスを開いてください（お気に入りに登録しておくと便利です）。</b><div style="margin-top:6px;font-size:15px;font-weight:700;user-select:all">${esc(u)}</div></div>
+   <a class="btnlike primary" href="${esc(u)}">Google版を開く</a><button type="button" id="movedView" style="margin-left:8px">このまま見る（入力はできません）</button></div>`;o.classList.remove('hidden')}
 document.addEventListener('click',ev=>{if(ev.target&&ev.target.id==='movedView'){const o=$('#movedOv');if(o)o.classList.add('hidden')}});
 function renderMigBox(){const b=$('#migBox');if(!b)return;
   if(storeMode==='gas'){b.innerHTML=`<h3>Google版</h3><div class="small muted">${esc(gTimeTxt())}</div><div class="small" style="margin-bottom:10px">${G_TARGET==='reh'?'<b class="err">● 予行演習の保存箱を使っています</b>（本番ではありません。LINE WORKS への通知・送信はしません）':'<span class="okc">● Google ドライブに保存しています</span>'}</div>`+gStoreCfgHTML()+gMaintHTML();return}

@@ -883,6 +883,11 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 .cmts{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.cmt{padding:4px 0;border-bottom:1px solid var(--line2)}.cmt .who{font-weight:700}.cmt .at{color:var(--sub);font-size:11px;margin-left:6px}.cmt .tx{white-space:pre-wrap;margin-top:2px}
 .cmtin{display:flex;gap:6px;margin-top:6px}.cmtin textarea{flex:1;min-height:34px}
 .tsel{width:auto;min-width:78px}
+/* 1.23.6：スマホの休みの申請（承認・却下） */
+.mlrbar{display:flex;width:100%;align-items:center;gap:8px;margin:2px 0 8px;padding:12px 14px;border-radius:12px;border:2px solid #fdba74;background:#fff7ed;color:#9a3412;font-size:16px;font-weight:700;text-align:left}
+.lrmsec{font-weight:700;margin:10px 2px 4px;color:#334155}.lrmc{border:1px solid #e2e8f0;border-left:5px solid #cbd5e1;border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.lrmc.wait{border-left-color:#f97316}.lrmc.ok{border-left-color:#16a34a}.lrmc.ng{border-left-color:#dc2626}
+.lrmh{display:flex;justify-content:space-between;align-items:center;font-size:17px}.lrms{font-size:12px;border-radius:10px;padding:1px 9px;background:#f1f5f9;color:#475569;font-weight:700}.lrms.wait{background:#fff7ed;color:#9a3412}.lrms.ok{background:#dcfce7;color:#166534}.lrms.ng{background:#fef2f2;color:#991b1b}
+.lrmd{font-size:15px;margin-top:4px}.lrmn{font-size:13px;margin-top:4px}.lrmc .bt{display:flex;gap:8px;margin-top:10px}.lrmc .bt button{flex:1;min-height:50px;font-size:17px;font-weight:700}
 /* 1.23.5：スマホの出番表に振替の相手日 */
 .mfk{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#1d4ed8;white-space:nowrap}.mfkw{display:block;font-size:9px;line-height:1.15;font-weight:700;white-space:nowrap;letter-spacing:-.3px;opacity:.9}
 /* 1.23.3：時刻の選択欄に手入力の欄を重ねる（右の▼で一覧も開ける） */
@@ -2235,11 +2240,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.23.5';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.23.6';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=189;
+const APP_REL=190;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.23.6','2026-12-17','スマホでも休みの申請を承認・却下できるように。出番の画面の上に「休みの申請　承認待ち ○件」の帯（押すと一覧）、「その他」にも休みの申請一覧。承認・却下の中身は PC と同じ（承認で出番表に入る）。スマホで承認できるのは出番表を直せる管理者だけ'],
   ['1.23.5','2026-12-17','スマホの出番表（日・週・人）と、出番を押したときの中身に、振替の相手日を出す（振休・代休の日は「12/13分」＝どの休日出勤の分か、休日出勤・振出の日は「→12/25休」＝振休を取る日）。PC の出番表と同じく、ひも付けがそろっているときだけ'],
   ['1.23.4','2026-12-17','カレンダー・出番表の営業所は、ボタンで選んでもプルダウンで選んでも同じように覚え、F5 で開き直すと最後に選んだもので出る（PC）。カレンダーは担当者の絞り込みも覚える。以前は出番表のボタンが覚えず、F5 で前にプルダウンで選んだ営業所に戻っていた'],
   ['1.23.3','2026-12-17','時刻の欄（予定の開始・終わり、延期、行事、Task の開始時間など）を手入力できるように（PC）。欄を押して 9:30・930・9時半 などと入れて Enter。↑↓で15分ずつ、右の▼で今までどおり一覧から選べる。15分刻みでない時刻（例 9:05）も入れられる'],
@@ -4986,7 +4992,24 @@ function renderLeaveReqs(){const box=$('#lrBody');if(!box)return;const L=lrList(
     <td><span class="pill ${r.status==='承認'?'ok':r.status==='申請中'?'':'muted'}" style="${r.status==='申請中'?'background:#fff7ed;border-color:#fdba74;color:#9a3412':r.status==='却下'?'background:#fef2f2;color:#991b1b':''}">${esc(r.status)}</span>${r.decidedBy?`<div class="small muted">${esc(r.decidedBy)} ${fmtAt(r.decidedAt)}</div>`:''}${r.status==='申請中'&&cur.length?`<div class="small warnTxt">今の出番：${cur.map(x=>md(x.date)+' '+x.code).join('、')}</div>`:''}</td>
     <td class="nw">${r.status==='申請中'?(dec?`<button class="sm primary" data-lr="ok" data-id="${r.id}">承認</button><button class="sm" data-lr="ng" data-id="${r.id}">却下</button>`:'')+(r.staffId===meId()?`<button class="sm" data-lr="cancel" data-id="${r.id}">取り下げ</button>`:''):''}</td></tr>`}).join('')}</tbody></table>`:'<span class="small muted">最近の申請はありません。「📝 休みの申請」から申請できます。</span>';
   renderLrBadge()}
-function renderLrBadge(){const b=$('#lrBadge');if(!b)return;const n=lrCanDecide()?live('reqs').filter(r=>r.status==='申請中').length:0;b.textContent=n;b.classList.toggle('hidden',!n);b.title='承認待ちの休みの申請'}
+/* 1.23.6：スマホでも休みの申請を承認・却下できる（出番の画面の上の帯、または「その他」→ 休みの申請一覧）。
+   承認・却下の処理は PC と同じ lrClick。承認で出番表に入れるので、スマホで承認できるのは出番表を直せる人（shEditOk＝出番表の権限がある管理者）だけ */
+function lrMobHTML(){const L=lrList();const pend=L.filter(r=>r.status==='申請中');const dec=lrCanDecide(),ok=dec&&shEditOk();
+  const old=L.filter(r=>r.status!=='申請中'&&(r.decidedAt||r.createdAt||'')>=new Date(Date.now()-14*864e5).toISOString()).sort((a,b)=>(b.decidedAt||'').localeCompare(a.decidedAt||''));
+  const card=r=>{const cur=r.status==='申請中'&&!r.flag?lrDays(r).map(d=>byId('shifts',r.staffId+'_'+d)).filter(x=>x&&!x.deleted&&x.code&&x.code!==r.code):[];
+    const st=r.status==='承認'?'ok':r.status==='申請中'?'wait':r.status==='却下'?'ng':'';
+    return `<div class="lrmc ${st}"><div class="lrmh"><b>${esc(sName(r.staffId))}</b><span class="lrms ${st}">${esc(r.status)}</span></div>
+     <div class="lrmd">${md(r.from)}${r.to&&r.to!==r.from?'〜'+md(r.to)+`（${lrTargetDays(r).length}日）`:''}　<b>${esc(lrLabel(r))}</b></div>
+     ${r.note?`<div class="lrmn">${esc(r.note)}</div>`:''}${r.comment?`<div class="lrmn muted">返答：${esc(r.comment)}</div>`:''}
+     ${cur.length?`<div class="lrmn warnTxt">今の出番：${cur.map(x=>md(x.date)+' '+esc(x.code)).join('、')}（承認すると上書き）</div>`:''}
+     <div class="lrmn muted">申請 ${fmtAt(r.createdAt)}${r.decidedBy?`　／　${esc(r.decidedBy)} ${fmtAt(r.decidedAt)}`:''}</div>
+     ${r.status==='申請中'?`<div class="bt">${ok?`<button type="button" class="primary" data-lr="ok" data-id="${r.id}">承認</button><button type="button" data-lr="ng" data-id="${r.id}">却下</button>`:''}${r.staffId===meId()?`<button type="button" data-lr="cancel" data-id="${r.id}">取り下げ</button>`:''}</div>`:''}</div>`};
+  return `${dec&&!ok?'<div class="lrmn warnTxt" style="margin:4px 0 8px">スマホで承認・却下できるのは、出番表を直せる管理者だけです。PC（ブラウザ版）で承認してください</div>':''}
+   <div class="lrmsec">承認待ち ${pend.length}件</div>${pend.length?pend.map(card).join(''):'<div class="muted small" style="margin:6px 2px">承認待ちはありません</div>'}
+   ${old.length?`<div class="lrmsec">最近14日に決まったもの</div>${old.map(card).join('')}`:''}`}
+function lrMobOpen(){mobSheet('休みの申請',lrMobHTML())}
+function lrMobRefresh(){try{if(isMob()&&$('#mobSheet')&&!$('#mobSheet').classList.contains('hidden')&&$('#mobSheetT').textContent==='休みの申請')$('#mobSheetB').innerHTML=lrMobHTML()}catch(e){}}
+function renderLrBadge(){lrMobRefresh();try{const bar=document.querySelector('#mobShift .mlrbar');if(bar){const n=lrCanDecide()?live('reqs').filter(r=>r.status==='申請中').length:0;if(!n)bar.remove();else{const x=bar.querySelector('b');if(x)x.textContent=n+'件'}}}catch(e){}const b=$('#lrBadge');if(!b)return;const n=lrCanDecide()?live('reqs').filter(r=>r.status==='申請中').length:0;b.textContent=n;b.classList.toggle('hidden',!n);b.title='承認待ちの休みの申請'}
 let LR_K='off';
 function openLeaveReq(){const me=meId();if(!me&&!can('shift')){alert('申請するには、ログイン（または使用者の選択）が必要です');return}
   const d=addDays(today(),1);LR_K='off';const other=lrCodes().filter(c=>!LR_HOW.some(h=>h[0]===c.code)&&!['夏休','年末','休'].includes(c.code));
@@ -11812,7 +11835,7 @@ function mobSheetClose(){const s=$('#mobSheet');if(s)s.classList.add('hidden')}
 /* 0.23.0：スマホは 予定・出番・車両・案内板 と「休みを申請する」だけ。ほかの画面・設定は PC（ブラウザ版）から。
    管理者（管理者モード中）は、社員情報・ログインID管理・未対応案件・Googleの使用量・端末の登録・通知の詳細設定を「見るだけ」で開ける（選んだときだけデータを読む） */
 function mobMore(){const adm=ntAdmin();
-  mobSheet('その他',`<button type="button" class="lrbig" data-mobclick="#lrNew" style="width:100%;margin-bottom:10px">📝 休みを申請する</button>${mobAdmTiles()}
+  mobSheet('その他',`<button type="button" class="lrbig" data-mobclick="#lrNew" style="width:100%;margin-bottom:10px">📝 休みを申請する</button>${lrCanDecide()?`<button type="button" data-lrmob="1" style="width:100%;margin-top:8px;min-height:48px;font-size:16px">📋 休みの申請一覧（承認・却下）${(n=>n?`　<b style="color:#c2410c">承認待ち ${n}件</b>`:'')(live('reqs').filter(r=>r.status==='申請中').length)}</button>`:''}${mobAdmTiles()}
    ${adm&&!isAdminMode()?'<div class="small muted" style="margin:6px 2px">管理者の画面（見るだけ）は、メニュー（☰）の「管理者」で管理者モードにすると出ます。</div>':''}
    <div class="small muted" style="margin:10px 2px 0">そのほかの画面・設定の変更は、PC（ブラウザ版）で行ってください。</div>`)}
 /* 0.22.9：管理者モード中は「その他」に設定・マスタ・管理者の画面を出す（予定へ移ったあと戻れなかった） */
@@ -12050,7 +12073,8 @@ function renderMobShift(){const box=$('#mobShift');if(!box)return;setTimeout(()=
   /* 1.17.2：スマホも PC と同じ見られる範囲（自分の営業所のグループ＋プリセットの「ほかの営業所」。管理者・全営業所のプリセットは全部） */
   {const sc=viewScope();if(sc&&!scopeOk(S.shOffice,sc))S.shOffice=viewScopeHome(sc)}
   const offSel=(()=>{const s=document.createElement('select');const sc=viewScope();if(sc)scopeOfficeOptions(s,S.shOffice||'',sc);else officeOptions(s,S.shOffice||'');return s.options.length>1?`<select id="mobShOff">${s.innerHTML}</select>`:''})();
-  let h=`<div class="mseg"><button type="button" data-mobsh="day" class="${mode==='day'?'on':''}">日</button><button type="button" data-mobsh="week" class="${mode==='week'?'on':''}">週</button><button type="button" data-mobsh="who" class="${mode==='who'?'on':''}">人</button>${offSel}</div>`;
+  const lrN=lrCanDecide()?live('reqs').filter(r=>r.status==='申請中').length:0;
+  let h=(lrN?`<button type="button" class="mlrbar" data-lrmob="1"><span>📋 休みの申請　承認待ち <b>${lrN}件</b></span><span class="grow"></span><span>開く ›</span></button>`:'')+`<div class="mseg"><button type="button" data-mobsh="day" class="${mode==='day'?'on':''}">日</button><button type="button" data-mobsh="week" class="${mode==='week'?'on':''}">週</button><button type="button" data-mobsh="who" class="${mode==='who'?'on':''}">人</button>${offSel}</div>`;
   const chip=(rec0,dd)=>{const o=shRecOrDef(rec0,dd||day),rec=o.rec;const c=mobShCode(rec);if(!c.code)return '<span class="mcd none">—</span>';return `<span class="mcd ${o.def?'mdef':''}" style="--bgc:${c.color};--ci:${ink(c.color)}">${esc(furiDisp(c.code,dd||day))}</span>`};
   const fkS=(sid,dd,rec0)=>{const f=fkTxt(sid,dd,rec0);return f?`<span class="mfk">${esc(f.s)}</span>`:''};
   const tm=(rec0,dd)=>{const rec=shRecOrDef(rec0,dd||day).rec;if(!rec||!rec.code)return '';const ci=codeInfo(rec.code);const t=shiftTimes(rec,ci);return (t.s?shFmt(t.s)+(t.e?'〜'+shFmt(t.e):''):'')+(rec.taiki?' ＋待機':'')+(rec.teiji?' 定時':'')+(rec.hikyu?' 必休':'')};
@@ -12079,6 +12103,7 @@ function renderMobShift(){const box=$('#mobShift');if(!box)return;setTimeout(()=
 document.addEventListener('click',ev=>{if(!isMob())return;const cl=s=>ev.target.closest&&ev.target.closest(s);let x;
   if(x=cl('[data-mobtab]')){const k=x.dataset.mobtab;if(k==='_more')mobMore();else mobGo(k);return}
   if(x=cl('[data-mobadm]')){mobAdmGo(x.dataset.mobadm);return}
+  if(cl('[data-lrmob]')){lrMobOpen();return}
   if(x=cl('[data-mobgo]')){mobSheetClose();mobGo(x.dataset.mobgo);return}
   if(cl('#mobSheetX')||ev.target.id==='mobSheet'){mobSheetClose();return}
   if(cl('#mobMenuBtn')){mobMenu();return}

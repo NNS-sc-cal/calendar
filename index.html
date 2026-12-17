@@ -225,7 +225,8 @@ body.mob .mobro{opacity:.55}
 .msr{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
 .msk{flex:0 0 3.2em;color:var(--sub);font-size:13px;padding-top:2px}.msv{flex:1;min-width:0;word-break:break-all}
 .msmap{color:#1d4ed8;text-decoration:underline}
-.msrec{display:flex;gap:6px;margin-top:10px}.msrec button{flex:1;padding:10px 4px;font-size:15px;border-radius:8px;border:1px solid var(--line);background:#fff}.msrec button.done{background:#dcfce7;border-color:#86efac;color:#166534}
+.msrec{display:flex;gap:6px;margin-top:10px}
+.msevl{padding:6px 0;cursor:pointer;color:#1d4ed8}.msevl+.msevl{border-top:1px dashed var(--line)}.msrec button{flex:1;padding:14px 4px;font-size:16px;font-weight:800;border-radius:12px;border:2px solid #0ea5e9;background:#f0f9ff;color:#075985;min-height:54px}   /* 1.23.1：押しやすく */.msrec button.done{background:#dcfce7;border-color:#86efac;color:#166534}
 .msbtn{display:flex;gap:8px;margin-top:12px}.msbtn button{flex:1;padding:10px;font-size:16px}
 .gychip{display:inline-block;background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c);border:1px solid var(--c);border-radius:4px;padding:0 4px;font-size:11px;font-weight:700;line-height:1.5;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;margin:1px 0}
 .gychip.band{display:block;text-align:left}
@@ -2228,11 +2229,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.23.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.23.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=184;
+const APP_REL=185;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.23.1','2026-12-17','スマホ：出番表・案内板などから予定を開いても、スケジュールと同じ「見るだけの画面」（認識・前日確認・出発のボタン付き）を出す。［✏ 編集］で初めて編集画面へ'],
   ['1.23.0','2026-12-16','営業所ごとの送り先：通知の詳細設定の表で、営業所ごとに「いつもの通知ルーム」「出発連絡ルーム」を選べる（営業所を追加すると行も増える。空欄は共通の送り先）。営業所の登録に「LINE WORKS 通知なし」（Guest・DPC など）。GAS 1.15.0 が必要'],
   ['1.22.1','2026-12-16','Task一覧の設定：対象の営業所を、全国の SC コード一覧（地域ごと）から押して選ぶ形に（いくつでも）。営業所名も全国分を表示'],
   ['1.22.0','2026-12-16','営業所のボタン（自分の所属営業所・サブ営業所。カレンダーは表示の枠、出番表・Task一覧にも）／出番表の出勤人数を営業所ごとに、グループ別・必要体制の内訳は閉じておき押すと開く／Task一覧：マイボタンをやめ、全員共通の基本ボタン（🔧 メンテ・📦 設置・⚠ 要対応、件数つき）と［並び順を戻す］に。並びの初めは経過日数が少ない順／開いている間は10分おきに最新のデータを読み直す（表示あり）／［最新を取り込む］は管理者だけ。押すと「○時○分のデータが入っていますが、改めて取得しますか？次の自動取込は○分後」と聞く'],
@@ -4567,7 +4569,11 @@ function newEvent(preset={}){
   return Object.assign({id:uid(),title:'',tagId:tags[0]?tags[0].id:'',date:S.cur,endDate:'',allDay:false,startTime:'09:00',endTime:'10:00',staffIds:[],modelIds:[],customer:'',location:'',memo:'',seriesId:'',seriesName:'',status:'予定',shiftReflect:true,
     notify:{assign:true,dayBefore:true,dayBeforeTime:c.dayBeforeTime,before:true,beforeMin:c.beforeMin,custom:[]},_new:true},preset);
 }
+/* 1.23.1：スマホでは、どこから予定を開いても（スケジュール・出番表・案内板など）、まず見るだけの画面（認識・前日確認・出発ボタン付き）を出す。［✏ 編集］で初めて編集画面へ */
+let MOB_EDIT=false;
 function openEvent(id,preset){
+  if(isMob()&&id&&!preset&&!MOB_EDIT&&(byId('events',id)||byId('tksolo',id))){try{mobSheetClose()}catch(e){}mobEvSummary(id);return}
+  MOB_EDIT=false;
   if(G_MOBP)gNeedCols(['sites','customers']);   /* 客先・店舗の候補のため、予定を入れるときだけ読む */
   if(!canView('cal')){deny('cal');return}
   const src=id?byId('events',id):null;
@@ -9099,7 +9105,8 @@ document.addEventListener('click',async ev=>{
   const t=ev.target;const cl=s=>t.closest(s);let x;
   /* 0.22.7：スマホは予定を押すと要約から */
   if(isMob()&&(x=cl('.mev[data-open]'))){ev.stopPropagation();mobEvSummary(x.dataset.open);return}
-  if(x=cl('[data-mobedit]')){mobSheetClose();openEvent(x.dataset.mobedit);return}
+  if(x=cl('[data-mobedit]')){mobSheetClose();MOB_EDIT=true;openEvent(x.dataset.mobedit);return}
+  if(isMob()&&(x=cl('[data-msev]'))){mobSheetClose();mobEvSummary(x.dataset.msev);return}   /* 1.23.1：出番の画面の予定を押すと、予定の見るだけの画面へ */
   if(cl('[data-mobsx]')||cl('[data-shsumx]')){mobSheetClose();const p=$('#shSum');if(p)p.classList.add('hidden');return}
   /* 0.22.0：行事・仮押さえ */
   if(x=cl('[data-gy]')){ev.stopPropagation();const gid=x.dataset.gy;if(gid.startsWith('nt:'))ntJump(gid.slice(3));else openGyoji(gid);return}
@@ -11970,7 +11977,7 @@ function shSumHTML(sid,d,edit){const s=byId('staff',sid);if(!s)return '';const r
     ${row('出番',ci?`<span class="mcd" style="--bgc:${ci.color};--ci:${ink(ci.color)}">${esc(furiDisp(rec.code,d))}</span> ${esc(isFuri(rec.code,d)?'振替出勤（土日祝の日勤）':ci.label||'')}<span class="muted small">（${esc(ci.cat||'')}）</span>`:(shIsOff(d)?'休み':'日勤'))}
     ${row('時刻',tm?`<b style="font-size:18px">${esc(tm)}</b>${t.ov?' <span class="small muted">（この日だけ変更）</span>':''}`:'')}
     ${row('ほか',esc(extra))}${row('メモ',rec&&rec.note?esc(rec.note):'')}
-    ${row('予定',evs.length?evs.map(e=>`<div>${esc(e.allDay?'終日':e.timeTbd?'時間未定':(e.startTime||''))}　${esc(e.title||'')}</div>`).join(''):'<span class="muted">なし</span>')}
+    ${row('予定',evs.length?evs.map(e=>`<div class="msevl" data-msev="${esc(e.id)}">${esc(e.allDay?'終日':e.timeTbd?'時間未定':(e.startTime||''))}　<u>${esc(e.title||'')}</u> <span class="small muted">›</span></div>`).join(''):'<span class="muted">なし</span>')}
     <div class="msbtn">${edit?`<button type="button" class="primary" data-shsumed="${sid}|${d}">✏ 編集</button>`:''}<button type="button" data-shsumx="1">閉じる</button></div></div>`}
 function shSumOpen(td){let p=$('#shSum');if(!p){p=document.createElement('div');p.id='shSum';p.className='noprint';document.body.appendChild(p)}
   p.innerHTML=shSumHTML(td.dataset.sh,td.dataset.d,false);p.classList.remove('hidden');shPopCenter(p)}

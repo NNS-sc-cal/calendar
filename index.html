@@ -883,6 +883,10 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 .cmts{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.cmt{padding:4px 0;border-bottom:1px solid var(--line2)}.cmt .who{font-weight:700}.cmt .at{color:var(--sub);font-size:11px;margin-left:6px}.cmt .tx{white-space:pre-wrap;margin-top:2px}
 .cmtin{display:flex;gap:6px;margin-top:6px}.cmtin textarea{flex:1;min-height:34px}
 .tsel{width:auto;min-width:78px}
+/* 1.23.3：時刻の選択欄に手入力の欄を重ねる（右の▼で一覧も開ける） */
+.tcmb{position:relative;display:inline-block;vertical-align:middle}.tcmb>select{margin:0}
+.tcmb>input.tcin{position:absolute;left:1px;top:1px;bottom:1px;right:22px;width:auto;min-width:0;border:0;outline:0;margin:0;box-shadow:none;border-radius:inherit;padding:0 0 0 8px;font:inherit;color:inherit}
+.tcmb>input.tcin:focus{box-shadow:inset 0 0 0 2px #2563eb55}.tcmb>input.tcin.bad{box-shadow:inset 0 0 0 2px #dc2626}
 .tkpick{position:relative}.tkpick input{width:100%}.tksug{position:absolute;z-index:30;left:0;right:0;top:100%;max-height:260px;overflow:auto;background:var(--panel,#fff);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.15)}
 .tksug>div{padding:4px 8px;cursor:pointer;border-bottom:1px solid #f1f5f9}.tksug>div:hover{background:#eff6ff}.tksel{background:#dbeafe;border-color:#93c5fd;color:#1e3a8a;font-size:12px}
 .tkbox h4{font-size:13px}.tkform{grid-template-columns:120px 1fr}.tktbl td{vertical-align:top}
@@ -2229,11 +2233,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.23.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.23.3';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=186;
+const APP_REL=187;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.23.3','2026-12-17','時刻の欄（予定の開始・終わり、延期、行事、Task の開始時間など）を手入力できるように（PC）。欄を押して 9:30・930・9時半 などと入れて Enter。↑↓で15分ずつ、右の▼で今までどおり一覧から選べる。15分刻みでない時刻（例 9:05）も入れられる'],
   ['1.23.2','2026-12-17','共有フォルダ・OneDrive版（.html をそのまま開いたとき）は、保存先フォルダに関係なく、いつも「Google版に移りました」と出して見るだけにする（Google版のアドレス付き）。別のフォルダを選んでいたPCで、古いデータのまま見え続けていたため'],
   ['1.23.1','2026-12-17','スマホ：出番表・案内板などから予定を開いても、スケジュールと同じ「見るだけの画面」（認識・前日確認・出発のボタン付き）を出す。［✏ 編集］で初めて編集画面へ'],
   ['1.23.0','2026-12-16','営業所ごとの送り先：通知の詳細設定の表で、営業所ごとに「いつもの通知ルーム」「出発連絡ルーム」を選べる（営業所を追加すると行も増える。空欄は共通の送り先）。営業所の登録に「LINE WORKS 通知なし」（Guest・DPC など）。GAS 1.15.0 が必要'],
@@ -4668,6 +4673,41 @@ function hmPick(attr,v,dis){v=v||'';const p=v.split(':'),h=p[0]||'',m=p[1]||'';c
 document.addEventListener('change',ev=>{const t=ev.target;if(!t.matches||!t.matches('[data-hmh],[data-hmm]'))return;const sp=t.closest('.hmp');if(!sp)return;const H=sp.querySelector('[data-hmh]'),M=sp.querySelector('[data-hmm]'),I=sp.querySelector('input[type=hidden]');
   if(H.value&&!M.value)M.value='00';if(!H.value)M.value='';I.value=H.value?H.value+':'+M.value:''},true);
 /* 時間は15分ごとに選ぶ。15分刻みでない時刻（取込などで入ったもの）は消さずに選択肢へ足す */
+/* 1.23.3：時刻の手入力。select.tsel の上に文字の欄を重ねる（PCだけ。スマホは今までどおり一覧から選ぶ）。
+   入れ方：9:30／930／0930／9（→9:00）／9時／9時半／9時5分。Enter か欄の外で決定。↑↓で15分ずつ動かす。右の▼で一覧を開く。
+   選択欄そのものは残すので、保存や「終わりを開始に合わせて動かす」などの処理は今までどおり */
+function tParse(v){v=String(v||'').normalize('NFKC').replace(/\s/g,'');if(!v)return '';let h,m=0,x;
+  if((x=v.match(/^(\d{1,2})[:.](\d{1,2})$/))){h=+x[1];m=+x[2]}
+  else if((x=v.match(/^(\d{1,2})時(半|(\d{1,2})分?)?$/))){h=+x[1];m=x[2]==='半'?30:(x[3]?+x[3]:0)}
+  else if((x=v.match(/^\d{3,4}$/))){h=+v.slice(0,-2);m=+v.slice(-2)}
+  else if((x=v.match(/^\d{1,2}$/))){h=+v}
+  else return null;
+  if(!(h>=0&&h<=23&&m>=0&&m<=59))return null;return pad(h)+':'+pad(m)}
+function tcmbSet(sel,v){if(v&&![...sel.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=v;
+    const after=[...sel.options].find(o=>o.value&&o.value>v);sel.insertBefore(o,after||null)}
+  if(sel.value===v)return;sel.value=v;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}
+function tcmbShow(sel,inp){if(document.activeElement===inp)return;const o=sel.selectedOptions&&sel.selectedOptions[0];inp.value=o&&o.value?o.textContent:'';
+  inp.disabled=sel.disabled;inp.parentNode.style.display=sel.style.display==='none'?'none':''}
+function tcmbWrap(sel){if(sel.dataset.tcmb||!sel.parentNode)return;sel.dataset.tcmb='1';
+  const w=document.createElement('span');w.className='tcmb';sel.parentNode.insertBefore(w,sel);w.appendChild(sel);
+  const inp=document.createElement('input');inp.type='text';inp.className='tcin';inp.autocomplete='off';inp.inputMode='numeric';inp.placeholder='--:--';inp.title='手入力できます（例 9:30／930／9時半）。▼で一覧';
+  try{const cs=getComputedStyle(sel);inp.style.background=cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'?cs.backgroundColor:'#fff'}catch(e){inp.style.background='#fff'}
+  w.appendChild(inp);
+  const done=()=>{const v=tParse(inp.value);if(v==null){inp.classList.add('bad');toast('時刻は 9:30・930・9時半 のように入れてください',3000);setTimeout(()=>{inp.classList.remove('bad');tcmbShow(sel,inp)},1200);return}
+    inp.classList.remove('bad');tcmbSet(sel,v);tcmbShow(sel,inp)};
+  inp.addEventListener('focus',()=>{inp.value=sel.value||'';inp.select()});
+  inp.addEventListener('blur',done);
+  inp.addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ev.preventDefault();done();inp.blur();return}
+    if(ev.key==='Escape'){inp.value=sel.value||'';inp.blur();return}
+    if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){ev.preventDefault();if(ev.altKey){try{sel.showPicker()}catch(e){sel.focus()}return}
+      const cur=tParse(inp.value)||sel.value||'09:00';let m=tmin(cur);m=ev.key==='ArrowUp'?Math.floor(m/15)*15+15:Math.ceil(m/15)*15-15;m=Math.max(0,Math.min(23*60+45,m));inp.value=pad(Math.floor(m/60))+':'+pad(m%60)}});
+  sel.addEventListener('change',()=>tcmbShow(sel,inp));
+  tcmbShow(sel,inp)}
+function tcmbScan(root){if(typeof isMob==='function'&&isMob())return;(root||document).querySelectorAll('select.tsel:not([data-tcmb])').forEach(tcmbWrap)}
+try{new MutationObserver(()=>tcmbScan()).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+/* 処理の中で値を入れ替えたとき（終わりを開始に合わせて動かすなど）も表示を合わせる */
+setInterval(()=>{document.querySelectorAll('select.tsel[data-tcmb]').forEach(sel=>{const inp=sel.parentNode&&sel.parentNode.querySelector('input.tcin');if(inp)tcmbShow(sel,inp)})},400);
 function timeOpts15(v){const L=[];for(let m=0;m<24*60;m+=15)L.push(`${pad(Math.floor(m/60))}:${pad(m%60)}`);v=v||'';if(v&&!L.includes(v)){L.push(v);L.sort()}return `<option value="">--:--</option>`+L.map(t=>`<option value="${t}" ${t===v?'selected':''}>${t}</option>`).join('')}
 /* 終わりの時刻：開始より後だけを並べ、所要時間を添える（例 10:30（30分）・11:30（1時間30分））。開始が無い／日をまたぐ予定はふつうの一覧 */
 function durTxt(m){return m<60?`${m}分`:`${Math.floor(m/60)}時間${m%60?(m%60)+'分':''}`}

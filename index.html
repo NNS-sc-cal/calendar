@@ -2233,11 +2233,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.23.3';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.23.4';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=187;
+const APP_REL=188;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.23.4','2026-12-17','カレンダー・出番表の営業所は、ボタンで選んでもプルダウンで選んでも同じように覚え、F5 で開き直すと最後に選んだもので出る（PC）。カレンダーは担当者の絞り込みも覚える。以前は出番表のボタンが覚えず、F5 で前にプルダウンで選んだ営業所に戻っていた'],
   ['1.23.3','2026-12-17','時刻の欄（予定の開始・終わり、延期、行事、Task の開始時間など）を手入力できるように（PC）。欄を押して 9:30・930・9時半 などと入れて Enter。↑↓で15分ずつ、右の▼で今までどおり一覧から選べる。15分刻みでない時刻（例 9:05）も入れられる'],
   ['1.23.2','2026-12-17','共有フォルダ・OneDrive版（.html をそのまま開いたとき）は、保存先フォルダに関係なく、いつも「Google版に移りました」と出して見るだけにする（Google版のアドレス付き）。別のフォルダを選んでいたPCで、古いデータのまま見え続けていたため'],
   ['1.23.1','2026-12-17','スマホ：出番表・案内板などから予定を開いても、スケジュールと同じ「見るだけの画面」（認識・前日確認・出発のボタン付き）を出す。［✏ 編集］で初めて編集画面へ'],
@@ -4297,8 +4298,8 @@ function scopeOk(f,sc){if(!sc)return true;if(Array.isArray(sc))return sc.some(x=
 function viewScope(){const sc=myScope();if(!sc)return '';const p=staffPreset(byId('staff',meId()));const offs=p?pmOffsNorm(p.offs):[];if(offs[0]==='*')return '';
   const L=[sc];for(const o of offs){if(!cfg().offices.includes(o))continue;if(!L.some(x=>officeMatch(o,x)))L.push('@'+o)}return L.length===1?L[0]:L}
 document.addEventListener('click',ev=>{const t=ev.target&&ev.target.closest&&ev.target.closest('[data-calof],[data-shof],[data-shdet]');if(!t)return;
-  if(t.dataset.calof!=null){S.office=t.dataset.calof;S.staff='';renderCal();return}
-  if(t.dataset.shof!=null){S.shOffice=t.dataset.shof;renderShift();return}
+  if(t.dataset.calof!=null){calOffSet(t.dataset.calof,'');renderCal();return}
+  if(t.dataset.shof!=null){shOffSet(t.dataset.shof);try{renderReqPanel()}catch(e){}renderShift();return}
   if(t.hasAttribute('data-shdet')){S.shDet=!S.shDet;renderShift();return}});
 /* 1.22.0：営業所のボタン（自分の所属営業所と、そのサブ営業所）。カレンダー・出番表・Task一覧で共通。値は ''＝全部、'@M'＝Mとサブ全体、'M'＝Mだけ */
 function myOffGroup(){const me=byId('staff',meId());const o=me?(me.office||me.affil||''):'';const m=officeMain(o)||(me&&staffAffil?staffAffil(me):'')||'';return m&&cfg().offices.includes(m)?{m,ch:officeChildren(m)}:null}
@@ -4354,7 +4355,7 @@ function renderTagFilter(){tagAutoReset();holdAutoReset();renderHoldBar();
   {const ta=$('#tagAll');if(ta)ta.classList.toggle('hidden',!on)}}
 function renderCal(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   if(isMob()){try{renderMyStrip()}catch(e){}renderMobCal();return}
-  renderTagFilter();renderTbdBadge();
+  renderTagFilter();renderTbdBadge();calOffEnsure();
   {const sc=viewScope();if(sc){if(!scopeOk(S.office,sc)){S.office=viewScopeHome(sc);S.staff=''}scopeOfficeOptions($('#fOffice'),S.office,sc)}else officeOptions($('#fOffice'),S.office)}{const e=$('#fOffBtns');if(e)e.innerHTML=offBtnsHTML(S.office,'data-calof')}staffOptions($('#fStaff'),S.staff,'全担当者',S.office);
   {const b=$('#fMine'),me=meId();if(!me&&S.mine)S.mine=false;b.classList.toggle('on',!!S.mine);b.setAttribute('aria-pressed',S.mine?'true':'false');b.disabled=!me;b.title=me?(S.mine?'いまは自分の予定だけを表示中（押すと全員に戻ります）':'自分が担当の予定だけを表示'):'「自分」が決まっていないため使えません（ログイン、または「自分」を選んでください）'}$('#fQ').value=S.q;
   $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
@@ -9608,11 +9609,11 @@ document.addEventListener('change',ev=>{
     pmSetRole(s,t.value);
     put('staff',s);renderAdmin();applyPermUI();return}
   if(t.id==='meSel'){localStorage.setItem(LS+'me',t.value);const s=byId('staff',t.value);if(s)localStorage.setItem(LS+'meName',s.name);renderAll();return}
-  if(t.id==='fOffice'){S.office=t.value;S.staff='';renderCal();return}
-  if(t.id==='fStaff'){S.staff=t.value;renderCal();return}
+  if(t.id==='fOffice'){calOffSet(t.value,'');renderCal();return}
+  if(t.id==='fStaff'){S.staff=t.value;calOffSave();renderCal();return}
   if(t.id==='holdPast'){renderHold();return}
   if(t.id==='lFrom'||t.id==='lTo'){S.listFrom=$('#lFrom').value;S.listTo=$('#lTo').value;if(S.listFrom&&S.listTo&&S.listTo<S.listFrom)S.listTo=S.listFrom;S.listUnit='range';try{localStorage.setItem(LS+'listUnit','range')}catch(e){}S.cur=S.listFrom||S.cur;renderList();return}
-  if(t.id==='shOffice'){S.shOffice=t.value;try{localStorage.setItem(shOffKey(),t.value)}catch(e){}S.reqOff=null;renderReqPanel();renderShift();return}
+  if(t.id==='shOffice'){shOffSet(t.value);renderReqPanel();renderShift();return}
   if(['rFrom','rTo','rStaff','rTag','rState'].includes(t.id)){renderRec();return}
   if(t.id==='stOffice'){S.stOffice=t.value;renderStaff();return}
   if(t.id==='stInactive'){renderStaff();return}
@@ -11909,6 +11910,15 @@ function shOffDefault(){const me=byId('staff',meId());const o=me&&me.office;retu
 function shOffEnsure(){const k=(meId()||'')+'|'+(isMob()?'m':'w');if(S.shOffInit===k)return;if(!meId()&&loginOn())return;S.shOffInit=k;
   let v=null;if(!isMob()){try{v=localStorage.getItem(shOffKey())}catch(e){}}
   if(v!=null&&(v===''||cfg().offices.includes(v.replace(/^@/,''))))S.shOffice=v;else S.shOffice=shOffDefault();S.reqOff=null}
+/* 1.23.4：営業所の切り替えは、ボタンでもプルダウンでも必ずここを通して、端末に覚える（F5 で開き直すと最後に選んだもので出る）。
+   以前は出番表のボタンが覚えず、カレンダーはどちらも覚えていなかった */
+function shOffSet(v){S.shOffice=v||'';if(!isMob()){try{localStorage.setItem(shOffKey(),S.shOffice)}catch(e){}}S.reqOff=null}
+function calOffKey(){return LS+'calOff|'+(meId()||'')}
+function calOffSave(){if(isMob())return;try{localStorage.setItem(calOffKey(),JSON.stringify({o:S.office||'',s:S.staff||''}))}catch(e){}}
+function calOffSet(o,st){S.office=o||'';S.staff=st||'';calOffSave()}
+function calOffEnsure(){const k=(meId()||'')+'|'+(isMob()?'m':'w');if(S.calOffInit===k)return;if(!meId()&&loginOn())return;S.calOffInit=k;if(isMob())return;
+  let v=null;try{v=JSON.parse(localStorage.getItem(calOffKey())||'null')}catch(e){}
+  if(!v)return;const o=String(v.o||'');if(o===''||cfg().offices.includes(o.replace(/^@/,''))){S.office=o;S.staff=v.s&&byId('staff',v.s)?v.s:''}}
 function mobShStaff(){return staffSorted().filter(s=>!S.shOffice||officeMatch(s.office,S.shOffice))}
 /* 0.22.18：スマホの出番表は、押すとまず中身（出番・時刻・待機など・その日の予定）。「編集」で今までの直す画面 */
 /* 0.23.1：出番表は、押すとまず中身。直せるのは管理者だけ（「✏ 編集」から）。スマホは見るだけ */

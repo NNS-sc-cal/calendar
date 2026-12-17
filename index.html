@@ -883,6 +883,8 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 .cmts{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.cmt{padding:4px 0;border-bottom:1px solid var(--line2)}.cmt .who{font-weight:700}.cmt .at{color:var(--sub);font-size:11px;margin-left:6px}.cmt .tx{white-space:pre-wrap;margin-top:2px}
 .cmtin{display:flex;gap:6px;margin-top:6px}.cmtin textarea{flex:1;min-height:34px}
 .tsel{width:auto;min-width:78px}
+/* 1.23.5：スマホの出番表に振替の相手日 */
+.mfk{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:#1d4ed8;white-space:nowrap}.mfkw{display:block;font-size:9px;line-height:1.15;font-weight:700;white-space:nowrap;letter-spacing:-.3px;opacity:.9}
 /* 1.23.3：時刻の選択欄に手入力の欄を重ねる（右の▼で一覧も開ける） */
 .tcmb{position:relative;display:inline-block;vertical-align:middle}.tcmb>select{margin:0}
 .tcmb>input.tcin{position:absolute;left:1px;top:1px;bottom:1px;right:22px;width:auto;min-width:0;border:0;outline:0;margin:0;box-shadow:none;border-radius:inherit;padding:0 0 0 8px;font:inherit;color:inherit}
@@ -2233,11 +2235,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.23.4';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.23.5';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=188;
+const APP_REL=189;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.23.5','2026-12-17','スマホの出番表（日・週・人）と、出番を押したときの中身に、振替の相手日を出す（振休・代休の日は「12/13分」＝どの休日出勤の分か、休日出勤・振出の日は「→12/25休」＝振休を取る日）。PC の出番表と同じく、ひも付けがそろっているときだけ'],
   ['1.23.4','2026-12-17','カレンダー・出番表の営業所は、ボタンで選んでもプルダウンで選んでも同じように覚え、F5 で開き直すと最後に選んだもので出る（PC）。カレンダーは担当者の絞り込みも覚える。以前は出番表のボタンが覚えず、F5 で前にプルダウンで選んだ営業所に戻っていた'],
   ['1.23.3','2026-12-17','時刻の欄（予定の開始・終わり、延期、行事、Task の開始時間など）を手入力できるように（PC）。欄を押して 9:30・930・9時半 などと入れて Enter。↑↓で15分ずつ、右の▼で今までどおり一覧から選べる。15分刻みでない時刻（例 9:05）も入れられる'],
   ['1.23.2','2026-12-17','共有フォルダ・OneDrive版（.html をそのまま開いたとき）は、保存先フォルダに関係なく、いつも「Google版に移りました」と出して見るだけにする（Google版のアドレス付き）。別のフォルダを選んでいたPCで、古いデータのまま見え続けていたため'],
@@ -6697,6 +6700,10 @@ function fkOpen(sid,exceptOff){
 }
 /* 振替のひも付けが両側でそろっているか（休日出勤⇔振休・代休） */
 function fkPairOk(sid,d,rec){if(!rec||!rec.pair)return false;const ci=codeInfo(rec.code);if(ci&&ci.cat==='振替休日'&&fkPreOf(sid).some(x=>x.fkPreDate===rec.pair))return true;const o=byId('shifts',sid+'_'+rec.pair);const oc=o&&codeInfo(o.code);if(!oc||o.pair!==d)return false;return ci&&ci.cat==='振替休日'?!!hwDays(rec.pair,oc):oc.cat==='振替休日'}
+/* 1.23.5：振替の相手日の文字（PC の出番表と同じ判定。ひも付けが両側でそろっているときだけ）。s＝短い（12/13分・→12/25休）、l＝中身の画面用 */
+function fkTxt(sid,d,rec){if(!rec||!rec.pair||!fkPairOk(sid,d,rec))return null;const ci=codeInfo(rec.code);
+  if(ci&&ci.cat==='振替休日')return {s:mdShort(rec.pair)+'分',l:md(rec.pair)+' の休日出勤の'+(ci.code==='代休'?'代休':'振休')};
+  if(ci&&hwDays(d,ci))return {s:'→'+mdShort(rec.pair)+'休',l:'振休は '+md(rec.pair)};return null}
 /* 振休・代休と休日出勤を日付順に並べ直す（手で選んだ組み合わせ＝pairFixed は固定） */
 function fkRebalance(sid){
   const recs=live('shifts').filter(r=>r.staffId===sid&&r.code);
@@ -12027,6 +12034,7 @@ function shSumHTML(sid,d,edit){const s=byId('staff',sid);if(!s)return '';const r
   return `<div class="msum"><div class="mstt" style="--c:${ci?ci.color:'#ccc'}">${dd.getMonth()+1}/${dd.getDate()}（${WD[dd.getDay()]}）${esc(s.name)}</div>
     ${row('出番',ci?`<span class="mcd" style="--bgc:${ci.color};--ci:${ink(ci.color)}">${esc(furiDisp(rec.code,d))}</span> ${esc(isFuri(rec.code,d)?'振替出勤（土日祝の日勤）':ci.label||'')}<span class="muted small">（${esc(ci.cat||'')}）</span>`:(shIsOff(d)?'休み':'日勤'))}
     ${row('時刻',tm?`<b style="font-size:18px">${esc(tm)}</b>${t.ov?' <span class="small muted">（この日だけ変更）</span>':''}`:'')}
+    ${(()=>{const f=fkTxt(sid,d,byId('shifts',sid+'_'+d));return f?row('振替',`<b style="color:#1d4ed8">${esc(f.l)}</b>`):''})()}
     ${row('ほか',esc(extra))}${row('メモ',rec&&rec.note?esc(rec.note):'')}
     ${row('予定',evs.length?evs.map(e=>`<div class="msevl" data-msev="${esc(e.id)}">${esc(e.allDay?'終日':e.timeTbd?'時間未定':(e.startTime||''))}　<u>${esc(e.title||'')}</u> <span class="small muted">›</span></div>`).join(''):'<span class="muted">なし</span>')}
     <div class="msbtn">${edit?`<button type="button" class="primary" data-shsumed="${sid}|${d}">✏ 編集</button>`:''}<button type="button" data-shsumx="1">閉じる</button></div></div>`}
@@ -12044,6 +12052,7 @@ function renderMobShift(){const box=$('#mobShift');if(!box)return;setTimeout(()=
   const offSel=(()=>{const s=document.createElement('select');const sc=viewScope();if(sc)scopeOfficeOptions(s,S.shOffice||'',sc);else officeOptions(s,S.shOffice||'');return s.options.length>1?`<select id="mobShOff">${s.innerHTML}</select>`:''})();
   let h=`<div class="mseg"><button type="button" data-mobsh="day" class="${mode==='day'?'on':''}">日</button><button type="button" data-mobsh="week" class="${mode==='week'?'on':''}">週</button><button type="button" data-mobsh="who" class="${mode==='who'?'on':''}">人</button>${offSel}</div>`;
   const chip=(rec0,dd)=>{const o=shRecOrDef(rec0,dd||day),rec=o.rec;const c=mobShCode(rec);if(!c.code)return '<span class="mcd none">—</span>';return `<span class="mcd ${o.def?'mdef':''}" style="--bgc:${c.color};--ci:${ink(c.color)}">${esc(furiDisp(c.code,dd||day))}</span>`};
+  const fkS=(sid,dd,rec0)=>{const f=fkTxt(sid,dd,rec0);return f?`<span class="mfk">${esc(f.s)}</span>`:''};
   const tm=(rec0,dd)=>{const rec=shRecOrDef(rec0,dd||day).rec;if(!rec||!rec.code)return '';const ci=codeInfo(rec.code);const t=shiftTimes(rec,ci);return (t.s?shFmt(t.s)+(t.e?'〜'+shFmt(t.e):''):'')+(rec.taiki?' ＋待機':'')+(rec.teiji?' 定時':'')+(rec.hikyu?' 必休':'')};
   if(mode==='day'){const dd=parseYmd(day),w=dd.getDay();
     const rows=staff.map(s=>({s,rec:shiftRec(shiftMap,s.id,day)}));const work=rows.filter(x=>{const t=x.rec&&x.rec.code&&shiftTimes(x.rec,codeInfo(x.rec.code));return t&&t.s}).length,tk=rows.filter(x=>x.rec&&x.rec.taiki).length;
@@ -12051,19 +12060,19 @@ function renderMobShift(){const box=$('#mobShift');if(!box)return;setTimeout(()=
     h+=`<div class="mbar"><button type="button" data-mobshd="-1" aria-label="前の日">◀</button><button type="button" data-mobshd="0">今日</button><button type="button" data-mobshd="1" aria-label="次の日">▶</button><b class="mtitle ${holName(day)||w===0?'sun':w===6?'sat':''}">${dd.getMonth()+1}/${dd.getDate()}（${WD[w]}）${esc(holName(day)||'')}</b></div>
      <div class="small muted" style="margin:2px 4px 6px">時間のある出番 ${work} 人・待機 ${tk} 人</div>
      <div class="mshl">${rows.map(({s,rec})=>{const n=evs.filter(e=>(e.staffIds||[]).includes(s.id)).length;return `<div class="mshr"><button type="button" class="mnm" data-mobwho="${s.id}">${esc(s.short||s.name)}</button>
-       <button type="button" class="mcell" data-sh="${s.id}" data-d="${day}">${chip(rec)}<span class="mtm">${esc(tm(rec))}</span></button>${n?`<span class="mevn" title="この日の予定">予定${n}</span>`:''}</div>`}).join('')}</div>
+       <button type="button" class="mcell" data-sh="${s.id}" data-d="${day}">${chip(rec)}<span class="mtm">${esc(tm(rec))}</span>${fkS(s.id,day,rec)}</button>${n?`<span class="mevn" title="この日の予定">予定${n}</span>`:''}</div>`}).join('')}</div>
      <div class="small muted" style="margin:8px 4px">名前を押すとその人の1か月、出番を押すと1件だけ直せます</div>`}
   else if(mode==='week'){const ws=weekStart(day),days=[...Array(7)].map((_,i)=>addDays(ws,i));
     h+=`<div class="mbar"><button type="button" data-mobshd="-7" aria-label="前の週">◀</button><button type="button" data-mobshd="0">今週</button><button type="button" data-mobshd="7" aria-label="次の週">▶</button><b class="mtitle">${md(days[0])}〜${md(days[6])}</b></div>
      <div class="mwkt"><table><thead><tr><th class="nm"></th>${days.map(d=>{const w=parseYmd(d).getDay();return `<th class="${holName(d)||w===0?'sun':w===6?'sat':''} ${d===today()?'td':''}">${WD[w]}<br>${parseYmd(d).getDate()}</th>`}).join('')}</tr></thead>
-     <tbody>${staff.map(s=>`<tr><th class="nm"><button type="button" data-mobwho="${s.id}">${esc(s.short||s.name)}</button></th>${days.map(d=>{const r0=shiftRec(shiftMap,s.id,d),o=shRecOrDef(r0,d),r=o.rec,c=mobShCode(r);return `<td class="mcell ${d===today()?'td':''} ${o.def?'mdef':''}" data-sh="${s.id}" data-d="${d}" style="${c.code?`background:${c.color};color:${ink(c.color)}`:''}">${esc(c.code?furiDisp(c.code,d):'')}${r0&&r0.taiki?'<sup>待</sup>':''}${shHalfBar(s.id,d)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+     <tbody>${staff.map(s=>`<tr><th class="nm"><button type="button" data-mobwho="${s.id}">${esc(s.short||s.name)}</button></th>${days.map(d=>{const r0=shiftRec(shiftMap,s.id,d),o=shRecOrDef(r0,d),r=o.rec,c=mobShCode(r);return `<td class="mcell ${d===today()?'td':''} ${o.def?'mdef':''}" data-sh="${s.id}" data-d="${d}" style="${c.code?`background:${c.color};color:${ink(c.color)}`:''}">${esc(c.code?furiDisp(c.code,d):'')}${r0&&r0.taiki?'<sup>待</sup>':''}${(()=>{const f=fkTxt(s.id,d,r0);return f?`<span class="mfkw">${esc(f.s)}</span>`:''})()}${shHalfBar(s.id,d)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
      <div class="hleg"><button type="button" id="mobFreeTg" class="${S.mobFree===false?'':'on'}">${S.mobFree===false?'空きを表示':'空きの表示 ✓'}</button>${S.mobFree===false?'':'<span class="lg1"><span class="hall">空</span>一日空き</span><span class="lg1"><span class="hbar"><i class="hfree"></i><i style="background:#64748b"></i></span>左＝午前・右＝午後（色＝予定あり・白＝空き）</span>'}</div>`}
   else{const sid=S.mobShWho||meId()||(staff[0]||{}).id;const ym=S.mobShYM||currentShiftYM();const[from,to]=shiftRange(ym);const[y,m]=ym.split('-');
     h+=`<div class="mbar"><button type="button" data-mobshm="-1" aria-label="前の月度">◀</button><button type="button" data-mobshm="0">今月度</button><button type="button" data-mobshm="1" aria-label="次の月度">▶</button><b class="mtitle">${y}年${Number(m)}月度</b></div>
      <div style="margin:4px"><select id="mobShWho">${staff.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div><div class="mshl">`;
     const evs=live('events').filter(e=>!evDead(e)&&(e.staffIds||[]).includes(sid)&&e.date<=to&&evEnd(e)>=from);
     for(let d=from;d<=to;d=addDays(d,1)){const r=shiftRec(shiftMap,sid,d),dd=parseYmd(d),w=dd.getDay();const n=evs.filter(e=>evOnDate(e,d)).length;
-      h+=`<div class="mshr ${d===today()?'td':''}"><span class="mdt ${holName(d)||w===0?'sun':w===6?'sat':''}">${dd.getMonth()+1}/${dd.getDate()}（${WD[w]}）</span><button type="button" class="mcell" data-sh="${sid}" data-d="${d}">${chip(r)}<span class="mtm">${esc(tm(r))}</span></button>${n?`<span class="mevn">予定${n}</span>`:''}</div>`}
+      h+=`<div class="mshr ${d===today()?'td':''}"><span class="mdt ${holName(d)||w===0?'sun':w===6?'sat':''}">${dd.getMonth()+1}/${dd.getDate()}（${WD[w]}）</span><button type="button" class="mcell" data-sh="${sid}" data-d="${d}">${chip(r,d)}<span class="mtm">${esc(tm(r,d))}</span>${fkS(sid,d,r)}</button>${n?`<span class="mevn">予定${n}</span>`:''}</div>`}
     h+='</div>'}
   box.innerHTML=h}
 /* ---- 押したとき ---- */

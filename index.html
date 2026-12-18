@@ -883,8 +883,17 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 .cmts{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.cmt{padding:4px 0;border-bottom:1px solid var(--line2)}.cmt .who{font-weight:700}.cmt .at{color:var(--sub);font-size:11px;margin-left:6px}.cmt .tx{white-space:pre-wrap;margin-top:2px}
 .cmtin{display:flex;gap:6px;margin-top:6px}.cmtin textarea{flex:1;min-height:34px}
 .tsel{width:auto;min-width:78px}
-/* 1.24.0：使用量のグラフ */
-.guch{position:relative;max-width:760px;margin:4px 0 0}.guch svg{width:100%;height:auto;display:block;touch-action:pan-y}.gutip{position:absolute;top:0;width:150px;background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:3px 8px;font-size:12px;color:#191919;box-shadow:0 2px 6px #0002;pointer-events:none;text-align:center}
+/* 1.24.1：使用量の画面（日ごとの推移のカード） */
+.gudash{background:linear-gradient(180deg,#f8fbff,#fff);border:1px solid #dbe5f1;border-radius:14px;padding:10px 12px 4px;margin:0 0 14px}.gudash.fold{padding-bottom:10px}
+.guhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.guhead h3{margin:0;font-size:16px}.gufold{border:0;background:#e8f0fb;color:#1e3a8a;border-radius:8px;width:30px;height:30px;font-size:13px;padding:0}
+.guseg{display:inline-flex;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden}.guseg button{border:0;border-radius:0;background:#fff;padding:5px 12px;font-size:13px;min-height:0}.guseg button+button{border-left:1px solid #e2e8f0}.guseg button.on{background:#2563eb;color:#fff;font-weight:700}
+.gugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}@media (max-width:760px){.gugrid{grid-template-columns:minmax(0,1fr)}}
+.gucard{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px 6px;box-shadow:0 1px 3px #0f172a0d;min-width:0}
+.guct{display:flex;align-items:center;gap:6px;font-size:14px}.gui{width:26px;height:26px;border-radius:8px;background:#eff6ff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.gubig{display:flex;align-items:baseline;gap:8px;margin:6px 0 0;flex-wrap:wrap}.guv{font-size:28px;font-weight:800;color:#191919;letter-spacing:-.5px}
+.gust{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;color:#191919}.gust.ok{background:#dcfce7;border:1px solid #0aac23}.gust.warn{background:#fef3c7;border:1px solid #fbb315}.gust.crit{background:#fee2e2;border:1px solid #dc3c3d;color:#991b1b}
+.gusub{margin:2px 0 4px}.guch{position:relative}.guch svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.gutip{position:absolute;top:-4px;width:150px;background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:3px 8px;font-size:12px;color:#191919;box-shadow:0 2px 6px #0002;pointer-events:none;text-align:center}
 /* 1.23.9：スマホ（iPhone の Safari）で案内板の画面が右に切れていたのを直す。
    Safari は「1fr」の列を、中の文字を1行にした幅より細くしないため、「終日 ○○会議」や「今日 12/18(金) 出番 日」で列が広がり、画面全体がはみ出していた。
    列の幅の下限を0にして（minmax(0,1fr)・min-width:0）、長い文字は折り返すか「…」で切る */
@@ -2250,11 +2259,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.24.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.24.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=194;
+const APP_REL=195;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.24.1','2026-12-18','使用量の画面を作り直し：一番上に「日ごとの推移」（項目ごとのカードと棒グラフ・昨日の数字と上限の割合・今日の途中）、右上で日数（7・30・60日・全部）、［閉じる］で畳める。読み込みは開いたときと［読み直す］だけで、前回の数字ですぐ出して裏で差し替える。ほかの人の保存などで勝手に読み込み直して「読み込み中」になっていたのを直す'],
   ['1.24.0','2026-12-18','使用量：日ごとの推移を線グラフで（時刻の処理・1回あたり・外部への送信・保存をボタンで切り替え、30日／60日／全部）。上限は点線、なぞるとその日の数字。読み込んだ過ぎた日の記録はブラウザに残す（GAS の60日より前も見られる・読み込めないときも残っている分を出す）'],
   ['1.23.9','2026-12-18','スマホ（iPhone）で案内板の画面が右に切れていたのを直す。今日・明日の時間割の列が「終日 ○○会議」などの長い文字に合わせて広がり、画面全体がはみ出していた（Safari だけで起きる幅の計算）。列が画面幅に合わせて縮むようにし、長い文字は折り返すか「…」で切る'],
   ['1.23.8','2026-12-18','使用量：5分ごとの処理の内訳を日ごとに見られるように（今日・記録のある日をボタンで選ぶ／下の「これまで」の表の日付を押す）。「これまで」の表に「1回あたり」（時刻の処理÷回数）の列を追加'],
@@ -3631,7 +3641,7 @@ function renderAdmin(){
   if(S.admView==='audit'){return renderAuditAdmin()}
   if(S.admView==='clash'){['#admOffice','#admCsv'].forEach(x=>$(x).classList.add('hidden'));$('#admInactive').parentElement.classList.add('hidden');$('#permPrevBtn').classList.add('hidden');return renderClash()}
   if(S.admView==='gdev'){['#admOffice','#admCsv'].forEach(x=>$(x).classList.add('hidden'));$('#admInactive').parentElement.classList.add('hidden');$('#permPrevBtn').classList.add('hidden');if(storeMode!=='gas'){$('#admMain').innerHTML='<p class="muted">端末の登録は、Google版（GAS から開いた画面）で見られます。</p>';return}return gDevRender()}
-  if(S.admView==='gusage'){['#admOffice','#admCsv'].forEach(x=>$(x).classList.add('hidden'));$('#admInactive').parentElement.classList.add('hidden');$('#permPrevBtn').classList.add('hidden');return renderGUsage()}
+  if(S.admView==='gusage'){['#admOffice','#admCsv'].forEach(x=>$(x).classList.add('hidden'));$('#admInactive').parentElement.classList.add('hidden');$('#permPrevBtn').classList.add('hidden');return renderGUsage('auto')}
   if(S.admView==='tidy'){['#admOffice','#admCsv'].forEach(x=>$(x).classList.add('hidden'));$('#admInactive').parentElement.classList.add('hidden');return renderDataTidy()}
   if(S.admView==='login')return renderLogins(list);
   if(!['perm','login','audit','tidy'].includes(S.admView)){S.admView=loginOn()?'perm':'login';return renderAdmin()}
@@ -9584,10 +9594,10 @@ document.addEventListener('click',async ev=>{
     const nx=bkSlot(new Date(),b,-1);setCfg({backup:b,backupLast:cfg().backupLast&&nx&&cfg().backupLast>=nx.toISOString()?cfg().backupLast:(nx?nx.toISOString():'')});renderBackupPanel();toast('バックアップ設定を保存しました');return}
   if(cl('#gsSave')){gStoreCfgSave();return}
   if(cl('#gsArcNow')){gArcNow();return}
-  if(cl('#guReload')){renderGUsage();return}
-  if(x=cl('[data-gumet]')){S.guMet=x.dataset.gumet;try{localStorage.setItem(LS+'guMet',S.guMet)}catch(e){}await renderGUsage();return}
-  if(x=cl('[data-gurange]')){S.guRange=x.dataset.gurange;await renderGUsage();return}
-  if(x=cl('[data-guday]')){S.guDay=x.dataset.guday;await renderGUsage();try{const b=$('#guBreak');if(b&&x.classList.contains('guRow'))b.scrollIntoView({block:'start'})}catch(e){}return}
+  if(cl('#guReload')){renderGUsage('force');return}
+  if(cl('[data-gufold]')){try{localStorage.setItem(LS+'guFold',guFold()?'0':'1')}catch(e){}guRender(GU_LAST||guLastLoad()||{hist:guHistLoad()});return}
+  if(x=cl('[data-gurange]')){S.guRange=x.dataset.gurange;try{localStorage.setItem(LS+'guRange',S.guRange)}catch(e){}guRender(GU_LAST||guLastLoad()||{hist:guHistLoad()});return}
+  if(x=cl('[data-guday]')){S.guDay=x.dataset.guday;guRender(GU_LAST||guLastLoad()||{hist:guHistLoad()});try{const b=$('#guBreak');if(b&&x.classList.contains('guRow'))b.scrollIntoView({block:'start'})}catch(e){}return}
   if(cl('#gOpenReh')||cl('#gOpenLive')){const u=gasAppUrl(!!cl('#gOpenReh'));if(u)window.open(u,'_blank','noopener');else alert('GAS ウェブアプリURLを設定してください');return}
   if(cl('#migGoLive')){migGoLive();return}
   if(cl('#migReh')){migSend('reh');return}
@@ -11799,55 +11809,82 @@ async function gArcCheck(){if(storeMode!=='gas'||G_ARC_BUSY||!gTok()||!G_SNAP.ev
     if(n){toast(`書庫から ${n} 件を読み込みました`,2500);renderAll(true)}}
   catch(e){console.warn('書庫を読めませんでした',e)}finally{G_ARC_BUSY=false}}
 /* ---- Google の使用量（管理者タブ） ---- */
-/* 1.24.0：使用量の日ごとの推移グラフと、過ぎた日の記録をブラウザに残す仕組み
-   グラフは1本ずつ（単位が違うものを1つの軸に重ねない）。上のボタンで「時刻の処理（分）／1回あたり（秒）／外部への送信（回）／保存（回）」と、期間（30日・60日・全部）を切り替える。
-   上限は灰色の点線（名前と数字つき）。なぞると その日の数字が出る。色は青1色（色の見え方の違いを確かめた色）。数字の一覧は下の「これまで」の表 */
+/* 1.24.1：使用量の画面の作り直し
+   ・一番上に「日ごとの推移」：項目ごとに別々のグラフ（時刻の処理・1回あたり・外部への送信・保存）。単位も大きさも違うので1つの棒グラフに混ぜない（小さい項目がつぶれる）。
+     カードの上に昨日の数字と上限の割合（記号＋言葉つき）、今日の途中の数字。右上で日数（7・30・60日・全部）、［閉じる］で畳める（畳んだかどうかは覚える）。
+   ・読み込みは「最初に開いたとき」と［読み直す］だけ。開いたときは前回の数字ですぐ出して、新しい数字は裏で読んで差し替える（読み込み中の画面にしない）。
+     日数・日付のボタンは読み込みに行かない。ほかの人の保存などで画面全体を描き直すときも、使用量の画面には触らない。
+   ・過ぎた日の数字はブラウザに残す（最大400日。GAS は60日分しか持たない） */
 function guHistKey(){return LS+'guHist'}
 function guHistLoad(){try{return JSON.parse(localStorage.getItem(guHistKey())||'{}')||{}}catch(e){return {}}}
 function guHistMerge(h){const td=ymd(new Date());const c=guHistLoad();Object.keys(h||{}).forEach(d=>{if(d<td)c[d]=Object.assign({},c[d]||{},h[d])});
   const ks=Object.keys(c).sort();ks.slice(0,Math.max(0,ks.length-400)).forEach(d=>delete c[d]);try{localStorage.setItem(guHistKey(),JSON.stringify(c))}catch(e){}
   const out=Object.assign({},c);Object.keys(h||{}).forEach(d=>{if(!out[d])out[d]=h[d]});return out}
-const GU_MET={trig:{l:'時刻の処理',u:'分',v:x=>(x.trigMs||0)/60000,f:v=>v.toFixed(0)+'分',ref:L=>[[L.trigMin,'上限 '+L.trigMin+'分'],[L.trigMin*0.7,'注意 70%（'+Math.round(L.trigMin*0.7)+'分）']]},
-  per:{l:'1回あたり',u:'秒',v:x=>x.tickN?(x.trigMs||0)/x.tickN/1000:null,f:v=>v.toFixed(1)+'秒',ref:()=>[]},
-  fetch:{l:'外部への送信',u:'回',v:x=>x.fetch||0,f:v=>Math.round(v).toLocaleString()+'回',ref:L=>[[L.fetch,'上限 '+L.fetch.toLocaleString()+'回']]},
-  save:{l:'保存',u:'回',v:x=>x.save||0,f:v=>Math.round(v).toLocaleString()+'回',ref:()=>[]}};
-function guChartHTML(H,today,L){if(S.guMet==null){try{S.guMet=localStorage.getItem(LS+'guMet')||''}catch(e){S.guMet=''}}const mk=S.guMet&&GU_MET[S.guMet]?S.guMet:'trig',M=GU_MET[mk],rg=S.guRange||'60';
-  const td=ymd(new Date());let ds=Object.keys(H).filter(d=>d<td).sort();if(rg!=='all'){const from=addDays(td,-Number(rg));ds=ds.filter(d=>d>=from)}
-  const pts=ds.map(d=>({d,v:M.v(H[d]||{})})).filter(p=>p.v!=null);if(today){const v=M.v(today);if(v!=null)pts.push({d:td,v,now:true})}
-  const chips=`<div class="gudays">${Object.entries(GU_MET).map(([k,x])=>`<button type="button" class="sm ${k===mk?'on':''}" data-gumet="${k}">${x.l}（${x.u}）</button>`).join('')}<span style="width:10px"></span>${[['30','30日'],['60','60日'],['all','全部']].map(([k,l])=>`<button type="button" class="sm ${k===rg?'on':''}" data-gurange="${k}">${l}</button>`).join('')}</div>`;
-  if(pts.length<2)return chips+'<div class="small muted" style="margin:6px 0 12px">グラフにするには2日分以上の記録が要ります。</div>';
-  const refs=(M.ref(L)||[]);const W=720,Hh=220,pl=46,pr=12,pt=14,pb=26,iw=W-pl-pr,ih=Hh-pt-pb;
-  const vmax0=Math.max(...pts.map(p=>p.v),...refs.map(r=>r[0]));const step=(()=>{const r=vmax0/4,p=Math.pow(10,Math.floor(Math.log10(r||1))),n=r/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p})();const vmax=Math.max(step,Math.ceil(vmax0*1.05/step)*step);
-  const dn=d=>Math.round(parseYmd(d).getTime()/864e5),d0=dn(pts[0].d),span=Math.max(1,dn(pts[pts.length-1].d)-d0);pts.forEach(p=>p.x=pl+(dn(p.d)-d0)*iw/span);
-  const X=i=>pts[i].x,Y=v=>pt+ih-(v/vmax)*ih;
-  let g='';for(let v=0;v<=vmax+1e-9;v+=step){g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e7eb" stroke-width="1"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#666">${+v.toFixed(2)}</text>`}
-  const xl=[];let lx=-1e9;pts.forEach((p,i)=>{if((X(i)-lx>=64&&(i===pts.length-1||pts[pts.length-1].x-X(i)>=64))||i===pts.length-1){lx=X(i);xl.push(`<text x="${X(i)}" y="${Hh-8}" text-anchor="middle" font-size="11" fill="#666">${+p.d.slice(5,7)}/${+p.d.slice(8)}</text>`)}});
-  const rf=refs.filter(r=>r[0]<=vmax).map(([v,l])=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#666" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${pl+6}" y="${Y(v)-4}" text-anchor="start" font-size="11" fill="#666" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(l)}</text>`).join('');
-  const full=pts.filter(p=>!p.now),path=full.map((p,i)=>((i&&dn(p.d)-dn(full[i-1].d)===1)?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');   /* 記録のない日は線をつながない */
-  const lone=full.filter((p,i)=>(i===0||dn(p.d)-dn(full[i-1].d)>1)&&(i===full.length-1||dn(full[i+1].d)-dn(p.d)>1)).map(p=>`<circle cx="${p.x}" cy="${Y(p.v)}" r="3" fill="#257de0"/>`).join('');
-  const last=pts[pts.length-1];const nowSeg=last.now&&full.length?`<line x1="${X(full.length-1)}" y1="${Y(full[full.length-1].v)}" x2="${X(pts.length-1)}" y2="${Y(last.v)}" stroke="#257de0" stroke-width="2" stroke-dasharray="3 3"/><circle cx="${X(pts.length-1)}" cy="${Y(last.v)}" r="4" fill="#fff" stroke="#257de0" stroke-width="2"/>`:'';
-  const lf=full.length?`<circle cx="${X(full.length-1)}" cy="${Y(full[full.length-1].v)}" r="4" fill="#257de0" stroke="#fff" stroke-width="2"/>`:'';
+let GU_LAST=null,GU_AT=0;
+function guLastSave(j){try{const o=Object.assign({},j);delete o.hist;o._at=new Date().toISOString();localStorage.setItem(LS+'guLast',JSON.stringify(o))}catch(e){}}
+function guLastLoad(){try{const o=JSON.parse(localStorage.getItem(LS+'guLast')||'null');if(!o)return null;o.hist=guHistLoad();if(o._at&&o._at.slice(0,10)!==new Date().toISOString().slice(0,10))o.today={};return o}catch(e){return null}}
+function guStat(t,bad){const e=$('#guStat');if(e){e.textContent=t||'';e.classList.toggle('err',!!bad)}}
+const GU_MET=[
+  {k:'trig',i:'⏱',l:'時刻の処理',u:'分',v:x=>(x.trigMs||0)/60000,f:v=>Math.round(v)+'分',lim:L=>L.trigMin,note:'5分ごとの見回り・毎晩の処理。1日の上限あり'},
+  {k:'per',i:'⚙',l:'1回あたり',u:'秒',v:x=>x.tickN?(x.trigMs||0)/x.tickN/1000:null,f:v=>v.toFixed(1)+'秒',lim:()=>0,note:'見回り1回の重さ（時刻の処理÷回数）'},
+  {k:'fetch',i:'📤',l:'外部への送信',u:'回',v:x=>x.fetch||0,f:v=>Math.round(v).toLocaleString()+'回',lim:L=>L.fetch,note:'LINE WORKS への通知など。1日の上限あり'},
+  {k:'save',i:'💾',l:'保存',u:'回',v:x=>x.save||0,f:v=>Math.round(v).toLocaleString()+'回',lim:()=>0,note:'画面からの保存（上限とは別）'}];
+function guFold(){try{return localStorage.getItem(LS+'guFold')==='1'}catch(e){return false}}
+function guDashHTML(H,today,L){if(S.guRange==null){try{S.guRange=localStorage.getItem(LS+'guRange')||'30'}catch(e){S.guRange='30'}}const rg=S.guRange||'30',td=ymd(new Date()),fold=guFold();
+  let ds=Object.keys(H).filter(d=>d<td).sort();if(rg!=='all'){const from=addDays(td,-Number(rg));ds=ds.filter(d=>d>=from)}
+  const head=`<div class="guhead"><button type="button" class="gufold" data-gufold="1" title="${fold?'開く':'閉じる'}">${fold?'▶':'▼'}</button><h3>📈 日ごとの推移</h3><span id="guStat" class="small muted"></span><span class="grow"></span>
+    ${fold?'':`<div class="guseg">${[['7','7日'],['30','30日'],['60','60日'],['all','全部']].map(([k,l])=>`<button type="button" class="${k===rg?'on':''}" data-gurange="${k}">${l}</button>`).join('')}</div>`}<button type="button" class="sm" id="guReload">🔄 読み直す</button></div>`;
+  if(fold)return `<div class="gudash fold">${head}</div>`;
+  const y=addDays(td,-1),Y0=H[y]||null;
+  const cards=GU_MET.map(M=>{const pts=ds.map(d=>({d,v:M.v(H[d]||{})})).filter(p=>p.v!=null);const tv=today?M.v(today):null;if(tv!=null)pts.push({d:td,v:tv,now:true});
+    const lim=M.lim(L)||0,yv=Y0?M.v(Y0):null;const p=lim&&yv!=null?Math.round(yv/lim*100):null;
+    const st=p==null?null:p>=90?['crit','⛔','危険']:p>=70?['warn','⚠','注意']:['ok','✓','余裕'];
+    const avg=(()=>{const a=pts.filter(q=>!q.now).slice(-7);return a.length?a.reduce((s,q)=>s+q.v,0)/a.length:null})();
+    return `<div class="gucard"><div class="guct"><span class="gui">${M.i}</span><b>${M.l}</b><span class="small muted">（${M.u}／日）</span></div>
+      <div class="gubig"><span class="guv">${yv!=null?esc(M.f(yv)):'－'}</span><span class="small muted">昨日</span>${st?`<span class="gust ${st[0]}">${st[1]} ${st[2]} ${p}%</span>`:''}</div>
+      <div class="small muted gusub">${lim?`上限 ${esc(M.f(lim))}`:'上限なし'}${avg!=null?`　直近7日の平均 ${esc(M.f(avg))}`:''}${tv!=null?`　今日（途中） ${esc(M.f(tv))}`:''}</div>
+      ${guSvg(M,pts,lim)}</div>`}).join('');
+  return `<div class="gudash">${head}<div class="gugrid">${cards}</div><div class="small muted" style="margin:4px 2px 14px">棒＝1日の合計。うすい棒は今日（途中）。点線は1日の上限と70%の目安。棒をなぞると、その日の数字が出ます。数字の一覧は下の「これまで」の表。</div></div>`}
+function guSvg(M,pts,lim){if(pts.length<2)return '<div class="small muted" style="padding:20px 4px">グラフにするには2日分以上の記録が要ります。</div>';
+  const W=360,Hh=150,pl=34,pr=6,pt=10,pb=20,iw=W-pl-pr,ih=Hh-pt-pb;
+  const dmax=Math.max(...pts.map(p=>p.v),0.0001);const far=lim&&dmax<lim*0.5;   /* 上限が実際の数字よりずっと大きいときは、目盛りを実際の数字に合わせて、上限は文字で出す（棒がつぶれないように） */
+  const refs=lim&&!far?[[lim,'上限'],[lim*0.7,'70%']]:[];const vmax0=Math.max(dmax,...refs.map(r=>r[0]));
+  const step=(()=>{const r=vmax0/3,q=Math.pow(10,Math.floor(Math.log10(r))),n=r/q;return (n<=1?1:n<=2?2:n<=5?5:10)*q})();const vmax=Math.ceil(vmax0*1.04/step)*step;
+  const dn=d=>Math.round(parseYmd(d).getTime()/864e5),d0=dn(pts[0].d),nd=dn(pts[pts.length-1].d)-d0+1,slot=iw/nd,Y=v=>pt+ih-(v/vmax)*ih;
+  const bars=nd<=92;const bw=Math.max(1,slot-(slot>=5?2:0.5));pts.forEach(p=>{p.x=pl+(dn(p.d)-d0)*slot+slot/2});
+  let g='';for(let v=0;v<=vmax+1e-9;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f3"/><text x="${pl-5}" y="${Y(v)+3.5}" text-anchor="end" font-size="9.5" fill="#666">${+v.toFixed(2)>=1000?(+v/1000)+'k':+v.toFixed(2)}</text>`;
+  const marks=bars?pts.map(p=>{const h=Math.max(1,ih-(Y(p.v)-pt));const r=Math.min(2,bw/2);return `<rect x="${(p.x-bw/2).toFixed(1)}" y="${Y(p.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${r}" fill="#257de0" ${p.now?'fill-opacity=".35" stroke="#257de0" stroke-dasharray="2 2" stroke-width="1"':''}/>`}).join('')
+    :`<path d="${pts.map((p,i)=>((i&&dn(p.d)-dn(pts[i-1].d)===1)?'L':'M')+p.x.toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ')}" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>`;
+  const rf=refs.filter(r=>r[0]<=vmax).map(([v,l])=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#666" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${pl+4}" y="${Y(v)-3}" font-size="9.5" fill="#666" stroke="#fff" stroke-width="3" paint-order="stroke">${l} ${esc(M.f(v))}</text>`).join('');
+  const xl=[];let lx=-1e9;pts.forEach((p,i)=>{const last=i===pts.length-1;if(last||(p.x-lx>=48&&pts[pts.length-1].x-p.x>=48)){lx=p.x;xl.push(`<text x="${p.x}" y="${Hh-6}" text-anchor="${last?'end':'middle'}" font-size="9.5" fill="#666">${last&&p.now?'今日':+p.d.slice(5,7)+'/'+ +p.d.slice(8)}</text>`)}});
   const data=esc(JSON.stringify(pts.map(p=>[p.d,M.f(p.v),p.now?1:0])));
-  return chips+`<div class="guch" data-pts="${data}" data-xs="${pts.map(p=>p.x.toFixed(1)).join(',')}" data-n="${pts.length}" data-pl="${pl}" data-iw="${iw}" data-w="${W}"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(M.l)}の日ごとの推移"><rect x="0" y="0" width="${W}" height="${Hh}" fill="#fff" rx="8"/><g>${g}</g>${rf}<path d="${path}" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${nowSeg}${lone}${lf}${xl.join('')}<line class="gux" x1="0" x2="0" y1="${pt}" y2="${pt+ih}" stroke="#191919" stroke-width="1" opacity="0"/></svg><div class="gutip hidden"></div></div>
-   <div class="small muted" style="margin:2px 0 12px">${esc(M.l)}（${M.u}）の日ごと。${last.now?'白い丸は今日（途中の数字）。':''}点線は上限などの目安。なぞると その日の数字が出ます。数字の一覧は下の表。</div>`}
-function guChartBind(){const box=document.querySelector('#admMain .guch');if(!box)return;const pts=JSON.parse(box.dataset.pts||'[]'),n=pts.length,pl=+box.dataset.pl,iw=+box.dataset.iw,W=+box.dataset.w;
-  const svg=box.querySelector('svg'),ln=box.querySelector('.gux'),tip=box.querySelector('.gutip');
-  const mv=ev=>{const r=svg.getBoundingClientRect();const cx=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*W/r.width;const xs=(box.dataset.xs||'').split(',').map(Number);let i=0;xs.forEach((v,k)=>{if(Math.abs(v-cx)<Math.abs(xs[i]-cx))i=k});
-    const x=xs[i];ln.setAttribute('x1',x);ln.setAttribute('x2',x);ln.setAttribute('opacity','.35');const p=pts[i];
-    tip.innerHTML=`<b>${+p[0].slice(5,7)}/${+p[0].slice(8)}${p[2]?'（今日・途中）':''}</b>　${esc(p[1])}`;tip.classList.remove('hidden');const px=x*r.width/W;tip.style.left=Math.max(0,Math.min(r.width-150,px-75))+'px'};
+  return `<div class="guch" data-pts="${data}" data-xs="${pts.map(p=>p.x.toFixed(1)).join(',')}" data-w="${W}"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(M.l)}の日ごとの推移">${g}${marks}${rf}${far?`<text x="${W-pr}" y="${pt+8}" text-anchor="end" font-size="9.5" fill="#666" stroke="#fff" stroke-width="3" paint-order="stroke">↑ 上限 ${esc(M.f(lim))}は枠の外（最大 ${Math.max(1,Math.round(dmax/lim*100))}%）</text>`:''}${xl.join('')}<line class="gux" x1="0" x2="0" y1="${pt}" y2="${pt+ih}" stroke="#191919" stroke-width="1" opacity="0"/></svg><div class="gutip hidden"></div></div>`}
+function guChartBind(){document.querySelectorAll('#admMain .guch').forEach(box=>{const pts=JSON.parse(box.dataset.pts||'[]'),xs=(box.dataset.xs||'').split(',').map(Number),W=+box.dataset.w;
+  const svg=box.querySelector('svg'),ln=box.querySelector('.gux'),tip=box.querySelector('.gutip');if(!svg||!pts.length)return;
+  const mv=ev=>{const r=svg.getBoundingClientRect();const cx=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*W/r.width;let i=0;xs.forEach((v,k)=>{if(Math.abs(v-cx)<Math.abs(xs[i]-cx))i=k});
+    ln.setAttribute('x1',xs[i]);ln.setAttribute('x2',xs[i]);ln.setAttribute('opacity','.3');const p=pts[i];
+    tip.innerHTML=`<b>${+p[0].slice(5,7)}/${+p[0].slice(8)}${p[2]?'（今日・途中）':''}</b>　${esc(p[1])}`;tip.classList.remove('hidden');const px=xs[i]*r.width/W;tip.style.left=Math.max(0,Math.min(r.width-150,px-75))+'px'};
   const out=()=>{ln.setAttribute('opacity','0');tip.classList.add('hidden')};
-  svg.addEventListener('mousemove',mv);svg.addEventListener('touchstart',mv,{passive:true});svg.addEventListener('touchmove',mv,{passive:true});svg.addEventListener('mouseleave',out);svg.addEventListener('touchend',()=>setTimeout(out,1500))}
-async function renderGUsage(){const m=$('#admMain');if(!m)return;
+  svg.addEventListener('mousemove',mv);svg.addEventListener('touchstart',mv,{passive:true});svg.addEventListener('touchmove',mv,{passive:true});svg.addEventListener('mouseleave',out);svg.addEventListener('touchend',()=>setTimeout(out,1500))})}
+async function renderGUsage(mode){const m=$('#admMain');if(!m)return;
   if(storeMode!=='gas'){m.innerHTML='<p class="muted">Google の使用量は、Google版（GAS から開いた画面）で見られます。</p>';return}
-  m.innerHTML='<p class="muted">読み込み中…</p>';let j;try{j=await gApi({api:'usage'})}catch(e){const H=guHistLoad();m.innerHTML=`<p class="err">${esc(e.message)}</p>`+(Object.keys(H).length?`<h3>これまで（このブラウザに残っている分）</h3>${guChartHTML(H,null,{fetch:20000,trigMin:90})}`:'');guChartBind();return}
-  /* 1.24.0：過ぎた日の分はブラウザにも残す（GAS は60日分しか持たないので、それより前もここで見られる）。今日の分は途中なので残さない */
-  j.hist=guHistMerge(j.hist||{});
+  /* 画面全体の描き直し（ほかの人の保存などが届いたとき）では、表示中の使用量の画面に触らない */
+  if(mode==='auto'&&GU_LAST&&m.querySelector('.gudash'))return;
+  const c=GU_LAST||guLastLoad();if(c)guRender(c);else{m.dataset.gu='';m.innerHTML='<p class="muted">読み込み中…</p>'}
+  if(mode!=='force'&&GU_LAST&&Date.now()-GU_AT<60000)return;
+  guStat(c?'更新中…':'');let j;try{j=await gApi({api:'usage'})}catch(e){
+    if(c){guStat('⚠ 読み込めませんでした（'+e.message+'）。前回の数字を出しています',true);return}
+    const H=guHistLoad();m.innerHTML=`<p class="err">${esc(e.message)}</p>`+(Object.keys(H).length?guDashHTML(H,null,{fetch:20000,trigMin:90}):'');guChartBind();return}
+  j.hist=guHistMerge(j.hist||{});GU_LAST=j;GU_AT=Date.now();guLastSave(j);
+  if(!$('#admMain')||S.admView!=='gusage')return;const sc=pgEl()||document.scrollingElement,sy=sc?sc.scrollTop:0;guRender(j);if(sc)sc.scrollTop=sy;
+  guStat('更新 '+new Date().toTimeString().slice(0,5))}
+function guRender(j){const m=$('#admMain');if(!m)return;m.dataset.gu='1';
   const L=j.limit||{fetch:20000,trigMin:90},t=j.today||{},pct=(v,max)=>max?Math.round(v/max*100):0;
   const bar=p=>`<span style="display:inline-block;width:120px;height:10px;background:#e5e7eb;border-radius:5px;vertical-align:middle;overflow:hidden"><span style="display:block;height:100%;width:${Math.min(100,p)}%;background:${p>=90?'#dc2626':p>=70?'#d97706':'#2563eb'}"></span></span>`;
   const row=(lb,v,max,unit,note)=>{const p=pct(v,max);return `<tr><td>${lb}</td><td class="r nw">${v.toLocaleString()} ${unit}</td><td class="r nw">${max.toLocaleString()} ${unit}</td><td class="nw">${bar(p)} <b class="${p>=90?'err':''}">${p}%</b></td><td class="small muted">${note}</td></tr>`};
   const fm=Math.round((t.trigMs||0)/60000);
   const days=Object.keys(j.hist||{}).sort().reverse();
-  m.innerHTML=`<h3 style="margin-top:0">今日の使用量</h3>
+  m.innerHTML=`${guDashHTML(j.hist||{},t,L)}<h3 style="margin-top:0">今日の使用量</h3>
    <table class="tbl" style="width:auto"><thead><tr><th>上限があるもの</th><th>今日</th><th>1日の上限</th><th>割合</th><th>中身</th></tr></thead><tbody>
     ${row('外部への送信',t.fetch||0,L.fetch,'回','LINE WORKS への通知・送信など')}${row('時刻で動く処理の時間',fm,L.trigMin,'分','5分ごとの通知判定・毎晩の書庫とバックアップ')}${(()=>{const sent=t.mail||0,left=j.mailLeft;const max=left!=null?Math.max(100,sent+left):100;return row('メールの送信',left!=null?max-left:sent,max,'通','確認コード・案内メール'+(left!=null?`（あと <b>${left}</b> 通送れます）`:''))})()}</tbody></table>
    <div class="small muted" style="margin:4px 0 12px">上限は Google（gmail.com の個人アカウント）の1日の決まりです。超えると、その日の残りの通知などが止まり、翌日に戻ります。${cfg().usageAlert===false?'<b>使用量のお知らせは止めています。</b>':'70%・90% を超えると、管理者全員に LINE WORKS で知らせます。'}</div>
@@ -11865,9 +11902,8 @@ async function renderGUsage(){const m=$('#admMain');if(!m)return;
      <table class="tbl" style="width:auto"><thead><tr><th>どこで</th><th class="num">合計</th><th class="num">1回あたり</th><th>割合</th></tr></thead><tbody>${P.map(([k,l])=>{const v=t[k]||0,r=tot?v/tot:0;return `<tr><td>${l}</td><td class="num">${sec(v)}</td><td class="num">${n?(v/n/1000).toFixed(2)+' 秒':'－'}</td><td><span class="gubar"><span style="width:${Math.round(r*100)}%"></span></span> ${Math.round(r*100)}%</td></tr>`}).join('')}</tbody></table>
      <div class="small muted" style="margin:2px 0 8px">「時刻で動く処理の時間」は、このほかに処理の起動・終わりの時間も入るため、合計と少し違います。${dk?'（過去の日は、1時間ごとの記録なので、その日の終わり近くの分が少し入っていないことがあります）':''}</div>`+(()=>{const t=t0;return `
      <h3>エラーの中身（直近 ${(j.errs||[]).length} 件）</h3>${(j.errs||[]).length?`<div class="scroll" style="max-height:240px"><table class="tbl" style="width:auto"><thead><tr><th>日時</th><th>どこで</th><th>内容</th></tr></thead><tbody>${j.errs.slice().reverse().map(x=>`<tr><td class="small nw">${esc(String(x.at||'').replace('T',' ').slice(0,16))}</td><td class="small nw">${esc(x.where||'')}</td><td class="small">${esc(x.msg||'')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="small muted" style="margin-bottom:12px">記録されたエラーはありません。</div>'}`})()}})()}
-   <h3>日ごとの推移（グラフ）</h3>${guChartHTML(j.hist||{},t,L)}
    <h3>これまで（毎晩の記録・60日分${days.length>60?'＋このブラウザに残っている分':''}）</h3>${j.nightly===false?`<div class="err small" style="margin:4px 0 8px;padding:6px 10px;border:1px solid #fca5a5;border-radius:8px;background:#fef2f2"><b>毎晩の処理（storeNightly）が入っていません。</b>そのため昨日までの使用量が残らず、書庫・バックアップも動いていません。<br>専用アカウントの GAS の画面で、関数 <b>storeSetupNightly</b> を1回実行してください（毎晩2時台に1回動きます。止めるときは storeRemoveNightly）。</div>`:''}${j.tickOn===false?'<div class="err small" style="margin:0 0 8px">5分ごとの処理（tick）も入っていません。LINE WORKS の通知が動きません。</div>':''}${days.length?`<table class="tbl" style="width:auto"><thead><tr><th>日付</th><th>外部への送信</th><th>時刻の処理</th><th>1回あたり</th><th>読み込み</th><th>保存</th><th>受け取り</th><th>ログイン</th><th>メール</th><th>エラー</th></tr></thead><tbody>${days.map(d=>{const x=j.hist[d],f=x.fetch||0,tm=Math.round((x.trigMs||0)/60000);const per=x.tickN?((x.trigMs||0)/x.tickN/1000).toFixed(1)+' 秒':'－';return `<tr class="guRow" data-guday="${d}" title="押すと、この日の内訳を上に出します"><td class="nw"><u>${d}</u></td><td class="r ${pct(f,L.fetch)>=70?'err':''}">${f.toLocaleString()}（${pct(f,L.fetch)}%）</td><td class="r ${pct(tm,L.trigMin)>=70?'err':''}">${tm}分（${pct(tm,L.trigMin)}%）</td><td class="r">${per}</td><td class="r">${x.read||0}</td><td class="r">${x.save||0}</td><td class="r">${x.poll||0}</td><td class="r">${x.login||0}</td><td class="r">${x.mail||0}</td><td class="r">${x.err||0}</td></tr>`}).join('')}</tbody></table>`:'<p class="small muted">まだ記録がありません（本番に移って毎晩の処理を動かすと、1日1行ずつたまります）。</p>'}
-   <div class="row" style="margin-top:8px"><button id="guReload">読み直す</button></div>`;guChartBind()}
+`;guChartBind();if(j._at&&!GU_LAST)guStat('前回の読み込み '+String(j._at).replace('T',' ').slice(5,16).replace('-','/'))}
 
 /* ================= スマホ版（0.18.0〜）：画面幅760px以下で自動。☰ →「PC版で見る」で切り替え =================
    上の帯は小さく、タブは画面の下に4つ（予定・出番・案内板・その他）。予定は日ごとのリスト（月の一覧に切り替え可）、出番表は「日・週・人」 */
@@ -11918,7 +11954,7 @@ function mobReadOnly(){if(!isMob())return;const sec=$('#tab-'+S.tab);if(!sec)ret
   let bn=$('#mobRoBar');if(ro&&!bn){bn=document.createElement('div');bn.id='mobRoBar';bn.className='noprint';bn.textContent='👀 スマホでは見るだけです。直すときは PC（ブラウザ版）で';}
   if(bn){if(ro){if(bn.parentNode!==sec)sec.prepend(bn)}else bn.remove()}
   if(!ro)return;
-  sec.querySelectorAll('input,select,textarea,button').forEach(el=>{if(el.closest('.sidenav,#admSeg,.seg,.mseg,.mbar,#mobRoBar')||el.matches('[data-sidego],[data-v],[data-pdview],[data-pv],[data-pk="in"],[data-pk="out"],[data-pklot]')||/^(pdOffice|pdOwner|carOffice|carQ|carOld|fQ|pdQ)$/.test(el.id||''))return;el.disabled=true;el.classList.add('mobro')})}
+  sec.querySelectorAll('input,select,textarea,button').forEach(el=>{if(el.closest('.sidenav,#admSeg,.seg,.mseg,.mbar,#mobRoBar')||el.matches('[data-sidego],[data-v],[data-pdview],[data-pv],[data-pk="in"],[data-pk="out"],[data-pklot],[data-gurange],[data-gufold],[data-guday],#guReload')||/^(pdOffice|pdOwner|carOffice|carQ|carOld|fQ|pdQ)$/.test(el.id||''))return;el.disabled=true;el.classList.add('mobro')})}
 function mobMenu(){const sel=id=>{const o=$('#'+id);return o?`<select data-mobsel="${id}">${[...o.options].map(x=>`<option value="${esc(x.value)}" ${x.value===o.value?'selected':''}>${esc(x.textContent)}</option>`).join('')}</select>`:''};
   const me=meName();
   mobSheet('メニュー',`<div class="small muted" style="margin-bottom:8px">${me?esc(me)+' さん':''}　<span>${esc(($('#saveState')||{}).textContent||'')}</span></div>

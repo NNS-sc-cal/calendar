@@ -883,6 +883,8 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 .cmts{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.cmt{padding:4px 0;border-bottom:1px solid var(--line2)}.cmt .who{font-weight:700}.cmt .at{color:var(--sub);font-size:11px;margin-left:6px}.cmt .tx{white-space:pre-wrap;margin-top:2px}
 .cmtin{display:flex;gap:6px;margin-top:6px}.cmtin textarea{flex:1;min-height:34px}
 .tsel{width:auto;min-width:78px}
+/* 1.23.8：使用量の内訳の日付ボタン */
+.gudays{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}.gudays button.on{background:#2563eb;color:#fff;border-color:#2563eb}tr.guRow{cursor:pointer}tr.guRow:hover td{background:#eff6ff}
 /* 1.23.6：スマホの休みの申請（承認・却下） */
 .mlrbar{display:flex;width:100%;align-items:center;gap:8px;margin:2px 0 8px;padding:12px 14px;border-radius:12px;border:2px solid #fdba74;background:#fff7ed;color:#9a3412;font-size:16px;font-weight:700;text-align:left}
 .lrmsec{font-weight:700;margin:10px 2px 4px;color:#334155}.lrmc{border:1px solid #e2e8f0;border-left:5px solid #cbd5e1;border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.lrmc.wait{border-left-color:#f97316}.lrmc.ok{border-left-color:#16a34a}.lrmc.ng{border-left-color:#dc2626}
@@ -2240,11 +2242,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.23.6';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.23.8';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=190;
+const APP_REL=192;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.23.8','2026-12-18','使用量：5分ごとの処理の内訳を日ごとに見られるように（今日・記録のある日をボタンで選ぶ／下の「これまで」の表の日付を押す）。「これまで」の表に「1回あたり」（時刻の処理÷回数）の列を追加'],
+  ['1.23.7','2026-12-18','使用量の「5分ごとの処理の内訳」に「見回りの前の確認」の行を追加（GAS 1.15.3 から数える）。これまで内訳に出ていなかった時間'],
   ['1.23.6','2026-12-17','スマホでも休みの申請を承認・却下できるように。出番の画面の上に「休みの申請　承認待ち ○件」の帯（押すと一覧）、「その他」にも休みの申請一覧。承認・却下の中身は PC と同じ（承認で出番表に入る）。スマホで承認できるのは出番表を直せる管理者だけ'],
   ['1.23.5','2026-12-17','スマホの出番表（日・週・人）と、出番を押したときの中身に、振替の相手日を出す（振休・代休の日は「12/13分」＝どの休日出勤の分か、休日出勤・振出の日は「→12/25休」＝振休を取る日）。PC の出番表と同じく、ひも付けがそろっているときだけ'],
   ['1.23.4','2026-12-17','カレンダー・出番表の営業所は、ボタンで選んでもプルダウンで選んでも同じように覚え、F5 で開き直すと最後に選んだもので出る（PC）。カレンダーは担当者の絞り込みも覚える。以前は出番表のボタンが覚えず、F5 で前にプルダウンで選んだ営業所に戻っていた'],
@@ -9571,6 +9575,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#gsSave')){gStoreCfgSave();return}
   if(cl('#gsArcNow')){gArcNow();return}
   if(cl('#guReload')){renderGUsage();return}
+  if(x=cl('[data-guday]')){S.guDay=x.dataset.guday;await renderGUsage();try{const b=$('#guBreak');if(b&&x.classList.contains('guRow'))b.scrollIntoView({block:'start'})}catch(e){}return}
   if(cl('#gOpenReh')||cl('#gOpenLive')){const u=gasAppUrl(!!cl('#gOpenReh'));if(u)window.open(u,'_blank','noopener');else alert('GAS ウェブアプリURLを設定してください');return}
   if(cl('#migGoLive')){migGoLive();return}
   if(cl('#migReh')){migSend('reh');return}
@@ -11796,13 +11801,19 @@ async function renderGUsage(){const m=$('#admMain');if(!m)return;
    <div class="small muted" style="margin:4px 0 12px">上限は Google（gmail.com の個人アカウント）の1日の決まりです。超えると、その日の残りの通知などが止まり、翌日に戻ります。${cfg().usageAlert===false?'<b>使用量のお知らせは止めています。</b>':'70%・90% を超えると、管理者全員に LINE WORKS で知らせます。'}</div>
    <h3>画面からの利用（今日）</h3><div class="small">開く・読み込み ${(t.read||0).toLocaleString()} 回／保存 ${(t.save||0).toLocaleString()} 回／変更の受け取り ${(t.poll||0).toLocaleString()} 回／ログイン ${t.login||0} 回（まちがい ${t.loginNg||0} 回）／混み合い ${t.busy||0} 回／エラー ${t.err||0} 回／呼び出しの合計 ${(t.api||0).toLocaleString()} 回</div>
    <div class="small muted" style="margin-bottom:12px">画面からの利用は、上の上限とは別です（同時に動ける数などの決まりはありますが、営業所の人数なら余裕があります）。</div>
-   ${(()=>{/* 1.13.2（GAS 1.12.0〜）：5分ごとの処理の内訳とエラーの中身 */const P=[['tLock','保存の終わりを待つ'],['tEv','予定の読み込み'],['tSent','送った記録の読み込み'],['tSend','通知の判定と送信'],['tView','追加の通知のデータ'],['tExtra','追加の通知'],['tWrite','記録の書き込み'],['tCal','カレンダー連動']];const tot=P.reduce((a,[k])=>a+(t[k]||0),0);if(!t.tickN&&!t.tickSkip)return '<h3>5分ごとの処理の内訳（今日）</h3><div class="small muted" style="margin-bottom:12px">GAS 1.12.0 に入れ替えると、ここに内訳が出ます。</div>';
+   ${(()=>{/* 1.13.2（GAS 1.12.0〜）：5分ごとの処理の内訳とエラーの中身 */const P=[['tPre','見回りの前の確認（夜に待たせた通知・Task取り込みの見張りなど）'],['tLock','保存の終わりを待つ'],['tEv','予定の読み込み'],['tSent','送った記録の読み込み'],['tSend','通知の判定と送信'],['tView','追加の通知のデータ'],['tExtra','追加の通知'],['tWrite','記録の書き込み'],['tCal','カレンダー連動']];
+     /* 1.23.8：日ごとの内訳も見られる（GAS が1時間に1回、内訳も含めて usage.json に60日分残している）。今日＋記録のある日をボタンで選ぶ */
+     const H=j.hist||{},today=ymd(new Date()),dk=S.guDay&&H[S.guDay]&&S.guDay!==today?S.guDay:'';const t0=t;{const t=dk?H[dk]:t0;
+     const dl=Object.keys(H).filter(d=>d!==today&&(H[d].tickN||H[d].tickSkip)).sort().reverse();
+     const pick=`<div class="gudays" id="guBreak"><button type="button" class="sm ${dk?'':'on'}" data-guday="">今日</button>${dl.slice(0,14).map(d=>`<button type="button" class="sm ${dk===d?'on':''}" data-guday="${d}">${md(d)}</button>`).join('')}${dl.length>14?'<span class="small muted">（それより前は下の表の日付を押す）</span>':''}</div>`;
+     const ttl=dk?md(dk):'今日';
+     const tot=P.reduce((a,[k])=>a+(t[k]||0),0);if(!t.tickN&&!t.tickSkip)return pick+'<h3>5分ごとの処理の内訳（'+ttl+'）</h3><div class="small muted" style="margin-bottom:12px">'+(dk?'この日は内訳の記録がありません。':'GAS 1.12.0 に入れ替えると、ここに内訳が出ます。')+'</div>';
      const sec=ms=>ms>=60000?(ms/60000).toFixed(1)+' 分':(ms/1000).toFixed(1)+' 秒';const n=(t.tickN||0)+(t.tickSkip||0);
-     return `<h3>5分ごとの処理の内訳（今日）</h3><div class="small" style="margin-bottom:4px">動いた回数 ${(t.tickN||0)} 回／保存と重なって飛ばした回 ${(t.tickSkip||0)} 回${t.tickErr?`／<b class="err">止まった回 ${t.tickErr} 回</b>`:''}${t.sentDel?`／送った記録のお掃除 ${t.sentDel} 行`:''}</div>
+     return pick+`<h3>5分ごとの処理の内訳（${ttl}）</h3><div class="small" style="margin-bottom:4px">動いた回数 ${(t.tickN||0)} 回／保存と重なって飛ばした回 ${(t.tickSkip||0)} 回${t.tickErr?`／<b class="err">止まった回 ${t.tickErr} 回</b>`:''}${t.sentDel?`／送った記録のお掃除 ${t.sentDel} 行`:''}</div>
      <table class="tbl" style="width:auto"><thead><tr><th>どこで</th><th class="num">合計</th><th class="num">1回あたり</th><th>割合</th></tr></thead><tbody>${P.map(([k,l])=>{const v=t[k]||0,r=tot?v/tot:0;return `<tr><td>${l}</td><td class="num">${sec(v)}</td><td class="num">${n?(v/n/1000).toFixed(2)+' 秒':'－'}</td><td><span class="gubar"><span style="width:${Math.round(r*100)}%"></span></span> ${Math.round(r*100)}%</td></tr>`}).join('')}</tbody></table>
-     <div class="small muted" style="margin:2px 0 8px">「時刻で動く処理の時間」は、このほかに処理の起動・終わりの時間も入るため、合計と少し違います。</div>
-     <h3>エラーの中身（直近 ${(j.errs||[]).length} 件）</h3>${(j.errs||[]).length?`<div class="scroll" style="max-height:240px"><table class="tbl" style="width:auto"><thead><tr><th>日時</th><th>どこで</th><th>内容</th></tr></thead><tbody>${j.errs.slice().reverse().map(x=>`<tr><td class="small nw">${esc(String(x.at||'').replace('T',' ').slice(0,16))}</td><td class="small nw">${esc(x.where||'')}</td><td class="small">${esc(x.msg||'')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="small muted" style="margin-bottom:12px">記録されたエラーはありません。</div>'}`})()}
-   <h3>これまで（毎晩の記録・60日分）</h3>${j.nightly===false?`<div class="err small" style="margin:4px 0 8px;padding:6px 10px;border:1px solid #fca5a5;border-radius:8px;background:#fef2f2"><b>毎晩の処理（storeNightly）が入っていません。</b>そのため昨日までの使用量が残らず、書庫・バックアップも動いていません。<br>専用アカウントの GAS の画面で、関数 <b>storeSetupNightly</b> を1回実行してください（毎晩2時台に1回動きます。止めるときは storeRemoveNightly）。</div>`:''}${j.tickOn===false?'<div class="err small" style="margin:0 0 8px">5分ごとの処理（tick）も入っていません。LINE WORKS の通知が動きません。</div>':''}${days.length?`<table class="tbl" style="width:auto"><thead><tr><th>日付</th><th>外部への送信</th><th>時刻の処理</th><th>読み込み</th><th>保存</th><th>受け取り</th><th>ログイン</th><th>メール</th><th>エラー</th></tr></thead><tbody>${days.map(d=>{const x=j.hist[d],f=x.fetch||0,tm=Math.round((x.trigMs||0)/60000);return `<tr><td class="nw">${d}</td><td class="r ${pct(f,L.fetch)>=70?'err':''}">${f.toLocaleString()}（${pct(f,L.fetch)}%）</td><td class="r ${pct(tm,L.trigMin)>=70?'err':''}">${tm}分（${pct(tm,L.trigMin)}%）</td><td class="r">${x.read||0}</td><td class="r">${x.save||0}</td><td class="r">${x.poll||0}</td><td class="r">${x.login||0}</td><td class="r">${x.mail||0}</td><td class="r">${x.err||0}</td></tr>`}).join('')}</tbody></table>`:'<p class="small muted">まだ記録がありません（本番に移って毎晩の処理を動かすと、1日1行ずつたまります）。</p>'}
+     <div class="small muted" style="margin:2px 0 8px">「時刻で動く処理の時間」は、このほかに処理の起動・終わりの時間も入るため、合計と少し違います。${dk?'（過去の日は、1時間ごとの記録なので、その日の終わり近くの分が少し入っていないことがあります）':''}</div>`+(()=>{const t=t0;return `
+     <h3>エラーの中身（直近 ${(j.errs||[]).length} 件）</h3>${(j.errs||[]).length?`<div class="scroll" style="max-height:240px"><table class="tbl" style="width:auto"><thead><tr><th>日時</th><th>どこで</th><th>内容</th></tr></thead><tbody>${j.errs.slice().reverse().map(x=>`<tr><td class="small nw">${esc(String(x.at||'').replace('T',' ').slice(0,16))}</td><td class="small nw">${esc(x.where||'')}</td><td class="small">${esc(x.msg||'')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="small muted" style="margin-bottom:12px">記録されたエラーはありません。</div>'}`})()}})()}
+   <h3>これまで（毎晩の記録・60日分）</h3>${j.nightly===false?`<div class="err small" style="margin:4px 0 8px;padding:6px 10px;border:1px solid #fca5a5;border-radius:8px;background:#fef2f2"><b>毎晩の処理（storeNightly）が入っていません。</b>そのため昨日までの使用量が残らず、書庫・バックアップも動いていません。<br>専用アカウントの GAS の画面で、関数 <b>storeSetupNightly</b> を1回実行してください（毎晩2時台に1回動きます。止めるときは storeRemoveNightly）。</div>`:''}${j.tickOn===false?'<div class="err small" style="margin:0 0 8px">5分ごとの処理（tick）も入っていません。LINE WORKS の通知が動きません。</div>':''}${days.length?`<table class="tbl" style="width:auto"><thead><tr><th>日付</th><th>外部への送信</th><th>時刻の処理</th><th>1回あたり</th><th>読み込み</th><th>保存</th><th>受け取り</th><th>ログイン</th><th>メール</th><th>エラー</th></tr></thead><tbody>${days.map(d=>{const x=j.hist[d],f=x.fetch||0,tm=Math.round((x.trigMs||0)/60000);const per=x.tickN?((x.trigMs||0)/x.tickN/1000).toFixed(1)+' 秒':'－';return `<tr class="guRow" data-guday="${d}" title="押すと、この日の内訳を上に出します"><td class="nw"><u>${d}</u></td><td class="r ${pct(f,L.fetch)>=70?'err':''}">${f.toLocaleString()}（${pct(f,L.fetch)}%）</td><td class="r ${pct(tm,L.trigMin)>=70?'err':''}">${tm}分（${pct(tm,L.trigMin)}%）</td><td class="r">${per}</td><td class="r">${x.read||0}</td><td class="r">${x.save||0}</td><td class="r">${x.poll||0}</td><td class="r">${x.login||0}</td><td class="r">${x.mail||0}</td><td class="r">${x.err||0}</td></tr>`}).join('')}</tbody></table>`:'<p class="small muted">まだ記録がありません（本番に移って毎晩の処理を動かすと、1日1行ずつたまります）。</p>'}
    <div class="row" style="margin-top:8px"><button id="guReload">読み直す</button></div>`}
 
 /* ================= スマホ版（0.18.0〜）：画面幅760px以下で自動。☰ →「PC版で見る」で切り替え =================

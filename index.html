@@ -884,7 +884,7 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 .cmtin{display:flex;gap:6px;margin-top:6px}.cmtin textarea{flex:1;min-height:34px}
 .tsel{width:auto;min-width:78px}
 /* 1.24.1：使用量の画面（日ごとの推移のカード） */
-.gudash{background:linear-gradient(180deg,#f8fbff,#fff);border:1px solid #dbe5f1;border-radius:14px;padding:10px 12px 4px;margin:0 0 14px}.gudash.fold{padding-bottom:10px}
+.gudash{max-width:1080px;background:linear-gradient(180deg,#f8fbff,#fff);border:1px solid #dbe5f1;border-radius:14px;padding:10px 12px 4px;margin:0 0 14px}.gudash.fold{padding-bottom:10px}
 .guhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.guhead h3{margin:0;font-size:16px}.gufold{border:0;background:#e8f0fb;color:#1e3a8a;border-radius:8px;width:30px;height:30px;font-size:13px;padding:0}
 .guseg{display:inline-flex;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden}.guseg button{border:0;border-radius:0;background:#fff;padding:5px 12px;font-size:13px;min-height:0}.guseg button+button{border-left:1px solid #e2e8f0}.guseg button.on{background:#2563eb;color:#fff;font-weight:700}
 .gugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}@media (max-width:760px){.gugrid{grid-template-columns:minmax(0,1fr)}}
@@ -892,7 +892,7 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 .guct{display:flex;align-items:center;gap:6px;font-size:14px}.gui{width:26px;height:26px;border-radius:8px;background:#eff6ff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
 .gubig{display:flex;align-items:baseline;gap:8px;margin:6px 0 0;flex-wrap:wrap}.guv{font-size:28px;font-weight:800;color:#191919;letter-spacing:-.5px}
 .gust{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;color:#191919}.gust.ok{background:#dcfce7;border:1px solid #0aac23}.gust.warn{background:#fef3c7;border:1px solid #fbb315}.gust.crit{background:#fee2e2;border:1px solid #dc3c3d;color:#991b1b}
-.gusub{margin:2px 0 4px}.guch{position:relative}.guch svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.gusub{margin:2px 0 4px}.guch{position:relative}.guch svg{width:100%;height:auto;max-height:230px;display:block;touch-action:pan-y}
 .gutip{position:absolute;top:-4px;width:150px;background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:3px 8px;font-size:12px;color:#191919;box-shadow:0 2px 6px #0002;pointer-events:none;text-align:center}
 /* 1.23.9：スマホ（iPhone の Safari）で案内板の画面が右に切れていたのを直す。
    Safari は「1fr」の列を、中の文字を1行にした幅より細くしないため、「終日 ○○会議」や「今日 12/18(金) 出番 日」で列が広がり、画面全体がはみ出していた。
@@ -2259,11 +2259,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.24.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.24.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=195;
+const APP_REL=196;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.24.2','2026-12-19','使用量の「日ごとの推移」：PC の広い画面でグラフが横いっぱいに広がり、日付や目盛りの文字が大きくなりすぎていたのを直す（欄の横幅に上限）'],
   ['1.24.1','2026-12-18','使用量の画面を作り直し：一番上に「日ごとの推移」（項目ごとのカードと棒グラフ・昨日の数字と上限の割合・今日の途中）、右上で日数（7・30・60日・全部）、［閉じる］で畳める。読み込みは開いたときと［読み直す］だけで、前回の数字ですぐ出して裏で差し替える。ほかの人の保存などで勝手に読み込み直して「読み込み中」になっていたのを直す'],
   ['1.24.0','2026-12-18','使用量：日ごとの推移を線グラフで（時刻の処理・1回あたり・外部への送信・保存をボタンで切り替え、30日／60日／全部）。上限は点線、なぞるとその日の数字。読み込んだ過ぎた日の記録はブラウザに残す（GAS の60日より前も見られる・読み込めないときも残っている分を出す）'],
   ['1.23.9','2026-12-18','スマホ（iPhone）で案内板の画面が右に切れていたのを直す。今日・明日の時間割の列が「終日 ○○会議」などの長い文字に合わせて広がり、画面全体がはみ出していた（Safari だけで起きる幅の計算）。列が画面幅に合わせて縮むようにし、長い文字は折り返すか「…」で切る'],

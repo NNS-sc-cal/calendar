@@ -821,6 +821,11 @@ td details>summary::after,.audtbl details>summary::after,.pdmail>summary::after,
 .recgrid td:first-child{text-align:left}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:8px;z-index:100;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.show{opacity:.95}
+/* 1.25.1：スマホは、お知らせを上（見出しのすぐ下）に小さく出す。下のメニューに重ねない。読み込み中も下のメニューは押せる */
+body.mob #toast{bottom:auto;top:calc(var(--hdrH,46px) + 8px);font-size:13px;max-width:88vw;padding:7px 12px;text-align:center}
+body.mob #gLoad{inset:auto;top:calc(var(--hdrH,46px) + 8px);left:50%;transform:translateX(-50%);background:none;pointer-events:none}
+body.mob #gLoad .box{padding:8px 14px;font-size:13px;border-radius:999px;gap:8px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+body.mob #gLoad .spin{width:16px;height:16px;border-width:2px}body.mob #gLoad .sec{display:none}
 code{background:#f3f4f6;padding:1px 4px;border-radius:4px}
 ol.steps li{margin-bottom:6px}
 .err{color:var(--danger)}
@@ -883,6 +888,8 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 .cmts{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.cmt{padding:4px 0;border-bottom:1px solid var(--line2)}.cmt .who{font-weight:700}.cmt .at{color:var(--sub);font-size:11px;margin-left:6px}.cmt .tx{white-space:pre-wrap;margin-top:2px}
 .cmtin{display:flex;gap:6px;margin-top:6px}.cmtin textarea{flex:1;min-height:34px}
 .tsel{width:auto;min-width:78px}
+/* 1.25.0：保存・受け取りの進み具合は画面に出さない（裏で確実に行う）。保存できなかったものだけ「保存できなかった変更」で知らせる */
+#saveState,#edPend,#gBgBar{display:none!important}
 /* 1.24.1：使用量の画面（日ごとの推移のカード） */
 .gudash{max-width:1080px;background:linear-gradient(180deg,#f8fbff,#fff);border:1px solid #dbe5f1;border-radius:14px;padding:10px 12px 4px;margin:0 0 14px}.gudash.fold{padding-bottom:10px}
 .guhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.guhead h3{margin:0;font-size:16px}.gufold{border:0;background:#e8f0fb;color:#1e3a8a;border-radius:8px;width:30px;height:30px;font-size:13px;padding:0}
@@ -2259,9 +2266,9 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.24.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.25.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=196;
+const APP_REL=198;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
   ['1.24.2','2026-12-19','使用量の「日ごとの推移」：PC の広い画面でグラフが横いっぱいに広がり、日付や目盛りの文字が大きくなりすぎていたのを直す（欄の横幅に上限）'],
@@ -2777,7 +2784,7 @@ async function submitLogin(){
   $('#lgBtn').disabled=true;const err=await doLogin(id,pw,$('#lgRem').checked);$('#lgBtn').disabled=false;
   if(err==='MFA'){gMfaForm();return}
   if(err){$('#lgErr').textContent=err;$('#lgPw').value='';$('#lgPw').focus();return}
-  localStorage.setItem(LS+'lastLoginId',id);hideLogin();S.tab='cal';renderAll();toast(`${meName()} さん、ログインしました`);
+  localStorage.setItem(LS+'lastLoginId',id);hideLogin();S.tab='cal';renderAll();if(!isMob())toast(`${meName()} さん、ログインしました`);
   if((acct(meId())||{}).mustChange)openPw(true);
 }
 let PW_FORCE=false;
@@ -2848,7 +2855,9 @@ const md=s=>{const d=parseYmd(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d
 const fmtAt=iso=>{if(!iso)return'';const d=new Date(iso);if(isNaN(d))return iso;return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const fmtAtFull=iso=>{if(!iso)return'';const d=new Date(iso);if(isNaN(d))return iso;return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const tmin=t=>{if(!t)return null;const[h,m]=t.split(':').map(Number);return h*60+(m||0)};
-function toast(msg,ms=2200){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),ms)}
+/* 1.25.1：スマホは開いてから6秒間、知らせるだけのお知らせは出さない（すぐタブを押したいので）。うまくいかなかった知らせは出す */
+const BOOT_AT=Date.now();
+function toast(msg,ms=2200){if(isMob()&&Date.now()-BOOT_AT<6000&&!/でき|ません|エラー|切れ|権限|失敗|確か/.test(String(msg)))return;const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),ms)}
 function download(name,text,type='text/csv'){const bom=type.startsWith('text/csv')?'﻿':'';const b=new Blob([bom+text],{type:type+';charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function toCSV(rows){return rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
 
@@ -11357,7 +11366,7 @@ async function gBootCache(){const t=gTok();let c=null;try{c=await kvGet(gCacheKe
   COLS.forEach(k=>{DB[k]=c.data[k]||[];G_SNAP[k]=new Map((c.snap&&c.snap[k])||[])});try{snapRecFill()}catch(e){}G_REV=c.rev||0;G_EPOCH=c.epoch;
   G_MOBP=c.part==='mob';G_PART=G_MOBP;G_MOBR=G_MOBP?c.range:null;G_LAZY=new Set(G_MOBP?(c.lazy||[]):[]);if(G_MOBP&&!isMob())setTimeout(gNeedAll,300);
   const out=gOutLoad();let no=0;for(const k in out){if(!DB[k])continue;const L=Object.values(out[k]||{});DB[k]=mergeRecs(DB[k],L);if(L.length){dirty.add(k);no+=L.length}}
-  if(no){toast(`前回送れなかった変更 ${no} 件を送ります`,4000);clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,1500)}
+  if(no){clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,1500)}
   snapAll();seed();AUD_LOADED.clear();Object.keys(AUD).forEach(k=>delete AUD[k]);G_AUD_SENT.clear();
   if(!isMob())ensureAudit(ymd(new Date(new Date().getFullYear(),new Date().getMonth()-1,1)),today()).then(()=>Object.values(AUD).forEach(L=>L.forEach(e=>G_AUD_SENT.add(e.id)))).catch(()=>{});
   G_TIME.data=0;G_TIME.cache=true;try{localStorage.setItem(LS+'gBootMs',JSON.stringify({at:nowISO(),data:0,page:G_TIME.pageLoad,size:0,cache:true}))}catch(e){}return true}
@@ -11389,7 +11398,7 @@ async function gBoot(pre,force){const tb=Date.now();
     const ix=new Map(DB[c].map(r=>[r.id,r]));for(const id of Object.keys(out[c]||{})){const r=out[c][id],sv=ix.get(id);if(sv&&tms(sv.updatedAt)>=tms(r.updatedAt))delete out[c][id]}
     const L=Object.values(out[c]||{});DB[c]=mergeRecs(DB[c],L);if(L.length){dirty.add(c);n+=L.length}}
   gOutSave(out);
-  if(n){toast(`前回送れなかった変更 ${n} 件を送ります`,4000);clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,1500)}
+  if(n){clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,1500)}
   snapAll();seed();AUD_LOADED.clear();Object.keys(AUD).forEach(k=>delete AUD[k]);G_AUD_SENT.clear();
   /* 0.21.2：変更履歴は裏で読む（待たせない。画面は先に出す） */
   if(!isMob())ensureAudit(ymd(new Date(new Date().getFullYear(),new Date().getMonth()-1,1)),today()).then(()=>Object.values(AUD).forEach(L=>L.forEach(e=>G_AUD_SENT.add(e.id)))).catch(()=>{});
@@ -11439,10 +11448,13 @@ async function gSave(cols){
         admMerge(c,bj?JSON.parse(bj):{},cur,m);gSnapSet(c,cur);LATE.delete(c+'|'+cur.id);
         if(i>=0)L[i]=m;else L.push(m);if(JSON.stringify(Object.assign({},m,{updatedAt:0,updatedBy:0,_cid:0}))!==JSON.stringify(Object.assign({},cur,{updatedAt:0,updatedBy:0,_cid:0})))put(c,m);else{L[i>=0?i:L.length-1]=cur}}catch(e){console.warn('conflict',e)}}
       if(cfl.length){CODEMAP=null;CFG_C=null;renderAll(true)}
-      let back=0;for(const c in (j.newer||{}))for(const r of j.newer[c]){const L=DB[c];const i=L.findIndex(x=>x.id===r.id);if(i>=0)L[i]=r;else L.push(r);gSnapSet(c,r);back++}
-      if(back){toast(`ほかの人が先に変えた ${back} 件は、そちらの内容にしました`,4500);renderAll(true)}
+      let back=0;const lost=[];for(const c in (j.newer||{}))for(const r of j.newer[c]){const L=DB[c];const i=L.findIndex(x=>x.id===r.id);
+        const sent=(recs[c]||[]).find(x=>x.id===r.id);if(sent&&c!=='events'&&!(r._fu||c==='settings')&&gRecDiff(sent,r))lost.push({col:c,rec:sent,reason:'ほかの人が、あとから同じところを直していました（そちらの内容を残しています）'});
+        if(i>=0)L[i]=r;else L.push(r);gSnapSet(c,r);back++}
+      if(back)renderAll(true);
       for(const g of (j.gone||[])){const L=DB[g.col];if(!L)continue;const i=L.findIndex(x=>x.id===g.id);if(i>=0){L.splice(i,1);back++}G_SNAP[g.col]&&G_SNAP[g.col].delete(g.id)}
-      if((j.denied||[]).length){toast(`権限がないため保存されなかった変更が ${j.denied.length}件 あり、共有の内容に戻しました`,6000);console.warn('denied',j.denied);CODEMAP=null;CFG_C=null;renderAll(true)}
+      if((j.denied||[]).length){console.warn('denied',j.denied);for(const d of j.denied){const [c,id]=String(d).split(':');const L=id?(recs[c]||[]).filter(x=>x.id===id):(recs[c]||[]);L.forEach(r=>lost.push({col:c,rec:r,reason:'この変更をする権限がありませんでした'}))}CODEMAP=null;CFG_C=null;renderAll(true)}
+      if(lost.length)gUnsavedAdd(lost);
       /* 0.23.22：保存の返事の番号で「受け取り済みの番号」を進めない。進めると、その間にほかの人が保存した変更を受け取らずに飛ばしてしまう（漏れの原因）。保存のあとすぐ受け取りに行く */
       setTimeout(()=>gPoll(true),400);
       const o2=gOutLoad();for(const c in recs){if(!o2[c])continue;recs[c].forEach(r=>{if(o2[c][r.id]&&o2[c][r.id].updatedAt===r.updatedAt)delete o2[c][r.id]})}gOutSave(o2);gOutPrune()}
@@ -11450,9 +11462,28 @@ async function gSave(cols){
     G_FAIL=0;gCacheSave();return true;
   }catch(e){console.warn(e);cols.forEach(c=>dirty.add(c));
     if(e.auth){gAuthLost(e.message);return false}
-    G_FAIL++;setState('err',`未送信 ${gOutCount()}件`);if(G_FAIL===1||G_FAIL%10===0)toast((e.retry?'':'保存を送れませんでした（')+e.message+(e.retry?'':'）。このブラウザに控えて、あとで送ります'),5000);
+    G_FAIL++;setState('err',`未送信 ${gOutCount()}件`);   /* 1.25.0：送れなかったことは画面に出さない。控えに残して自動で送り直す（間隔を広げながら・最大1分） */
     clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,Math.min(60000,5000*G_FAIL));return false}
 }
+/* 1.25.0：「保存できなかった変更」。権限がなくて断られた・ほかの人があとから直していた、で本人の入力が残らなかったものを、消さずにこの端末に残し、その場で内容を見せる。
+   ふだんの保存・受け取りは表示しないが、人が何かしないと失われるものだけは必ず知らせる（保存したのにされていない、を起こさないため） */
+function gRecDiff(a,b){const z=o=>JSON.stringify(Object.assign({},o,{updatedAt:0,updatedBy:0,_cid:0,_base:0}));return z(a)!==z(b)}
+const UNS_JA={events:'予定',shifts:'出番',notices:'案内板',reqs:'休みの申請',staff:'従業員',settings:'設定',tags:'作業種別',parts:'部品',cars:'車両',logs:'記録',pends:'未対応案件',tasks:'Task'};
+function gUnsavedLoad(){try{return JSON.parse(localStorage.getItem(LS+'unsaved')||'[]')||[]}catch(e){return []}}
+function gUnsavedAdd(list){const L=gUnsavedLoad();const at=nowISO();list.forEach(x=>{const r=Object.assign({},x.rec);delete r._base;delete r._cid;L.push(Object.assign({at},x,{rec:r}))});try{localStorage.setItem(LS+'unsaved',JSON.stringify(L.slice(-50)))}catch(e){}gUnsavedShow()}
+function gUnsavedSum(x){const r=x.rec||{};const c=x.col;
+  if(c==='shifts')return `${sName(r.staffId)||''} ${r.date?md(r.date):''} ${r.code||''}`.trim();
+  if(c==='events')return `${r.date?md(r.date):''} ${r.title||r.customer||''}`.trim();
+  return (r.title||r.name||r.label||r.date||r.id||'').toString().slice(0,40)}
+function gUnsavedShow(){const L=gUnsavedLoad();if(!L.length)return;let d=$('#unsavedDlg');
+  if(!d){d=document.createElement('dialog');d.id='unsavedDlg';document.body.appendChild(d)}
+  d.innerHTML=`<div class="dlg" style="max-width:560px;padding:16px 20px"><h3 style="margin:0 0 6px">保存できなかった変更があります</h3>
+   <div class="small muted" style="margin-bottom:8px">下の内容は共有のデータには入っていません。必要なものは、もう一度入れ直してください。内容はこの端末に残しています。</div>
+   <div style="max-height:50vh;overflow:auto">${L.map((x,i)=>`<div style="border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;margin:6px 0"><b>${esc(UNS_JA[x.col]||x.col)}</b>　${esc(gUnsavedSum(x))}<div class="small muted">${esc(x.reason||'')}　${esc(fmtAt(x.at))}</div></div>`).join('')}</div>
+   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" id="unsavedCopy">内容をコピー</button><button type="button" class="primary" id="unsavedOk">確認した（一覧を消す）</button></div></div>`;
+  d.querySelector('#unsavedCopy').onclick=()=>{try{navigator.clipboard.writeText(L.map(x=>`【${UNS_JA[x.col]||x.col}】${gUnsavedSum(x)}（${x.reason}）\n${JSON.stringify(x.rec)}`).join('\n\n'));toast('コピーしました')}catch(e){}};
+  d.querySelector('#unsavedOk').onclick=()=>{try{localStorage.removeItem(LS+'unsaved')}catch(e){}d.close()};
+  try{if(!d.open)d.showModal()}catch(e){}}
 /* アカウントはパスワード以外（ログインID・無効・初回変更）だけを、管理者の操作として送る */
 async function gAcctPush(a){const j=await gApi({api:'acct',rec:{id:a.id,loginId:a.loginId||'',disabled:!!a.disabled,mustChange:!!a.mustChange,deleted:!!a.deleted}});
   const r=gAcctLocal(j.rec||a);const L=DB.accounts,i=L.findIndex(x=>x.id===r.id);if(i>=0)L[i]=Object.assign(L[i],r);gSnapSet('accounts',r);if(i>=0)L[i].updatedAt=r.updatedAt}
@@ -11470,7 +11501,7 @@ async function gReloadBg(){if(G_BG)return;G_BG=true;G_BUSY=true;gBgBar(true);con
     G_TIME.bg=true;await gBoot(j);G_TIME.bg=false;G_PART=false;G_MOBP=false;G_MOBR=null;G_LAZY=new Set();gCacheSave();
     let n=0;COLS.forEach(c=>{if(keep[c]&&keep[c].length){DB[c]=mergeRecs(DB[c],keep[c]);dirty.add(c);n+=keep[c].length}});
     if(n){clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,800)}
-    renderAll(true);toast('最新のデータに更新しました',2500)}
+    renderAll(true)}
   catch(e){console.warn('裏での読み直しに失敗',e);if(e.auth)gAuthLost&&gAuthLost(e.message)}
   finally{G_BG=false;G_BUSY=false;gBgBar(false)}}
 function gBgBar(on,msg){let b=$('#gBgBar');if(on&&!b){b=document.createElement('div');b.id='gBgBar';b.className='noprint';b.innerHTML='<span class="spin"></span><span class="t"></span>';document.body.appendChild(b)}if(b){if(on)b.querySelector('.t').textContent=msg||'最新のデータを裏で読み込んでいます（このまま使えます）';b.classList.toggle('hidden',!on)}}
@@ -11627,11 +11658,23 @@ async function gCheckPw(pw){const a=acct(meId());if(!a)return false;   /* 0.21.4
       const s2=await gApi({api:'salt',loginId:a.loginId});if(s2.salt===salt)throw e;try{localStorage.setItem(k,s2.salt)}catch(x){}   /* パスワードを変えて塩が変わっていたら、取り直してもう一度 */
       await gApi({api:'pwCheck',hash:await pwHash(pw,s2.salt)});return true}}
   catch(e){if(/5回/.test(e.message||''))toast(e.message,5000);return false}}
-function gStartPoll(){clearInterval(G_POLL);G_POLL=setInterval(gPoll,30000);clearInterval(G_VER_T);G_VER_T=setInterval(()=>{if(document.visibilityState==='visible')gVerify()},600000);setTimeout(()=>gVerify(),90000);G_POLL_OK=G_POLL_OK||Date.now();clearInterval(G_STALE_T);G_STALE_T=setInterval(pollStaleUi,30000)}
+/* 1.25.0：受け取りの間隔を状況で変える。操作している間（最後の操作から2分以内）は10秒、それ以外は30秒。裏に回っている間は受け取らない（gPoll が見送る）。
+   画面に戻ったら、すぐ受け取る。受け取りは「変わっていなければドライブを読まない」軽い作りなので、10秒ごとでも Google の90分の上限には入らない */
+let G_ACT=Date.now(),G_POLL_LAST=0;
+['pointerdown','keydown','touchstart','wheel'].forEach(t=>document.addEventListener(t,()=>{G_ACT=Date.now()},{passive:true,capture:true}));
+function gPollDelay(){return Date.now()-G_ACT<120000?10000:30000}
+function gPollLoop(){clearTimeout(G_POLL);G_POLL=setTimeout(async()=>{if(!gTok())return;try{G_POLL_LAST=Date.now();await gPoll()}catch(e){}gPollLoop()},gPollDelay())}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&storeMode==='gas'&&gTok()&&Date.now()-G_POLL_LAST>8000){G_ACT=Date.now();G_POLL_LAST=Date.now();setTimeout(()=>{gPoll();gRenew()},300)}});
+/* 1.25.0：ログインの期限を、使っている間は裏で延ばす（残りが半分を切ったら。GAS 1.16.0 の renew）。期限切れで控えが溜まるのを防ぐ */
+let G_RENEW_AT=0;
+async function gRenew(force){try{const t=gTok();if(!t||(!force&&Date.now()-G_RENEW_AT<3600e3))return;G_RENEW_AT=Date.now();
+  let rem=false;try{rem=!!localStorage.getItem(gKey())}catch(e){}
+  const j=await gApi({api:'renew',remember:rem});if(j&&j.token&&j.exp)gSetTok(Object.assign({},t,{token:j.token,exp:j.exp}),rem)}catch(e){console.warn('ログインの延長',e)}}
+function gStartPoll(){clearInterval(G_POLL);gPollLoop();setTimeout(()=>gRenew(true),20000);clearInterval(G_VER_T);G_VER_T=setInterval(()=>{if(document.visibilityState==='visible')gVerify()},600000);setTimeout(()=>gVerify(),90000);G_POLL_OK=G_POLL_OK||Date.now();clearInterval(G_STALE_T);G_STALE_T=setInterval(pollStaleUi,30000)}
 /* 0.23.21：最後に受け取れてから3分以上たったら、上の「保存済み」の所に「⚠ 〇分受け取れていません」を出す（押すとすぐ受け取り直す） */
 let G_STALE_T=null,G_VER_T=null,G_HIDE_AT=0;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')G_HIDE_AT=Date.now();else if(storeMode==='gas'&&G_HIDE_AT&&Date.now()-G_HIDE_AT>300000)setTimeout(()=>gVerify(),4000)});
-function pollStaleUi(){const el=$('#saveState');if(!el||storeMode!=='gas'||!G_POLL_OK)return;const m=Math.floor((Date.now()-G_POLL_OK)/60000);
+function pollStaleUi(){return;const el=$('#saveState');if(!el||storeMode!=='gas'||!G_POLL_OK)return;const m=Math.floor((Date.now()-G_POLL_OK)/60000);
   if(m>=3&&document.visibilityState==='visible'){el.dataset.stale='1';el.textContent=`⚠ ${m}分 受け取れていません`;el.title='押すと、すぐ受け取り直します';el.classList.add('stale')}
   else if(el.dataset.stale){delete el.dataset.stale;el.classList.remove('stale');el.title='';if(!dirty.size&&!saving)setState('ok',gStateTxt())}}
 document.addEventListener('visibilitychange',()=>{if(storeMode==='gas'&&document.visibilityState==='visible')setTimeout(gPoll,300)});
@@ -11958,7 +12001,7 @@ function mobReadOnly(){if(!isMob())return;const sec=$('#tab-'+S.tab);if(!sec)ret
   sec.querySelectorAll('input,select,textarea,button').forEach(el=>{if(el.closest('.sidenav,#admSeg,.seg,.mseg,.mbar,#mobRoBar')||el.matches('[data-sidego],[data-v],[data-pdview],[data-pv],[data-pk="in"],[data-pk="out"],[data-pklot],[data-gurange],[data-gufold],[data-guday],#guReload')||/^(pdOffice|pdOwner|carOffice|carQ|carOld|fQ|pdQ)$/.test(el.id||''))return;el.disabled=true;el.classList.add('mobro')})}
 function mobMenu(){const sel=id=>{const o=$('#'+id);return o?`<select data-mobsel="${id}">${[...o.options].map(x=>`<option value="${esc(x.value)}" ${x.value===o.value?'selected':''}>${esc(x.textContent)}</option>`).join('')}</select>`:''};
   const me=meName();
-  mobSheet('メニュー',`<div class="small muted" style="margin-bottom:8px">${me?esc(me)+' さん':''}　<span>${esc(($('#saveState')||{}).textContent||'')}</span></div>
+  mobSheet('メニュー',`<div class="small muted" style="margin-bottom:8px">${me?esc(me)+' さん':''}</div>
    <div class="mlist">${me?'<button type="button" data-mobclick="#btnMe">👤 パスワード変更・ログアウト</button>':''}
    <button type="button" data-mobclick="#btnAdmin">🔒 ${esc(($('#btnAdmin')||{}).textContent||'管理者').replace(/^[^\s]*\s/,'')}</button>
    <button type="button" id="mobA2hs">📲 ホーム画面に追加</button>
@@ -12398,7 +12441,7 @@ function renderMigBox(){const b=$('#migBox');if(!b)return;
     if(G_TARGET==='reh')document.body.classList.add('reh');
     if(G_TARGET==='reh')showBanner('<b>予行演習の保存箱です。</b><span>本番ではありません。ここで入力・変更しても本番には影響しません。LINE WORKS への通知・送信もしません。</span>');
     setState('busy','読み込み中…');let ok=false;
-    if(gTok()){try{gLoading('データを読み込んでいます…');await gBoot();ok=true;setState('ok',gStateTxt());gStartPoll()}catch(e){console.warn(e);if(e.auth)gClearTok();else{setState('err','読み込めません');toast('読み込めませんでした：'+e.message,6000)}}finally{gLoadingOff()}}
+    if(gTok()){let gLT=0;try{gLT=setTimeout(()=>gLoading('データを読み込んでいます…'),500);await gBoot();ok=true;setState('ok',gStateTxt());gStartPoll()}catch(e){console.warn(e);if(e.auth)gClearTok();else{setState('err','読み込めません');toast('読み込めませんでした：'+e.message,6000)}}finally{clearTimeout(gLT);gLoadingOff()}}   /* 1.25.1：端末に覚えた分ですぐ開けるときは「読み込み中」を出さない（0.5秒以上かかるときだけ） */
     renderAll();if(!ok){showLogin()}else{await checkLogin();setTimeout(deepGo,200)}
     fetchHolidays(false);setupSideNav();$('#impDlg').addEventListener('close',closeImpDlg);
     setInterval(()=>{if(cfg().gasUrl&&G_TARGET!=='reh')pullGas(true)},180000);

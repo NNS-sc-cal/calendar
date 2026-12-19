@@ -910,6 +910,7 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 /* 1.23.8：使用量の内訳の日付ボタン */
 .gudays{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}.gudays button.on{background:#2563eb;color:#fff;border-color:#2563eb}tr.guRow{cursor:pointer}tr.guRow:hover td{background:#eff6ff}
 /* 1.23.6：スマホの休みの申請（承認・却下） */
+.mustband{display:flex;width:100%;align-items:center;gap:8px;margin:2px 0 8px;padding:12px 14px;border-radius:10px;border:0;background:#e53935;color:#fff;font-size:16px;font-weight:700;text-align:left;box-shadow:0 2px 6px rgba(229,57,53,.35)}.mustband b{font-size:18px}
 .mlrbar{display:flex;width:100%;align-items:center;gap:8px;margin:2px 0 8px;padding:12px 14px;border-radius:12px;border:2px solid #fdba74;background:#fff7ed;color:#9a3412;font-size:16px;font-weight:700;text-align:left}
 .lrmsec{font-weight:700;margin:10px 2px 4px;color:#334155}.lrmc{border:1px solid #e2e8f0;border-left:5px solid #cbd5e1;border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.lrmc.wait{border-left-color:#f97316}.lrmc.ok{border-left-color:#16a34a}.lrmc.ng{border-left-color:#dc2626}
 .lrmh{display:flex;justify-content:space-between;align-items:center;font-size:17px}.lrms{font-size:12px;border-radius:10px;padding:1px 9px;background:#f1f5f9;color:#475569;font-weight:700}.lrms.wait{background:#fff7ed;color:#9a3412}.lrms.ok{background:#dcfce7;color:#166534}.lrms.ng{background:#fef2f2;color:#991b1b}
@@ -1310,6 +1311,68 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
 #loginOv .lgline{height:2px;margin:6px auto 14px;width:120px;background:var(--goldL);border-radius:2px}
 #uiPop .h{border-bottom:2px solid var(--gold)}
 </style>
+<style id="tabGroups">
+#tabs>button.ingrp{display:none!important}
+#tabs>.tgrp .tgv{font-size:9px;opacity:.7;margin-left:2px}
+.tgmenu{position:absolute;z-index:200;background:#fff;border:1px solid #d9d0b4;border-top:3px solid var(--kin,#c9a227);border-radius:4px;box-shadow:0 10px 24px -8px rgba(22,35,74,.4);padding:4px;min-width:190px;display:flex;flex-direction:column}
+.tgmenu button{display:flex;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:9px 12px;font-size:14px;font-weight:700;color:#33405f;border-radius:3px;cursor:pointer}
+.tgmenu button:hover,.tgmenu button:focus{background:#f5efdc;outline:none}.tgmenu button.on{background:#fff6c9}
+.tgmenu .tabkey{margin-left:auto}.tgmenu .badge{position:static}
+body.mob .tgmenu{display:none}
+</style>
+<style id="skinAiKin">
+/* 1.27.0：見た目「藍と金」。標準の配色（明るい）のときだけ。暗い配色・カラーのときは今まで通り。
+   色の決まり：題字のテープは「赤＝確認が必要」「緑＝人・出番」「黄＝仕事・お知らせ」の3色だけ。今日は黄色のマーカー */
+html:not([data-theme=dark]):not([data-theme=color]){--f-ui:"BIZ UDPGothic","Yu Gothic UI","Meiryo UI","Hiragino Sans",system-ui,sans-serif;--aiInk:#16234a;--ai:#22366b;--kin:#c9a227;--kinari:#fbf8ef;--tapeR:#e53935;--tapeG:#9fdcae;--tapeY:#ffd95a;--mk:#ffd95a}
+html:not([data-theme=dark]):not([data-theme=color]) body{background:#e9ecf2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104' viewBox='0 0 60 104'%3E%3Cg fill='none' stroke='%231b2a4e' stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M30 0L60 17.3V52L30 69.3 0 52V17.3z M30 0V69.3 M0 17.3L60 52 M60 17.3L0 52 M30 34.6L0 17.3 M30 34.6L60 17.3 M30 34.6L30 69.3 M30 69.3L60 86.6V104 M30 69.3L0 86.6V104'/%3E%3C/g%3E%3C/svg%3E")!important;background-attachment:fixed!important}
+html:not([data-theme=dark]):not([data-theme=color]) header{background:linear-gradient(180deg,#22366b,#16234a)!important;border-bottom:3px solid var(--kin)!important;box-shadow:0 2px 0 #7d6312!important}
+html:not([data-theme=dark]):not([data-theme=color]) header h1{letter-spacing:.05em}html:not([data-theme=dark]):not([data-theme=color]) header .gld{color:#e6c25a!important;-webkit-text-fill-color:#e6c25a}
+html:not([data-theme=dark]):not([data-theme=color]) header button,html:not([data-theme=dark]):not([data-theme=color]) header select{background:rgba(255,255,255,.08)!important;border:1px solid rgba(230,194,90,.5)!important;color:#f3e7c2!important}
+html:not([data-theme=dark]):not([data-theme=color]) nav#tabs{background:var(--kinari)!important;border-bottom:1px solid #d9d0b4!important}
+html:not([data-theme=dark]):not([data-theme=color]) nav#tabs button{color:#33405f}
+html:not([data-theme=dark]):not([data-theme=color]) nav#tabs button.active{color:var(--aiInk)!important;background:#fff!important;border-bottom-color:var(--kin)!important;box-shadow:0 -1px 0 #d9d0b4}
+html:not([data-theme=dark]):not([data-theme=color]) .panel{border:1px solid #d8d3c3;border-top:3px solid var(--ai);border-radius:4px;box-shadow:0 1px 0 #d2cbb4,0 8px 16px -12px rgba(22,35,74,.45)}
+html:not([data-theme=dark]):not([data-theme=color]) button.primary{background:var(--ai);border-color:var(--ai)}
+/* 題字のテープ（案内板・カレンダー・出番表） */
+.tape{display:inline-block;padding:3px 14px 3px 12px;color:#2b2200;background:var(--tape,var(--tapeY));transform:rotate(-1.5deg);clip-path:polygon(0 8%,3% 0,6% 10%,9% 2%,100% 0,98% 30%,100% 55%,97% 78%,100% 100%,6% 100%,3% 92%,0 100%,2% 60%,0 30%);white-space:nowrap}
+html:not([data-theme=dark]):not([data-theme=color]) #tab-portal .panel h2{display:inline-block;padding:3px 14px 3px 12px;margin-left:-4px;color:#2b2200;background:var(--tape,var(--tapeY));transform:rotate(-1.5deg);clip-path:polygon(0 8%,3% 0,6% 10%,9% 2%,100% 0,98% 30%,100% 55%,97% 78%,100% 100%,6% 100%,3% 92%,0 100%,2% 60%,0 30%);font-size:15px}
+html:not([data-theme=dark]):not([data-theme=color]) #tab-portal .panel h2::after{display:none!important}
+html:not([data-theme=dark]):not([data-theme=color]) #tab-portal .t-hito{--tape:var(--tapeG)}
+html:not([data-theme=dark]):not([data-theme=color]) .ptmust{border:1px solid #efb7ae;border-top:3px solid #b3261e;border-radius:4px;background:#fffaf8}
+html:not([data-theme=dark]):not([data-theme=color]) .ptmust>h3{display:inline-block;padding:4px 16px 4px 12px;color:#fff!important;background:var(--tapeR);transform:rotate(-1.2deg);clip-path:polygon(0 8%,3% 0,6% 10%,9% 2%,100% 0,98% 30%,100% 55%,97% 78%,100% 100%,6% 100%,3% 92%,0 100%,2% 60%,0 30%);margin-bottom:10px}
+/* 今日のマーカー */
+html:not([data-theme=dark]):not([data-theme=color]) .tlh.today{background:linear-gradient(transparent 45%,var(--mk) 45%,var(--mk) 92%,transparent 92%);border-bottom-color:var(--kin)}
+html:not([data-theme=dark]):not([data-theme=color]) .tlcol.today{background-color:#fffdf2}
+html:not([data-theme=dark]):not([data-theme=color]) #tab-cal .day.today{background:linear-gradient(#fff6c9,#fffbe6)!important;box-shadow:inset 0 0 0 3px var(--kin)!important}
+html:not([data-theme=dark]):not([data-theme=color]) table.sh th.today{background:var(--mk)!important;color:var(--aiInk)!important}
+html:not([data-theme=dark]):not([data-theme=color]) table.sh td.today{background-color:#fff7d1!important}
+html:not([data-theme=dark]):not([data-theme=color]) table.sh tr.ofc td{background:var(--ai)!important;color:#fff!important}
+html:not([data-theme=dark]):not([data-theme=color]) .mkday{background:linear-gradient(transparent 45%,var(--mk) 45%,var(--mk) 92%,transparent 92%);display:inline-block;padding:0 6px}
+/* 新着 */
+.newb{display:inline-block;background:#e53935;color:#fff;font-size:10.5px;font-weight:700;padding:0 5px;border-radius:2px;margin-right:4px;transform:rotate(-3deg);vertical-align:1px}
+.newm{background:linear-gradient(transparent 55%,#ffe27a 55%)}
+/* 確認のハンコ */
+.ntc.hasHk{position:relative;padding-right:118px}
+.hkcol{position:absolute;top:0;right:0;bottom:0;width:108px;border-left:1px dashed #e2c9c4;display:flex;align-items:center;justify-content:center;background:#fffdfb;border-radius:0 8px 8px 0}
+.hk{width:82px;height:82px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-family:inherit;padding:0}
+button.hk{border:2.5px dashed #f87171;color:#dc2626;font-weight:800;font-size:16px;background:#fff;cursor:pointer}
+button.hk:hover{background:#fff1f0}button.hk small{font-weight:400;color:#64748b;font-size:11px}
+.hk.inked{border:3.5px solid #c0392b;color:#c0392b;transform:rotate(-9deg);font-weight:800;background:rgba(192,57,43,.04)}
+.hk.inked .n{font-size:14px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hk.inked .d{font-size:11px;border-top:1.5px solid #c0392b;border-bottom:1.5px solid #c0392b;padding:1px 5px;margin:2px 0}.hk.inked .k{font-size:11px}
+.hk.pop{animation:hkpop .35s ease-out}@keyframes hkpop{0%{transform:scale(1.6) rotate(-9deg);opacity:0}70%{transform:scale(.95) rotate(-9deg);opacity:1}100%{transform:scale(1) rotate(-9deg)}}
+@media (prefers-reduced-motion:reduce){.hk.pop{animation:none}}
+/* 今日の予定（営業所ごとに開け閉め） */
+.mem{border-top:1px solid var(--line2,#eef2f7);padding:6px 0}.mem>summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;list-style:none}
+.mem>summary::-webkit-details-marker{display:none}.mem>summary::after{content:"開く";margin-left:auto;color:#64748b;font-size:12px}.mem[open]>summary::after{content:"閉じる"}
+.mem .sm2{font-size:12.5px;color:#475569;display:flex;align-items:center;gap:4px}.mem .dt{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:6px}
+.dt.in{background:#16a34a}.dt.off{background:#dc2626}.dt.na{background:#94a3b8}
+.mem .ml{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.pc{display:inline-flex;align-items:center;border-radius:7px;overflow:hidden;font-size:12px;line-height:1;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.pc b{padding:4px 6px;color:#fff;font-weight:700}.pc span{padding:4px 7px;background:#fff;border:1px solid;border-left:0;border-radius:0 7px 7px 0}
+.pc.in b{background:#16a34a}.pc.in span{border-color:#86efac}.pc.off b{background:#dc2626}.pc.off span{border-color:#fca5a5;color:#b91c1c}.pc.na b{background:#94a3b8}.pc.na span{border-color:#cbd5e1;color:#64748b}
+.pc.me{outline:2px solid #f59e0b;outline-offset:1px}
+@media (max-width:700px){.ntc.hasHk{padding-right:96px}.hkcol{width:88px}.hk{width:68px;height:68px}button.hk{font-size:14px}}
+</style>
 </head>
 <body>
 <header>
@@ -1333,16 +1396,16 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
   <button data-tab="admin" id="tabAdmin" class="hidden" style="color:#b91c1c"><span class="ti">🔓</span>管理者</button>
   <button data-tab="portal"><span class="ti">📋</span>案内板<span class="badge hidden" id="ptBadge"></span></button>
   <button data-tab="cal" class="active"><span class="ti">📅</span>カレンダー</button>
-  <button data-tab="pend"><span class="ti">📨</span>未対応案件<span class="badge hidden" id="pdBadge"></span></button>
+  <button data-tab="shift"><span class="ti">🗓️</span>出番表<span class="badge hidden" id="lrBadge"></span></button>
   <button data-tab="task"><span class="ti">📮</span>Task依頼<span class="badge hidden" id="tkBadge"></span></button>
   <button data-tab="tl"><span class="ti">📋</span>Task一覧</button>
-  <button data-tab="shift"><span class="ti">🗓️</span>出番表<span class="badge hidden" id="lrBadge"></span></button>
-  <button data-tab="rec"><span class="ti">✅</span>確認記録<span class="badge hidden" id="recBadge"></span></button>
+  <button data-tab="pend"><span class="ti">📨</span>未対応案件<span class="badge hidden" id="pdBadge"></span></button>
   <button data-tab="sales"><span class="ti">🏢</span>SC管理<span class="badge hidden" id="scBadge"></span></button>
-  <button data-tab="master"><span class="ti">🏷️</span>マスタ</button>
-  <button data-tab="leave"><span class="ti">🌴</span>年次休暇<span class="badge hidden" id="lvBadge"></span></button>
+  <button data-tab="rec"><span class="ti">✅</span>確認記録<span class="badge hidden" id="recBadge"></span></button>
   <button data-tab="parts"><span class="ti">📦</span>部品持出<span class="badge hidden" id="ptsBadge"></span></button>
   <button data-tab="car"><span class="ti">🚗</span>車両<span class="badge hidden" id="carBadge"></span></button>
+  <button data-tab="leave"><span class="ti">🌴</span>年次休暇<span class="badge hidden" id="lvBadge"></span></button>
+  <button data-tab="master"><span class="ti">🏷️</span>マスタ</button>
   <button data-tab="hist"><span class="ti">🕘</span>変更履歴</button>
   <button data-tab="set"><span class="ti">⚙️</span>設定</button>
   <span id="tabReset" class="tabhint noprint" title="タブはドラッグして好きな場所に並べ替えられます（自分だけの並び）。元に戻すときは「設定 → タブ機能設定」">←タブは場所を自由に変更できます</span>
@@ -1360,11 +1423,10 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
           <div id="ptList"></div></div>
       </div>
       <div>
+        <div class="panel t-hito" id="ptShiftP"><div class="row" style="gap:6px"><h2 style="margin:0">今日の予定</h2><span class="grow"></span><button class="lrbig" id="lrNewPt" title="年休・振休・午前休・定時なども、ここから申請できます">📝 休みを申請</button><button class="sm" data-tabgo="shift">出番表</button></div><div id="ptLr" class="small"></div><div id="ptShift" class="small"></div></div>
         <div class="panel hidden mtpanel"><div class="row"><h2 style="margin:0">🗒 マイタスク</h2><span class="grow"></span><button class="sm" data-tabgo="asks">一覧</button></div><div class="small muted">自分だけが見えます</div><div id="ptMt" style="margin-top:6px"></div><div id="ptMtAsk"></div></div>
         <div class="panel hidden" id="ptJobsP" style="border-left:5px solid #ef4444"><div class="row"><h2 style="margin:0">🗓 定期業務（期限が近いもの）</h2><span class="grow"></span><button class="sm" data-tabgo="jobs">一覧</button></div><div id="ptJobs" style="margin-top:6px"></div></div>
-        <div class="panel lrpt"><div class="row"><h2 style="margin:0">📝 休みの申請</h2><span class="grow"></span><button class="lrbig" id="lrNewPt">申請する</button></div><div id="ptLr" class="small" style="margin-top:6px"></div></div>
-        <div class="panel"><h2>今日のメンバー</h2><div id="ptShift" class="small"></div></div>
-        <div class="panel hidden" id="ptPendP" style="border-left:5px solid #3b82f6"><div class="row"><h2 style="margin:0">📨 未対応・途中案件</h2><span class="grow"></span><button class="sm" data-tabgo="pend">一覧</button></div><div id="ptPend" class="small" style="margin-top:6px"></div></div>
+                <div class="panel hidden" id="ptPendP" style="border-left:5px solid #3b82f6"><div class="row"><h2 style="margin:0">📨 未対応・途中案件</h2><span class="grow"></span><button class="sm" data-tabgo="pend">一覧</button></div><div id="ptPend" class="small" style="margin-top:6px"></div></div>
         <div class="panel" id="ptParkP"><div class="row"><h2 style="margin:0">🅿 駐車場の空き</h2><span class="grow"></span><button class="sm" id="ptParkGo">詳しく</button></div><div id="ptPark" class="small" style="margin-top:6px"></div></div>
         <div class="panel"><div class="row"><h2 style="margin:0">リンク集</h2><span class="grow"></span><button class="sm ptedit" id="ptLinksEdit">編集</button></div><div id="ptLinks" style="margin-top:6px"></div></div>
       </div>
@@ -2205,9 +2267,9 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.26.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.27.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=199;
+const APP_REL=200;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
   ['1.24.2','2026-12-19','使用量の「日ごとの推移」：PC の広い画面でグラフが横いっぱいに広がり、日付や目盛りの文字が大きくなりすぎていたのを直す（欄の横幅に上限）'],
@@ -2708,7 +2770,7 @@ async function submitLogin(){
   $('#lgBtn').disabled=true;const err=await doLogin(id,pw,$('#lgRem').checked);$('#lgBtn').disabled=false;
   if(err==='MFA'){gMfaForm();return}
   if(err){$('#lgErr').textContent=err;$('#lgPw').value='';$('#lgPw').focus();return}
-  localStorage.setItem(LS+'lastLoginId',id);hideLogin();S.tab='cal';renderAll();if(!isMob())toast(`${meName()} さん、ログインしました`);
+  localStorage.setItem(LS+'lastLoginId',id);hideLogin();S.tab=isMob()?mobLastTab():'cal';renderAll();if(!isMob())toast(`${meName()} さん、ログインしました`);
   if((acct(meId())||{}).mustChange)openPw(true);
 }
 let PW_FORCE=false;
@@ -3291,7 +3353,28 @@ function applyTabOrder(){const nav=$('#tabs');if(!nav)return;const btns=[...nav.
   const cur=btns.map(b=>b.dataset.tab).join();const sorted=btns.slice().sort((a,b)=>pos(a.dataset.tab)-pos(b.dataset.tab));
   if(sorted.map(b=>b.dataset.tab).join()!==cur)sorted.forEach(b=>nav.insertBefore(b,$('#tabReset')));
   btns.forEach(b=>{if(!b.draggable){b.draggable=true;b.title=(b.title?b.title+'\n':'')+'ドラッグで並び替えできます（自分だけ）'}});
+  try{navGroupApply()}catch(e){console.warn(e)}
 }
+/* 1.27.0：タブを8つにまとめる（PC）。元のタブのボタンはそのまま残して隠し、まとめボタン（▼）から開く。
+   見える・見えない（権限・タブ機能設定）、件数のバッジ、ショートカットキーは、元のボタンのものをそのまま使う */
+const TAB_GRP=[{k:'task',l:'Task',i:'📮',m:['task','tl','pend','sales','rec']},{k:'cp',l:'車両・部品',i:'🚗',m:['car','parts']},{k:'kanri',l:'管理',i:'⚙️',m:['master','hist','set']}];
+function navGroupApply(){const nav=$('#tabs');if(!nav||isMob())return;nav.querySelectorAll(':scope>.tgrp').forEach(x=>x.remove());
+  for(const g of TAB_GRP){const ms=g.m.map(k=>nav.querySelector(`:scope>button[data-tab="${k}"]`)).filter(Boolean);ms.forEach(b=>b.classList.add('ingrp'));
+    const vis=ms.filter(b=>!b.classList.contains('hidden'));if(!vis.length)continue;
+    const act=vis.find(b=>b.classList.contains('active'));const first=ms.slice().sort((a,b)=>a.compareDocumentPosition(b)&2?1:-1)[0];
+    const cnt=vis.reduce((a,b)=>{const e=b.querySelector('.badge:not(.hidden)');const n=e?Number(e.textContent)||0:0;return a+n},0);
+    let nm=g.l,ic=g.i;if(act){const c=act.cloneNode(true);c.querySelectorAll('.badge,.tabkey,.ti').forEach(x=>x.remove());nm=c.textContent.trim()||g.l;const ti=act.querySelector('.ti');if(ti)ic=ti.textContent}
+    const gb=document.createElement('button');gb.type='button';gb.className='tgrp'+(act?' active':'');gb.dataset.grp=g.k;gb.title=vis.map(b=>{const c=b.cloneNode(true);c.querySelectorAll('.badge,.tabkey,.ti').forEach(x=>x.remove());return c.textContent.trim()}).join('・');
+    gb.innerHTML=`<span class="ti">${ic}</span>${esc(nm)}${cnt?`<span class="badge">${cnt}</span>`:''}<span class="tgv">▼</span>`;nav.insertBefore(gb,first)}}
+function navGroupMenu(gb){let m=$('#tgMenu');if(m&&m.dataset.grp===gb.dataset.grp){m.remove();return}if(m)m.remove();const g=TAB_GRP.find(x=>x.k===gb.dataset.grp);if(!g)return;const nav=$('#tabs');
+  m=document.createElement('div');m.id='tgMenu';m.className='tgmenu';m.dataset.grp=g.k;
+  g.m.map(k=>nav.querySelector(`:scope>button[data-tab="${k}"]`)).filter(b=>b&&!b.classList.contains('hidden')).forEach(b=>{const it=document.createElement('button');it.type='button';it.dataset.tgto=b.dataset.tab;const c=b.cloneNode(true);c.classList.remove('ingrp','active');it.innerHTML=c.innerHTML;if(b.classList.contains('active'))it.classList.add('on');m.appendChild(it)});
+  document.body.appendChild(m);const r=gb.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-8)+'px';m.style.top=(r.bottom+2+scrollY)+'px';const f=m.querySelector('button');if(f)f.focus()}
+document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;const gb=t.closest('#tabs>.tgrp');if(gb){ev.preventDefault();navGroupMenu(gb);return}
+  const it=t.closest('#tgMenu [data-tgto]');if(it){const b=$(`#tabs>button[data-tab="${it.dataset.tgto}"]`);$('#tgMenu').remove();if(b)b.click();return}
+  if(!t.closest('#tgMenu')){const m=$('#tgMenu');if(m)m.remove()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const m=$('#tgMenu');if(m){m.remove();ev.stopPropagation()}}},true);
+window.addEventListener('resize',()=>{const m=$('#tgMenu');if(m)m.remove()});
 function tabOrderSave(){const ord=[...$('#tabs').querySelectorAll(':scope>button[data-tab]')].map(b=>b.dataset.tab);try{localStorage.setItem(tabOrderKey(),JSON.stringify(ord))}catch(e){}}
 (function(){let drag=null;const nav=()=>$('#tabs');const clr=()=>nav()&&nav().querySelectorAll('.tdl,.tdr').forEach(x=>x.classList.remove('tdl','tdr'));
   document.addEventListener('dragstart',e=>{const b=e.target.closest&&e.target.closest('#tabs>button[data-tab]');if(!b)return;drag=b;b.classList.add('tdrag');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',b.dataset.tab)}catch(x){}});
@@ -4014,7 +4097,8 @@ function edPendUi(){const b=$('#edPend');if(b)b.classList.toggle('hidden',!ED_PE
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(ED_PEND&&!edBusy()){renderAll(true)}},300)});
 document.addEventListener('click',ev=>{if(!ev.target.closest||!ev.target.closest('#edPend'))return;
   if(ED_DIRTY&&!confirm('入力中でまだ保存していない内容は消えます。画面を最新にしますか？'))return;ED_DIRTY=0;renderAll()});
-function renderTab(){VIEW_TAB_AT=Date.now();ED_DIRTY=0;ED_PEND=false;edPendUi();setTimeout(()=>{try{flashSoon()}catch(e){}},0);
+function mobLastTab(){try{return localStorage.getItem(LS+'mobLast')==='shift'?'shift':'cal'}catch(e){return 'cal'}}
+function renderTab(){VIEW_TAB_AT=Date.now();if(isMob()&&(S.tab==='cal'||S.tab==='shift')){try{localStorage.setItem(LS+'mobLast',S.tab)}catch(e){}}ED_DIRTY=0;ED_PEND=false;edPendUi();setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   if(G_MOBP){if(!isMob())gNeedAll();else if(MOB_TAB_COLS[S.tab])gNeedCols(MOB_TAB_COLS[S.tab])}   /* 0.23.0：スマホは画面に要る分だけ */
   if(isMob())setTimeout(mobReadOnly,0);
   if(S.tab==='cal'&&LAST_TAB!=='cal')S.calJump=true;LAST_TAB=S.tab;   /* 0.22.3：カレンダーを開いたときは今日の位置へ */
@@ -4024,7 +4108,7 @@ function renderTab(){VIEW_TAB_AT=Date.now();ED_DIRTY=0;ED_PEND=false;edPendUi();
   if(S.tab==='staff'||S.tab==='imp'){const t=S.tab;S.tab='master';sideSet('master',t==='imp'?'データの取込（Excel・CSV）':'従業員一覧')}
   $$('#tabs button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===S.tab||(b.dataset.tab==='sales'&&SC_GRP.includes(S.tab))));
   try{scSubSync()}catch(e){console.warn(e)}
-  {const ab=$('#tabs button.active');if(ab&&ab.parentNode.scrollWidth>ab.parentNode.clientWidth)ab.scrollIntoView({block:'nearest',inline:'nearest'})}   /* 選んだタブが隠れていたら見える位置へ */
+  try{navGroupApply()}catch(e){console.warn(e)}{const ab=$('#tabs button.active');if(ab&&ab.parentNode.scrollWidth>ab.parentNode.clientWidth)ab.scrollIntoView({block:'nearest',inline:'nearest'})}   /* 選んだタブが隠れていたら見える位置へ */
   $$('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+S.tab));
   try{tlTabEnter()}catch(e){console.warn(e)}
   ({jobs:renderJobs,asks:renderAsks,parts:renderParts,task:renderTask,tl:renderTl,pend:renderPend,car:renderCars,portal:renderPortal,sales:renderSales,hist:renderHist,admin:renderAdmin,cal:renderCal,shift:renderShift,rec:renderRec,master:()=>{renderMaster();renderStaff();sideSync()},leave:renderLeave,set:renderSettings,formg:renderFormG})[S.tab]();
@@ -4190,7 +4274,7 @@ function renderCalSide(){const mini=$('#calMini'),ag=$('#calAgenda');if(!mini||!
     else btn=recMarks(e)?`<div class="agb">${recMarks(e)}</div>`:'';
     return `<div class="agi"><div class="t" data-open="${e.id}" title="${esc([e.title,e.customer,e.location].filter(Boolean).join(' / '))}"><span class="bar" style="background:${tg.color}"></span><span class="tm">${esc(evTime(e)||'終日')}</span><span class="nm">${esc(e.title||'')}</span></div><div class="who">${esc(tg.name)}・${esc((e.staffIds||[]).map(sName).join('・')||'未割当')}</div>${btn}</div>`};
   const sec=(d,cls,lbl)=>{const L=E.filter(e=>evOnDate(e,d));return `<div class="agh ${cls}">${lbl} ${dl(d)}　${L.length}件</div>`+(L.length?L.map(e=>item(e,d)).join(''):'<div class="none">予定はありません</div>')};
-  const keep=ag.scrollTop;ag.innerHTML=(me?`<div class="agtop"><b>${agAll?'全員の作業':'自分の作業'}</b><button class="sm${agAll?' on':''}" data-agall title="右のカレンダーの「自分のみ」とは別に切り替わります">👥 ${agAll?'自分の分だけにする':'他の人の分も表示'}</button></div>`:'')+sec(t,'','今日')+sec(tm,'tm','明日');ag.scrollTop=keep;try{renderJbSide()}catch(e){}}
+  const keep=ag.scrollTop;ag.innerHTML=(me?`<div class="agtop"><b class="tape">${agAll?'全員の作業':'自分の作業'}</b><button class="sm${agAll?' on':''}" data-agall title="右のカレンダーの「自分のみ」とは別に切り替わります">👥 ${agAll?'自分の分だけにする':'他の人の分も表示'}</button></div>`:'')+sec(t,'','今日')+sec(tm,'tm','明日');ag.scrollTop=keep;try{renderJbSide()}catch(e){}}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-agall]');if(!b)return;localStorage.setItem(LS+'agAll',localStorage.getItem(LS+'agAll')==='1'?'0':'1');renderCalSide()});
 function calHeadObs(){const h=$('#tab-cal .calhead');if(!h)return;const f=()=>{const top=parseFloat(getComputedStyle(h).top)||0;document.documentElement.style.setProperty('--calStickB',(top+h.offsetHeight)+'px')};f();if(h.__obs)return;h.__obs=1;try{new ResizeObserver(f).observe(h)}catch(e){}addEventListener('resize',f)}
 function renderMyStrip(){
@@ -4752,7 +4836,7 @@ function lrQuick(k){const t=today(),w=parseYmd(t).getDay();let f,to;
   if(k==='1')f=to=addDays(t,1);else if(k==='2')f=to=addDays(t,2);
   else{const mon=addDays(t,((8-w)%7)||7);f=mon;to=k==='wk'?addDays(mon,4):mon}
   $('#lr_from').value=f;$('#lr_to').value=to;lrRefresh()}
-function renderPtLr(){const b=$('#ptLr');if(!b)return;const me=meId();const h=lrMineHTML(me);b.innerHTML=h||'<span class="muted">年休・振休・午前休・定時なども、ここから申請できます。</span>'}
+function renderPtLr(){const b=$('#ptLr');if(!b)return;const me=meId();const h=lrMineHTML(me);b.innerHTML=h||''}
 function lrSel(){const k=LR_KINDS.find(x=>x.k===LR_K);if(k.flag)return{kind:k.k,flag:k.flag,code:''};if(k.code)return{kind:k.k,code:k.code};
   const how=(document.querySelector('input[name=lr_how]:checked')||{}).value||'年休';return{kind:'off',code:how==='__other'?$('#lr_other').value:how}}
 function lrRefresh(){if(!$('#lr_kd'))return;const k=LR_KINDS.find(x=>x.k===LR_K);
@@ -5912,15 +5996,17 @@ function ntCard(n){
   /* 0.23.20：長い本文は最初の3行だけ（［続きを見る］で全部）。自分が確認する案内は、件名の横に「未確認／確認済み」 */
   const body=String(n.body||'');const long=body.split('\n').length>3||body.replace(/https?:\/\/[\x21-\x7e]+/g,'0123456789abcd').length>140;   /* 1.21.1：リンクは短く出すので、長さは短くした形で数える */const exp=(S.ptExp||new Set()).has(n.id);
   const myst=mine?(ok?'<span class="pill myok">✓ 確認済み</span>':'<span class="pill myng">未確認</span>'):'';
-  return `<div class="ntc ${n.important?'imp':''} ${n.pinned?'pin':''} ${ended?'ended':''} ${mine?(ok?'acked':'unacked'):''}" data-nt="${n.id}">
-   <div class="nh">${n.pinned?'<span class="pill pin">📌 ピン留め</span>':''}${to.length?'<span class="pill imp" style="background:#7c3aed">個別・要確認</span>':n.important?'<span class="pill imp">重要・要確認</span>':''}${myst}<span class="pill cat">${esc(n.category||'お知らせ')}</span><span class="nt">${esc(n.title)}</span><span class="grow"></span>
+  const isNew=!ended&&Date.now()-tms(n.postedAt)<3*864e5;   /* 1.27.0：3日以内の書き込みは「新着」 */
+  const hk=mine?(ok?`<div class="hkcol"><div class="hk inked${S.hkJust===n.id?' pop':''}" title="${esc(fmtAtFull(a.at))} に確認"><span class="n">${esc(meName())}</span><span class="d">${(()=>{const t=new Date(a.at);return isNaN(t)?'':(t.getMonth()+1)+'.'+String(t.getDate()).padStart(2,'0')})()}</span><span class="k">確認</span></div></div>`:`<div class="hkcol"><button type="button" class="hk" data-ack="${n.id}" title="押すと「確認しました」になります">確認<small>押して確認</small></button></div>`):'';
+  return `<div class="ntc ${n.important?'imp':''} ${n.pinned?'pin':''} ${ended?'ended':''} ${mine?(ok?'acked':'unacked'):''} ${hk?'hasHk':''}" data-nt="${n.id}">${hk}
+   <div class="nh">${n.pinned?'<span class="pill pin">📌 ピン留め</span>':''}${to.length?'<span class="pill imp" style="background:#7c3aed">個別・要確認</span>':n.important?'<span class="pill imp">重要・要確認</span>':''}${myst}<span class="pill cat">${esc(n.category||'お知らせ')}</span><span class="nt">${isNew?'<span class="newb">新着</span><span class="newm">'+esc(n.title)+'</span>':esc(n.title)}</span><span class="grow"></span>
     ${ntCanEdit(n)?`<button class="sm" data-ntedit="${n.id}">編集</button>`:''}</div>
    <div class="nb ${long&&!exp?'clamp':''}">${linkify(n.body)}</div>${long?`<button type="button" class="ntmore foldpill ${exp?'on':''}" data-ntexp="${n.id}">${exp?'▲ 閉じる':'▼ 続きを開く'}</button>`:''}${ntLinksHTML(n)}
    <div class="nm"><span>✍ <b>${esc(n.postedBy||'')}</b> ${fmtAtFull(n.postedAt)}${n.rev>1||n.editedAt?`（${n.rev>1?'第'+n.rev+'版 ':''}${fmtAtFull(n.editedAt)}更新${n.editedBy&&n.editedBy!==n.postedBy?' '+esc(n.editedBy):''}）`:''}</span><span>対象：${to.length?'👤 '+esc(to.map(sName).join('・')):(n.offices||[]).length?esc(n.offices.join('・')):'全員'}</span>${n.to?`<span>掲載：〜${md(n.to)}</span>`:''}
     ${ntNeedAck(n)?`<span class="ackbar" title="対象 ${tg.length}人中 ${done}人が確認"><span class="bar"><i style="width:${tg.length?Math.round(done/tg.length*100):0}%"></i></span>確認 ${done}/${tg.length}人</span><button class="sm" data-ackview="${n.id}">確認状況</button>`:''}
     <button class="sm" data-cmtog="${n.id}">💬 返信 ${cm.length}件</button>
     <span class="grow"></span>
-    ${mine?(ok?`<span class="ackok">✓ 確認済み ${fmtAtFull(a.at)}</span>`:`${a?'<span class="ackng">内容が更新されました　</span>':''}<button class="ackbtn" data-ack="${n.id}">確認しました</button>`):''}
+    ${mine&&!ok&&a?'<span class="ackng">内容が更新されました。もう一度確認してください</span>':''}
    </div>
    ${open?`<div class="cmts">${cm.map(c=>`<div class="cmt"><span class="who">${esc(c.name||'')}</span><span class="at">${fmtAtFull(c.at)}</span>${(can('portal')||c.staffId===me)?` <button class="sm" data-cmdel="${c.id}" title="この返信を削除">削除</button>`:''}<div class="tx">${linkify(c.body)}</div></div>`).join('')||'<div class="small muted">まだ返信はありません。</div>'}
      ${ptCanPost()?`<div class="cmtin"><textarea data-cmin="${n.id}" placeholder="返信・コメントを書く（${esc(meName())} として投稿）"></textarea><button class="primary" data-cmsend="${n.id}">送信</button></div>`:'<div class="small muted">返信するにはログイン（または使用者の選択）が必要です。</div>'}</div>`:''}
@@ -5928,19 +6014,23 @@ function ntCard(n){
 }
 /* 今日のメンバー（出勤・待機・お休み・未入力） */
 function ptMembers(d){
+  /* 1.27.0：今日の予定。営業所ごとに「● 出勤 n ● 休み n」の1行で、押すと名前の札が開く（自分の営業所は最初から開く）。
+     札の色は 出勤＝緑・休み＝赤・出番未入力＝灰。開け閉めはこの画面のあいだ覚える */
   const shiftMap=new Map(live('shifts').map(r=>[r.staffId+'_'+r.date,r]));const evs=live('events').filter(e=>!evDead(e)&&evOnDate(e,d));
-  const work={},off={},na={};const chip=(s,ci,txt)=>`<span class="c" style="--bgc:${ci?ci.color:'#f1f3f5'}" title="${esc(ci?ci.label:'')}">${esc(s.short||s.name)}${txt?' '+esc(txt):''}</span>`;
+  const me=meId(),myOff=(byId('staff',me)||{}).office||'';const G=new Map();const g=o=>{if(!G.has(o))G.set(o,{in:[],off:[],na:[]});return G.get(o)};
+  const chip=(s,k,lb)=>`<span class="pc ${k}${s.id===me?' me':''}" title="${esc(s.name+(lb?'：'+lb:''))}"><b>${esc(lb||'－')}</b><span>${esc(s.short||s.name)}</span></span>`;
   for(const s of staffSorted().filter(x=>staffStatus(x)==='在職')){const r=shiftRec(shiftMap,s.id,d);const ci=r&&codeInfo(r.code);const o=s.office||'';
     const extra=(r&&r.taiki?'＋待':'')+(r&&r.teiji?'・定':'')+(r&&r.hikyu?'・必休':'');
-    if(ci&&ci.work)(work[o]=work[o]||[]).push(chip(s,ci,r.code+extra));
-    else if(ci)(off[o]=off[o]||[]).push(chip(s,ci,r.code+extra));
-    else if(r&&r.taiki)(work[o]=work[o]||[]).push(chip(s,null,'待機'));
-    else if(evs.some(e=>(e.staffIds||[]).includes(s.id)))(work[o]=work[o]||[]).push(chip(s,null,'出（予定あり）'));
-    else{/* 1.17.3：出番が入っていない人は、平日は出勤（日）、土日祝・会社の休みはお休み（休）として出す（スマホの出番表と同じ決まり） */const dc=shDefCode(d),dci=dc&&codeInfo(dc);
-      if(dci&&dci.work)(work[o]=work[o]||[]).push(chip(s,dci,dc));else if(dci)(off[o]=off[o]||[]).push(chip(s,dci,dc));else (na[o]=na[o]||[]).push(chip(s,null,''))}}
-  const blk=(t,cls,m)=>{const n=Object.values(m).reduce((a,l)=>a+l.length,0);return `<h4 class="${cls}">${t}（${n}人）</h4>${n?Object.entries(m).map(([o,l])=>`<div class="of">${esc(officeDisp(o))}</div>${l.join('')}`).join(''):'<span class="muted">－</span>'}`};
-  return `<div class="ptsh ptmem">${blk('出勤','',work)}${blk('お休み','off',off)}${Object.keys(na).length?blk('出番未入力','na',na):''}</div>`;
+    if(ci&&ci.work)g(o).in.push(chip(s,'in',r.code+extra));
+    else if(ci)g(o).off.push(chip(s,'off',r.code+extra));
+    else if(r&&r.taiki)g(o).in.push(chip(s,'in','待機'));
+    else if(evs.some(e=>(e.staffIds||[]).includes(s.id)))g(o).in.push(chip(s,'in','出'));
+    else{const dc=shDefCode(d),dci=dc&&codeInfo(dc);if(dci&&dci.work)g(o).in.push(chip(s,'in',dc));else if(dci)g(o).off.push(chip(s,'off',dc));else g(o).na.push(chip(s,'na',''))}}
+  if(!G.size)return '<div class="muted">－</div>';
+  S.ptMemOpen=S.ptMemOpen||new Set(isMob()?[]:[myOff]);   /* スマホは最初は閉じておく（たまに見るだけなので） */
+  return [...G.entries()].sort((a,b)=>(a[0]===myOff?-1:0)-(b[0]===myOff?-1:0)).map(([o,x])=>`<details class="mem" data-memoff="${esc(o)}" ${S.ptMemOpen.has(o)?'open':''}><summary><b>${esc(officeDisp(o)||'営業所未設定')}</b><span class="sm2"><i class="dt in"></i>出勤 ${x.in.length}<i class="dt off"></i>休み ${x.off.length}${x.na.length?`<i class="dt na"></i>未入力 ${x.na.length}`:''}</span></summary><div class="ml">${x.in.join('')}${x.off.join('')}${x.na.join('')}</div></details>`).join('');
 }
+document.addEventListener('toggle',ev=>{const d=ev.target;if(!d||!d.matches||!d.matches('details.mem'))return;S.ptMemOpen=S.ptMemOpen||new Set();if(d.open)S.ptMemOpen.add(d.dataset.memoff);else S.ptMemOpen.delete(d.dataset.memoff)},true);
 /* 自分の作業：認識状況とタイムライン */
 function ptMyWork(me){
   const d=today(),tm=addDays(d,1);
@@ -5958,10 +6048,11 @@ function ptMyWork(me){
     const lanes=[];L.forEach(it=>{let i=lanes.findIndex(end=>end<=it.a);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=it.b;it.l=i});const n=Math.max(1,lanes.length);
     const r=shiftMap.get(me.id+'_'+x),ci=r&&codeInfo(r.code);let band='';if(ci&&ci.work){const t=shiftTimes(r,ci);if(t.sm!=null&&t.em!=null){const top=(t.sm-h0*60)/60*HH,ht=(Math.min(t.em,h1*60)-t.sm)/60*HH;band=`<div class="tlsh" style="top:${top}px;height:${ht}px"><span>${esc(r.code)} ${shFmt(t.sm)}〜${shFmt(t.em)}${r.taiki?'＋待機':''}</span></div>`}}
     let now='';if(x===d){const nd=new Date();const m=nd.getHours()*60+nd.getMinutes();if(m>=h0*60&&m<=h1*60)now=`<div class="tlnow" style="top:${(m-h0*60)/60*HH}px"></div>`}
-    return `<div class="tlcol" style="height:${tot}px;--hh:${HH}px">${band}${now}${L.map(it=>{const st=assignState(it.e,me.id);return `<div class="tlbk ${st.ack?'':'ng'}" data-open="${it.e.id}" style="--c:${tagOf(it.e).color};--ci:${ink(tagOf(it.e).color)};top:${(it.a-h0*60)/60*HH}px;height:${Math.max(18,(it.b-it.a)/60*HH-2)}px;left:calc(${it.l/n*100}% + 2px);width:calc(${100/n}% - 4px)" title="${esc(evTime(it.e)+' '+it.e.title+(st.ack?'（認識済み）':'（未認識）'))}"><b>${esc(it.e.startTime)} ${esc(it.e.title)}</b>${esc(it.e.customer||it.e.location||'')}</div>`}).join('')}</div>`};
+    return `<div class="tlcol${x===d?' today':''}" style="height:${tot}px;--hh:${HH}px">${band}${now}${L.map(it=>{const st=assignState(it.e,me.id);return `<div class="tlbk ${st.ack?'':'ng'}" data-open="${it.e.id}" style="--c:${tagOf(it.e).color};--ci:${ink(tagOf(it.e).color)};top:${(it.a-h0*60)/60*HH}px;height:${Math.max(18,(it.b-it.a)/60*HH-2)}px;left:calc(${it.l/n*100}% + 2px);width:calc(${100/n}% - 4px)" title="${esc(evTime(it.e)+' '+it.e.title+(st.ack?'（認識済み）':'（未認識）'))}"><b>${esc(it.e.startTime)} ${esc(it.e.title)}</b>${esc(it.e.customer||it.e.location||'')}</div>`}).join('')}</div>`};
   const ad=x=>evs.filter(e=>evOnDate(e,x)&&(e.allDay||!e.startTime||e.date!==x)).map(e=>`<div data-open="${e.id}" style="--c:${tagOf(e).color};--ci:${ink(tagOf(e).color)}">${e.allDay||!e.startTime?'終日':'続き'} ${esc(e.title)}</div>`).join('');
   const lbl=x=>{const t=parseYmd(x);return `${x===d?'今日':'明日'} ${t.getMonth()+1}/${t.getDate()}(${WD[t.getDay()]})${(()=>{const r=shiftMap.get(me.id+'_'+x);return r&&r.code?` <span class="small muted">出番 ${esc(r.code)}${r.taiki?'＋待機':''}</span>`:''})()}`};
-  const tl=`<div class="tlw"><div></div><div class="tlh">${lbl(d)}</div><div class="tlh">${lbl(tm)}</div><div></div><div class="tlad">${ad(d)}</div><div class="tlad">${ad(tm)}</div>
+  if(!evs.length)return {ack,tl:''};   /* 1.27.0：今日・明日の作業がないときは、空の時間表を出さない */
+  const tl=`<div class="tlw"><div></div><div class="tlh today">${lbl(d)}</div><div class="tlh">${lbl(tm)}</div><div></div><div class="tlad">${ad(d)}</div><div class="tlad">${ad(tm)}</div>
     <div class="tlax" style="height:${tot}px">${[...Array(h1-h0+1)].map((_,i)=>`<span style="top:${i*HH}px">${shFmt((h0+i)*60)}</span>`).join('')}</div>${col(d)}${col(tm)}</div>`;
   return {ack,tl};
 }
@@ -5987,7 +6078,8 @@ function renderPortal0(){
   const mustIds=new Set(must.map(n=>n.id));L=L.filter(n=>!mustIds.has(n.id)||v!=='all');
   L.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.postedAt||'').localeCompare(a.postedAt||''));
   $('#ptList').innerHTML=L.length?`<div class="ntgrid">${L.map(n=>ntCard(n)).join('')}</div>`:`<p class="muted">${v==='old'?'掲載が終わったお知らせはありません。':'掲載中のお知らせはありません。'}</p>`;
-  {const p=$('#ptShift').closest('.panel');if(p)p.classList.toggle('hidden',!canView('shift'))}if(canView('shift'))$('#ptShift').innerHTML=ptMembers(d);
+  {const p=$('#ptShiftP');if(p)p.classList.toggle('hidden',!canView('shift')&&!me)}if(canView('shift'))$('#ptShift').innerHTML=ptMembers(d);else $('#ptShift').innerHTML='';
+  {const lb=$('#lrNewPt');if(lb)lb.classList.toggle('hidden',!me||(typeof shEditOk==='function'&&shEditOk()))}   /* 1.27.0：休みの申請は、出番表を直せない人だけ（直せる人は出番表に直接入れる） */
   {const lots=featOn('car')?pkLots(''):[];$('#ptParkP').classList.toggle('hidden',!lots.length);if(lots.length){const st=pkState();const me=byId('staff',meId());const myOff=me?[me.office,staffAffil(me)]:[];
     const sorted=[...lots].sort((a,b)=>(myOff.some(o=>officeMatch(a.office,o))?0:1)-(myOff.some(o=>officeMatch(b.office,o))?0:1));
     const mine=me?pkCars().filter(v=>carPark(v)&&pkCan(v)&&(v.staffId===me.id||carAssign(v)==='共用')):[];
@@ -6397,7 +6489,7 @@ function renderShift(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   {const ed=ptCanPost();h+=`<tr class="gyr"><td class="nm">行事${ed?' <button type="button" class="sm" data-gyadd="" title="案内板に行事を書き込む（出番表にも出ます）">＋</button>':''}</td>`+days.map(d=>`<td class="gyc ${xcls(d)}" data-gyday="${d}" ${ed?'title="押すと、この日の行事を案内板に書き込みます"':''}><div class="gyw">${gyOn(d,S.shOffice||'').map(g=>gyChip(g)).join('')}</div></td>`).join('')+(sumCols.length?`<td colspan="${sumCols.length}"></td>`:'')+'</tr>'}   /* 0.22.0：行事の段 */
   const dayWork=days.map(()=>0),dayGroup={},dayOff={};const offW=(s,i)=>{const k=s.office||'（営業所未設定）';(dayOff[k]=dayOff[k]||days.map(()=>0))[i]++};shiftGroups.forEach(g=>dayGroup[g]=days.map(()=>0));let lastOff=null,rowN=0;
   for(const s of staff){
-    if(s.office!==lastOff){lastOff=s.office;h+=`<tr class="ofc"><td class="nm">${esc(officeDisp(s.office))}</td><td colspan="${days.length+sumCols.length}"></td></tr>`;rowN=0}
+    if(s.office!==lastOff){lastOff=s.office;h+=`<tr class="ofc"><td class="nm"><span class="tape" style="--tape:var(--tapeG,#9fdcae)">${esc(officeDisp(s.office))}</span></td><td colspan="${days.length+sumCols.length}"></td></tr>`;rowN=0}
     const sum={days:0,leave:0,night:0};h+=`<tr class="st ${rowN++%2?'odd':''}"><td class="nm">${esc(s.name)}<span class="rl">${esc(s.role||'')}</span></td>`;
     days.forEach((d,i)=>{
       const my=evs.filter(e=>evOnDate(e,d)&&e.staffIds.includes(s.id));const c=shiftCellInfo(s.id,d,my,shiftMap);const ci=c.ci;
@@ -8817,7 +8909,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#ntSave')){saveNotice();return}
   if(cl('#ntClose')||cl('#ntCancel')){$('#ntDlg').close();NT=null;return}
   if(cl('#ntDel')){if(NT&&!(can('portal')||NT.postedById===meId())){deny('portal');return}if(NT&&confirm(`お知らせ「${NT.title}」を削除しますか？\n（確認の記録は残ります。変更履歴にも残ります）`)){remove('notices',NT.id);$('#ntDlg').close();NT=null;renderPortal();renderPtBadge()}return}
-  if(x=cl('[data-ack]')){ackNotice(x.dataset.ack);return}
+  if(x=cl('[data-ack]')){S.hkJust=x.dataset.ack;setTimeout(()=>{if(S.hkJust===x.dataset.ack)S.hkJust=''},1500);ackNotice(x.dataset.ack);return}
   if(x=cl('[data-ackview]')){openAckView(x.dataset.ackview);return}
   if(cl('#ackClose')||cl('#ackClose2')){$('#ackDlg').close();return}
   if(cl('#ackCsv')){ackCSV();return}
@@ -11300,10 +11392,13 @@ function mobEvRow(e){const t=tagOf(e),who=(e.staffIds||[]).map(sName).join('・'
   const tm=e.allDay?'終日':e.timeTbd?'時間未定':(e.startTime||'');   /* 0.22.18：一覧は開始時刻だけ。終わりの時刻は押したときの中身に */
   return `<div class="mev ${evDead(e)?'dead':''}" data-open="${e.id}" style="--c:${t.color}"><div class="mt">${esc(tm)}</div><div class="mbx"><div class="mtt">${venueMark(e)}${esc(e.title||'')}</div>
    <div class="msub">${esc(t.name)}${e.customer?'・'+esc(e.customer):''}${e.location&&e.location!==e.customer?'・'+esc(e.location):''}</div>${who?`<div class="msub">👤 ${esc(who)}</div>`:''}${tk.length?`<div class="msub mtk">Task ${tk.map(esc).join('、')}</div>`:''}</div></div>`}
+/* 1.27.0：スマホ。確認が必要なお知らせがあるときだけ、予定の上に赤い帯（押すと案内板へ） */
+function mustBand(){try{const n=myMust().length;return n?`<button type="button" class="mustband" data-mustgo="1"><span>⚠ 確認が必要なお知らせ <b>${n}件</b></span><span class="grow"></span><span>確認する ›</span></button>`:''}catch(e){return ''}}
+document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-mustgo]');if(!b)return;mobGo('portal')});
 function renderMobCal(){const box=$('#mobCal');if(!box)return;setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   if(G_MOBP){const mo=(S.mobCalMode||'list')==='month';const d=parseYmd(mo?S.cur:(S.mobFrom||today()));const a=mo?ymd(new Date(d.getFullYear(),d.getMonth(),1)):ymd(d),b=mo?ymd(new Date(d.getFullYear(),d.getMonth()+1,0)):ymd(d);if(!gInMob(a,b))gNeedAll()}
   const mode=S.mobCalMode||'list',me=meId();
-  const top=`<div class="mbar"><button type="button" data-mobcal="prev" aria-label="前へ">◀</button><button type="button" data-mobcal="today">今日</button><button type="button" data-mobcal="next" aria-label="次へ">▶</button><b class="mtitle" id="mobCalT"></b>
+  const top=mustBand()+`<div class="mbar"><button type="button" data-mobcal="prev" aria-label="前へ">◀</button><button type="button" data-mobcal="today">今日</button><button type="button" data-mobcal="next" aria-label="次へ">▶</button><b class="mtitle" id="mobCalT"></b>
     <button type="button" class="mtg ${S.mine?'on':''}" data-mobcal="mine" ${me?'':'disabled'}>自分のみ</button></div>
    <div class="mseg"><button type="button" data-mobcal="list" class="${mode==='list'?'on':''}">日ごと</button><button type="button" data-mobcal="month" class="${mode==='month'?'on':''}">月</button></div>`;
   let h='';
@@ -11316,7 +11411,7 @@ function renderMobCal(){const box=$('#mobCal');if(!box)return;setTimeout(()=>{tr
     box.innerHTML=top+h;$('#mobCalT').textContent=`${y}年${m+1}月`;return}
   const from=S.mobFrom||today(),to=from;const evs=eventsIn(from,to);const td=today();   /* 0.22.7：日ごと＝その日だけ。◀ ▶ で1日ずつ */
   for(let x=from;x<=to;x=addDays(x,1)){const L=evs.filter(e=>evOnDate(e,x));const dd=parseYmd(x),w=dd.getDay();
-    h+=`<div class="mdh ${x===td?'td':''} ${holName(x)||w===0?'sun':w===6?'sat':''}">${dd.getMonth()+1}/${dd.getDate()}（${WD[w]}）${x===td?' 今日':''} ${esc(holName(x)||'')}</div>${gyOn(x,S.office||'').map(g=>`<div class="mgy" data-gy="${g.id}">${gyChip(g)}${g.memo?' <span class="small muted">'+esc(g.memo.split('\n')[0])+'</span>':''}</div>`).join('')}${L.length?L.map(mobEvRow).join(''):'<div class="small muted" style="padding:4px 8px">予定なし</div>'}`}
+    h+=`<div class="mdh ${x===td?'td':''} ${holName(x)||w===0?'sun':w===6?'sat':''}">${x===td?'<span class="mkday">':''}${dd.getMonth()+1}/${dd.getDate()}（${WD[w]}）${x===td?' 今日</span>':''} ${esc(holName(x)||'')}</div>${gyOn(x,S.office||'').map(g=>`<div class="mgy" data-gy="${g.id}">${gyChip(g)}${g.memo?' <span class="small muted">'+esc(g.memo.split('\n')[0])+'</span>':''}</div>`).join('')}${L.length?L.map(mobEvRow).join(''):'<div class="small muted" style="padding:4px 8px">予定なし</div>'}`}
   box.innerHTML=top+h+`<div class="small muted" style="margin:10px 4px">◀ ▶ で1日ずつ動きます。予定を押すと中身（要約）が出ます</div>`+(can('ev')?'<button type="button" id="mobNewEv" aria-label="予定を追加">＋ 予定</button>':'');
   {const dd=parseYmd(from);$('#mobCalT').textContent=`${dd.getMonth()+1}/${dd.getDate()}（${WD[dd.getDay()]}）${from===td?' 今日':''}`}}
 /* 0.22.7：スマホで予定を押したら、まず要約（件名・日時・担当・客先・住所・メモなど）。住所は Google マップへ。「編集」で今までの編集画面 */
@@ -11688,7 +11783,7 @@ function renderMigBox(){const b=$('#migBox');if(!b)return;
     if(G_TARGET==='reh')showBanner('<b>予行演習の保存箱です。</b><span>本番ではありません。ここで入力・変更しても本番には影響しません。LINE WORKS への通知・送信もしません。</span>');
     setState('busy','読み込み中…');let ok=false;
     if(gTok()){let gLT=0;try{gLT=setTimeout(()=>gLoading('データを読み込んでいます…'),500);await gBoot();ok=true;setState('ok',gStateTxt());gStartPoll()}catch(e){console.warn(e);if(e.auth)gClearTok();else{setState('err','読み込めません');toast('読み込めませんでした：'+e.message,6000)}}finally{clearTimeout(gLT);gLoadingOff()}}   /* 1.25.1：端末に覚えた分ですぐ開けるときは「読み込み中」を出さない（0.5秒以上かかるときだけ） */
-    renderAll();if(!ok){showLogin()}else{await checkLogin();setTimeout(deepGo,200)}
+    renderAll();if(!ok){showLogin()}else{await checkLogin();if(isMob()&&!G_DEEP)mobGo(mobLastTab());setTimeout(deepGo,200)}   /* 1.27.0：スマホは最後に見ていた「予定」か「出番」から始める */
     fetchHolidays(false);setupSideNav();$('#impDlg').addEventListener('close',closeImpDlg);
     setInterval(()=>{if(cfg().gasUrl&&G_TARGET!=='reh')pullGas(true)},180000);
   }

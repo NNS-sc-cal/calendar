@@ -1325,7 +1325,7 @@ body.mob #mobNewEv{right:12px;padding:8px 16px;font-size:14px;line-height:1.2;bo
 /* 1.28.0：設定（マスタを含む）。左の一覧は折り返さない（短い名前・カッコ内は小さく・幅を少し広く）。見出しはテープ */
 #tab-set .sidenav{min-width:228px}
 .stkOpen{overflow:visible!important}
-body:not(.mob) table.stkPage>thead th{top:var(--stkTop,calc(var(--hdrH,46px) + var(--navH,40px) + var(--secStick,0px)))!important}
+body:not(.mob) table.stkPage>thead th{top:var(--stkTop,calc(var(--hdrH,46px) + var(--navH,40px) + var(--secStick,0px)))!important;z-index:3;background-color:#f1f4f8;box-shadow:0 1px 0 var(--line,#e5e7eb),0 -6px 0 #f1f4f8}
 #tab-set .sidenav button,#tab-set .sidenav .sidegrp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tab-set .sidenav small{font-size:10.5px;opacity:.75;margin-left:2px;font-weight:400}
 .sidebc{font-size:12.5px;color:#64748b;margin:0 0 8px 2px}.sidebc b{color:var(--aiInk,#16234a)}
@@ -2285,9 +2285,9 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.28.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.28.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=203;
+const APP_REL=204;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
   ['1.24.2','2026-12-19','使用量の「日ごとの推移」：PC の広い画面でグラフが横いっぱいに広がり、日付や目盛りの文字が大きくなりすぎていたのを直す（欄の横幅に上限）'],
@@ -9270,6 +9270,7 @@ window.addEventListener('beforeunload',ev=>{if(dirty.size){ev.preventDefault();e
 /* ---- 上部の固定表示（ヘッダーの高さに合わせてタブの位置を調整） ---- */
 function fitHeader(){document.documentElement.style.setProperty('--hdrH',document.querySelector('header').offsetHeight+'px');const nv=document.querySelector('#tabs');if(nv)document.documentElement.style.setProperty('--navH',nv.offsetHeight+'px')}
 window.addEventListener('resize',fitHeader);
+try{document.fonts&&document.fonts.ready.then(()=>{fitHeader();try{stickFix()}catch(e){}})}catch(e){}   /* 1.28.1：文字の読み込み後に帯の高さを測り直す */
 {const nv=document.querySelector('#tabs');if(nv)nv.addEventListener('wheel',e=>{if(nv.scrollWidth>nv.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){nv.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})}   /* タブ欄の上でマウスホイール＝左右スクロール */new ResizeObserver(fitHeader).observe(document.querySelector('header'));fitHeader();
 
 /* ---- メールの読み取り（Outlookの .msg・一般の .eml・HTML／RTF本文）。外部ライブラリなし ---- */
@@ -10356,7 +10357,7 @@ document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.clo
 function stickFix(){if(document.body.classList.contains('mob')||document.body.classList.contains('printRs'))return;const sec=document.querySelector('main>section:not(.hidden)');if(!sec||/^tab-(cal|shift)$/.test(sec.id))return;
   /* 上に止まる帯（ツールバー・管理者の帯など）の下端。css の top＋高さで見る（スクロール前でも正しく出る） */
   const bars=[...sec.querySelectorAll('.stickhead,.calhead,#admBar,.toolbar,[data-stick]')].filter(v=>v.offsetParent&&getComputedStyle(v).position==='sticky'&&v.offsetHeight<220);
-  const hn=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdrH'))||46)+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navH'))||40);
+  try{fitHeader()}catch(e){}const hd=document.querySelector('header'),nvb=$('#tabs');const hn=(hd?hd.offsetHeight:46)+(nvb?nvb.offsetHeight:40);   /* 1.28.1：その場で測る（文字が読み込まれて帯の高さが変わったあとでも、見出しが帯のすぐ下に付く） */
   const barBottom=t=>{const r=t.getBoundingClientRect();return bars.filter(v=>!v.contains(t)&&!t.contains(v)).reduce((a,v)=>{const q=v.getBoundingClientRect();if(q.right<r.left||q.left>r.right)return a;const cs=getComputedStyle(v);return Math.max(a,(parseFloat(cs.top)||0)+v.offsetHeight+(parseFloat(cs.marginBottom)||0))},hn)};
   const sh=Math.max(0,bars.reduce((a,v)=>Math.max(a,(parseFloat(getComputedStyle(v).top)||0)+v.offsetHeight),hn)-hn);
   document.documentElement.style.setProperty('--secStick',Math.round(sh)+'px');

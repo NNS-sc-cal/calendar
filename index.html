@@ -1312,7 +1312,7 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
 #uiPop .h{border-bottom:2px solid var(--gold)}
 </style>
 <style id="tabGroups">
-#tabs>button.ingrp{display:none!important}
+#tabs>button.ingrp,#tabs>button.merged{display:none!important}
 #tabs>.tgrp .tgv{font-size:9px;opacity:.7;margin-left:2px}
 .tgmenu{position:absolute;z-index:200;background:#fff;border:1px solid #d9d0b4;border-top:3px solid var(--kin,#c9a227);border-radius:4px;box-shadow:0 10px 24px -8px rgba(22,35,74,.4);padding:4px;min-width:190px;display:flex;flex-direction:column}
 .tgmenu button{display:flex;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:9px 12px;font-size:14px;font-weight:700;color:#33405f;border-radius:3px;cursor:pointer}
@@ -1322,6 +1322,13 @@ body.mob .tgmenu{display:none}
 /* 1.27.1：スマホの右下のボタン。「＋ タスク」「＋ 予定」と文字にして、少し小さく、縦に並べる（重ならない） */
 body.mob #mtFab{width:auto;height:auto;border-radius:20px;padding:8px 14px;font-size:14px;font-weight:700;line-height:1.2;right:12px;bottom:calc(var(--mobNavH,58px) + 58px)!important;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 body.mob #mobNewEv{right:12px;padding:8px 16px;font-size:14px;line-height:1.2;border-radius:20px;bottom:calc(var(--mobNavH,60px) + 12px)}
+/* 1.28.0：設定（マスタを含む）。左の一覧は折り返さない（短い名前・カッコ内は小さく・幅を少し広く）。見出しはテープ */
+#tab-set .sidenav{min-width:228px}
+.stkOpen{overflow:visible!important}
+body:not(.mob) table.stkPage>thead th{top:var(--stkTop,calc(var(--hdrH,46px) + var(--navH,40px) + var(--secStick,0px)))!important}
+#tab-set .sidenav button,#tab-set .sidenav .sidegrp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tab-set .sidenav small{font-size:10.5px;opacity:.75;margin-left:2px;font-weight:400}
+.sidebc{font-size:12.5px;color:#64748b;margin:0 0 8px 2px}.sidebc b{color:var(--aiInk,#16234a)}
 </style>
 <style id="skinAiKin">
 /* 1.27.0：見た目「藍と金」。標準の配色（明るい）のときだけ。暗い配色・カラーのときは今まで通り。
@@ -1341,6 +1348,14 @@ html:not([data-theme=dark]):not([data-theme=color]) button.primary{background:va
 html:not([data-theme=dark]):not([data-theme=color]) #tab-portal .panel h2{display:inline-block;padding:3px 14px 3px 12px;margin-left:-4px;color:#2b2200;background:var(--tape,var(--tapeY));transform:rotate(-1.5deg);clip-path:polygon(0 8%,3% 0,6% 10%,9% 2%,100% 0,98% 30%,100% 55%,97% 78%,100% 100%,6% 100%,3% 92%,0 100%,2% 60%,0 30%);font-size:15px}
 html:not([data-theme=dark]):not([data-theme=color]) #tab-portal .panel h2::after{display:none!important}
 html:not([data-theme=dark]):not([data-theme=color]) #tab-portal .t-hito{--tape:var(--tapeG)}
+/* 1.28.0：設定の見出しもテープ（人・出番＝緑、ほか＝黄）。左の一覧の分類名に小さなテープの印 */
+html:not([data-theme=dark]):not([data-theme=color]) #tab-set .sidebody>.panel>h2{display:inline-block;padding:3px 14px 3px 12px;margin-left:-4px;color:#2b2200;background:var(--tape,var(--tapeY));transform:rotate(-1.5deg);clip-path:polygon(0 8%,3% 0,6% 10%,9% 2%,100% 0,98% 30%,100% 55%,97% 78%,100% 100%,6% 100%,3% 92%,0 100%,2% 60%,0 30%);font-size:15px}
+html:not([data-theme=dark]):not([data-theme=color]) #tab-set .sidebody>.panel>h2::after{display:none!important}
+html:not([data-theme=dark]):not([data-theme=color]) #tab-set .sidebody>.panel.sgGreen>h2{--tape:var(--tapeG)}
+html:not([data-theme=dark]):not([data-theme=color]) #tab-set .sidenav .sidegrp{position:relative;padding-left:16px;color:#2b2200}
+html:not([data-theme=dark]):not([data-theme=color]) #tab-set .sidenav .sidegrp::before{content:"";position:absolute;left:3px;top:50%;width:9px;height:12px;transform:translateY(-50%) rotate(-6deg);background:var(--tapeY)}
+html:not([data-theme=dark]):not([data-theme=color]) #tab-set .sidenav .sidegrp.sg-g::before{background:var(--tapeG)}
+html:not([data-theme=dark]):not([data-theme=color]) #tab-set .sidenav button.on{background:var(--ai)!important;color:#fff!important}
 html:not([data-theme=dark]):not([data-theme=color]) .ptmust{border:1px solid #efb7ae;border-top:3px solid #b3261e;border-radius:4px;background:#fffaf8}
 html:not([data-theme=dark]):not([data-theme=color]) .ptmust>h3{display:inline-block;padding:4px 16px 4px 12px;color:#fff!important;background:var(--tapeR);transform:rotate(-1.2deg);clip-path:polygon(0 8%,3% 0,6% 10%,9% 2%,100% 0,98% 30%,100% 55%,97% 78%,100% 100%,6% 100%,3% 92%,0 100%,2% 60%,0 30%);margin-bottom:10px}
 /* 今日のマーカー */
@@ -2270,9 +2285,9 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.27.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.28.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=202;
+const APP_REL=203;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
   ['1.24.2','2026-12-19','使用量の「日ごとの推移」：PC の広い画面でグラフが横いっぱいに広がり、日付や目盛りの文字が大きくなりすぎていたのを直す（欄の横幅に上限）'],
@@ -3360,7 +3375,7 @@ function applyTabOrder(){const nav=$('#tabs');if(!nav)return;const btns=[...nav.
 }
 /* 1.27.0：タブを8つにまとめる（PC）。元のタブのボタンはそのまま残して隠し、まとめボタン（▼）から開く。
    見える・見えない（権限・タブ機能設定）、件数のバッジ、ショートカットキーは、元のボタンのものをそのまま使う */
-const TAB_GRP=[{k:'task',l:'Task',i:'📮',m:['task','tl','pend','rec']},{k:'cp',l:'車両・部品',i:'🚗',m:['car','parts']},{k:'kanri',l:'管理',i:'⚙️',m:['master','hist','set']}];
+const TAB_GRP=[{k:'task',l:'Task',i:'📮',m:['task','tl','pend','rec']},{k:'cp',l:'車両・部品',i:'🚗',m:['car','parts']}];
 function navGroupApply(){const nav=$('#tabs');if(!nav||isMob())return;nav.querySelectorAll(':scope>.tgrp').forEach(x=>x.remove());
   for(const g of TAB_GRP){const ms=g.m.map(k=>nav.querySelector(`:scope>button[data-tab="${k}"]`)).filter(Boolean);ms.forEach(b=>b.classList.add('ingrp'));
     const vis=ms.filter(b=>!b.classList.contains('hidden'));if(!vis.length)continue;
@@ -3415,7 +3430,8 @@ function applyPermUI(){
   {const sb=$('#tabs button[data-tab="sales"]');if(sb)sb.classList.toggle('hidden',!vis.sales);const rb=$('#tabs button[data-tab="rec"]');if(rb)rb.classList.add('hidden')}
   if(vis.pend)vis.sales=true;   /* 1.8.1：未対応案件は SC管理の中 */
   vis.jobs=scVis('jobs');vis.asks=scVis('asks');if(vis.asks)vis.sales=true;   /* 1.9.0 */
-  $$('#tabs button[data-tab]').forEach(b=>{const k=b.dataset.tab;if(k==='rec'||k==='pend'){b.classList.add('hidden');return}if(k==='sales'){b.classList.toggle('hidden',!vis.sales);return}if(k in vis)b.classList.toggle('hidden',!vis[k])});
+  vis.set=!!(vis.set||vis.master||vis.staff);   /* 1.28.0：マスタは設定の中。マスタだけ見られる人にも設定タブを出す */
+  $$('#tabs button[data-tab]').forEach(b=>{const k=b.dataset.tab;if(k==='rec'||k==='pend'){b.classList.add('hidden');return}if(k==='master'){b.classList.add('merged');b.classList.toggle('hidden',!vis.master);return}if(k==='sales'){b.classList.toggle('hidden',!vis.sales);return}if(k in vis)b.classList.toggle('hidden',!vis[k])});
   if(S.tab!=='admin'&&!vis[S.tab])S.tab=Object.keys(vis).find(k=>vis[k])||'set';
   document.body.classList.toggle('ro-sales',!can('sales'));document.body.classList.toggle('ro-skill',!can('skill'));
   $$('.needset').forEach(p=>p.classList.toggle('hidden',!canView('settings')));
@@ -4115,13 +4131,14 @@ function renderTab(){VIEW_TAB_AT=Date.now();if(isMob()&&(S.tab==='cal'||S.tab===
   if(isMob())setTimeout(mobNavSync,0);
   setTimeout(gArcCheck,50);
   if(S.tab==='admin'){S.tab='set';sideSet('set','管理者')}
-  if(S.tab==='staff'||S.tab==='imp'){const t=S.tab;S.tab='master';sideSet('master',t==='imp'?'データの取込（Excel・CSV）':'従業員一覧')}
+  if(S.tab==='staff'||S.tab==='imp'){const t=S.tab;S.tab='set';sideSet('set',t==='imp'?'データの取込（Excel・CSV）':'従業員一覧')}
+  if(S.tab==='master'){S.tab='set';{const c=sideCur('set');const d=SIDE_DEF.set.find(x=>x[1]===c);if(!d||!['従業員','出番表','作業・客先','営業所・機種'].includes(d[0]))sideSet('set','従業員一覧')}}   /* 1.28.0：マスタは設定の中 */
   $$('#tabs button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===S.tab||(b.dataset.tab==='sales'&&SC_GRP.includes(S.tab))));
   try{scSubSync()}catch(e){console.warn(e)}
-  try{navGroupApply()}catch(e){console.warn(e)}{const ab=$('#tabs button.active');if(ab&&ab.parentNode.scrollWidth>ab.parentNode.clientWidth)ab.scrollIntoView({block:'nearest',inline:'nearest'})}   /* 選んだタブが隠れていたら見える位置へ */
+  try{navGroupApply()}catch(e){console.warn(e)}setTimeout(()=>{try{stickFix()}catch(e){}},700);{const ab=$('#tabs button.active');if(ab&&ab.parentNode.scrollWidth>ab.parentNode.clientWidth)ab.scrollIntoView({block:'nearest',inline:'nearest'})}   /* 選んだタブが隠れていたら見える位置へ */
   $$('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+S.tab));
   try{tlTabEnter()}catch(e){console.warn(e)}
-  ({jobs:renderJobs,asks:renderAsks,parts:renderParts,task:renderTask,tl:renderTl,pend:renderPend,car:renderCars,portal:renderPortal,sales:renderSales,hist:renderHist,admin:renderAdmin,cal:renderCal,shift:renderShift,rec:renderRec,master:()=>{renderMaster();renderStaff();sideSync()},leave:renderLeave,set:renderSettings,formg:renderFormG})[S.tab]();
+  ({jobs:renderJobs,asks:renderAsks,parts:renderParts,task:renderTask,tl:renderTl,pend:renderPend,car:renderCars,portal:renderPortal,sales:renderSales,hist:renderHist,admin:renderAdmin,cal:renderCal,shift:renderShift,rec:renderRec,master:()=>{renderMaster();renderStaff();sideSync()},leave:renderLeave,set:()=>{renderSettings();try{renderMaster();renderStaff()}catch(e){console.warn(e)}sideSync()},formg:renderFormG})[S.tab]();
   try{optSync()}catch(e){console.warn(e)}
   requestAnimationFrame(()=>{try{fitScroll()}catch(e){}});
 }
@@ -5668,36 +5685,47 @@ function openImpDlg(){
 }
 function closeImpDlg(){const inner=$('#impInner'),home=$('#mImpPanel');if(inner&&home&&inner.parentElement!==home)home.appendChild(inner)}
 /* 左メニューの並び：[グループ, 項目名, 見られる条件] 。条件は view:権限（閲覧以上）／can:権限（編集）。'|' はどれか1つ */
+/* 1.28.0：マスタを設定の中へ（タブは「設定」1つ）。一般設定＝タブ・ショートカット／Ver管理。管理者モードのページはなくした（右上の［🔒 管理者］から） */
 const SIDE_DEF={
-  set:[['基本','管理者モード'],['基本','タブ機能設定'],['基本','ショートカットキー'],['基本','データ・バックアップ設定'],['基本','バージョン情報'],
-    ['LINE WORKS','LINE WORKS連携'],['LINE WORKS','トークルーム（チャンネルID）'],['LINE WORKS','通知の詳細設定'],['LINE WORKS','LINE WORKSのメニュー'],['LINE WORKS','部品持出（LINE WORKS）'],['LINE WORKS','説明・初回設定'],
-    ['データ','変更履歴（ログ）の保存期間'],
-    ['SC管理','定期業務'],
-    ['試験中','Power Apps（携帯で見る）'],
-    ['管理者（管理者モードのとき）','管理者']],
-  master:[['従業員','従業員一覧','view:staff|view:skill'],['従業員','担当者のおすすめ設定','view:master'],
+  set:[['一般設定','タブ機能設定'],['一般設定','ショートカットキー'],['一般設定','バージョン情報'],
+    ['従業員','従業員一覧','view:staff|view:skill'],['従業員','担当者のおすすめ設定','view:master'],
+    ['出番表','出番コード（勤務体系）','view:master'],['出番表','出番表の集計列','view:master'],
     ['作業・客先','作業種別（タグ）','view:master'],['作業・客先','NCR委託の作業内容（ボタン）','view:master'],['作業・客先','予定のひな形','view:master'],['作業・客先','客先・店舗（住所）','view:master'],
     ['営業所・機種','営業所・機種カテゴリ','view:master'],['営業所・機種','機種マスタ','view:master'],
-    ['出番表','出番コード（勤務体系）','view:master'],['出番表','出番表の集計列','view:master'],
-    ['取込','データの取込（Excel・CSV）','can:import']]};
-function sideNeedOk(need){if(!need)return true;return need.split('|').some(x=>{const [m,k]=x.split(':');return m==='can'?can(k):canView(k)})}
+    ['LINE WORKS','LINE WORKS連携'],['LINE WORKS','トークルーム（チャンネルID）'],['LINE WORKS','通知の詳細設定'],['LINE WORKS','LINE WORKSのメニュー'],['LINE WORKS','部品持出（LINE WORKS）'],['LINE WORKS','説明・初回設定'],
+    ['SC管理','定期業務'],
+    ['管理者','管理者'],['管理者','データの取込（Excel・CSV）','can:import'],['管理者','データ・バックアップ設定','adm:1'],
+    ['管理者','管理者モード'],['データ','変更履歴（ログ）の保存期間'],['試験中','Power Apps（携帯で見る）']],
+  master:[]};
+/* 左の一覧の名前（折り返さないよう短く。カッコ内は小さく）。マウスを乗せると正式な名前 */
+const SIDE_LBL={'ショートカットキー':'タブ・ショートカット','バージョン情報':'Ver管理','担当者のおすすめ設定':'担当者のおすすめ','出番コード（勤務体系）':'出番コード<small>(勤務体系)</small>','出番表の集計列':'集計列',
+  '作業種別（タグ）':'作業種別<small>(ﾀｸﾞ)</small>','NCR委託の作業内容（ボタン）':'NCR作業内容<small>(ﾎﾞﾀﾝ)</small>','客先・店舗（住所）':'客先・店舗<small>(住所)</small>','営業所・機種カテゴリ':'営業所・機種分類',
+  'LINE WORKS連携':'連携','トークルーム（チャンネルID）':'トークルーム<small>(ﾁｬﾝﾈﾙID)</small>','通知の詳細設定':'通知の詳細','LINE WORKSのメニュー':'メニュー','部品持出（LINE WORKS）':'部品持出',
+  'データの取込（Excel・CSV）':'データ取込<small>(Excel・CSV)</small>','データ・バックアップ設定':'データ・バックアップ'};
+const SIDE_GRP_LBL={'管理者':'管理者<small>(管理者ﾓｰﾄﾞ中)</small>'};
+/* 一緒に出す項目（左の一覧には出さず、相手の項目を選んだときに並べて出す） */
+const SIDE_JOIN={'タブ機能設定':'ショートカットキー'};
+const SIDE_GREEN=['従業員','出番表'];
+function sideNeedOk(need){if(!need)return true;return need.split('|').some(x=>{const [m,k]=x.split(':');return m==='adm'?canAdmin():m==='can'?can(k):canView(k)})}
 function setupSideNav(){
-  ['set','master'].forEach(k=>{
+  {const ms=$('#tab-master'),ss=$('#tab-set');if(ms&&ss&&!ss.querySelector(':scope>.sidelay'))[...ms.children].forEach(c=>ss.appendChild(c))}   /* 1.28.0：マスタは設定の中 */
+  ['set'].forEach(k=>{
     const sec=$('#tab-'+k);if(!sec||sec.querySelector(':scope>.sidelay'))return;
     const def=SIDE_DEF[k];const pos=t=>{const i=def.findIndex(d=>d[1]===t);return i<0?999:i};
     const panels=[...sec.querySelectorAll('.panel')].filter(p=>p.querySelector(':scope>h2')&&!p.parentElement.closest('.panel'));
-    panels.forEach(p=>{p.dataset.side=clKey(p);const d=def[pos(p.dataset.side)];p.dataset.need=d&&d[2]||''});
+    panels.forEach(p=>{p.dataset.side=clKey(p);const d=def[pos(p.dataset.side)];p.dataset.need=d&&d[2]||'';p.dataset.sgrp=d?d[0]:'';if(SIDE_GREEN.includes(p.dataset.sgrp))p.classList.add('sgGreen')});
     panels.sort((x,y)=>pos(x.dataset.side)-pos(y.dataset.side));
     const lay=document.createElement('div');lay.className='sidelay';
     const nav=document.createElement('div');nav.className='sidenav noprint';
     const body=document.createElement('div');body.className='sidebody';
     let g0=null;
     panels.forEach(p=>{const t=p.dataset.side,d=def[pos(t)],g=d?d[0]:'';
-      if(g&&g!==g0){const h=document.createElement('div');h.className='sidegrp';h.textContent=g;h.dataset.grp=g;nav.appendChild(h);g0=g}
-      const views=p.dataset.sideviews?p.dataset.sideviews.split('|').map(x=>x.split(':')):[[null,t]];
-      views.forEach(([v,label])=>{const b=document.createElement('button');b.type='button';b.dataset.sidego=t;b.dataset.sidesec=k;if(v)b.dataset.sv=v;b.textContent=label;if(g)b.dataset.grp=g;nav.appendChild(b)});
+      if(g&&g!==g0){const h=document.createElement('div');h.className='sidegrp'+(SIDE_GREEN.includes(g)?' sg-g':'');h.innerHTML=SIDE_GRP_LBL[g]||esc(g);h.dataset.grp=g;nav.appendChild(h);g0=g}
+      const views=SIDE_JOIN[t]?[]:p.dataset.sideviews?p.dataset.sideviews.split('|').map(x=>x.split(':')):[[null,t]];
+      views.forEach(([v,label])=>{const b=document.createElement('button');b.type='button';b.dataset.sidego=t;b.dataset.sidesec=k;if(v)b.dataset.sv=v;b.innerHTML=SIDE_LBL[label]||esc(label);if((SIDE_LBL[label]||'')!==label)b.title=label;if(g)b.dataset.grp=g;nav.appendChild(b)});
       body.appendChild(p)});
     [...sec.children].forEach(c=>c.remove());/* 空になった入れ物を片付け */
+    const bc=document.createElement('div');bc.className='sidebc';body.prepend(bc);
     lay.append(nav,body);sec.appendChild(lay);
   });
   sideSync();
@@ -5708,17 +5736,20 @@ function sideSet(k,t){sideMem()[k]=t;try{localStorage.setItem(LS+'side_'+k,t)}ca
 function sideSync(){
   ['set','master'].forEach(k=>{
     const sec=$('#tab-'+k);const body=sec&&sec.querySelector('.sidebody');if(!body)return;
-    const ps=[...body.children].filter(p=>p.dataset.side);const ok=p=>!p.classList.contains('hidden')&&sideNeedOk(p.dataset.need)&&!((GAS_HIDE_SIDE.includes(p.dataset.side)));
+    const ps=[...body.children].filter(p=>p.dataset.side&&!SIDE_JOIN[p.dataset.side]);const js=[...body.children].filter(p=>p.dataset.side&&SIDE_JOIN[p.dataset.side]);const ok=p=>!p.classList.contains('hidden')&&sideNeedOk(p.dataset.need)&&!((GAS_HIDE_SIDE.includes(p.dataset.side)));
     /* 0.23.28：いま選んでいる項目は、この画面（ブラウザのタブ）ごとに持つ。以前は描き直すたびに localStorage から読んでいたため、
        別のウィンドウ・タブで設定を開いて項目を選ぶと、こちらの画面も30秒ごとの受け取りのときに別の項目へ切り替わっていた */
     const cur=sideCur(k);
     const sel=ps.find(p=>p.dataset.side===cur&&ok(p))||ps.find(ok);
-    ps.forEach(p=>p.classList.toggle('sideoff',p!==sel));
+    ps.forEach(p=>p.classList.toggle('sideoff',p!==sel));js.forEach(p=>p.classList.toggle('sideoff',!sel||SIDE_JOIN[p.dataset.side]!==sel.dataset.side));
+
     sec.querySelectorAll('.sidenav button').forEach(b=>{const p=ps.find(x=>x.dataset.side===b.dataset.sidego);
       let vis=!!p&&ok(p);if(vis&&b.dataset.sv==='list')vis=canView('staff');if(vis&&b.dataset.sv==='skill')vis=canView('skill');
       b.classList.toggle('hidden',!vis);b.classList.toggle('on',p===sel&&(!b.dataset.sv||b.dataset.sv===(b.dataset.sidego==='管理者'?(S.admView||(loginOn()?'perm':'login')):S.staffView)))});
     sec.querySelectorAll('.sidegrp').forEach(h=>h.classList.toggle('hidden',![...sec.querySelectorAll('.sidenav button')].some(b=>b.dataset.grp===h.dataset.grp&&!b.classList.contains('hidden'))));
     sideGrpApply(sec.querySelector('.sidenav'));
+    /* 1.28.0：今いる場所（設定 › 分類 › 正式な名前） */
+    {const bc=body.querySelector(':scope>.sidebc'),on=sec.querySelector('.sidenav button.on');if(bc){if(on){const g=on.dataset.grp||'';const nm=on.title||on.textContent;bc.innerHTML=`設定 ›${g&&g!==nm?' '+esc(g)+' ›':''} <b>${esc(nm)}</b>`}else bc.textContent=''}}
   });
 }
 /* 大分類（グループ）は押すと下に開く。開くのは1つだけ。何も押していないときは、選んでいる項目のグループが開く */
@@ -5736,7 +5767,7 @@ function sideGrpApply(nav){
 function sideGo(k,t,sv){delete SIDE_OPEN['tab-'+k];sideSet(k,t);
   if(t==='管理者'){if(sv)S.admView=sv;sideSync();renderAdmin();return}
   if(sv){S.staffView=sv;try{localStorage.setItem(LS+'staffView',sv)}catch(e){}renderStaff()}
-  sideSync();const sec=$('#tab-'+k);if(sec&&sec.getBoundingClientRect().top<0)pgScrollTo({top:0,behavior:'smooth'});requestAnimationFrame(()=>{try{fitScroll()}catch(e){}})}
+  sideSync();const sec=$('#tab-'+k);if(sec&&sec.getBoundingClientRect().top<0)pgScrollTo({top:0,behavior:'smooth'});requestAnimationFrame(()=>{try{fitScroll()}catch(e){}});setTimeout(()=>{try{stickFix()}catch(e){}},600)}
 /* ================= 車両（社有車・私有車） ================= */
 const CAR_KINDS=['社有車','私有車'];
 const CAR_COLS=[['kind','区分'],['staff','使用者・所有者'],['office','営業所'],['maker','メーカー'],['model','車種'],['color','色'],['plate','ナンバー'],['shaken','車検満了日'],['insEnd','任意保険の満期日'],['insChecked','任意保険の確認日'],['insCo','保険会社'],['insNote','補償内容'],['year','年式'],['park','月極駐車場'],['note','メモ']];
@@ -8811,7 +8842,7 @@ document.addEventListener('click',async ev=>{
   if(cl('#calSetBtn')){$('#tplMenu').classList.add('hidden');calSetMenu();$('#calSetMenu').classList.toggle('hidden');return}
   if(x=cl('[data-calset]')){$('#calSetMenu').classList.add('hidden');const k=x.dataset.calset;if(k==='opt')optOpen('cal');else if(k==='ts')tsOpen('cal');else{try{localStorage.removeItem(ctKey())}catch(e){}ctApply();toast('ボタンの並びを元に戻しました')}return}
   if(x=cl('[data-tplnew]')){$('#tplMenu').classList.add('hidden');if(!can('ev')){deny('ev');return}const t=evTpls().find(y=>y.id===x.dataset.tplnew);if(t)openEvent(null,Object.assign(tplPreset(t,S.cur),{staffIds:S.staff?[S.staff]:[]}));return}
-  if(cl('[data-tplmanage]')){$('#tplMenu').classList.add('hidden');S.tab='master';renderAll();sideGo('master','予定のひな形');return}
+  if(cl('[data-tplmanage]')){$('#tplMenu').classList.add('hidden');S.tab='set';renderAll();sideGo('set','予定のひな形');return}
   if(cl('#evTplSave')){if(!can('ev')){deny('ev');return}readEvForm();const nm=prompt('ひな形の名前を入れてください（例：定期点検（半日）、ATM設置）',EV.title||((byId('tags',EV.tagId)||{}).name||''));if(!nm||!nm.trim())return;const L=evTpls();const ex=L.find(t=>t.name===nm.trim());
     if(ex&&!confirm(`同じ名前のひな形「${ex.name}」があります。上書きしますか？`))return;const t=tplFromEvent(EV,nm.trim());if(ex){t.id=ex.id;L.splice(L.indexOf(ex),1,t)}else L.push(t);setCfg({evTpls:L});toast(`ひな形「${t.name}」を保存しました`);return}
   if(x=cl('[data-tpldel]')){if(!can('master')){deny('master');return}const L=evTpls();const t=L.find(y=>y.id===x.dataset.tpldel);if(t&&confirm(`ひな形「${t.name}」を削除しますか？（作った予定はそのまま残ります）`)){setCfg({evTpls:L.filter(y=>y!==t)});renderTplMaster()}return}
@@ -10320,7 +10351,25 @@ function colNorm(root){if(document.body.classList.contains('mob'))return;(root||
 /* 0.23.28：表のマスで文字が「…」で切れているときは、カーソルを乗せると全文を出す */
 document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('td,th');if(!c||c.dataset.at==='0')return;
   if(c.scrollWidth>c.clientWidth+1){if(!c.title||c.dataset.at==='1'){c.title=c.innerText.trim();c.dataset.at='1'}}else if(c.dataset.at==='1'){c.removeAttribute('title');delete c.dataset.at}},true);
-function fitScroll(){if(document.body.classList.contains('printRs'))return;
+/* 1.28.0：表の見出しの固定。カレンダー・出番表以外は「画面のスクロールは1つ」なので、表を包む枠が（横に流れないのに）スクロールの枠になっていると、
+   見出しがその枠の中でしか止まらず、ページと一緒に流れてしまっていた。横にはみ出さない枠は外して、見出しを上の帯（タブ・ツールバー）のすぐ下で止める */
+function stickFix(){if(document.body.classList.contains('mob')||document.body.classList.contains('printRs'))return;const sec=document.querySelector('main>section:not(.hidden)');if(!sec||/^tab-(cal|shift)$/.test(sec.id))return;
+  /* 上に止まる帯（ツールバー・管理者の帯など）の下端。css の top＋高さで見る（スクロール前でも正しく出る） */
+  const bars=[...sec.querySelectorAll('.stickhead,.calhead,#admBar,.toolbar,[data-stick]')].filter(v=>v.offsetParent&&getComputedStyle(v).position==='sticky'&&v.offsetHeight<220);
+  const hn=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdrH'))||46)+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navH'))||40);
+  const barBottom=t=>{const r=t.getBoundingClientRect();return bars.filter(v=>!v.contains(t)&&!t.contains(v)).reduce((a,v)=>{const q=v.getBoundingClientRect();if(q.right<r.left||q.left>r.right)return a;const cs=getComputedStyle(v);return Math.max(a,(parseFloat(cs.top)||0)+v.offsetHeight+(parseFloat(cs.marginBottom)||0))},hn)};
+  const sh=Math.max(0,bars.reduce((a,v)=>Math.max(a,(parseFloat(getComputedStyle(v).top)||0)+v.offsetHeight),hn)-hn);
+  document.documentElement.style.setProperty('--secStick',Math.round(sh)+'px');
+  for(const t of sec.querySelectorAll('table')){if(!t.tHead||!t.offsetParent)continue;let el=t.parentElement,inner=false;
+    while(el&&el!==sec){const cs=getComputedStyle(el);if(cs.overflowX!=='visible'||cs.overflowY!=='visible'||el.classList.contains('stkOpen')){
+        const wide=el.scrollWidth>el.clientWidth+1,tall=el.scrollHeight>el.clientHeight+1&&cs.maxHeight!=='none';
+        if(wide||tall){el.classList.remove('stkOpen');inner=true;
+          /* 横に流れる長い表は、枠の高さを画面に合わせて枠の中でスクロール（見出しは枠の上で止まる） */
+          if(wide&&!tall&&el.scrollHeight>innerHeight*0.6){const top=hn+sh;el.style.setProperty('max-height',Math.max(260,Math.floor(innerHeight-top-16))+'px','important');el.style.overflowY='auto';el.dataset.stkbox='1'}
+          break}el.classList.add('stkOpen')}el=el.parentElement}
+    t.classList.toggle('stkPage',!inner);if(!inner)t.style.setProperty('--stkTop',Math.round(barBottom(t))+'px')}}
+window.addEventListener('resize',()=>{clearTimeout(window.__stkT);window.__stkT=setTimeout(stickFix,200)});
+function fitScroll(){if(document.body.classList.contains('printRs'))return;try{stickFix()}catch(e){console.warn(e)}
   const sec=document.querySelector('main>section:not(.hidden)');if(!sec)return;if(!document.body.classList.contains('mob')&&!/^tab-(cal|shift)$/.test(sec.id))return;   /* 0.23.28：カレンダー・出番表以外はページのスクロール1つ */
   const vis=el=>el.offsetParent!==null&&el.getClientRects().length;
   const L=[...sec.querySelectorAll('.scroll,[data-fit]')].filter(el=>vis(el)&&!el.classList.contains('rsFree')&&!el.parentElement.closest('.scroll,[data-fit]'));
@@ -11113,7 +11162,7 @@ function gUnB64(b){const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;
 /* 0.22.11：Google版では、OneDrive（共有フォルダ）方式のときだけ要った画面を出さない（OneDrive版の画面はそのまま）
    Power Apps 用の書き出し（共有フォルダへ書く）／変更履歴の保存期間（Google版は「データ・バックアップ設定」の書庫の表で決める）／
    出番表Excelの共有フォルダへの自動更新／共有フォルダの名前・データのフォルダ・入口ページのURL／ファイルの整理（統合）・PCごとの版 */
-const GAS_HIDE_SIDE=['Power Apps（携帯で見る）','変更履歴（ログ）の保存期間'];
+const GAS_HIDE_SIDE=['Power Apps（携帯で見る）','変更履歴（ログ）の保存期間','管理者モード'];
 /* ================= Google版：書庫・バックアップの設定、書庫の読み込み、使用量（3回目） ================= */
 let G_ARC_MSG='';
 const ARC_DEF=[['events','予定',6,'Task依頼待ち・売上が未消込の予定は、期間を過ぎても残す'],['tksolo','Task依頼（予定なし）',6,'依頼中・待ちは残す'],['shifts','出番表',6,''],['logs','確認・出発記録',6,''],['helps','応援（HelpInOut）',24,'処理済でないものは残す'],['parklogs','駐車場の入出庫記録',12,''],['fgrecs','Form-G の記録',12,''],['reqs','休みの申請',12,'申請中は残す'],['audit','変更履歴（ログ）',13,'月ごとに移す']];

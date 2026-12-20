@@ -2317,11 +2317,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.29.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.29.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=205;
+const APP_REL=206;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.29.1','2026-12-20','「保存できなかった変更があります」に、アプリが自分で書く記録（seen：最後に開いた版・表示設定）が出ていたのを出さないように。PCとスマホで同じ人が開いたときに出ていたもので、失われたデータはありません'],
   ['1.29.0','2026-12-20','SC管理に「📁 共有ファイル」：管理者のあいだでマクロ・拡張機能・様式などを共有（サーバー 1.17.0 が必要）。ダウンロードできる人をファイルごとに選べる、登録・差し替え・削除は管理者だけ（変更履歴に残る）、ダウンロードの記録とまだの人。拡張機能は C:\\Chrome拡張機能\\拡張機能名\\ に展開する bat（名前に Ver）と、インストール方法・オプション設定手順・説明を必ず付ける'],
   ['1.24.2','2026-12-19','使用量の「日ごとの推移」：PC の広い画面でグラフが横いっぱいに広がり、日付や目盛りの文字が大きくなりすぎていたのを直す（欄の横幅に上限）'],
   ['1.24.1','2026-12-18','使用量の画面を作り直し：一番上に「日ごとの推移」（項目ごとのカードと棒グラフ・昨日の数字と上限の割合・今日の途中）、右上で日数（7・30・60日・全部）、［閉じる］で畳める。読み込みは開いたときと［読み直す］だけで、前回の数字ですぐ出して裏で差し替える。ほかの人の保存などで勝手に読み込み直して「読み込み中」になっていたのを直す'],
@@ -11159,7 +11160,7 @@ async function gSave(cols){
         if(i>=0)L[i]=m;else L.push(m);if(JSON.stringify(Object.assign({},m,{updatedAt:0,updatedBy:0,_cid:0}))!==JSON.stringify(Object.assign({},cur,{updatedAt:0,updatedBy:0,_cid:0})))put(c,m);else{L[i>=0?i:L.length-1]=cur}}catch(e){console.warn('conflict',e)}}
       if(cfl.length){CODEMAP=null;CFG_C=null;renderAll(true)}
       let back=0;const lost=[];for(const c in (j.newer||{}))for(const r of j.newer[c]){const L=DB[c];const i=L.findIndex(x=>x.id===r.id);
-        const sent=(recs[c]||[]).find(x=>x.id===r.id);if(sent&&c!=='events'&&!(r._fu||c==='settings')&&gRecDiff(sent,r))lost.push({col:c,rec:sent,reason:'ほかの人が、あとから同じところを直していました（そちらの内容を残しています）'});
+        const sent=(recs[c]||[]).find(x=>x.id===r.id);if(sent&&c!=='events'&&!UNS_SKIP[c]&&!(r._fu||c==='settings')&&gRecDiff(sent,r)&&String(r.updatedBy||'')!==String(meName()||''))lost.push({col:c,rec:sent,reason:`${r.updatedBy||'ほかの人'}さんが、あとから同じところを直していました（${fmtAt(r.updatedAt)}。そちらの内容を残しています）`});   /* 1.29.1：自分の別の端末（PC とスマホなど）があとで直したものは出さない。誰がいつ直したかを出す */
         if(i>=0)L[i]=r;else L.push(r);gSnapSet(c,r);back++}
       if(back)renderAll(true);
       for(const g of (j.gone||[])){const L=DB[g.col];if(!L)continue;const i=L.findIndex(x=>x.id===g.id);if(i>=0){L.splice(i,1);back++}G_SNAP[g.col]&&G_SNAP[g.col].delete(g.id)}
@@ -11180,12 +11181,14 @@ async function gSave(cols){
 function gRecDiff(a,b){const z=o=>JSON.stringify(Object.assign({},o,{updatedAt:0,updatedBy:0,_cid:0,_base:0}));return z(a)!==z(b)}
 const UNS_JA={events:'予定',shifts:'出番',notices:'案内板',reqs:'休みの申請',staff:'従業員',settings:'設定',tags:'作業種別',parts:'部品',cars:'車両',logs:'記録',pends:'未対応案件',tasks:'Task'};
 function gUnsavedLoad(){try{return JSON.parse(localStorage.getItem(LS+'unsaved')||'[]')||[]}catch(e){return []}}
-function gUnsavedAdd(list){const L=gUnsavedLoad();const at=nowISO();list.forEach(x=>{const r=Object.assign({},x.rec);delete r._base;delete r._cid;L.push(Object.assign({at},x,{rec:r}))});try{localStorage.setItem(LS+'unsaved',JSON.stringify(L.slice(-50)))}catch(e){}gUnsavedShow()}
+/* 1.29.1：アプリが自分で書く記録（seen＝最後に開いた版・画面の表示設定）は、PCとスマホで書き合っても失うものが無いので「保存できなかった変更」に出さない */
+const UNS_SKIP={seen:1};
+function gUnsavedAdd(list){list=list.filter(x=>!UNS_SKIP[x.col]);if(!list.length)return;let L=gUnsavedLoad();const at=nowISO();list.forEach(x=>{const r=Object.assign({},x.rec);delete r._base;delete r._cid;L=L.filter(y=>!(y.col===x.col&&(y.rec||{}).id===r.id));L.push(Object.assign({at},x,{rec:r}))});   /* 1.29.1：同じ記録は最新の1件だけ（送り直しのたびに増えない） */try{localStorage.setItem(LS+'unsaved',JSON.stringify(L.slice(-50)))}catch(e){}gUnsavedShow()}
 function gUnsavedSum(x){const r=x.rec||{};const c=x.col;
   if(c==='shifts')return `${sName(r.staffId)||''} ${r.date?md(r.date):''} ${r.code||''}`.trim();
   if(c==='events')return `${r.date?md(r.date):''} ${r.title||r.customer||''}`.trim();
   return (r.title||r.name||r.label||r.date||r.id||'').toString().slice(0,40)}
-function gUnsavedShow(){const L=gUnsavedLoad();if(!L.length)return;let d=$('#unsavedDlg');
+function gUnsavedShow(){const L0=gUnsavedLoad(),seen1=new Set(),L=L0.slice().reverse().filter(x=>{const k=x.col+'|'+((x.rec||{}).id||'');if(UNS_SKIP[x.col]||seen1.has(k))return false;seen1.add(k);return true}).reverse();if(L.length!==L0.length){try{if(L.length)localStorage.setItem(LS+'unsaved',JSON.stringify(L));else localStorage.removeItem(LS+'unsaved')}catch(e){}}if(!L.length)return;let d=$('#unsavedDlg');
   if(!d){d=document.createElement('dialog');d.id='unsavedDlg';document.body.appendChild(d)}
   d.innerHTML=`<div class="dlg" style="max-width:560px;padding:16px 20px"><h3 style="margin:0 0 6px">保存できなかった変更があります</h3>
    <div class="small muted" style="margin-bottom:8px">下の内容は共有のデータには入っていません。必要なものは、もう一度入れ直してください。内容はこの端末に残しています。</div>

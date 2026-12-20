@@ -1330,6 +1330,37 @@ body:not(.mob) table.stkPage>thead th{top:var(--stkTop,calc(var(--hdrH,46px) + v
 #tab-set .sidenav small{font-size:10.5px;opacity:.75;margin-left:2px;font-weight:400}
 .sidebc{font-size:12.5px;color:#64748b;margin:0 0 8px 2px}.sidebc b{color:var(--aiInk,#16234a)}
 </style>
+<style id="fsStyle">/* 1.29.0：共有ファイル */
+#fsBar{gap:8px;flex-wrap:wrap}
+.fsnote{margin:6px 2px 8px}
+.fsempty{padding:28px;text-align:center;color:#667;border:2px dashed #c9d2e0;border-radius:8px;background:#fbfcfe}
+#tab-files.fsdrop #fsBody{outline:3px dashed #c9a227;outline-offset:4px;border-radius:6px}
+table.fstbl{width:100%;table-layout:fixed;border-collapse:collapse;background:#fff}
+table.fstbl th,table.fstbl td{border-bottom:1px solid var(--line,#dde3ec);padding:5px 6px;text-align:left;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.fstbl thead th{background:#f1f4f8;font-weight:600;font-size:12.5px}
+table.fstbl .ell,.fsdlg .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.fstbl td.fsops{text-align:right}
+.fsty{display:inline-block;padding:1px 7px;border-radius:2px;font-size:12px;font-weight:600;color:#fff;background:#78839a}
+.fsty-macro{background:#2e7d32}.fsty-ext{background:#1565c0}.fsty-doc{background:#b7791f}
+button.link{background:none;border:none;color:#1565c0;text-decoration:underline;cursor:pointer;padding:0 4px}
+.fsmenu{position:fixed;z-index:9999;display:none;flex-direction:column;min-width:270px;background:#fff;border:1px solid #c9d2e0;border-radius:6px;box-shadow:0 6px 20px rgba(20,30,60,.18);padding:4px}
+.fsmenu.show{display:flex}.fsmenu button{text-align:left;border:none;background:none;padding:7px 10px;border-radius:4px;white-space:nowrap}.fsmenu button:hover{background:#eef2f8}.fsmenu hr{border:none;border-top:1px solid #e3e8ef;margin:4px 0}.fsmenu .danger{color:#c62828}
+.fsdlg>.dlg{width:100%!important;max-width:100%!important}
+.fsdlg .fsform{display:grid;grid-template-columns:178px 1fr;gap:8px 12px;align-items:start}
+.fsdlg .fsform label:not(.inl){padding-top:5px;font-weight:600;white-space:nowrap;text-align:right}
+.fsdlg .fsform label:not(.inl){color:#2a3346!important;font-size:13px!important;font-weight:600!important}
+body.mob .fsdlg .fsform{grid-template-columns:1fr}body.mob .fsdlg .fsform label:not(.inl){text-align:left}
+.fsdlg .req{display:inline-block;margin-left:6px;font-size:10.5px;color:#fff;background:#e53935;padding:0 4px;border-radius:2px;font-weight:600;vertical-align:1px}
+.fsdlg label.inl{display:inline-flex;align-items:center;gap:4px;margin-right:12px;white-space:nowrap;font-weight:normal}
+.fspick{margin-top:6px;max-height:220px;overflow:auto;border:1px solid #dde3ec;border-radius:6px;padding:6px 8px;background:#fbfcfe}
+.fspo{padding:4px 0;border-bottom:1px dashed #e3e8ef}.fspo:last-child{border-bottom:none}.fspoh{margin-bottom:2px}
+.fskv{width:100%;border-collapse:collapse;table-layout:fixed}.fskv th{width:90px;text-align:left;color:#556;font-weight:600;padding:4px 6px;vertical-align:top}.fskv td{padding:4px 6px}
+.fsdlg .pre{white-space:pre-wrap;word-break:break-word}
+.fsdoc{margin:8px 0;border:1px solid #dde3ec;border-radius:6px;padding:6px 10px;background:#fbfcfe}.fsdoc summary{font-weight:600;cursor:pointer}
+.fswarn{margin-top:10px;padding:8px 10px;border-left:4px solid #e0a100;background:#fff8e1;font-size:13px}
+.fsyet{margin:6px 0 10px;padding:6px 10px;background:#fff3f3;border-left:4px solid #e53935}
+.fslogw{max-height:50vh;overflow:auto}
+</style>
 <style id="skinAiKin">
 /* 1.27.0：見た目「藍と金」。標準の配色（明るい）のときだけ。暗い配色・カラーのときは今まで通り。
    色の決まり：題字のテープは「赤＝確認が必要」「緑＝人・出番」「黄＝仕事・お知らせ」の3色だけ。今日は黄色のマーカー */
@@ -1492,6 +1523,7 @@ button.hk:hover{background:#fff1f0}button.hk small{font-weight:400;color:#64748b
   <!-- 1.9.0：定期業務・依頼（SC管理の中） -->
   <section id="tab-jobs" class="hidden"><div class="stickhead"><div class="toolbar" id="jbBar"></div></div><div id="jbBody"></div></section>
   <section id="tab-asks" class="hidden"><div class="stickhead"><div class="toolbar" id="akBar"></div></div><div id="akBody"></div></section>
+  <section id="tab-files" class="hidden"><div class="stickhead"><div class="toolbar" id="fsBar"></div></div><div id="fsBody"></div></section>
 
   <!-- pending cases -->
   <section id="tab-pend" class="hidden">
@@ -2285,11 +2317,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.28.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.29.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=204;
+const APP_REL=205;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.29.0','2026-12-20','SC管理に「📁 共有ファイル」：管理者のあいだでマクロ・拡張機能・様式などを共有（サーバー 1.17.0 が必要）。ダウンロードできる人をファイルごとに選べる、登録・差し替え・削除は管理者だけ（変更履歴に残る）、ダウンロードの記録とまだの人。拡張機能は C:\\Chrome拡張機能\\拡張機能名\\ に展開する bat（名前に Ver）と、インストール方法・オプション設定手順・説明を必ず付ける'],
   ['1.24.2','2026-12-19','使用量の「日ごとの推移」：PC の広い画面でグラフが横いっぱいに広がり、日付や目盛りの文字が大きくなりすぎていたのを直す（欄の横幅に上限）'],
   ['1.24.1','2026-12-18','使用量の画面を作り直し：一番上に「日ごとの推移」（項目ごとのカードと棒グラフ・昨日の数字と上限の割合・今日の途中）、右上で日数（7・30・60日・全部）、［閉じる］で畳める。読み込みは開いたときと［読み直す］だけで、前回の数字ですぐ出して裏で差し替える。ほかの人の保存などで勝手に読み込み直して「読み込み中」になっていたのを直す'],
   ['1.24.0','2026-12-18','使用量：日ごとの推移を線グラフで（時刻の処理・1回あたり・外部への送信・保存をボタンで切り替え、30日／60日／全部）。上限は点線、なぞるとその日の数字。読み込んだ過ぎた日の記録はブラウザに残す（GAS の60日より前も見られる・読み込めないときも残っている分を出す）'],
@@ -2823,7 +2856,7 @@ async function hashPass(pw,salt){
   try{if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return 'sha256:'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
   let h1=0x811c9dc5,h2=5381;for(let i=0;i<s.length;i++){h1=Math.imul(h1^s.charCodeAt(i),16777619);h2=((h2<<5)+h2+s.charCodeAt(i))|0}return 'fnv:'+(h1>>>0).toString(16)+(h2>>>0).toString(16);
 }
-const COLS=['fgitems','fghold','fgrecs','settings','tags','models','staff','events','shifts','logs','leaves','accounts','customers','notices','acks','comments','vehicles','licenses','parkings','parklogs','helps','sites','reqs','reports','pkstate','pends','tksolo','seen','gyoji','clashes','rrules','rtpl','rjobs','asks','askst','mytasks','gcdbx','tlmap','gcdbchk'];   /* 0.23.23：clashes＝予定の重なり（サーバーが作る）／1.3.0：rrules＝繰り返しの決まり */
+const COLS=['fgitems','fghold','fgrecs','settings','tags','models','staff','events','shifts','logs','leaves','accounts','customers','notices','acks','comments','vehicles','licenses','parkings','parklogs','helps','sites','reqs','reports','pkstate','pends','tksolo','seen','gyoji','clashes','rrules','rtpl','rjobs','asks','askst','mytasks','gcdbx','tlmap','gcdbchk','shfiles'];   /* 0.23.23：clashes＝予定の重なり（サーバーが作る）／1.3.0：rrules＝繰り返しの決まり */
 const DB={}; COLS.forEach(c=>DB[c]=[]);
 const dirty=new Set();
 let storeMode='gas', saveTimer=null, gasTimer=null, saving=false;   /* 1.26.0：保存先は Google だけ（共有フォルダ版の仕組みは外しました） */
@@ -3008,8 +3041,8 @@ function fuMerge(o,r){const fo=o._fu||{},fr=r._fu||{},nw=tms(r.updatedAt)>tms(o.
   out.id=o.id;out.updatedAt=tms(o.updatedAt)>=tms(r.updatedAt)?o.updatedAt:r.updatedAt;if(nw.updatedBy!=null)out.updatedBy=nw.updatedBy;if(nw._cid!=null)out._cid=nw._cid;out._fu=fu;return out}
 
 /* ================= 変更記録（監査ログ） ================= */
-const AUD_CATS={formg:'Form-G',portal:'案内板',car:'車両',event:'スケジュール',shift:'出番表',sales:'売上',leave:'年次休暇',staff:'従業員',account:'アカウント',login:'ログイン',master:'設定・マスタ'};
-const COL_CAT={clashes:'event',sites:'master',reqs:'shift',reports:'event',helps:'sales',vehicles:'car',licenses:'car',parkings:'car',parklogs:'car',notices:'portal',acks:'portal',comments:'portal',customers:'sales',events:'event',shifts:'shift',leaves:'leave',staff:'staff',accounts:'account',settings:'master',tags:'master',models:'master'};
+const AUD_CATS={files:'共有ファイル',formg:'Form-G',portal:'案内板',car:'車両',event:'スケジュール',shift:'出番表',sales:'売上',leave:'年次休暇',staff:'従業員',account:'アカウント',login:'ログイン',master:'設定・マスタ'};
+const COL_CAT={shfiles:'files',clashes:'event',sites:'master',reqs:'shift',reports:'event',helps:'sales',vehicles:'car',licenses:'car',parkings:'car',parklogs:'car',notices:'portal',acks:'portal',comments:'portal',customers:'sales',events:'event',shifts:'shift',leaves:'leave',staff:'staff',accounts:'account',settings:'master',tags:'master',models:'master'};
 const AUD={},audDirty=new Set();let AUD_SUSPEND=false,AUD_Q=[],AUD_QT=null;const SNAP={};
 const audMonth=iso=>{const d=new Date(iso);return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
 function snapCol(c){const m=SNAP[c]||(SNAP[c]=new Map());for(const r of DB[c]){const o=m.get(r.id);if(!o||o.u!==r.updatedAt)m.set(r.id,{u:r.updatedAt,j:JSON.stringify(r)})}}
@@ -3030,6 +3063,11 @@ function auditDesc(c,p,r){
   if(c==='helps'){const x=r.deleted?p:r;const target=`応援 ${md(x.date||'')} ${x.dir==='out'?'派遣':'受入'} ${x.customer||''}（${(x.workers||[]).map(w=>w.name).filter(Boolean).join('・')}）`;
     if(act==='変更'){ch('対応日',p.date,r.date);ch('方向',p.dir==='out'?'派遣':'受入',r.dir==='out'?'派遣':'受入');ch('自営業所',p.office,r.office);ch('相手',p.partner,r.partner);ch('客先',p.customer,r.customer);ch('作業区分',(byId('tags',p.tagId)||{}).name,(byId('tags',r.tagId)||{}).name);ch('土日祝',p.holiday?'はい':'いいえ',r.holiday?'はい':'いいえ');ch('金額',yen(helpTotal(p).total),yen(helpTotal(r).total));ch('状態',p.st||'未処理',r.st||'未処理');ch('処理月度',p.procYm,r.procYm);if(!same(p.workers,r.workers))d.push('作業者・時刻を変更')}
     return act!=='変更'||d.length?{cat,action:act,target,detail:act==='変更'?d.join('／'):yen(helpTotal(x).total)}:null}
+  if(c==='shfiles'){const x=r.deleted?p:r,cv=y=>((y&&y.vers)||[])[0]||{},T={macro:'マクロ',ext:'拡張機能',doc:'様式・資料',other:'その他'};const target='共有ファイル '+(x.title||cv(x).name||'');const who=y=>!y||y.allow!=='sel'?'管理者だけ':'管理者＋'+(y.allowIds||[]).map(sName).join('・');
+    if(act!=='変更')return {cat,action:act,target,detail:`${T[x.type]||''} ${cv(x).name||''}${x.type==='ext'&&x.ext?' Ver'+(x.ext.ver||''):''}／ダウンロードできる人：${who(x)}`};
+    if(cv(p).v!==cv(r).v)d.push(`差し替え 第${cv(p).v||'?'}版→第${cv(r).v}版（${cv(r).name||''}${r.type==='ext'&&r.ext?' Ver'+(r.ext.ver||''):''}）`);ch('表示名',p.title,r.title);ch('説明',p.desc,r.desc);if(!same(who(p),who(r)))d.push(`ダウンロードできる人 ${who(p)}→${who(r)}`);
+    if(!same((p.manual||{}).driveId,(r.manual||{}).driveId))d.push('説明書を'+(p.manual?'差し替え':'追加')+'（'+((r.manual||{}).name||'')+'）');if(!same(p.ext,r.ext)&&cv(p).v===cv(r).v)d.push('拡張機能の手順・説明を変更');
+    return d.length?{cat,action:act,target,detail:d.join('／')}:null}
   if(c==='events'){const ev0=auditEvent(cat,act,p,r);const sl=auditSales(p,r);return [ev0,sl].filter(Boolean)}
   if(c==='customers'){const x=r.deleted?p:r;if(act!=='変更')return{cat,action:act,target:'客先 '+x.name,detail:ruleText(ruleOf(x))};ch('客先名',p.name,r.name);if(!same(p.revTypeId,r.revTypeId))d.push(`既定区分 ${(revType(p.revTypeId)||{}).name||'なし'}→${(revType(r.revTypeId)||{}).name||'なし'}`);if(!same(p.rule,r.rule))d.push(`計上ルール ${ruleText(ruleOf(p))}→${ruleText(ruleOf(r))}`);ch('備考',p.note,r.note);return d.length?{cat,action:act,target:'客先 '+x.name,detail:d.join('／')}:null}
   return auditOther(c,cat,act,p,r,d,ch);
@@ -3429,7 +3467,7 @@ function applyPermUI(){
   /* 0.15.0：SC管理（売上管理・確認記録・Form-G）。タブは「SC管理」1つで、中で切り替える */
   {const sb=$('#tabs button[data-tab="sales"]');if(sb)sb.classList.toggle('hidden',!vis.sales);const rb=$('#tabs button[data-tab="rec"]');if(rb)rb.classList.add('hidden')}
   if(vis.pend)vis.sales=true;   /* 1.8.1：未対応案件は SC管理の中 */
-  vis.jobs=scVis('jobs');vis.asks=scVis('asks');if(vis.asks)vis.sales=true;   /* 1.9.0 */
+  vis.jobs=scVis('jobs');vis.asks=scVis('asks');if(vis.asks)vis.sales=true;vis.files=scVis('files');if(vis.files)vis.sales=true;   /* 1.29.0 */   /* 1.9.0 */
   vis.set=!!(vis.set||vis.master||vis.staff);   /* 1.28.0：マスタは設定の中。マスタだけ見られる人にも設定タブを出す */
   $$('#tabs button[data-tab]').forEach(b=>{const k=b.dataset.tab;if(k==='rec'||k==='pend'){b.classList.add('hidden');return}if(k==='master'){b.classList.add('merged');b.classList.toggle('hidden',!vis.master);return}if(k==='sales'){b.classList.toggle('hidden',!vis.sales);return}if(k in vis)b.classList.toggle('hidden',!vis[k])});
   if(S.tab!=='admin'&&!vis[S.tab])S.tab=Object.keys(vis).find(k=>vis[k])||'set';
@@ -4138,7 +4176,7 @@ function renderTab(){VIEW_TAB_AT=Date.now();if(isMob()&&(S.tab==='cal'||S.tab===
   try{navGroupApply()}catch(e){console.warn(e)}setTimeout(()=>{try{stickFix()}catch(e){}},700);{const ab=$('#tabs button.active');if(ab&&ab.parentNode.scrollWidth>ab.parentNode.clientWidth)ab.scrollIntoView({block:'nearest',inline:'nearest'})}   /* 選んだタブが隠れていたら見える位置へ */
   $$('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+S.tab));
   try{tlTabEnter()}catch(e){console.warn(e)}
-  ({jobs:renderJobs,asks:renderAsks,parts:renderParts,task:renderTask,tl:renderTl,pend:renderPend,car:renderCars,portal:renderPortal,sales:renderSales,hist:renderHist,admin:renderAdmin,cal:renderCal,shift:renderShift,rec:renderRec,master:()=>{renderMaster();renderStaff();sideSync()},leave:renderLeave,set:()=>{renderSettings();try{renderMaster();renderStaff()}catch(e){console.warn(e)}sideSync()},formg:renderFormG})[S.tab]();
+  ({jobs:renderJobs,asks:renderAsks,parts:renderParts,task:renderTask,tl:renderTl,pend:renderPend,car:renderCars,portal:renderPortal,sales:renderSales,hist:renderHist,admin:renderAdmin,cal:renderCal,shift:renderShift,rec:renderRec,master:()=>{renderMaster();renderStaff();sideSync()},leave:renderLeave,files:renderFiles,set:()=>{renderSettings();try{renderMaster();renderStaff()}catch(e){console.warn(e)}sideSync()},formg:renderFormG})[S.tab]();
   try{optSync()}catch(e){console.warn(e)}
   requestAnimationFrame(()=>{try{fitScroll()}catch(e){}});
 }
@@ -10425,12 +10463,12 @@ async function optClose(){const d=$('#optDlg');if(!d)return;
   while(OPT_HOME.length){const h=OPT_HOME.pop();h.ph.parentNode.insertBefore(h.p,h.ph);h.ph.remove();if(h.off)h.p.classList.add('sideoff')}
   d.close();try{sideSync()}catch(e){}renderTab()}
 /* ================= SC管理（0.15.0〜）：売上管理・確認記録・Form-G を1つのタブにまとめる ================= */
-const SC_GRP=['sales','pend','jobs','asks','rec','formg'];   /* 1.8.1：未対応案件も SC管理の中へ */
-function scVis(k){if(k==='jobs')return !loginOn()||isAdminUser();if(k==='asks')return !loginOn()||!!meId();return k==='formg'?canView('formg'):canView(k)}
+const SC_GRP=['sales','pend','jobs','asks','rec','formg','files'];   /* 1.8.1：未対応案件も SC管理の中へ */
+function scVis(k){if(k==='files')return fsVis();if(k==='jobs')return !loginOn()||isAdminUser();if(k==='asks')return !loginOn()||!!meId();return k==='formg'?canView('formg'):canView(k)}
 function scFirst(){const v=SC_GRP.filter(scVis);return v.includes(S.scSub)?S.scSub:(v[0]||'sales')}
 function scSubSync(){let b=$('#scSub');if(!SC_GRP.includes(S.tab)){if(b)b.remove();return}S.scSub=S.tab==='sales'&&['help','hrate'].includes(S.slView)?'help':S.tab;
   if(!b){b=document.createElement('div');b.id='scSub';b.className='scsub noprint'}
-  const lbl={sales:'💴 売上',help:'🤝 応援（HelpInOut）',pend:'📨 未対応案件',jobs:'🗓 定期業務',asks:'📝 依頼・マイタスク',rec:'✅ '+tabLabel('rec'),formg:'🛡️ '+tabLabel('formg')};const bn=id=>{const x=$('#'+id);return x&&!x.classList.contains('hidden')?x.textContent:''};const rn=bn('recBadge'),pn=bn('pdBadge');
+  const lbl={sales:'💴 売上',help:'🤝 応援（HelpInOut）',pend:'📨 未対応案件',jobs:'🗓 定期業務',asks:'📝 依頼・マイタスク',rec:'✅ '+tabLabel('rec'),formg:'🛡️ '+tabLabel('formg'),files:'📁 共有ファイル'};const bn=id=>{const x=$('#'+id);return x&&!x.classList.contains('hidden')?x.textContent:''};const rn=bn('recBadge'),pn=bn('pdBadge');
   const keys=scOrder(SC_GRP.filter(scVis).flatMap(k=>k==='sales'?['sales','help']:[k]));
   b.innerHTML=`<span class="sctabs">${keys.map(k=>`<button data-sc="${k}" draggable="true" title="ドラッグで並び替えできます" class="${S.scSub===k?'on':''}"><span class="grip">⋮⋮</span>${lbl[k]}${k==='rec'&&rn?` <span class="badge">${esc(rn)}</span>`:''}${k==='pend'&&pn?` <span class="badge">${esc(pn)}</span>`:''}${k==='asks'&&(akMyN()+mtDueN())?` <span class="badge">${akMyN()+mtDueN()}</span>`:''}${k==='jobs'&&scVis('jobs')&&jbLateN()?` <span class="badge">${jbLateN()}</span>`:''}</button>`).join('')}</span>`;
   const sec=$('#tab-'+S.tab);const sh=sec&&(sec.querySelector(':scope>.stickhead')||sec);if(sh&&b.parentNode!==sh)sh.insertBefore(b,sh.firstChild);else if(sh&&sh.firstChild!==b)sh.insertBefore(b,sh.firstChild)}
@@ -10443,6 +10481,197 @@ document.addEventListener('dragend',()=>{SC_DRAG='';$$('#scSub [data-sc]').forEa
 document.addEventListener('drop',ev=>{const b=ev.target.closest&&ev.target.closest('#scSub [data-sc]');if(!b||!SC_DRAG)return;ev.preventDefault();const keys=$$('#scSub [data-sc]').map(x=>x.dataset.sc).filter(k=>k!==SC_DRAG);const r=b.getBoundingClientRect(),after=ev.clientX>r.left+r.width/2;let i=keys.indexOf(b.dataset.sc);if(i<0)i=keys.length;keys.splice(after?i+1:i,0,SC_DRAG);
   let o=[];try{o=JSON.parse(localStorage.getItem(LS+'scOrd|'+(meId()||''))||'[]')}catch(e){}const rest=o.filter(k=>!keys.includes(k));localStorage.setItem(LS+'scOrd|'+(meId()||''),JSON.stringify(keys.concat(rest)));SC_DRAG='';scSubSync();toast('タブの並びを保存しました')});
 function renderScBadge(){const rb=$('#recBadge'),pb=$('#pdBadge'),b=$('#scBadge');if(!b)return;const n=x=>x&&!x.classList.contains('hidden')?(parseInt(x.textContent,10)||0):0;const r=canView('rec')?n(rb):0,p=canView('pend')?n(pb):0,q=akMyN()+mtDueN(),j=scVis('jobs')?jbLateN():0;b.textContent=r+p+q+j;b.classList.toggle('hidden',!(r+p+q+j));b.title=[r?`確認記録 ${r}件`:'',p?`未対応案件 ${p}件`:'',q?`依頼・マイタスク ${q}件`:'',j?`定期業務の遅れ ${j}件`:''].filter(Boolean).join('・');try{if(SC_GRP.includes(S.tab))scSubSync()}catch(e){}}
+/* ================= 1.29.0：SC管理「📁 共有ファイル」 =================
+   管理者のあいだで、マクロ・拡張機能・様式などを共有する。中身はサーバー（GAS）の保存箱の中の shared_files（ドライブ側では誰にも共有しない）。
+   ・登録・差し替え・削除・ダウンロードできる人の変更は管理者だけ（サーバーでも止める）。変更は「変更履歴」に残る
+   ・ダウンロードの記録（誰が・いつ・どの版）はサーバーに残り、管理者だけが見られる
+   ・拡張機能は、ダウンロードすると「拡張機能名_Ver1.2.3_インストール.bat」になる。開くと C:\Chrome拡張機能\拡張機能名\ に展開する（自動で送ったり動いたりはしない。本人が開いたときだけ） */
+const FS_TYPES={macro:'マクロ',ext:'拡張機能',doc:'様式・資料',other:'その他'};
+const FS_MAX=25*1048576,FS_KEEP=3;
+const FS_INSTALL_TPL=`1. ダウンロードした「〇〇_VerX.X.X_インストール.bat」をダブルクリックする
+   （青い「Windows によって PC が保護されました」が出たら「詳細情報」→「実行」）
+2. 黒い画面の案内どおりに進むと、C:\\Chrome拡張機能\\〇〇\\ に展開され、Chrome の拡張機能のページが開く
+3. 右上の「デベロッパー モード」をオンにする
+4. 「パッケージ化されていない拡張機能を読み込む」を押し、フォルダを選ぶ画面のアドレス欄に Ctrl＋V（場所はコピー済み）→ Enter →「フォルダーの選択」
+5. 拡張機能の一覧に出たら、パズルのマーク（🧩）からピン留めしておく
+※ 新しい版にするとき：同じ手順で bat を開いたあと、拡張機能のページでこの拡張機能の ↻（再読み込み）を押すだけ（読み込み直しは不要）`;
+function fsVis(){return !loginOn()||isAdminUser()||live('shfiles').length>0}
+function fsAll(){return live('shfiles').slice().sort((a,b)=>String(fsCur(b).at||b.updatedAt||'').localeCompare(String(fsCur(a).at||a.updatedAt||'')))}
+function fsCur(r){return (r&&r.vers&&r.vers[0])||{}}
+function fsSize(n){n=Number(n||0);return n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.ceil(n/1024)+' KB':n+' B'}
+function fsNew(r){const a=fsCur(r).at;return !!a&&(Date.now()-new Date(a).getTime())<3*86400000}
+function fsFolder(s){return String(s||'').replace(/[\\/:*?"<>|]/g,'').replace(/[\s.]+$/,'').trim()}
+function fsAllowNames(r){return (r.allowIds||[]).map(sName).join('、')}
+function fsCanEdit(){return isAdminUser()&&!isMob()}
+function renderFiles(){
+  const ad=fsCanEdit(),f=S.fsF||(S.fsF={t:'',q:''});
+  if(isAdminUser()&&(!S.fsCntAt||Date.now()-S.fsCntAt>60000)){S.fsCntAt=Date.now();gApi({api:'fsLog'}).then(r=>{if(r&&r.cnt){S.fsCnt=r.cnt;if(S.tab==='files')fsBody()}}).catch(()=>{})}
+  const all=fsAll(),cnt=t=>all.filter(r=>!t||r.type===t).length;
+  const C=(k,l)=>`<button class="hpvb ${f.t===k?'on':''}" data-fst="${k}">${l} <span class="badge2">${cnt(k)}</span></button>`;
+  $('#fsBar').innerHTML=`<span class="hpvbs">${C('','すべて')}${Object.keys(FS_TYPES).map(k=>C(k,FS_TYPES[k])).join('')}</span><input id="fsQ" type="search" placeholder="名前・説明で探す" value="${esc(f.q)}" style="width:200px"><span class="grow"></span>${ad?'<button class="primary" id="fsAdd" title="ファイルをこの画面に落としても登録できます">＋ ファイルを登録</button>':''}`;
+  fsBody()}
+function fsBody(){
+  const ad=fsCanEdit(),adm=isAdminUser(),f=S.fsF||{t:'',q:''},q=String(f.q||'').trim().toLowerCase();
+  const rows=fsAll().filter(r=>(!f.t||r.type===f.t)&&(!q||[r.title,r.desc,fsCur(r).name,(r.ext||{}).name].join(' ').toLowerCase().includes(q)));
+  let h=`<div class="fsnote small muted">管理者のあいだで共有するファイルです。社外へ持ち出さないでください。${ad?'登録・差し替え・削除・ダウンロードできる人の変更は管理者だけができ、変更履歴に残ります。':''}</div>`;
+  if(rows.length&&isMob()){$('#fsBody').innerHTML=h+`<table class="fstbl"><colgroup><col style="width:74px"><col><col style="width:50px"></colgroup><tbody>${rows.map(r=>{const c=fsCur(r),e=r.ext||{};return `<tr><td><span class="fsty fsty-${esc(r.type||'other')}">${esc(FS_TYPES[r.type]||'その他')}</span></td><td><div class="ell">${fsNew(r)?'<span class="newb">新着</span>':''}<b>${esc(r.title||c.name||'')}</b></div><div class="ell small muted">${r.type==='ext'&&e.ver?'Ver'+esc(e.ver):'第'+esc(c.v||1)+'版'}・${fsSize(c.size)}・${esc(fmtAt(c.at))}</div></td><td class="fsops"><button class="sm primary" data-fsget="${esc(r.id)}" title="ダウンロード">⬇</button></td></tr>`}).join('')}</tbody></table>`;return}
+  if(!rows.length)h+=`<div class="fsempty">${fsAll().length?'条件に合うファイルがありません。':ad?'まだファイルがありません。「＋ ファイルを登録」を押すか、ここにファイルを落としてください。':'ダウンロードできるファイルはまだありません。'}</div>`;
+  else h+=`<table class="fstbl"><colgroup><col style="width:92px"><col><col style="width:96px"><col style="width:76px"><col style="width:92px"><col style="width:96px">${adm?'<col style="width:58px">':''}<col style="width:${ad?150:116}px"></colgroup>
+   <thead><tr><th>種類</th><th>名前・説明</th><th>版</th><th>大きさ</th><th>更新</th><th>登録</th>${adm?'<th title="ダウンロードされた回数（押すと記録）">DL</th>':''}<th></th></tr></thead><tbody>${rows.map(r=>{const c=fsCur(r),e=r.ext||{};
+    return `<tr data-fsid="${esc(r.id)}"><td><span class="fsty fsty-${esc(r.type||'other')}">${esc(FS_TYPES[r.type]||'その他')}</span></td>
+     <td class="fsname"><div class="ell" title="${esc((r.title||'')+'\n'+(c.name||''))}">${fsNew(r)?'<span class="newb">新着</span>':''}${r.allow==='sel'?'<span title="ダウンロードできる人を選んでいます：'+esc(fsAllowNames(r))+'">🔒 </span>':''}<b>${esc(r.title||c.name||'')}</b>${r.manual?' <span class="small muted" title="説明書あり">📄</span>':''}</div><div class="ell small muted" title="${esc(r.desc||'')}">${esc(r.desc||'')}</div></td>
+     <td class="ell">${r.type==='ext'&&e.ver?'Ver'+esc(e.ver):'第'+esc(c.v||1)+'版'}</td><td>${fsSize(c.size)}</td><td title="${esc(c.at||'')}">${esc(fmtAt(c.at))}</td><td class="ell" title="${esc(c.by||'')}">${esc(c.by||'')}</td>
+     ${adm?`<td><button class="sm link" data-fslog="${esc(r.id)}" title="ダウンロードの記録を見る">${(S.fsCnt||{})[r.id]||0}</button></td>`:''}
+     <td class="fsops"><button class="sm primary" data-fsget="${esc(r.id)}">⬇ ダウンロード</button>${ad?` <button class="sm" data-fsmenu="${esc(r.id)}" title="差し替え・編集・削除など">⋯</button>`:''}</td></tr>`}).join('')}</tbody></table>`;
+  $('#fsBody').innerHTML=h}
+/* ---- 送り・受け取り（4MB ずつ） ---- */
+function fsB64(u8){let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)}
+function fsUnB64(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+async function fsUpload(file,meta,prog){
+  if(file.size>FS_MAX)throw new Error('1ファイル 25MB までです（'+fsSize(file.size)+'）');
+  const u8=new Uint8Array(await file.arrayBuffer());const b=await gApi({api:'fsUp',op:'begin',size:u8.length});if(!b||!b.ok)throw new Error((b&&b.error)||'送れませんでした');
+  for(let i=0;i<b.n;i++){prog&&prog(`送っています… ${i+1}/${b.n}`);const r=await gApi({api:'fsUp',op:'part',upId:b.upId,i,b64:fsB64(u8.subarray(i*b.part,(i+1)*b.part))});if(!r||!r.ok)throw new Error((r&&r.error)||'送れませんでした')}
+  const e=await gApi(Object.assign({api:'fsUp',op:'end',upId:b.upId,n:b.n,size:u8.length,name:file.name,mime:file.type||'application/octet-stream'},meta));if(!e||!e.ok)throw new Error((e&&e.error)||'送れませんでした');
+  return {name:file.name,size:e.size,mime:file.type||'',driveId:e.driveId,sha:e.sha}}
+async function fsFetch(r,kind,v,prog){const parts=[];let n=1,name='',mime='';
+  for(let i=0;i<n;i++){prog&&prog(n>1?`受け取っています… ${i+1}/${n}`:'受け取っています…');const x=await gApi({api:'fsGet',id:r.id,kind,v:v||0,i});if(!x||!x.ok)throw new Error((x&&x.error)||'ダウンロードできませんでした');n=x.n;name=x.name;mime=x.mime;parts.push(x.b64)}
+  return {b64:parts.join(''),name,mime}}
+function fsSave(name,u8,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u8],{type:mime||'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function fsTrashIds(ids){ids=ids.filter(Boolean);if(!ids.length)return Promise.resolve();return gApi({api:'fsTrash',driveIds:ids}).catch(e=>console.warn('fsTrash',e))}
+/* ---- 拡張機能：自分で展開する .bat を作る（中身は英数字だけ。日本語は base64 で入れて PowerShell が読む） ---- */
+function fsU8b64(s){return btoa(unescape(encodeURIComponent(String(s||''))))}
+function fsDocText(r){const e=r.ext||{};return `■ ${e.name||r.title}　Ver${e.ver||''}\r\n\r\n【説明】\r\n${e.explain||r.desc||''}\r\n\r\n【インストール方法】\r\n${e.install||''}\r\n\r\n【オプション設定手順】\r\n${e.option||''}\r\n`.replace(/\r?\n/g,'\r\n')}
+function fsBatName(r){const e=r.ext||{};return `${fsFolder(e.name||r.title)}_Ver${fsFolder(e.ver||'')}_インストール.bat`}
+function fsBat(r,zipB64){const e=r.ext||{};
+  const PS=`$ErrorActionPreference='Stop'
+function D($k){[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String((Sec $k)))}
+try{
+$name=D 'NAME';$ver=D 'VER';$doc=D 'DOC'
+if(-not $name -or $name -match '[\\\\/:*?"<>|]'){throw '拡張機能名が正しくありません'}
+$root='C:\\Chrome拡張機能';$dst=Join-Path $root $name
+Write-Host ''
+Write-Host ('  ' + $name + '  Ver' + $ver + ' をインストールします') -ForegroundColor Cyan
+Write-Host ('  展開先：' + $dst)
+Write-Host ''
+$tmp=Join-Path $env:TEMP ('scc_ext_'+[guid]::NewGuid().ToString('N'));New-Item -ItemType Directory -Path $tmp|Out-Null
+$zip=Join-Path $tmp 'p.zip';[IO.File]::WriteAllBytes($zip,[Convert]::FromBase64String((Sec 'ZIP')))
+$ex=Join-Path $tmp 'x';Expand-Archive -LiteralPath $zip -DestinationPath $ex -Force
+$mf=Get-ChildItem -LiteralPath $ex -Recurse -Filter 'manifest.json'|Sort-Object {$_.FullName.Length}|Select-Object -First 1
+if(-not $mf){throw 'manifest.json が見つかりません（拡張機能の zip ではないかもしれません）'}
+if(-not (Test-Path -LiteralPath $root)){New-Item -ItemType Directory -Path $root|Out-Null}
+if(Test-Path -LiteralPath $dst){Get-ChildItem -LiteralPath $dst -Force|Remove-Item -Recurse -Force;Write-Host '  前の版を新しい版に入れ替えました（同じフォルダなので読み込み直しは不要です）'}else{New-Item -ItemType Directory -Path $dst|Out-Null}
+Get-ChildItem -LiteralPath $mf.DirectoryName -Force|Copy-Item -Destination $dst -Recurse -Force
+[IO.File]::WriteAllText((Join-Path $dst 'インストール方法・オプション設定・説明.txt'),$doc,(New-Object Text.UTF8Encoding $true))
+Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+try{Set-Clipboard -Value $dst}catch{}
+Write-Host '  展開しました。フォルダの場所をコピーしてあります（Ctrl+V で貼れます）。' -ForegroundColor Green
+Write-Host ''
+Write-Host $doc
+try{Start-Process explorer.exe -ArgumentList ('"'+$dst+'"')}catch{}
+try{Start-Process 'chrome.exe' -ArgumentList 'chrome:\/\/extensions/'}catch{Write-Host '  Chrome のアドレス欄に chrome:\/\/extensions と入れて開いてください' -ForegroundColor Yellow}
+}catch{Write-Host ('  うまくいきませんでした：' + $_.Exception.Message) -ForegroundColor Red;Write-Host '  zip のままダウンロードして、手順どおりに手で展開することもできます。'}
+Write-Host ''
+Read-Host '  Enter を押すと閉じます'`;
+  const boot=`$t=[IO.File]::ReadAllText($env:SCC_BAT);function Sec($k){$a=$t.IndexOf('::'+$k+'::BEGIN');$b=$t.IndexOf('::'+$k+'::END');($t.Substring($a+$k.Length+9,$b-$a-$k.Length-9) -replace '[^A-Za-z0-9+/=]','')};& ([scriptblock]::Create([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String((Sec 'SCRIPT')))))`;
+  let u16='';for(const ch of boot){const c=ch.charCodeAt(0);u16+=String.fromCharCode(c&255,c>>8)}
+  const wrap=b=>b.replace(/.{1,76}/g,'$&\r\n');const sec=(k,b)=>`::${k}::BEGIN\r\n${wrap(b)}::${k}::END\r\n`;
+  return `@echo off\r\nrem ${'SC Control Calendar'} extension installer (no auto-run, no network)\r\nset "SCC_BAT=%~f0"\r\npowershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${btoa(u16)}\r\nexit /b\r\n`+sec('NAME',fsU8b64(fsFolder(e.name||r.title)))+sec('VER',fsU8b64(e.ver||''))+sec('DOC',fsU8b64(fsDocText(r)))+sec('SCRIPT',fsU8b64(PS))+sec('ZIP',zipB64)}
+/* ---- ダウンロードの確認 ---- */
+function fsDlgEl(id,w){let d=$('#'+id);if(!d){d=document.createElement('dialog');d.id=id;d.className='fsdlg';d.style.width=`min(${w}px,97vw)`;document.body.appendChild(d)}return d}
+function fsGetOpen(id){const r=byId('shfiles',id);if(!r)return;const c=fsCur(r),e=r.ext||{},isExt=r.type==='ext',d=fsDlgEl('fsGetDlg',680);
+  d.innerHTML=`<div class="dlg"><div class="dh"><h2>ダウンロードの確認</h2><span class="grow"></span><button data-fsx>✕</button></div><div class="db">
+   <table class="fskv"><tr><th>名前</th><td><b>${esc(r.title||c.name)}</b></td></tr><tr><th>種類</th><td>${esc(FS_TYPES[r.type]||'その他')}</td></tr>
+   <tr><th>ファイル</th><td class="ell" title="${esc(isExt?fsBatName(r):c.name)}">${esc(isExt?fsBatName(r):c.name)}</td></tr><tr><th>版</th><td>${isExt?'Ver'+esc(e.ver||'')+'　':''}第${esc(c.v||1)}版（${esc(fmtAt(c.at))} ${esc(c.by||'')}）</td></tr><tr><th>大きさ</th><td>${fsSize(c.size)}</td></tr>
+   ${r.desc?`<tr><th>説明</th><td class="pre">${esc(r.desc)}</td></tr>`:''}</table>
+   ${isExt?`<details open class="fsdoc"><summary>インストール方法</summary><div class="pre">${esc(e.install||'')}</div></details><details class="fsdoc"><summary>オプション設定手順</summary><div class="pre">${esc(e.option||'')}</div></details><details class="fsdoc"><summary>説明</summary><div class="pre">${esc(e.explain||'')}</div></details>
+   <div class="fswarn">⚠ ダウンロードされるのは、開くと <b>C:\\Chrome拡張機能\\${esc(fsFolder(e.name||r.title))}\\</b> に展開する bat ファイルです。青い「Windows によって PC が保護されました」が出たら「詳細情報」→「実行」。会社のセキュリティで止められたときは「zip のまま」で受け取り、手順どおりに展開してください。</div>`
+   :`<div class="fswarn">⚠ マクロなど、開くと動くファイルが含まれることがあります。社外へ持ち出さないでください。</div>`}
+   <div class="small muted" id="fsGetMsg"></div></div>
+   <div class="df">${r.manual?'<button data-fsgo="manual">📄 説明書</button>':''}${isExt?'<button data-fsgo="zip" title="展開用の bat にせず、登録された zip をそのまま受け取ります">zip のまま</button>':''}<span class="grow"></span><button data-fsx>キャンセル</button><button class="primary" data-fsgo="main">⬇ ダウンロード</button></div></div>`;
+  d.onclick=async ev=>{const t=ev.target;if(t.closest('[data-fsx]')){d.close();return}const g=t.closest('[data-fsgo]');if(!g||d._busy)return;d._busy=true;$$('#fsGetDlg button').forEach(b=>b.disabled=true);const msg=s=>{const m=$('#fsGetMsg');if(m)m.textContent=s};
+    try{const k=g.dataset.fsgo;const x=await fsFetch(r,k==='manual'?'manual':'main',0,msg);
+      if(k==='main'&&isExt){fsSave(fsBatName(r),new TextEncoder().encode(fsBat(r,x.b64)),'application/octet-stream');msg('');toast('インストール用の bat をダウンロードしました。開くと C:\\Chrome拡張機能 に展開します',5000)}
+      else{fsSave(x.name||(k==='manual'?'説明書':c.name),fsUnB64(x.b64),x.mime);msg('');toast('ダウンロードしました')}
+      d.close();S.fsCntAt=0}
+    catch(e){msg('');alert('ダウンロードできませんでした：'+(e.message||e))}finally{d._busy=false;$$('#fsGetDlg button').forEach(b=>b.disabled=false)}};
+  d.showModal()}
+/* ---- 登録・差し替え・編集（管理者だけ） ---- */
+function fsEditOpen(id,mode,dropFile){if(!fsCanEdit()){toast('共有ファイルの登録・変更は管理者だけができます（PC で）',3500);return}
+  const src=id?byId('shfiles',id):null;const r=src?JSON.parse(JSON.stringify(src)):{id:uid(),type:'macro',title:'',desc:'',allow:'mgr',allowIds:[],vers:[],manual:null,ext:{name:'',ver:'',install:FS_INSTALL_TPL,option:'',explain:''},by:meId(),byName:meName()};
+  r.ext=r.ext||{name:'',ver:'',install:FS_INSTALL_TPL,option:'',explain:''};const isNew=!src,needFile=isNew||mode==='rep',d=fsDlgEl('fsEdDlg',820);const st={file:dropFile||null,man:null};
+  const admins=staffSorted(false,true).filter(s=>s.access==='admin'),others=staffSorted(false,true).filter(s=>s.access!=='admin');
+  const offs=[...new Set(others.map(s=>s.office||''))];
+  d.innerHTML=`<div class="dlg"><div class="dh"><h2>${isNew?'共有ファイルの登録':mode==='rep'?'新しい版に差し替え':'共有ファイルの編集'}</h2><span class="grow"></span><button data-fsx>✕</button></div><div class="db"><div class="form fsform">
+   ${needFile?`<label>ファイル<span class="req">必須</span></label><div><input type="file" id="fsFile"><div class="small muted" id="fsFileInfo">${dropFile?esc(dropFile.name+'（'+fsSize(dropFile.size)+'）'):''}　1ファイル 25MB まで${isNew?'':'。今の版は「前の版」として残ります（前の版は2つまで）'}</div></div>`:''}
+   <label>種類</label><div><select id="fsType" ${isNew?'':'disabled'}>${Object.keys(FS_TYPES).map(k=>`<option value="${k}" ${r.type===k?'selected':''}>${FS_TYPES[k]}</option>`).join('')}</select></div>
+   <label>表示名<span class="req">必須</span></label><div><input id="fsTitle" value="${esc(r.title)}" maxlength="60" style="width:100%"></div>
+   <label>説明</label><div><textarea id="fsDesc" rows="2" style="width:100%" placeholder="何に使うか、対象の人など">${esc(r.desc)}</textarea></div>
+   <div class="fsext" style="display:contents">
+    <label>拡張機能名<span class="req">必須</span></label><div><input id="fsExName" value="${esc(r.ext.name)}" maxlength="40" style="width:260px" ${isNew?'':'readonly title="展開先のフォルダ名になるため、登録後は変えられません"'}> <span class="small muted">展開先：C:\\Chrome拡張機能\\<b id="fsExDst">${esc(fsFolder(r.ext.name))}</b>\\（版を上げても同じフォルダ）</span></div>
+    <label>Ver<span class="req">必須</span></label><div><input id="fsExVer" value="${esc(mode==='rep'?'':r.ext.ver)}" ${mode==='edit'?'readonly title="Ver を上げるときは「新しい版に差し替え」から"':''} placeholder="${esc(r.ext.ver||'1.0.0')}" style="width:110px"> <span class="small muted">例：1.0.0　ダウンロードするファイル名に入ります（${esc(r.ext.name||'〇〇')}_Ver1.0.0_インストール.bat）</span></div>
+    <label>インストール方法<span class="req">必須</span></label><div><textarea id="fsExInst" rows="7" style="width:100%">${esc(r.ext.install)}</textarea></div>
+    <label>オプション設定手順<span class="req">必須</span></label><div><textarea id="fsExOpt" rows="4" style="width:100%" placeholder="拡張機能のアイコン →「オプション」で設定する項目と手順。設定が無いときは「設定はありません」と書いてください">${esc(r.ext.option)}</textarea></div>
+    <label>説明<span class="req">必須</span></label><div><textarea id="fsExExp" rows="3" style="width:100%" placeholder="何をする拡張機能か、どの画面で動くか">${esc(r.ext.explain)}</textarea></div>
+   </div>
+   <label>説明書<span class="req fsext-only">必須</span></label><div><input type="file" id="fsMan"> <span class="small muted">${r.manual?'今：'+esc(r.manual.name)+'（選ぶと差し替え）':'PDF・Word など'}</span></div>
+   <label>ダウンロードできる人</label><div><label class="inl"><input type="radio" name="fsAllow" value="mgr" ${r.allow!=='sel'?'checked':''}> 管理者だけ</label>　<label class="inl"><input type="radio" name="fsAllow" value="sel" ${r.allow==='sel'?'checked':''}> 管理者＋選んだ人</label>
+    <div class="small muted">管理者（${esc(admins.map(s=>s.short||s.name).join('・'))}）は、いつでもダウンロードできます。</div>
+    <div id="fsPick" class="fspick">${offs.map(o=>`<div class="fspo"><div class="fspoh"><b>${esc(officeDisp(o))}</b> <button class="sm link" data-fsall="${esc(o)}">全員</button></div>${others.filter(s=>(s.office||'')===o).map(s=>`<label class="inl"><input type="checkbox" data-fsp="${esc(s.id)}" ${(r.allowIds||[]).includes(s.id)?'checked':''}> ${esc(s.name)}</label>`).join('')}</div>`).join('')||'<span class="small muted">選べる人がいません</span>'}</div></div>
+  </div><div class="small" id="fsEdMsg"></div></div>
+  <div class="df"><span class="grow"></span><button data-fsx>キャンセル</button><button class="primary" id="fsEdOk">${isNew?'登録':'保存'}</button></div></div>`;
+  const sync=()=>{const ext=$('#fsType').value==='ext';d.querySelectorAll('.fsext').forEach(x=>x.style.display=ext?'contents':'none');d.querySelectorAll('.fsext-only').forEach(x=>x.style.display=ext?'':'none');$('#fsPick').style.display=d.querySelector('[name=fsAllow]:checked').value==='sel'?'':'none';const dn=$('#fsExDst');if(dn)dn.textContent=fsFolder($('#fsExName').value)||'〇〇'};
+  sync();d.onchange=ev=>{const t=ev.target;if(t.id==='fsFile'){st.file=t.files[0]||null;$('#fsFileInfo').textContent=st.file?st.file.name+'（'+fsSize(st.file.size)+'）':'';if(st.file&&!$('#fsTitle').value)$('#fsTitle').value=st.file.name.replace(/\.[^.]+$/,'');if(st.file&&/\.zip$/i.test(st.file.name)&&isNew&&$('#fsType').value==='macro'){$('#fsType').value='ext'}}if(t.id==='fsMan')st.man=t.files[0]||null;sync()};
+  d.oninput=ev=>{if(ev.target.id==='fsExName')sync()};
+  if(dropFile){$('#fsTitle').value=dropFile.name.replace(/\.[^.]+$/,'');if(/\.zip$/i.test(dropFile.name))$('#fsType').value='ext';sync()}
+  d.onclick=async ev=>{const t=ev.target;if(t.closest('[data-fsx]')){if(!d._busy)d.close();return}
+    const al=t.closest('[data-fsall]');if(al){const o=al.dataset.fsall;const L=others.filter(s=>(s.office||'')===o).map(s=>d.querySelector(`[data-fsp="${s.id}"]`)).filter(Boolean);const on=!L.every(x=>x.checked);L.forEach(x=>x.checked=on);return}
+    if(t.id!=='fsEdOk'||d._busy)return;const msg=s=>{$('#fsEdMsg').textContent=s};
+    const type=$('#fsType').value,ext=type==='ext';r.type=type;r.title=$('#fsTitle').value.trim();r.desc=$('#fsDesc').value.trim();r.allow=d.querySelector('[name=fsAllow]:checked').value;r.allowIds=r.allow==='sel'?[...d.querySelectorAll('[data-fsp]:checked')].map(x=>x.dataset.fsp):[];
+    const ver=ext?($('#fsExVer').value.trim()||(mode==='rep'?'':r.ext.ver)):'';
+    if(ext)Object.assign(r.ext,{name:fsFolder($('#fsExName').value),install:$('#fsExInst').value.trim(),option:$('#fsExOpt').value.trim(),explain:$('#fsExExp').value.trim()});
+    const ng=[];if(needFile&&!st.file)ng.push('ファイル');if(!r.title)ng.push('表示名');
+    if(ext){if(!r.ext.name)ng.push('拡張機能名');if(!ver)ng.push('Ver');if(!r.ext.install)ng.push('インストール方法');if(!r.ext.option)ng.push('オプション設定手順');if(!r.ext.explain)ng.push('説明');if(!r.manual&&!st.man)ng.push('説明書')}
+    if(ng.length){msg('入れてください：'+ng.join('・'));return}
+    if(ext&&ver&&!/^\d+(\.\d+){0,3}$/.test(ver)){msg('Ver は 1.0.0 のように数字と点で入れてください');return}
+    if(ext&&needFile&&st.file&&!/\.zip$/i.test(st.file.name)){msg('拡張機能は zip ファイルを選んでください（manifest.json が入ったフォルダを zip にしたもの）');return}
+    if(ext&&mode==='rep'&&ver===src.ext.ver&&!confirm('Ver が前と同じ（'+ver+'）です。このまま差し替えますか？'))return;
+    if(ext&&isNew&&live('shfiles').some(x=>x.id!==r.id&&x.type==='ext'&&fsFolder((x.ext||{}).name)===r.ext.name)){msg('同じ拡張機能名がもう登録されています。新しい版はそのファイルの「⋯」→「新しい版に差し替え」から入れてください');return}
+    d._busy=true;$$('#fsEdDlg button').forEach(b=>b.disabled=true);const old=[];
+    try{if(needFile){const v=(Number(fsCur(r).v)||0)+1;const up=await fsUpload(st.file,{fid:r.id,v,kind:'main'},msg);r.vers.unshift(Object.assign(up,{v,at:nowISO(),by:meName(),ver}));while(r.vers.length>FS_KEEP)old.push(r.vers.pop().driveId)}
+      if(ext)r.ext.ver=ver||r.ext.ver;
+      if(st.man){if(st.man.size>FS_MAX)throw new Error('説明書は 25MB までです');const m=await fsUpload(st.man,{fid:r.id,kind:'manual'},s=>msg('説明書を'+s));if(r.manual)old.push(r.manual.driveId);r.manual=Object.assign(m,{at:nowISO()})}
+      if(isNew){r.by=meId();r.byName=meName()}
+      put('shfiles',r);fsTrashIds(old);d._busy=false;d.close();renderFiles();toast(isNew?'登録しました':'保存しました')}
+    catch(e){msg('できませんでした：'+(e.message||e))}finally{d._busy=false;$$('#fsEdDlg button').forEach(b=>b.disabled=false)}};
+  d.showModal()}
+function fsMenu(id,btn){const r=byId('shfiles',id);if(!r)return;let m=$('#fsMenuPop');if(!m){m=document.createElement('div');m.id='fsMenuPop';m.className='fsmenu';document.body.appendChild(m)}
+  const vs=(r.vers||[]).slice(1);
+  m.innerHTML=`<button data-fsm="rep">⤴ 新しい版に差し替え</button><button data-fsm="edit">✎ 説明・ダウンロードできる人を変える</button><button data-fsm="log">📋 ダウンロードの記録</button>${vs.map(v=>`<button data-fsm="old" data-v="${v.v}">⬇ 前の版（第${v.v}版${v.ver?' Ver'+esc(v.ver):''}・${esc(fmtAt(v.at))}）</button>`).join('')}${r.type==='ext'?'<button data-fsm="zip">⬇ zip のまま</button>':''}<hr><button data-fsm="del" class="danger">🗑 削除</button>`;
+  const b=btn.getBoundingClientRect();m.style.top=(b.bottom+4)+'px';m.style.left=Math.max(8,b.right-280)+'px';m.classList.add('show');
+  m.onclick=async ev=>{const x=ev.target.closest('[data-fsm]');if(!x)return;m.classList.remove('show');const k=x.dataset.fsm;
+    if(k==='rep')return fsEditOpen(id,'rep');if(k==='edit')return fsEditOpen(id,'edit');if(k==='log')return fsLogOpen(id);
+    if(k==='old'||k==='zip'){try{const v=k==='old'?Number(x.dataset.v):0;const x2=await fsFetch(r,'main',v,s=>toast(s));fsSave(x2.name,fsUnB64(x2.b64),x2.mime);toast('ダウンロードしました')}catch(e){alert('ダウンロードできませんでした：'+(e.message||e))}return}
+    if(k==='del'){if(!confirm(`「${r.title}」を削除しますか？\n\nファイルはサーバーのごみ箱に移り、30日のあいだは元に戻せます（戻すときは管理者がドライブで行います）。変更履歴に残ります。`))return;
+      const ids=(r.vers||[]).map(v=>v.driveId).concat(r.manual?[r.manual.driveId]:[]);const x3=JSON.parse(JSON.stringify(r));x3.deleted=true;put('shfiles',x3);fsTrashIds(ids);renderFiles();toast('削除しました')}}}
+document.addEventListener('click',ev=>{const m=$('#fsMenuPop');if(m&&m.classList.contains('show')&&!ev.target.closest('#fsMenuPop')&&!ev.target.closest('[data-fsmenu]'))m.classList.remove('show')});
+/* ---- ダウンロードの記録（管理者だけ） ---- */
+async function fsLogOpen(id){const r=byId('shfiles',id);if(!r)return;const d=fsDlgEl('fsLogDlg',640);d.innerHTML=`<div class="dlg"><div class="dh"><h2>ダウンロードの記録</h2><span class="grow"></span><button data-fsx>✕</button></div><div class="db"><div class="muted">読み込んでいます…</div></div></div>`;d.onclick=ev=>{if(ev.target.closest('[data-fsx]'))d.close()};d.showModal();
+  try{const x=await gApi({api:'fsLog',id});if(!x||!x.ok)throw new Error((x&&x.error)||'読めませんでした');const L=(x.list||[]).slice().reverse();
+    const got=new Set(L.filter(e=>e.kind==='main').map(e=>e.sid));const may=staffSorted(false,true).filter(s=>s.access==='admin'||(r.allow==='sel'&&(r.allowIds||[]).includes(s.id)));const yet=may.filter(s=>!got.has(s.id));
+    d.querySelector('.db').innerHTML=`<p><b>${esc(r.title)}</b>　<span class="small muted">本体 ${L.filter(e=>e.kind==='main').length}回・説明書 ${L.filter(e=>e.kind==='manual').length}回</span></p>
+     <div class="fsyet"><b>まだダウンロードしていない人</b>（ダウンロードできる人のうち）：${yet.length?yet.map(s=>esc(s.name)).join('、'):'<span class="muted">いません</span>'}</div>
+     ${L.length?`<div class="fslogw"><table class="fstbl"><colgroup><col style="width:110px"><col><col style="width:150px"></colgroup><thead><tr><th>日時</th><th>名前</th><th>何を</th></tr></thead><tbody>${L.map(e=>`<tr><td>${esc(fmtAt(e.at))}</td><td class="ell">${esc(e.name||sName(e.sid))}</td><td>${e.kind==='manual'?'説明書':'第'+esc(e.v)+'版'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">まだ誰もダウンロードしていません。</p>'}`}
+  catch(e){d.querySelector('.db').innerHTML=`<p class="err">${esc(e.message||e)}</p>`}}
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest||!t.closest('#tab-files'))return;let x;
+  if(x=t.closest('[data-fst]')){S.fsF.t=x.dataset.fst;renderFiles();return}
+  if(t.id==='fsAdd'){fsEditOpen(null,'new');return}
+  if(x=t.closest('[data-fsget]')){fsGetOpen(x.dataset.fsget);return}
+  if(x=t.closest('[data-fsmenu]')){fsMenu(x.dataset.fsmenu,x);return}
+  if(x=t.closest('[data-fslog]')){fsLogOpen(x.dataset.fslog);return}});
+document.addEventListener('input',ev=>{if(ev.target.id==='fsQ'){S.fsF.q=ev.target.value;fsBody()}});
+document.addEventListener('dragover',ev=>{if(S.tab!=='files'||!fsCanEdit()||!ev.target.closest||!ev.target.closest('#tab-files'))return;if([...(ev.dataTransfer.types||[])].includes('Files')){ev.preventDefault();$('#tab-files').classList.add('fsdrop')}});
+document.addEventListener('dragleave',ev=>{if(ev.target&&ev.target.id==='tab-files')$('#tab-files').classList.remove('fsdrop')});
+document.addEventListener('drop',ev=>{if(S.tab!=='files'||!ev.target.closest||!ev.target.closest('#tab-files'))return;const f=ev.dataTransfer&&ev.dataTransfer.files&&ev.dataTransfer.files[0];$('#tab-files').classList.remove('fsdrop');if(!f||!fsCanEdit())return;ev.preventDefault();fsEditOpen(null,'new',f)});
 /* ================= Form-G（重要携行物品の確認）（0.15.0〜） =================
    もとは単独の「Form-G 報告ツール v1.4」。SC Control Calendarの中に入れて、次のようにつないだ：
    ・メンバー＝従業員マスター（選んだ営業所に在籍していて、貸与物が1つ以上ある人）
@@ -11195,7 +11424,7 @@ function gStoreCfgSave(){if(!canAdmin()){toast('管理者モードで操作し�
   const wu=$('#gsWeb').value.trim();if(wu&&!/^https:\/{2}\S+/.test(wu)){alert('画面の置き場のURLは https:\/\/ から入れてください');return}
   setCfg({arcWin:aw,bkDaily:bkD,bkWeeks:bkW,purgeOn:pgOn,purgeDays:pgD,loginDays:lg,devDays:dv,usageAlert:$('#gsAlert').checked,webUrl:wu});toast('保存しました');renderMigBox()}
 /* ================= 0.23.29：容量の内訳・完全に削除・控えから戻す（管理者モード。ボタンを押したときだけ Google に聞きに行く） ================= */
-const COL_JA={seen:'既読・表示の設定',usage:'使用量',events:'予定',shifts:'出番',logs:'確認・出発記録',leaves:'年次休暇の期間',notices:'案内板の書き込み',acks:'案内板の確認',comments:'案内板の返信',staff:'従業員',tags:'種別',models:'機種',customers:'客先',sites:'店舗',vehicles:'車両',licenses:'免許証',parkings:'駐車場',parklogs:'駐車場の入出庫',pkstate:'駐車場の状態',helps:'応援',reqs:'申請',reports:'報告',fgitems:'Form-Gの項目',fghold:'Form-Gの保有',fgrecs:'Form-Gの記録',settings:'設定',accounts:'ログインID',tksolo:'Task依頼',pends:'未対応案件',gyoji:'行事',clashes:'予定の重なり'};
+const COL_JA={seen:'既読・表示の設定',usage:'使用量',events:'予定',shifts:'出番',logs:'確認・出発記録',leaves:'年次休暇の期間',notices:'案内板の書き込み',acks:'案内板の確認',comments:'案内板の返信',staff:'従業員',tags:'種別',models:'機種',customers:'客先',sites:'店舗',vehicles:'車両',licenses:'免許証',parkings:'駐車場',parklogs:'駐車場の入出庫',pkstate:'駐車場の状態',helps:'応援',reqs:'申請',reports:'報告',fgitems:'Form-Gの項目',fghold:'Form-Gの保有',fgrecs:'Form-Gの記録',settings:'設定',accounts:'ログインID',tksolo:'Task依頼',pends:'未対応案件',gyoji:'行事',clashes:'予定の重なり',shfiles:'共有ファイル'};
 const colJa=c=>COL_JA[c]||(DZ_CATS[c]&&DZ_CATS[c].l)||c;
 const MB=b=>b==null?'－':b>=1048576?(b/1048576).toFixed(1)+' MB':b>=1024?Math.round(b/1024)+' KB':b+' B';
 function recSum(c,r){if(!r)return '';try{const C=DZ_CATS[c];if(C)return [C.d(r),C.t(r),C.s(r)].filter(Boolean).join('　')}catch(e){}return [r.date,r.name,r.title,r.label,r.code].filter(Boolean).join('　')||r.id}

@@ -1319,6 +1319,9 @@ dialog .dh{border-bottom:2px solid transparent;border-image:var(--goldL) 1}
 .tgmenu button:hover,.tgmenu button:focus{background:#f5efdc;outline:none}.tgmenu button.on{background:#fff6c9}
 .tgmenu .tabkey{margin-left:auto}.tgmenu .badge{position:static}
 body.mob .tgmenu{display:none}
+/* 1.27.1：スマホの右下のボタン。「＋ タスク」「＋ 予定」と文字にして、少し小さく、縦に並べる（重ならない） */
+body.mob #mtFab{width:auto;height:auto;border-radius:20px;padding:8px 14px;font-size:14px;font-weight:700;line-height:1.2;right:12px;bottom:calc(var(--mobNavH,58px) + 58px)!important;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+body.mob #mobNewEv{right:12px;padding:8px 16px;font-size:14px;line-height:1.2;border-radius:20px;bottom:calc(var(--mobNavH,60px) + 12px)}
 </style>
 <style id="skinAiKin">
 /* 1.27.0：見た目「藍と金」。標準の配色（明るい）のときだけ。暗い配色・カラーのときは今まで通り。
@@ -2267,9 +2270,9 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.27.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.27.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=200;
+const APP_REL=202;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
   ['1.24.2','2026-12-19','使用量の「日ごとの推移」：PC の広い画面でグラフが横いっぱいに広がり、日付や目盛りの文字が大きくなりすぎていたのを直す（欄の横幅に上限）'],
@@ -3357,7 +3360,7 @@ function applyTabOrder(){const nav=$('#tabs');if(!nav)return;const btns=[...nav.
 }
 /* 1.27.0：タブを8つにまとめる（PC）。元のタブのボタンはそのまま残して隠し、まとめボタン（▼）から開く。
    見える・見えない（権限・タブ機能設定）、件数のバッジ、ショートカットキーは、元のボタンのものをそのまま使う */
-const TAB_GRP=[{k:'task',l:'Task',i:'📮',m:['task','tl','pend','sales','rec']},{k:'cp',l:'車両・部品',i:'🚗',m:['car','parts']},{k:'kanri',l:'管理',i:'⚙️',m:['master','hist','set']}];
+const TAB_GRP=[{k:'task',l:'Task',i:'📮',m:['task','tl','pend','rec']},{k:'cp',l:'車両・部品',i:'🚗',m:['car','parts']},{k:'kanri',l:'管理',i:'⚙️',m:['master','hist','set']}];
 function navGroupApply(){const nav=$('#tabs');if(!nav||isMob())return;nav.querySelectorAll(':scope>.tgrp').forEach(x=>x.remove());
   for(const g of TAB_GRP){const ms=g.m.map(k=>nav.querySelector(`:scope>button[data-tab="${k}"]`)).filter(Boolean);ms.forEach(b=>b.classList.add('ingrp'));
     const vis=ms.filter(b=>!b.classList.contains('hidden'));if(!vis.length)continue;
@@ -3365,7 +3368,7 @@ function navGroupApply(){const nav=$('#tabs');if(!nav||isMob())return;nav.queryS
     const cnt=vis.reduce((a,b)=>{const e=b.querySelector('.badge:not(.hidden)');const n=e?Number(e.textContent)||0:0;return a+n},0);
     let nm=g.l,ic=g.i;if(act){const c=act.cloneNode(true);c.querySelectorAll('.badge,.tabkey,.ti').forEach(x=>x.remove());nm=c.textContent.trim()||g.l;const ti=act.querySelector('.ti');if(ti)ic=ti.textContent}
     const gb=document.createElement('button');gb.type='button';gb.className='tgrp'+(act?' active':'');gb.dataset.grp=g.k;gb.title=vis.map(b=>{const c=b.cloneNode(true);c.querySelectorAll('.badge,.tabkey,.ti').forEach(x=>x.remove());return c.textContent.trim()}).join('・');
-    gb.innerHTML=`<span class="ti">${ic}</span>${esc(nm)}${cnt?`<span class="badge">${cnt}</span>`:''}<span class="tgv">▼</span>`;nav.insertBefore(gb,first)}}
+    gb.draggable=true;gb.title+='\nドラッグで並び替えできます（自分だけ）';gb.innerHTML=`<span class="ti">${ic}</span>${esc(nm)}${cnt?`<span class="badge">${cnt}</span>`:''}<span class="tgv">▼</span>`;nav.insertBefore(gb,first)}}
 function navGroupMenu(gb){let m=$('#tgMenu');if(m&&m.dataset.grp===gb.dataset.grp){m.remove();return}if(m)m.remove();const g=TAB_GRP.find(x=>x.k===gb.dataset.grp);if(!g)return;const nav=$('#tabs');
   m=document.createElement('div');m.id='tgMenu';m.className='tgmenu';m.dataset.grp=g.k;
   g.m.map(k=>nav.querySelector(`:scope>button[data-tab="${k}"]`)).filter(b=>b&&!b.classList.contains('hidden')).forEach(b=>{const it=document.createElement('button');it.type='button';it.dataset.tgto=b.dataset.tab;const c=b.cloneNode(true);c.classList.remove('ingrp','active');it.innerHTML=c.innerHTML;if(b.classList.contains('active'))it.classList.add('on');m.appendChild(it)});
@@ -3377,9 +3380,14 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const m=$('#tgMen
 window.addEventListener('resize',()=>{const m=$('#tgMenu');if(m)m.remove()});
 function tabOrderSave(){const ord=[...$('#tabs').querySelectorAll(':scope>button[data-tab]')].map(b=>b.dataset.tab);try{localStorage.setItem(tabOrderKey(),JSON.stringify(ord))}catch(e){}}
 (function(){let drag=null;const nav=()=>$('#tabs');const clr=()=>nav()&&nav().querySelectorAll('.tdl,.tdr').forEach(x=>x.classList.remove('tdl','tdr'));
-  document.addEventListener('dragstart',e=>{const b=e.target.closest&&e.target.closest('#tabs>button[data-tab]');if(!b)return;drag=b;b.classList.add('tdrag');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',b.dataset.tab)}catch(x){}});
-  document.addEventListener('dragover',e=>{if(!drag)return;const b=e.target.closest&&e.target.closest('#tabs>button[data-tab]');if(!b||b===drag)return;e.preventDefault();clr();const r=b.getBoundingClientRect();b.classList.add(e.clientX<r.left+r.width/2?'tdl':'tdr')});
-  document.addEventListener('drop',e=>{if(!drag)return;const b=e.target.closest&&e.target.closest('#tabs>button[data-tab]');if(b&&b!==drag){e.preventDefault();const r=b.getBoundingClientRect();b.parentNode.insertBefore(drag,e.clientX<r.left+r.width/2?b:b.nextSibling);tabOrderSave()}clr()});
+  /* 1.27.2：▼のまとめタブもドラッグで動かせる（中のタブをまとめて動かす） */
+  const SEL='#tabs>button[data-tab]:not(.ingrp),#tabs>.tgrp';
+  const mem=el=>{if(!el.classList.contains('tgrp'))return [el];const g=TAB_GRP.find(x=>x.k===el.dataset.grp);const n=nav();return g?[...n.querySelectorAll(':scope>button[data-tab]')].filter(b=>g.m.includes(b.dataset.tab)):[]};
+  document.addEventListener('dragstart',e=>{const b=e.target.closest&&e.target.closest(SEL);if(!b)return;drag=b;b.classList.add('tdrag');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',b.dataset.tab||b.dataset.grp)}catch(x){}});
+  document.addEventListener('dragover',e=>{if(!drag)return;const b=e.target.closest&&e.target.closest(SEL);if(!b||b===drag)return;e.preventDefault();clr();const r=b.getBoundingClientRect();b.classList.add(e.clientX<r.left+r.width/2?'tdl':'tdr')});
+  document.addEventListener('drop',e=>{if(!drag)return;const b=e.target.closest&&e.target.closest(SEL);
+    if(b&&b!==drag){e.preventDefault();const r=b.getBoundingClientRect(),left=e.clientX<r.left+r.width/2;const tm=mem(b),dm=mem(drag);if(tm.length&&dm.length){
+      const ref=left?(b.classList.contains('tgrp')?b:tm[0]):tm[tm.length-1].nextSibling;const par=nav();dm.forEach(m=>par.insertBefore(m,ref));if(drag.classList.contains('tgrp'))drag.remove();tabOrderSave();try{navGroupApply()}catch(x){}}}clr()});
   document.addEventListener('dragend',()=>{if(drag)drag.classList.remove('tdrag');drag=null;clr()});})();
 function renderAll(fromPoll){try{uiSync()}catch(e){}try{rptHdr()}catch(e){}try{scTabs()}catch(e){}setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   LOGIX=null;CODEMAP=null;applyPermUI();try{applyTabOrder()}catch(e){console.warn(e)}
@@ -3602,6 +3610,8 @@ function pvDetail(s,k){
   return `<b>${esc(name)}</b><table class="tbl" style="margin-top:6px;max-width:420px"><tbody>${rows.join('')}</tbody></table>${note}`}
 /* 0.23.10：管理者の診断。「管理者にしたのにボタンが出ない」原因を、共有の記録からその場で調べて出す */
 const nmKey=n=>String(n||'').replace(/[\s　]/g,'');
+/* 1.27.1：管理者の診断は、いつも閉じた状態で出す（気になる点の件数は見出しに出る）。開いたらこの画面のあいだは開いたまま */
+document.addEventListener('toggle',ev=>{const d=ev.target;if(d&&d.matches&&d.matches('details.admdiag'))S.admDiagOpen=d.open},true);
 function admDiag(){const all=live('staff');const byName=new Map();for(const s of all){const k=nmKey(s.name);if(!k)continue;if(!byName.has(k))byName.set(k,[]);byName.get(k).push(s)}
   const pick=all.filter(s=>s.access==='admin'||/管理/.test(roleLabel(s.access))||(byName.get(nmKey(s.name))||[]).length>1&&(byName.get(nmKey(s.name))||[]).some(x=>x.access==='admin'||/管理/.test(roleLabel(x.access))));
   const seen=new Set();const rows=[];
@@ -3641,7 +3651,7 @@ function admDiagHTML(){const R=admDiag();const AD=admAcctDiag();const accBad=AD.
    <div class="small" style="margin-top:10px"><b>直近3日にログインした記録</b> <span class="muted">（ボタンが出ない人が、どの記録に入っているかを確かめられます。本人の［👤］の「従業員ID」と見比べてください）</span></div>
    <table class="tbl"><thead><tr><th>氏名（入った記録）</th><th>従業員ID</th><th>ログインID</th><th>権限</th><th>最終ログイン</th></tr></thead><tbody>${AD.recent.map(a=>`<tr><td>${nm(a.id)}</td><td class="small">${esc(a.id)}</td><td>${esc(a.loginId)}</td><td>${role(a.id)}</td><td class="small">${fmtAtFull(a.lastLogin)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">なし</td></tr>'}</tbody></table>`;
   if(!R.length&&!AD.recent.length&&!accBad)return admCmpHTML();
-  return `<details class="panel" style="margin-bottom:10px" ${bad?'open':''}><summary><b>🩺 管理者の診断</b> <span class="${bad?'err':'muted'} small">${bad?`気になる点が ${bad}件 あります`:'問題は見つかりません'}</span></summary>
+  return `<details class="panel admdiag" style="margin-bottom:10px" ${S.admDiagOpen?'open':''}><summary><b>🩺 管理者の診断</b> <span class="${bad?'err':'muted'} small">${bad?`気になる点が ${bad}件 あります`:'問題は見つかりません'}</span></summary>
    <table class="tbl" style="margin-top:6px"><thead><tr><th>氏名</th><th>従業員ID</th><th>在籍</th><th>権限（共有の記録）</th><th>ログインID</th><th>最後に開いた版</th></tr></thead><tbody>
    ${R.map(r=>r.grp.map((x,i)=>{const a=acct(x.id);return `<tr><td>${i?'':'<b>'+esc(x.name)+'</b>'}</td><td class="small">${esc(x.id)}</td><td>${esc(x.office||'')}${x.active===false?' <span class="muted small">'+esc(staffStatus(x))+'</span>':''}</td><td>${x.access==='admin'?'<b style="color:var(--ok)">管理者</b>':esc(staffRoleTxt(x))}<span class="muted small">（${esc(x.access||'editor')}）</span></td><td>${a&&a.loginId?esc(a.loginId):'<span class="muted">なし</span>'}</td><td class="small">${seenCell(x.id)}</td></tr>`}).join('')+(r.probs.length?`<tr><td colspan="6" class="small" style="background:#fff7ed">⚠ ${r.probs.map(esc).join('<br>⚠ ')}${r.fix?` <button class="sm primary" data-admfix="${esc(r.fix)}">ログインIDの付いている記録（${esc(r.fix)}）を管理者にする</button>`:''}</td></tr>`:'')).join('')}
    </tbody></table>${accHTML}<div class="small muted" style="margin-top:4px">本人の画面では、［👤］（パスワード変更）を開くと「サーバーの判定」と「従業員ID」が出ます。</div></details>${admCmpHTML()}`}
@@ -11320,7 +11330,7 @@ function pgY(){const m=pgEl();return m?m.scrollTop:window.scrollY}
 function pgScrollTo(a,b){const m=pgEl();const t=m||window;if(a&&typeof a==='object')t.scrollTo(a);else t.scrollTo(0,b||0)}
 function mobApply(){const on=mobOn(),was=isMob();document.body.classList.toggle('mob',on);if(on)mobMount();if(on!==was){try{fitHeader()}catch(e){}renderTab()}}
 function mobMount(){if($('#mobNav'))return;
-  {const f=document.createElement('button');f.id='mtFab';f.className='noprint';f.title='マイタスクにすぐ登録';f.textContent='＋';document.body.appendChild(f)}   /* 1.10.0：どの画面からでもマイタスクへすぐ登録 */
+  {const f=document.createElement('button');f.id='mtFab';f.className='noprint';f.title='マイタスクにすぐ登録';f.textContent='＋ タスク';document.body.appendChild(f)}   /* 1.10.0：どの画面からでもマイタスクへすぐ登録 */
   const nav=document.createElement('div');nav.id='mobNav';nav.className='noprint';
   nav.innerHTML=[['cal','📅','予定'],['shift','🗓️','出番'],['car','🚗','車両'],['portal','📋','案内板'],['_more','☰','その他']].map(([k,i,l])=>`<button type="button" data-mobtab="${k}"><span class="mi">${i}</span>${l}<span class="mb" data-mobbadge="${k}"></span></button>`).join('');
   document.body.appendChild(nav);

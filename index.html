@@ -2317,11 +2317,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.29.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.29.3';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=207;
+const APP_REL=208;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.29.3','2026-12-21','予定の「顧客・店舗」欄で、GCDB の客先・店舗が出ず「見つかりません」になる人がいたのを直す。GCDB の一覧は Task一覧・Task依頼・客先マスタなどを一度開いた端末でしか読み込まれていなかった（カレンダーだけ使う人は登録済みの客先しか出なかった）。この欄を押したときに読み込むように。読み込めなかったときは理由を出す'],
   ['1.29.2','2026-12-21','1.29.1 の直し直しを、版の番号を上げて出し直し（先に出した 1.29.1 を開いている人にも「新しい版」の案内が出るように）。LINE WORKS から取り込んだ駐車場・認識の記録を「保存できなかった変更」に出さない'],
   ['1.29.1','2026-12-21','「保存できなかった変更があります」に、アプリが自分で書く記録（seen：最後に開いた版・表示設定）や、LINE WORKS の認識・出発・駐車場の記録を念のため取り込んだものが出ていたのを出さないように。自分の別の端末の変更も出さない。同じ記録は1件にまとめ、誰がいつ直したかを出す。PCとスマホで同じ人が開いたときに出ていたもので、失われたデータはありません'],
   ['1.29.0','2026-12-20','SC管理に「📁 共有ファイル」：管理者のあいだでマクロ・拡張機能・様式などを共有（サーバー 1.17.0 が必要）。ダウンロードできる人をファイルごとに選べる、登録・差し替え・削除は管理者だけ（変更履歴に残る）、ダウンロードの記録とまだの人。拡張機能は C:\\Chrome拡張機能\\拡張機能名\\ に展開する bat（名前に Ver）と、インストール方法・オプション設定手順・説明を必ず付ける'],
@@ -4724,8 +4725,13 @@ function applyPastEv(id){const p=byId('events',id);if(!p||!EV)return;readEvForm(
   if(p.ncr&&p.ncr.site){EV.ncr={on:!!p.ncr.on,off:!!p.ncr.off,mcn:p.ncr.mcn,site:p.ncr.site,custName:p.ncr.custName,siteName:p.ncr.siteName,addr:p.ncr.addr}}
   if(p.sales&&(p.sales.customerId||p.sales.revTypeId)&&can('sales')){const s=Object.assign({},EV.sales||{});if(!s.customerId)s.customerId=p.sales.customerId||'';if(!s.revTypeId)s.revTypeId=p.sales.revTypeId||'';const rt=revType(s.revTypeId);if(rt&&rt.excluded&&!s.status)s.status='対象外';EV.sales=s}
   delete EV._autoLoc;renderEvForm();toast(`前回（${p.date?md(p.date):'日付未定'}）の内容を入れました。日付はそのまま${(EV.staffIds||[]).length&&keepStaff!==EV.staffIds?'':''}`)}
-function cmSugShow(q){const box=$('#e_custSug');if(!box)return;const L=cmSearch(q,25);
-  box.innerHTML=L.length?L.map(u=>`<div data-cmpick="${esc(u.key)}">${u.pin?'<span style="color:#f59e0b">★</span> ':''}<b>${esc(u.name||u.cust)}</b> <span class="small muted">${esc(u.name?u.cust:'')}</span>${u.siteId?` <span class="pill sent" style="font-size:10px">NCR ${esc(u.mcn)} / ${esc(u.siteId)}</span>`:''}${u.uses?` <span class="small muted">${u.uses}回</span>`:''}<div class="small muted">${esc(u.addr)}</div></div>`).join('')+(can('master')?`<div data-cmnew="1" class="small" style="color:var(--accent)">＋ ${q.trim()?`「${esc(q.trim())}」を`:''}客先・店舗に追加する</div>`:''):`<div class="small muted">${q.trim()?'見つかりません':'よく使う客先・店舗がまだありません'}</div>${can('master')&&q.trim()?`<div data-cmnew="1" class="small" style="color:var(--accent)">＋「${esc(q.trim())}」を客先・店舗に追加する</div>`:''}`;
+/* 1.29.3：GCDB（客先・店舗の一覧）をまだ読み込んでいない端末では、ここで読み込む。
+   以前は Task一覧・Task依頼・客先マスタなどを一度開いた端末でしか読み込まれず、カレンダーだけ使う人は登録済みの客先しか出ず「見つかりません」になっていた */
+function cmSugShow(q){const box=$('#e_custSug');if(!box)return;
+  if(!TKM&&TK_ERR&&Date.now()-(window.CM_TKTRY||0)>20000)TK_ERR='';   /* 読めなかったときは、20秒たてば押し直しで読み直す */
+  if(!TKM&&!TK_ERR){window.CM_TKTRY=Date.now();box.innerHTML='<div class="small muted">客先・店舗の一覧を読み込んでいます…</div>';box.classList.remove('hidden');tkLoad().then(()=>{const i=$('#e_cust');if(i&&EV&&!$('#e_custSug').classList.contains('hidden'))cmSugShow(i.value)});const L0=cmSearch(q,25);if(!L0.length)return}
+  const L=cmSearch(q,25);
+  box.innerHTML=L.length?L.map(u=>`<div data-cmpick="${esc(u.key)}">${u.pin?'<span style="color:#f59e0b">★</span> ':''}<b>${esc(u.name||u.cust)}</b> <span class="small muted">${esc(u.name?u.cust:'')}</span>${u.siteId?` <span class="pill sent" style="font-size:10px">NCR ${esc(u.mcn)} / ${esc(u.siteId)}</span>`:''}${u.uses?` <span class="small muted">${u.uses}回</span>`:''}<div class="small muted">${esc(u.addr)}</div></div>`).join('')+(can('master')?`<div data-cmnew="1" class="small" style="color:var(--accent)">＋ ${q.trim()?`「${esc(q.trim())}」を`:''}客先・店舗に追加する</div>`:''):`<div class="small muted">${!TKM&&TK_ERR?'客先・店舗（GCDB）の一覧を読み込めませんでした：'+esc(TK_ERR)+'。少し待ってから、もう一度この欄を押してください':q.trim()?'見つかりません':'よく使う客先・店舗がまだありません'}</div>${can('master')&&q.trim()?`<div data-cmnew="1" class="small" style="color:var(--accent)">＋「${esc(q.trim())}」を客先・店舗に追加する</div>`:''}`;
   box.classList.remove('hidden')}
 function cmApplyToEv(u){if(!EV||!u)return;readEvForm();const prevAuto=EV._autoLoc;EV.siteKey=u.key;EV.customer=cmLabel(u);if(!EV.title||EV.title===EV._autoTitle){EV.title=titleFromSite(u);EV._autoTitle=EV.title}
   if(!EV.location||EV.location===prevAuto){EV.location=u.addr||EV.location;EV._autoLoc=u.addr}

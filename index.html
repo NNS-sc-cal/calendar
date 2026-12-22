@@ -1331,6 +1331,20 @@ body:not(.mob) table.stkPage>thead th{top:var(--stkTop,calc(var(--hdrH,46px) + v
 .sidebc{font-size:12.5px;color:#64748b;margin:0 0 8px 2px}.sidebc b{color:var(--aiInk,#16234a)}
 </style>
 <style id="fgNoHoldStyle">.fgnohold{border-left:4px solid #e0a100;background:#fff8e1}</style>
+<style id="mobMonStyle">/* 1.30.4：スマホの出番表「月」・週の行事の幅 */
+.mwkt td.mgyc .mgyw{width:0;min-width:100%;overflow:hidden}
+.mshmon .mday{min-height:62px;padding:2px 1px;gap:1px;border:1px solid var(--line);background:#fff;border-radius:4px;color:inherit}.mshmon .mday.out{opacity:.35}.mshmon .mday .dn{font-weight:700;font-size:12.5px}
+.mshmon .mday .mcd{min-width:0;font-size:10.5px;padding:0 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mshmon .mcnt{font-style:normal;font-size:10px;display:flex;gap:3px;color:var(--sub)}.mshmon .mcnt b{color:#166534}.mshmon .mcnt s{text-decoration:none}
+.mgybar{display:block;width:80%;height:4px;border-radius:2px;margin-top:auto}
+.mmonl{display:flex;flex-direction:column}
+.mmr{border-bottom:1px solid var(--line);padding:5px 4px}.mmr.td{background:#fff7d6}
+.mmd{font-weight:700;font-size:13.5px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}.mgym2{display:inline-flex;flex-wrap:wrap;gap:3px;min-width:0;max-width:100%}.mgym2 .gychip{max-width:62vw}
+.mmw,.mmo{display:flex;flex-wrap:wrap;gap:3px 5px;margin-top:3px}
+button.mmc{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:1px 5px 1px 1px;font-size:12.5px;max-width:100%}
+button.mmc .mcd{min-width:0;padding:1px 4px;font-size:11.5px}
+.mmo{font-size:12px;color:var(--sub);align-items:center}button.mmc.off{padding:1px 5px;color:var(--sub);background:#f3f4f6}
+</style>
 <style id="mobGyStyle">/* 1.30.2：スマホの出番表に行事 */
 .mgyd{margin:2px 4px 4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px}.mgyd .gychip{display:inline-block;max-width:70vw}
 .mwkt .mgyr th,.mwkt .mgyr td{background:#fffbe6;padding:1px;vertical-align:top}
@@ -2340,11 +2354,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.30.3';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.30.5';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=212;
+const APP_REL=214;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.30.5','2026-12-23','スマホの出番表「月」をカレンダーの形に（マスに自分の出番・出る人数・休みの人数・行事の印）。日付を押すとその週の表へ'],
+  ['1.30.4','2026-12-23','スマホの出番表に「月」（全員の1か月を1日1行で。出る人は出番つき、休みの人はまとめて。◀▶で来月・再来月も）。週の表で、行事が入ると表が横に広がっていたのを直す'],
   ['1.30.3','2026-12-22','案内板の対象営業所を、メインとサブで別々に選べるように（例：横浜だけ・藤沢だけ・両方）。今までの書き込みは今までどおり（横浜＝横浜と藤沢）。LINE WORKS の送り先も同じ（サーバー 1.17.1 が必要）。人を選ぶ（個別案内）はそのまま'],
   ['1.30.2','2026-12-22','スマホ版の出番表に行事を出す（日：上に一覧、週：いちばん上の行、月：日付の下。押すと行事・案内板の掲示を開く）。Form-G の日次チェックの下に、貸与物が未登録のため出ていない人（営業所ごと）を出す'],
   ['1.30.1','2026-12-21','出番表で、1件の予定が午前と午後の2か所に出て2件に見えていたのを、1か所にだけ出すように。12時前に始まり14:00までに終わる＝午前、それより後まで続く・終日・時間未定＝午前と午後の中央に1つ、12時台に始まり13:00までに終わる＝中央、それより後まで続く＝午後、13時以降に始まる＝午後'],
@@ -11956,7 +11972,7 @@ function renderMobShift(){const box=$('#mobShift');if(!box)return;setTimeout(()=
   {const sc=viewScope();if(sc&&!scopeOk(S.shOffice,sc))S.shOffice=viewScopeHome(sc)}
   const offSel=(()=>{const s=document.createElement('select');const sc=viewScope();if(sc)scopeOfficeOptions(s,S.shOffice||'',sc);else officeOptions(s,S.shOffice||'');return s.options.length>1?`<select id="mobShOff">${s.innerHTML}</select>`:''})();
   const lrN=lrCanDecide()?live('reqs').filter(r=>r.status==='申請中').length:0;
-  let h=(lrN?`<button type="button" class="mlrbar" data-lrmob="1"><span>📋 休みの申請　承認待ち <b>${lrN}件</b></span><span class="grow"></span><span>開く ›</span></button>`:'')+`<div class="mseg"><button type="button" data-mobsh="day" class="${mode==='day'?'on':''}">日</button><button type="button" data-mobsh="week" class="${mode==='week'?'on':''}">週</button><button type="button" data-mobsh="who" class="${mode==='who'?'on':''}">人</button>${offSel}</div>`;
+  let h=(lrN?`<button type="button" class="mlrbar" data-lrmob="1"><span>📋 休みの申請　承認待ち <b>${lrN}件</b></span><span class="grow"></span><span>開く ›</span></button>`:'')+`<div class="mseg"><button type="button" data-mobsh="day" class="${mode==='day'?'on':''}">日</button><button type="button" data-mobsh="week" class="${mode==='week'?'on':''}">週</button><button type="button" data-mobsh="mon" class="${mode==='mon'?'on':''}">月</button><button type="button" data-mobsh="who" class="${mode==='who'?'on':''}">人</button>${offSel}</div>`;
   const chip=(rec0,dd)=>{const o=shRecOrDef(rec0,dd||day),rec=o.rec;const c=mobShCode(rec);if(!c.code)return '<span class="mcd none">—</span>';return `<span class="mcd ${o.def?'mdef':''}" style="--bgc:${c.color};--ci:${ink(c.color)}">${esc(furiDisp(c.code,dd||day))}</span>`};
   const fkS=(sid,dd,rec0)=>{const f=fkTxt(sid,dd,rec0);return f?`<span class="mfk">${esc(f.s)}</span>`:''};
   const tm=(rec0,dd)=>{const rec=shRecOrDef(rec0,dd||day).rec;if(!rec||!rec.code)return '';const ci=codeInfo(rec.code);const t=shiftTimes(rec,ci);return (t.s?shFmt(t.s)+(t.e?'〜'+shFmt(t.e):''):'')+(rec.taiki?' ＋待機':'')+(rec.teiji?' 定時':'')+(rec.hikyu?' 必休':'')};
@@ -11972,8 +11988,17 @@ function renderMobShift(){const box=$('#mobShift');if(!box)return;setTimeout(()=
   else if(mode==='week'){const ws=weekStart(day),days=[...Array(7)].map((_,i)=>addDays(ws,i));
     h+=`<div class="mbar"><button type="button" data-mobshd="-7" aria-label="前の週">◀</button><button type="button" data-mobshd="0">今週</button><button type="button" data-mobshd="7" aria-label="次の週">▶</button><b class="mtitle">${md(days[0])}〜${md(days[6])}</b></div>
      <div class="mwkt"><table><thead><tr><th class="nm"></th>${days.map(d=>{const w=parseYmd(d).getDay();return `<th class="${holName(d)||w===0?'sun':w===6?'sat':''} ${d===today()?'td':''}">${WD[w]}<br>${parseYmd(d).getDate()}</th>`}).join('')}</tr></thead>
-     <tbody>${(()=>{const G=days.map(d=>gyOn(d,S.shOffice||''));return G.some(x=>x.length)?`<tr class="mgyr"><th class="nm">行事</th>${G.map((L,i)=>`<td class="mgyc ${days[i]===today()?'td':''}">${L.map(g=>gyChip(g,'mini')).join('')}</td>`).join('')}</tr>`:''})()}${staff.map(s=>`<tr><th class="nm"><button type="button" data-mobwho="${s.id}">${esc(s.short||s.name)}</button></th>${days.map(d=>{const r0=shiftRec(shiftMap,s.id,d),o=shRecOrDef(r0,d),r=o.rec,c=mobShCode(r);return `<td class="mcell ${d===today()?'td':''} ${o.def?'mdef':''}" data-sh="${s.id}" data-d="${d}" style="${c.code?`background:${c.color};color:${ink(c.color)}`:''}">${esc(c.code?furiDisp(c.code,d):'')}${r0&&r0.taiki?'<sup>待</sup>':''}${(()=>{const f=fkTxt(s.id,d,r0);return f?`<span class="mfkw">${esc(f.s)}</span>`:''})()}${shHalfBar(s.id,d)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+     <tbody>${(()=>{const G=days.map(d=>gyOn(d,S.shOffice||''));return G.some(x=>x.length)?`<tr class="mgyr"><th class="nm">行事</th>${G.map((L,i)=>`<td class="mgyc ${days[i]===today()?'td':''}"><div class="mgyw">${L.map(g=>gyChip(g,'mini')).join('')}</div></td>`).join('')}</tr>`:''})()}${staff.map(s=>`<tr><th class="nm"><button type="button" data-mobwho="${s.id}">${esc(s.short||s.name)}</button></th>${days.map(d=>{const r0=shiftRec(shiftMap,s.id,d),o=shRecOrDef(r0,d),r=o.rec,c=mobShCode(r);return `<td class="mcell ${d===today()?'td':''} ${o.def?'mdef':''}" data-sh="${s.id}" data-d="${d}" style="${c.code?`background:${c.color};color:${ink(c.color)}`:''}">${esc(c.code?furiDisp(c.code,d):'')}${r0&&r0.taiki?'<sup>待</sup>':''}${(()=>{const f=fkTxt(s.id,d,r0);return f?`<span class="mfkw">${esc(f.s)}</span>`:''})()}${shHalfBar(s.id,d)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
      <div class="hleg"><button type="button" id="mobFreeTg" class="${S.mobFree===false?'':'on'}">${S.mobFree===false?'空きを表示':'空きの表示 ✓'}</button>${S.mobFree===false?'':'<span class="lg1"><span class="hall">空</span>一日空き</span><span class="lg1"><span class="hbar"><i class="hfree"></i><i style="background:#64748b"></i></span>左＝午前・右＝午後（色＝予定あり・白＝空き）</span>'}</div>`}
+  else if(mode==='mon'){const ym=S.mobShYM||currentShiftYM();const[from,to]=shiftRange(ym);const[y,m]=ym.split('-');const me=meId();
+    /* 1.30.5：月（カレンダーの形）。マスには 自分の出番・出る人数／休みの人数・行事。日付を押すとその週の表へ */
+    const ws=weekStart(from),we=addDays(weekStart(to),6),wd=[...Array(7)].map((_,i)=>parseYmd(addDays(ws,i)).getDay());
+    h+=`<div class="mbar"><button type="button" data-mobshm="-1" aria-label="前の月度">◀</button><button type="button" data-mobshm="0">今月度</button><button type="button" data-mobshm="1" aria-label="次の月度">▶</button><b class="mtitle">${y}年${Number(m)}月度</b></div>
+     <div class="mmon mshmon"><div class="mwk">${wd.map(w=>`<span class="${w===0?'sun':w===6?'sat':''}">${WD[w]}</span>`).join('')}</div><div class="mdays">`;
+    for(let d=ws;d<=we;d=addDays(d,1)){const dd=parseYmd(d),w=dd.getDay(),out=d<from||d>to,G=gyOn(d,S.shOffice||'');let on=0,off=0,mine=null;
+      staff.forEach(s=>{const r0=shiftRec(shiftMap,s.id,d),r=shRecOrDef(r0,d).rec;if(!r||!r.code)return;const ci=codeInfo(r.code);const rest=!!ci&&['休日','年次休暇','振替休日','特別休暇'].includes(ci.cat)&&!r.taiki;rest?off++:on++;if(s.id===me)mine=r0});
+      h+=`<button type="button" class="mday ${out?'out':''} ${d===today()?'td':''} ${holName(d)||w===0?'sun':w===6?'sat':''}" data-mobshwk="${d}" title="${esc(G.map(g=>g.name).join('、'))}"><span class="dn">${dd.getDate()}</span>${me&&staff.some(s=>s.id===me)?chip(mine,d):''}<em class="mcnt">${on?'<b>'+on+'</b>':''}${off?'<s>休'+off+'</s>':''}</em>${G.length?`<i class="mgybar" style="background:${gyColor(G[0].kind)}"></i>`:''}</button>`}
+    h+=`</div></div><div class="hleg"><span class="lg1">上＝自分の出番</span><span class="lg1"><b>7</b>＝出る人数</span><span class="lg1">休2＝休みの人数</span><span class="lg1">下の色の線＝行事あり（色は行事の種類）</span></div><div class="small muted" style="margin:6px 4px">日付を押すと、その週の表を出します</div>`}
   else{const sid=S.mobShWho||meId()||(staff[0]||{}).id;const ym=S.mobShYM||currentShiftYM();const[from,to]=shiftRange(ym);const[y,m]=ym.split('-');
     h+=`<div class="mbar"><button type="button" data-mobshm="-1" aria-label="前の月度">◀</button><button type="button" data-mobshm="0">今月度</button><button type="button" data-mobshm="1" aria-label="次の月度">▶</button><b class="mtitle">${y}年${Number(m)}月度</b></div>
      <div style="margin:4px"><select id="mobShWho">${staff.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div><div class="mshl">`;
@@ -12005,6 +12030,7 @@ document.addEventListener('click',ev=>{if(!isMob())return;const cl=s=>ev.target.
   if(cl('#mobA2hs')){a2hsRun();return}
   if(cl('#mobFreeTg')){S.mobFree=S.mobFree===false;try{localStorage.setItem(LS+'mobFree',S.mobFree?'':'0')}catch(e){}renderMobShift();return}
   if(x=cl('[data-mobsh]')){S.mobShMode=x.dataset.mobsh;renderMobShift();return}
+  if(x=cl('[data-mobshwk]')){S.mobShDay=x.dataset.mobshwk;S.mobShMode='week';renderMobShift();pgScrollTo(0,0);return}   /* 1.30.5：月のマスを押すとその週 */
   if(x=cl('[data-mobshd]')){const n=Number(x.dataset.mobshd);S.mobShDay=n?addDays(S.mobShDay||today(),n):today();renderMobShift();return}
   if(x=cl('[data-mobshm]')){const n=Number(x.dataset.mobshm);S.mobShYM=n?ymShift(S.mobShYM||currentShiftYM(),n):currentShiftYM();S.shiftYM=S.mobShYM;renderMobShift();setTimeout(gArcCheckSafe,30);return}
   if(x=cl('[data-mobwho]')){S.mobShWho=x.dataset.mobwho;S.mobShMode='who';renderMobShift();pgScrollTo(0,0);return}

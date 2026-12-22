@@ -1330,6 +1330,13 @@ body:not(.mob) table.stkPage>thead th{top:var(--stkTop,calc(var(--hdrH,46px) + v
 #tab-set .sidenav small{font-size:10.5px;opacity:.75;margin-left:2px;font-weight:400}
 .sidebc{font-size:12.5px;color:#64748b;margin:0 0 8px 2px}.sidebc b{color:var(--aiInk,#16234a)}
 </style>
+<style id="fgNoHoldStyle">.fgnohold{border-left:4px solid #e0a100;background:#fff8e1}</style>
+<style id="mobGyStyle">/* 1.30.2：スマホの出番表に行事 */
+.mgyd{margin:2px 4px 4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px}.mgyd .gychip{display:inline-block;max-width:70vw}
+.mwkt .mgyr th,.mwkt .mgyr td{background:#fffbe6;padding:1px;vertical-align:top}
+.mwkt td.mgyc .gychip.mini,.mgym .gychip.mini{display:block;font-size:9px;line-height:1.35;padding:0 2px;margin:1px 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mgym{display:block;max-width:100%}
+</style>
 <style id="shMidStyle">/* 1.30.1：出番表の「午前午後あわせて1件」は午前と午後の段の中央に1つだけ */
 .sh td.c .mkw{position:relative}
 .sh td.c .mk.mid{position:absolute;left:0;right:0;top:0;bottom:0;border-top:none!important;padding:0 1px;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -2333,11 +2340,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.30.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.30.3';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=210;
+const APP_REL=212;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.30.3','2026-12-22','案内板の対象営業所を、メインとサブで別々に選べるように（例：横浜だけ・藤沢だけ・両方）。今までの書き込みは今までどおり（横浜＝横浜と藤沢）。LINE WORKS の送り先も同じ（サーバー 1.17.1 が必要）。人を選ぶ（個別案内）はそのまま'],
+  ['1.30.2','2026-12-22','スマホ版の出番表に行事を出す（日：上に一覧、週：いちばん上の行、月：日付の下。押すと行事・案内板の掲示を開く）。Form-G の日次チェックの下に、貸与物が未登録のため出ていない人（営業所ごと）を出す'],
   ['1.30.1','2026-12-21','出番表で、1件の予定が午前と午後の2か所に出て2件に見えていたのを、1か所にだけ出すように。12時前に始まり14:00までに終わる＝午前、それより後まで続く・終日・時間未定＝午前と午後の中央に1つ、12時台に始まり13:00までに終わる＝中央、それより後まで続く＝午後、13時以降に始まる＝午後'],
   ['1.30.0','2026-12-21','「📌 日時未定」を「📌 未確定案件」に：日未定・時間未定・内容不明・延期で延期先が未定 を数えて一覧に（区分で絞り込み。1件で重なっても合計は1件）。予定に「📨 内容不明（依頼メール・詳細がまだ）」と「待っているもの」を追加し、カレンダー・出番表・スマホ・予定の中身に印。延期先を作らなくてよい延期は「不要」で外せる（変更履歴に残る）。件数のバッジに時間未定が入っていなかったのを直す。出番表：午前に始まり 13:00 までに終わる作業（例：11:30〜12:30）は午前の予定として扱う'],
   ['1.29.3','2026-12-21','予定の「顧客・店舗」欄で、GCDB の客先・店舗が出ず「見つかりません」になる人がいたのを直す。GCDB の一覧は Task一覧・Task依頼・客先マスタなどを一度開いた端末でしか読み込まれていなかった（カレンダーだけ使う人は登録済みの客先しか出なかった）。この欄を押したときに読み込むように。読み込めなかったときは理由を出す'],
@@ -3020,7 +3029,7 @@ function seed0(){
   const c4=cfg();if(rawVer()<6){ /* 夏季休暇は年2日まで */
     setCfg({shiftCodes:c4.shiftCodes.map(x=>x.code==='夏休'&&x.max==null?{...x,max:2}:x),codesVer:6})}
   const c5=cfg();if(rawVer()<7){ /* 旧初期値の「町田」が使われていなければ外す */
-    const used=o=>DB.staff.some(x=>!x.deleted&&(x.office===o||x.affil===o))||(c5.reqRules||[]).some(r=>r.office===o||r.office==='@'+o)||live('notices').some(n=>(n.offices||[]).includes(o));
+    const used=o=>DB.staff.some(x=>!x.deleted&&(x.office===o||x.affil===o))||(c5.reqRules||[]).some(r=>r.office===o||r.office==='@'+o)||live('notices').some(n=>(n.offices||[]).includes(o)||(n.offices||[]).includes('='+o));
     const offs=c5.offices.filter(o=>!(o==='町田'&&!used(o)&&!officeChildren(o).length));const ot=Object.assign({},c5.officeType||{});if(!offs.includes('町田'))delete ot['町田'];
     setCfg({offices:offs.length?offs:['本所'],officeType:ot,codesVer:7})}
   const c6=cfg();if(rawVer()<8){ /* 年末年始休暇（12/30〜1/4） */
@@ -3154,8 +3163,8 @@ function auditOther(c,cat,act,p,r,d,ch){
     if(act==='変更'){[['区分','kind'],['割当','assign'],['使用者','staffId'],['営業所','office'],['メーカー','maker'],['車種','model'],['色','color'],['ナンバー','plate'],['年式','year'],['車検満了日','shaken'],['任意保険満期','insEnd'],['保険の確認日','insChecked'],['保険会社','insCo'],['補償内容','insNote'],['状態','status'],['メモ','note']].forEach(([l,k])=>ch(l,k==='staffId'?sName(p[k]):p[k],k==='staffId'?sName(r[k]):r[k]));ch('月極駐車場',carPark(p)?'停める':'停めない',carPark(r)?'停める':'停めない')}
     return act!=='変更'||d.length?{cat,action:act,target,detail:act==='変更'?d.join('／'):`${x.maker||''} ${x.model||''} ${x.color||''}`}:null}
   if(c==='notices'){const x=r.deleted?p:r;const target=`「${x.title||''}」`;
-    if(act==='変更'){ch('タイトル',p.title,r.title);ch('重要',p.important?'あり':'なし',r.important?'あり':'なし');ch('ピン留め',p.pinned?'あり':'なし',r.pinned?'あり':'なし');ch('掲載期間',(p.from||'')+'〜'+(p.to||''),(r.from||'')+'〜'+(r.to||''));ch('対象',(p.offices||[]).join('・')||'全員',(r.offices||[]).join('・')||'全員');if(!same(p.body,r.body))d.push('本文を変更');if(!same(p.links,r.links))d.push('関連リンクを変更');if((r.rev||1)!==(p.rev||1))d.push(`第${r.rev}版（全員に再確認を依頼）`)}
-    return act!=='変更'||d.length?{cat,action:act==='追加'?'掲示':act,target,detail:act==='変更'?d.join('／'):`${x.important?'重要・':''}${x.category||''}／対象 ${(x.offices||[]).join('・')||'全員'}`}:null}
+    if(act==='変更'){ch('タイトル',p.title,r.title);ch('重要',p.important?'あり':'なし',r.important?'あり':'なし');ch('ピン留め',p.pinned?'あり':'なし',r.pinned?'あり':'なし');ch('掲載期間',(p.from||'')+'〜'+(p.to||''),(r.from||'')+'〜'+(r.to||''));ch('対象',ntOffDisp(p.offices)||'全員',ntOffDisp(r.offices)||'全員');if(!same(p.body,r.body))d.push('本文を変更');if(!same(p.links,r.links))d.push('関連リンクを変更');if((r.rev||1)!==(p.rev||1))d.push(`第${r.rev}版（全員に再確認を依頼）`)}
+    return act!=='変更'||d.length?{cat,action:act==='追加'?'掲示':act,target,detail:act==='変更'?d.join('／'):`${x.important?'重要・':''}${x.category||''}／対象 ${ntOffDisp(x.offices)||'全員'}`}:null}
   if(c==='comments'){const x=r.deleted?p:r;const n=byId('notices',x.noticeId)||{};return {cat,action:r.deleted?'返信を削除':'返信',target:`「${n.title||''}」`,detail:`${x.name||''}：${String(x.body||'').replace(/\s+/g,' ').slice(0,60)}`}}
   if(c==='acks'){const n=byId('notices',r.noticeId)||{};return {cat,action:'確認',target:`「${n.title||''}」`,detail:`${r.name||sName(r.staffId)} が第${r.rev||1}版を確認（${fmtAtFull(r.at)}）`}}
   if(c==='tags'||c==='models'){const x=r.deleted?p:r;const target=(c==='tags'?'作業種別 ':'機種 ')+(x.name||'');
@@ -6111,7 +6120,11 @@ function ntTo(n){return (n.toIds||[]).filter(Boolean)}
 function ntNeedAck(n){return !!n.important||ntTo(n).length>0}
 function ntAdmin(){const me=byId('staff',meId());return isAdminMode()||!!(me&&me.access==='admin')}
 function ntVisible(n){const to=ntTo(n);if(!to.length)return true;const me=meId();return ntAdmin()||(!!me&&(to.includes(me)||n.postedById===me))}
-function ntTargets(n){const to=ntTo(n);if(to.length)return to.map(id=>byId('staff',id)).filter(Boolean);const offs=n.offices||[];return staffSorted().filter(s=>staffStatus(s)==='在職'&&(!offs.length||offs.some(o=>s.office===o||officeParent(s.office)===o)))}
+function ntTargets(n){const to=ntTo(n);if(to.length)return to.map(id=>byId('staff',id)).filter(Boolean);const offs=n.offices||[];return staffSorted().filter(s=>staffStatus(s)==='在職'&&(!offs.length||offs.some(o=>o[0]==='='?s.office===o.slice(1):(s.office===o||officeParent(s.office)===o))))}
+/* 1.30.3：案内板の対象営業所。'=横浜'＝横浜だけ（サブを含めない）、'横浜'＝横浜とサブ（今までの書き込みもこの意味のまま）、'藤沢'＝藤沢だけ */
+function ntOffSet(offs){const S0=new Set();(offs||[]).forEach(o=>{if(o[0]==='=')S0.add(o.slice(1));else{S0.add(o);officeChildren(o).forEach(c=>S0.add(c))}});return S0}
+function ntOffPack(sel){const out=[];const S1=new Set(sel);cfg().offices.filter(o=>!officeParent(o)).forEach(m=>{const ch=officeChildren(m);if(!ch.length){if(S1.has(m))out.push(m);return}if(S1.has(m)&&ch.every(c=>S1.has(c))){out.push(m);return}if(S1.has(m))out.push('='+m);ch.forEach(c=>{if(S1.has(c))out.push(c)})});return out}
+function ntOffDisp(offs){return [...ntOffSet(offs)].sort((a,b)=>officeOrder(a)-officeOrder(b)).join('・')}
 function ntForMe(n){const me=meId();if(ntTo(n).length)return !!me&&ntTo(n).includes(me);if(!(n.offices||[]).length)return true;return !!me&&ntTargets(n).some(s=>s.id===me)}
 function ntMine(n){return !!meId()&&n.postedById===meId()}
 function ntCanEdit(n){return can('portal')||ntMine(n)}
@@ -6141,7 +6154,7 @@ function ntCard(n){
    <div class="nh">${n.pinned?'<span class="pill pin">📌 ピン留め</span>':''}${to.length?'<span class="pill imp" style="background:#7c3aed">個別・要確認</span>':n.important?'<span class="pill imp">重要・要確認</span>':''}${myst}<span class="pill cat">${esc(n.category||'お知らせ')}</span><span class="nt">${isNew?'<span class="newb">新着</span><span class="newm">'+esc(n.title)+'</span>':esc(n.title)}</span><span class="grow"></span>
     ${ntCanEdit(n)?`<button class="sm" data-ntedit="${n.id}">編集</button>`:''}</div>
    <div class="nb ${long&&!exp?'clamp':''}">${linkify(n.body)}</div>${long?`<button type="button" class="ntmore foldpill ${exp?'on':''}" data-ntexp="${n.id}">${exp?'▲ 閉じる':'▼ 続きを開く'}</button>`:''}${ntLinksHTML(n)}
-   <div class="nm"><span>✍ <b>${esc(n.postedBy||'')}</b> ${fmtAtFull(n.postedAt)}${n.rev>1||n.editedAt?`（${n.rev>1?'第'+n.rev+'版 ':''}${fmtAtFull(n.editedAt)}更新${n.editedBy&&n.editedBy!==n.postedBy?' '+esc(n.editedBy):''}）`:''}</span><span>対象：${to.length?'👤 '+esc(to.map(sName).join('・')):(n.offices||[]).length?esc(n.offices.join('・')):'全員'}</span>${n.to?`<span>掲載：〜${md(n.to)}</span>`:''}
+   <div class="nm"><span>✍ <b>${esc(n.postedBy||'')}</b> ${fmtAtFull(n.postedAt)}${n.rev>1||n.editedAt?`（${n.rev>1?'第'+n.rev+'版 ':''}${fmtAtFull(n.editedAt)}更新${n.editedBy&&n.editedBy!==n.postedBy?' '+esc(n.editedBy):''}）`:''}</span><span>対象：${to.length?'👤 '+esc(to.map(sName).join('・')):(n.offices||[]).length?esc(ntOffDisp(n.offices)):'全員'}</span>${n.to?`<span>掲載：〜${md(n.to)}</span>`:''}
     ${ntNeedAck(n)?`<span class="ackbar" title="対象 ${tg.length}人中 ${done}人が確認"><span class="bar"><i style="width:${tg.length?Math.round(done/tg.length*100):0}%"></i></span>確認 ${done}/${tg.length}人</span><button class="sm" data-ackview="${n.id}">確認状況</button>`:''}
     <button class="sm" data-cmtog="${n.id}">💬 返信 ${cm.length}件</button>
     <span class="grow"></span>
@@ -6243,7 +6256,7 @@ function openNotice(id,opt){
      <label title="${mgr?'':'案内板の「編集」権限がある人が設定できます'}"><input type="checkbox" id="nt_pin" ${n.pinned?'checked':''} ${mgr?'':'disabled'}> 📌 ピン留め</label></span>
    <label>対象</label><div>${(()=>{const md=ntTo(n).length?'people':(n.offices||[]).length?'office':'all';const r=(v,t)=>`<label class="ntmode"><input type="radio" name="nt_mode" value="${v}" ${md===v?'checked':''}> ${t}</label>`;
      return `<div class="row" style="gap:6px 14px">${r('all','全員')}${r('office','営業所を選ぶ')}${r('people','人を選ぶ（個別案内）')}</div>
-     <div id="nt_offs" class="row ${md==='office'?'':'hidden'}" style="gap:4px 12px;margin-top:4px">${offs.map(o=>`<label><input type="checkbox" class="nt_off" value="${esc(o)}" ${(n.offices||[]).includes(o)?'checked':''}> ${esc(o)}${officeChildren(o).length?'（'+officeChildren(o).join('・')+'含む）':''}</label>`).join('')}</div>
+     <div id="nt_offs" class="row ${md==='office'?'':'hidden'}" style="gap:4px 12px;margin-top:4px">${(()=>{const S0=ntOffSet(n.offices);return offs.map(o=>[o].concat(officeChildren(o)).map(x=>`<label><input type="checkbox" class="nt_off" value="${esc(x)}" ${S0.has(x)?'checked':''}> ${officeParent(x)?'└ ':''}${esc(x)}</label>`).join('')).join('<span class="small muted">｜</span>')})()}<span class="small muted" style="flex-basis:100%">メインとサブは別々に選べます（両方に出すときは両方にチェック）</span></div>
      <div id="nt_people" class="${md==='people'?'':'hidden'}" style="margin-top:4px"><div class="small muted" style="margin-bottom:2px">選んだ人と管理者だけに見えます。確認を求めます</div><div class="row" style="gap:4px 10px;flex-wrap:wrap;max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px">${staffSorted().filter(s=>staffStatus(s)==='在職').map(s=>`<label class="small"><input type="checkbox" class="nt_p" value="${s.id}" ${ntTo(n).includes(s.id)?'checked':''}> ${esc(s.name)}<span class="muted">${s.office?'（'+esc(s.office)+'）':''}</span></label>`).join('')}</div></div>`})()}</div>
    <label>LINE WORKS</label><label style="text-align:left"><input type="checkbox" id="nt_lw" ${n._new?'':'data-old="1"'}> LINE WORKS でも知らせる（確認を求める案内には「確認しました」ボタンを付けます）</label>
    <label>掲載期間</label><span class="row"><input type="date" id="nt_from" value="${esc(n.from||'')}"> 〜 <input type="date" id="nt_to" value="${esc(n.to||'')}"><span class="small muted">終了日が空欄なら、削除するまで掲載</span></span>
@@ -6264,7 +6277,7 @@ function saveNotice(){
   const mode=(document.querySelector('input[name=nt_mode]:checked')||{}).value||'all';const pick=mode==='people';
   const toIds=pick?[...document.querySelectorAll('.nt_p:checked')].map(x=>x.value):[];
   if(pick&&!toIds.length){alert('宛先の人を選んでください');return}
-  const offs=mode==='office'?[...document.querySelectorAll('.nt_off:checked')].map(x=>x.value):[];
+  const offs=mode==='office'?ntOffPack([...document.querySelectorAll('.nt_off:checked')].map(x=>x.value)):[];
   if(mode==='office'&&!offs.length){alert('営業所を選んでください');return}
   const lwOn=!!($('#nt_lw')&&$('#nt_lw').checked);
   const from=$('#nt_from').value,to=$('#nt_to').value;if(from&&to&&to<from){alert('掲載期間の終了日が開始日より前です');return}
@@ -10818,7 +10831,7 @@ function fgVDaily(){const d=FG.date,r=fgRec(d)||{},st=fgDay(d),p=fgPeriod(d),its
   let h=fgCloseBanner()+`<div class="panel"><div class="row"><button class="sm" data-fgdo="dprev">◀ 前日</button><input type="date" id="fgDate" value="${d}"><button class="sm" data-fgdo="dnext">翌日 ▶</button><button class="sm" data-fgdo="dtoday">今日</button>
     <b style="font-size:16px;margin-left:6px">${md(d)}</b><span class="fgbadge ${scl}">${sl}</span><span class="small muted">${p.label}：${md(p.start)}〜${md(p.end)}</span></div>${fgStrip(d)}
     <div class="small muted" style="margin-top:4px">色：黄＝入力途中／緑＝入力済／青＝報告済／灰＝全員休み／赤点＝紛失・異常あり。<b>休み</b>は出番表から自動で入ります（休み系の出番・土日祝の空欄・必休）。</div></div>`;
-  if(!mems.length)return h+`<div class="panel">この営業所に、貸与物が登録されたメンバーがいません。${fgCanStamp()?'「貸与物とメンバー」で貸与状況を登録してください。':''}</div>`;
+  if(!mems.length)return h+`<div class="panel">この営業所に、貸与物が登録されたメンバーがいません。${fgCanStamp()?'「貸与物とメンバー」で貸与状況を登録してください。':''}</div>`+fgNoHoldNote();
   h+=`<div class="panel">${ed?`<div class="row" style="margin-bottom:8px"><button class="sm primary" data-fgdo="allok">未入力をすべて〇にする</button><button class="sm" data-fgdo="alloff">全員休み（営業所の休業日）</button><button class="sm" data-fgdo="dclear">この日の入力をクリア</button>
     <span class="small muted">マスを押すと「空 → 〇 → × → 空」。×は紛失・不携帯・破損など。グレーは貸与なし。</span></div>`:'<div class="small muted" style="margin-bottom:6px">閲覧のみ（入力は「Form-G入力」の権限が必要です）</div>'}
    <div class="scroll" style="max-height:none" data-nodirty="1"><table class="fggrid"><thead><tr><th rowspan="2">No</th><th rowspan="2">氏名</th><th rowspan="2">休み</th>${fgCatRuns(its).map(c=>`<th colspan="${c.n}">${esc(c.cat)}</th>`).join('')}<th rowspan="2">行</th><th rowspan="2">備考（異常の内容など）</th></tr>
@@ -10837,7 +10850,12 @@ function fgVDaily(){const d=FG.date,r=fgRec(d)||{},st=fgDay(d),p=fgPeriod(d),its
    <div class="panel"><h3 style="margin:0 0 8px">この日の集計</h3><div class="fgsum"><div>対象<b>${st.total}</b>名</div><div>確認済<b>${st.done}</b>名</div><div>休み<b>${st.off}</b>名</div><div>未入力<b style="color:${st.blank?'#8a6100':'inherit'}">${st.blank}</b>件</div><div>紛失・異常<b style="color:${st.anom.length?'var(--danger)':'inherit'}">${st.anom.length}</b>件</div></div>
     ${st.anom.length?`<div class="err" style="margin-top:8px">${st.anom.map(a=>`・${esc(a.m.name)}：${esc(a.it.name)}`).join('<br>')}</div>`:''}
     <div class="row" style="margin-top:10px"><button class="primary sm" data-fgdo="tomail">${p.label}の報告（PDF・メール）へ →</button></div></div></div>`;
+  h+=fgNoHoldNote();
   return h}
+/* 1.30.2：この営業所（サブを含む）に在籍しているのに、貸与物が1つも登録されていないため Form-G に出ていない人を知らせる（黙って消えると気づけないため） */
+function fgNoHoldNote(){const o=fgOffice();if(!o)return '';const L=staffSorted(true).filter(s=>officeMatch(s.office,o)&&staffStatus(s)==='在職'&&!Object.keys(fgHold(s.id)).length);if(!L.length)return '';
+  const by={};L.forEach(s=>{const k=s.office||'（営業所なし）';(by[k]=by[k]||[]).push(s.name)});
+  return `<div class="panel fgnohold"><b>⚠ 貸与物が登録されていないため、Form-G に出ていない人：${L.length}名</b><div class="small" style="margin-top:4px">${Object.keys(by).map(k=>`${esc(officeDisp(k))}：${by[k].map(esc).join('、')}`).join('<br>')}</div><div class="small muted" style="margin-top:4px">${fgCanStamp()?'「貸与物とメンバー」で貸与している品目にチェックを入れると、日次チェックと報告に出ます。':'責任者に「貸与物とメンバー」での登録を頼んでください。'}</div></div>`}
 function fgVMonthly(){const p=fgPeriod(FG.date),its=fgItems(),mems=fgMembers(p.days),ed=fgCanIn();
   let h=fgCloseBanner()+`<div class="panel"><div class="row"><button class="sm" data-fgdo="mprev">◀ 前月度</button><b style="font-size:16px">${p.label}</b><button class="sm" data-fgdo="mnext">次月度 ▶</button><span class="small muted">${md(p.start)}〜${md(p.end)}</span>${fgRepM(p.ym)?'<span class="fgbadge b-rep">報告済</span>':''}<span class="grow"></span>
     ${fgCanStamp()?`<button class="sm" data-fgdo="bulkstamp">${esc(meName()||'責任者')}の確認印を一括で押す</button>`:''}<button class="sm" data-fgdo="mpdf">PDFを表示</button><button class="sm primary" data-fgdo="tomail">この月度を報告（PDF・メール）へ →</button></div>
@@ -11946,6 +11964,7 @@ function renderMobShift(){const box=$('#mobShift');if(!box)return;setTimeout(()=
     const rows=staff.map(s=>({s,rec:shiftRec(shiftMap,s.id,day)}));const work=rows.filter(x=>{const t=x.rec&&x.rec.code&&shiftTimes(x.rec,codeInfo(x.rec.code));return t&&t.s}).length,tk=rows.filter(x=>x.rec&&x.rec.taiki).length;
     const evs=live('events').filter(e=>!evDead(e)&&evOnDate(e,day));
     h+=`<div class="mbar"><button type="button" data-mobshd="-1" aria-label="前の日">◀</button><button type="button" data-mobshd="0">今日</button><button type="button" data-mobshd="1" aria-label="次の日">▶</button><b class="mtitle ${holName(day)||w===0?'sun':w===6?'sat':''}">${dd.getMonth()+1}/${dd.getDate()}（${WD[w]}）${esc(holName(day)||'')}</b></div>
+     ${(()=>{const G=gyOn(day,S.shOffice||'');return G.length?`<div class="mgyd">📅 行事：${G.map(g=>gyChip(g)).join('')}</div>`:''})()}
      <div class="small muted" style="margin:2px 4px 6px">時間のある出番 ${work} 人・待機 ${tk} 人</div>
      <div class="mshl">${rows.map(({s,rec})=>{const n=evs.filter(e=>(e.staffIds||[]).includes(s.id)).length;return `<div class="mshr"><button type="button" class="mnm" data-mobwho="${s.id}">${esc(s.short||s.name)}</button>
        <button type="button" class="mcell" data-sh="${s.id}" data-d="${day}">${chip(rec)}<span class="mtm">${esc(tm(rec))}</span>${fkS(s.id,day,rec)}</button>${n?`<span class="mevn" title="この日の予定">予定${n}</span>`:''}</div>`}).join('')}</div>
@@ -11953,14 +11972,15 @@ function renderMobShift(){const box=$('#mobShift');if(!box)return;setTimeout(()=
   else if(mode==='week'){const ws=weekStart(day),days=[...Array(7)].map((_,i)=>addDays(ws,i));
     h+=`<div class="mbar"><button type="button" data-mobshd="-7" aria-label="前の週">◀</button><button type="button" data-mobshd="0">今週</button><button type="button" data-mobshd="7" aria-label="次の週">▶</button><b class="mtitle">${md(days[0])}〜${md(days[6])}</b></div>
      <div class="mwkt"><table><thead><tr><th class="nm"></th>${days.map(d=>{const w=parseYmd(d).getDay();return `<th class="${holName(d)||w===0?'sun':w===6?'sat':''} ${d===today()?'td':''}">${WD[w]}<br>${parseYmd(d).getDate()}</th>`}).join('')}</tr></thead>
-     <tbody>${staff.map(s=>`<tr><th class="nm"><button type="button" data-mobwho="${s.id}">${esc(s.short||s.name)}</button></th>${days.map(d=>{const r0=shiftRec(shiftMap,s.id,d),o=shRecOrDef(r0,d),r=o.rec,c=mobShCode(r);return `<td class="mcell ${d===today()?'td':''} ${o.def?'mdef':''}" data-sh="${s.id}" data-d="${d}" style="${c.code?`background:${c.color};color:${ink(c.color)}`:''}">${esc(c.code?furiDisp(c.code,d):'')}${r0&&r0.taiki?'<sup>待</sup>':''}${(()=>{const f=fkTxt(s.id,d,r0);return f?`<span class="mfkw">${esc(f.s)}</span>`:''})()}${shHalfBar(s.id,d)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+     <tbody>${(()=>{const G=days.map(d=>gyOn(d,S.shOffice||''));return G.some(x=>x.length)?`<tr class="mgyr"><th class="nm">行事</th>${G.map((L,i)=>`<td class="mgyc ${days[i]===today()?'td':''}">${L.map(g=>gyChip(g,'mini')).join('')}</td>`).join('')}</tr>`:''})()}${staff.map(s=>`<tr><th class="nm"><button type="button" data-mobwho="${s.id}">${esc(s.short||s.name)}</button></th>${days.map(d=>{const r0=shiftRec(shiftMap,s.id,d),o=shRecOrDef(r0,d),r=o.rec,c=mobShCode(r);return `<td class="mcell ${d===today()?'td':''} ${o.def?'mdef':''}" data-sh="${s.id}" data-d="${d}" style="${c.code?`background:${c.color};color:${ink(c.color)}`:''}">${esc(c.code?furiDisp(c.code,d):'')}${r0&&r0.taiki?'<sup>待</sup>':''}${(()=>{const f=fkTxt(s.id,d,r0);return f?`<span class="mfkw">${esc(f.s)}</span>`:''})()}${shHalfBar(s.id,d)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
      <div class="hleg"><button type="button" id="mobFreeTg" class="${S.mobFree===false?'':'on'}">${S.mobFree===false?'空きを表示':'空きの表示 ✓'}</button>${S.mobFree===false?'':'<span class="lg1"><span class="hall">空</span>一日空き</span><span class="lg1"><span class="hbar"><i class="hfree"></i><i style="background:#64748b"></i></span>左＝午前・右＝午後（色＝予定あり・白＝空き）</span>'}</div>`}
   else{const sid=S.mobShWho||meId()||(staff[0]||{}).id;const ym=S.mobShYM||currentShiftYM();const[from,to]=shiftRange(ym);const[y,m]=ym.split('-');
     h+=`<div class="mbar"><button type="button" data-mobshm="-1" aria-label="前の月度">◀</button><button type="button" data-mobshm="0">今月度</button><button type="button" data-mobshm="1" aria-label="次の月度">▶</button><b class="mtitle">${y}年${Number(m)}月度</b></div>
      <div style="margin:4px"><select id="mobShWho">${staff.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div><div class="mshl">`;
     const evs=live('events').filter(e=>!evDead(e)&&(e.staffIds||[]).includes(sid)&&e.date<=to&&evEnd(e)>=from);
     for(let d=from;d<=to;d=addDays(d,1)){const r=shiftRec(shiftMap,sid,d),dd=parseYmd(d),w=dd.getDay();const n=evs.filter(e=>evOnDate(e,d)).length;
-      h+=`<div class="mshr ${d===today()?'td':''}"><span class="mdt ${holName(d)||w===0?'sun':w===6?'sat':''}">${dd.getMonth()+1}/${dd.getDate()}（${WD[w]}）</span><button type="button" class="mcell" data-sh="${sid}" data-d="${d}">${chip(r,d)}<span class="mtm">${esc(tm(r,d))}</span>${fkS(sid,d,r)}</button>${n?`<span class="mevn">予定${n}</span>`:''}</div>`}
+      const G=gyOn(d,S.shOffice||'');
+      h+=`<div class="mshr ${d===today()?'td':''}"><span class="mdt ${holName(d)||w===0?'sun':w===6?'sat':''}">${dd.getMonth()+1}/${dd.getDate()}（${WD[w]}）${G.length?`<span class="mgym">${G.map(g=>gyChip(g,'mini')).join('')}</span>`:''}</span><button type="button" class="mcell" data-sh="${sid}" data-d="${d}">${chip(r,d)}<span class="mtm">${esc(tm(r,d))}</span>${fkS(sid,d,r)}</button>${n?`<span class="mevn">予定${n}</span>`:''}</div>`}
     h+='</div>'}
   box.innerHTML=h}
 /* ---- 押したとき ---- */

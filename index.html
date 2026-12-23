@@ -1331,6 +1331,7 @@ body:not(.mob) table.stkPage>thead th{top:var(--stkTop,calc(var(--hdrH,46px) + v
 .sidebc{font-size:12.5px;color:#64748b;margin:0 0 8px 2px}.sidebc b{color:var(--aiInk,#16234a)}
 </style>
 <style id="fgNoHoldStyle">.fgnohold{border-left:4px solid #e0a100;background:#fff8e1}</style>
+<style id="pcCopyStyle">.mem .pc[data-pccopy]{cursor:pointer}.mem .pc[data-pccopy]:hover{filter:brightness(.95);outline:1px solid var(--line)}</style>
 <style id="mobMonStyle">/* 1.30.4：スマホの出番表「月」・週の行事の幅 */
 .mwkt td.mgyc .mgyw{width:0;min-width:100%;overflow:hidden}
 .mshmon .mday{min-height:62px;padding:2px 1px;gap:1px;border:1px solid var(--line);background:#fff;border-radius:4px;color:inherit}.mshmon .mday.out{opacity:.35}.mshmon .mday .dn{font-weight:700;font-size:12.5px}
@@ -2354,11 +2355,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.30.6';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.30.7';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=215;
+const APP_REL=216;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.30.7','2026-12-23','案内板の「今日の予定」で、名前の札を押すと「名前 社有携帯の番号」をクリップボードにコピー（番号が未登録なら知らせる）'],
   ['1.30.6','2026-12-23','定期業務：業務の名前や段階を直しても、もう作られている回が作った時のまま残っていたのを直す。まだ済んでいない回は名前・段階・通知先を反映（済んだ段階の印とメモは残す）、済んだ回は名前を直し、段階が増えたときは足すか確かめる'],
   ['1.30.5','2026-12-23','スマホの出番表「月」をカレンダーの形に（マスに自分の出番・出る人数・休みの人数・行事の印）。日付を押すとその週の表へ'],
   ['1.30.4','2026-12-23','スマホの出番表に「月」（全員の1か月を1日1行で。出る人は出番つき、休みの人はまとめて。◀▶で来月・再来月も）。週の表で、行事が入ると表が横に広がっていたのを直す'],
@@ -6195,12 +6197,17 @@ function ntCard(n){
   </div>`;
 }
 /* 今日のメンバー（出勤・待機・お休み・未入力） */
+/* 1.30.7：今日の予定の名前の札を押すと「名前 社有携帯の番号」をコピー */
+document.addEventListener('click',async ev=>{const x=ev.target.closest&&ev.target.closest('[data-pccopy]');if(!x)return;ev.preventDefault();ev.stopPropagation();const s=byId('staff',x.dataset.pccopy);if(!s)return;
+  if(!s.kphone){toast(`${s.name}さんの社有携帯の番号が未登録です（従業員マスターの「社有携帯」で入れられます）`,4000);return}
+  const t=`${s.name} ${s.kphone}`;toast(await copyText(t)?`コピーしました：${t}`:'コピーできませんでした',3000)},true);
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.dataset&&ev.target.dataset.pccopy){ev.preventDefault();ev.target.click()}});
 function ptMembers(d){
   /* 1.27.0：今日の予定。営業所ごとに「● 出勤 n ● 休み n」の1行で、押すと名前の札が開く（自分の営業所は最初から開く）。
      札の色は 出勤＝緑・休み＝赤・出番未入力＝灰。開け閉めはこの画面のあいだ覚える */
   const shiftMap=new Map(live('shifts').map(r=>[r.staffId+'_'+r.date,r]));const evs=live('events').filter(e=>!evDead(e)&&evOnDate(e,d));
   const me=meId(),myOff=(byId('staff',me)||{}).office||'';const G=new Map();const g=o=>{if(!G.has(o))G.set(o,{in:[],off:[],na:[]});return G.get(o)};
-  const chip=(s,k,lb)=>`<span class="pc ${k}${s.id===me?' me':''}" title="${esc(s.name+(lb?'：'+lb:''))}"><b>${esc(lb||'－')}</b><span>${esc(s.short||s.name)}</span></span>`;
+  const chip=(s,k,lb)=>`<span class="pc ${k}${s.id===me?' me':''}" data-pccopy="${s.id}" role="button" tabindex="0" title="${esc(s.name+(lb?'：'+lb:'')+'\n押すと名前と社有携帯の番号をコピー'+(s.kphone?'（'+s.kphone+'）':'（番号は未登録）'))}"><b>${esc(lb||'－')}</b><span>${esc(s.short||s.name)}</span></span>`;
   for(const s of staffSorted().filter(x=>staffStatus(x)==='在職')){const r=shiftRec(shiftMap,s.id,d);const ci=r&&codeInfo(r.code);const o=s.office||'';
     const extra=(r&&r.taiki?'＋待':'')+(r&&r.teiji?'・定':'')+(r&&r.hikyu?'・必休':'');
     if(ci&&ci.work)g(o).in.push(chip(s,'in',r.code+extra));

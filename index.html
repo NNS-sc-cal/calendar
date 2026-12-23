@@ -2354,11 +2354,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.30.5';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.30.6';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=214;
+const APP_REL=215;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.30.6','2026-12-23','定期業務：業務の名前や段階を直しても、もう作られている回が作った時のまま残っていたのを直す。まだ済んでいない回は名前・段階・通知先を反映（済んだ段階の印とメモは残す）、済んだ回は名前を直し、段階が増えたときは足すか確かめる'],
   ['1.30.5','2026-12-23','スマホの出番表「月」をカレンダーの形に（マスに自分の出番・出る人数・休みの人数・行事の印）。日付を押すとその週の表へ'],
   ['1.30.4','2026-12-23','スマホの出番表に「月」（全員の1か月を1日1行で。出る人は出番つき、休みの人はまとめて。◀▶で来月・再来月も）。週の表で、行事が入ると表が横に広がっていたのを直す'],
   ['1.30.3','2026-12-22','案内板の対象営業所を、メインとサブで別々に選べるように（例：横浜だけ・藤沢だけ・両方）。今までの書き込みは今までどおり（横浜＝横浜と藤沢）。LINE WORKS の送り先も同じ（サーバー 1.17.1 が必要）。人を選ぶ（個別案内）はそのまま'],
@@ -3929,6 +3930,19 @@ function jbDue(t,y){/* その年の期限日の一覧 */const r=t.rule||{},L=[];
   else if(r.kind==='dates')(r.dates||[]).filter(d=>String(d).slice(0,4)===String(y)).forEach(d=>L.push(d));
   else if(r.kind==='holiday')jbBreaks(y).forEach(b=>L.push(addDays(b.to,Number(r.within||3))));
   return [...new Set(L)].sort()}
+/* 1.30.6：業務を直したら、もう作られている回にも反映する（以前は作った時の名前・段階のまま残っていた）
+   ・まだ済んでいない回：名前・営業所・通知先・段階（段階は上からの順番で合わせ、済んだ印とメモは残す。増えた段階は未完了で足す）
+   ・済んだ回：名前だけ直す。段階が増えた回は、足すと未完了に戻るので確かめてから */
+function jbSyncTpl(t){const L=live('rjobs').filter(j=>j.tplId===t.id);if(!L.length)return '';let nOpen=0,nName=0;const doneDiff=[];
+  const merge=j=>{const old=j.steps||[];j.steps=(t.steps||[]).map((x,i)=>{const o=old.find(y=>y.i===i)||old.at(i)||{};return {i,name:x.name,due:addDays(j.due,-Number(x.off||0)),doneAt:o.doneAt||'',doneBy:o.doneBy||'',memo:o.memo||''}});j.doneAt=j.steps.length&&j.steps.every(x=>x.doneAt)?(j.doneAt||nowISO()):''};
+  const same=j=>{const a=(j.steps||[]).map(x=>x.name).join('\n'),b=(t.steps||[]).map(x=>x.name).join('\n');return a===b&&(j.steps||[]).every((x,i)=>x.due===addDays(j.due,-Number(((t.steps||[]).at(i)||{}).off||0)))};
+  L.forEach(j0=>{const j=JSON.parse(JSON.stringify(j0));let ch=false;
+    if(j.name!==t.name){j.name=t.name;ch=true}
+    if(!j0.doneAt){if((j.office||'')!==(t.office||'')){j.office=t.office||'';ch=true}if(JSON.stringify(j.to||[])!==JSON.stringify(t.to||[])){j.to=(t.to||[]).slice();ch=true}if(!same(j)){merge(j);ch=true}if(ch){put('rjobs',j);nOpen++}return}
+    if(ch){put('rjobs',j);nName++}
+    if((t.steps||[]).length>(j0.steps||[]).length&&j0.due>=addDays(today(),-31))doneDiff.push(j.id)});
+  if(doneDiff.length){const ds=doneDiff.map(id=>byId('rjobs',id)).filter(Boolean);if(confirm(`済んでいる回（${ds.map(j=>md(j.due)).join('、')}）は、段階が${(ds[0].steps||[]).length}つのまま残っています。\n\n新しい段階（${(t.steps||[]).length}つ）をこの回にも足しますか？\n足すと、増えた段階が未完了になり、この回は「進行中」に戻ります。`)){ds.forEach(j0=>{const j=JSON.parse(JSON.stringify(j0));j.doneAt='';merge(j);put('rjobs',j);nOpen++})}}
+  const m=[];if(nOpen)m.push(`まだ済んでいない回 ${nOpen}件に反映`);if(nName)m.push(`済んだ回 ${nName}件の名前を直しました`);return m.length?'（'+m.join('・')+'）':''}
 function jbMake(t,due){const now=nowISO();return {id:uid(),tplId:t.id,name:t.name,office:t.office||'',due,steps:(t.steps||[]).map((x,i)=>({i,name:x.name,due:addDays(due,-Number(x.off||0)),doneAt:'',doneBy:'',memo:''})),to:t.to||[meId()].filter(Boolean),createdAt:now,createdBy:meName()||''}}
 function jbEnsure(){/* 期限が今日から60日以内の回を作っておく（通知に使う）。管理者が開いたときに動く */if(!(isAdminUser()||!loginOn()))return 0;const t0=today(),lim=addDays(t0,60),J=live('rjobs');let n=0;
   for(const t of jbTplsAll()){if(t.off||(t.rule||{}).kind==='manual')continue;const y=Number(t0.slice(0,4));for(const d of [...jbDue(t,y),...jbDue(t,y+1)]){if(d<t0||d>lim)continue;if(J.some(j=>j.tplId===t.id&&j.due===d))continue;put('rjobs',jbMake(t,d));n++}}return n}
@@ -4080,7 +4094,7 @@ function jbTplEdit(id){const t=JSON.parse(JSON.stringify(id?byId('rtpl',id):{id:
     if(x.closest('[data-jtdel]')){if(!confirm(`業務「${t.name}」を削除しますか？\n（これまでの回の記録は残ります）`))return;remove('rtpl',t.id);d.close();renderJobs();toast('削除しました');return}
     if(x.closest('[data-jtone]')){sync();const due=prompt('今回分の期限（例：2027-01-15）',today());if(!due||!/^\d{4}-\d{2}-\d{2}$/.test(due))return;put('rjobs',jbMake(t,due));d.close();S.jbV='month';renderJobs();toast('今回分を作りました');return}
     if(x.closest('[data-jtok]')){sync();if(!t.name){alert('業務の名前を入れてください');return}t.steps=t.steps.filter(y=>String(y.name||'').trim());if(!t.steps.length)t.steps=[{name:t.name,off:0}];if(t.rule.kind==='months'&&!(t.rule.months||[]).length){alert('月を選んでください');return}
-      const isNew=t._new;delete t._new;if(isNew)t.createdAt=nowISO();t.to=t.toAll?jbAdminsOf(t.office):(isNew||JB_WASALL||!(t.to||[]).length?[meId()].filter(Boolean):t.to);put('rtpl',t);d.close();renderJobs();toast(isNew?'業務を追加しました':'業務を保存しました')}};
+      const isNew=t._new;delete t._new;if(isNew)t.createdAt=nowISO();t.to=t.toAll?jbAdminsOf(t.office):(isNew||JB_WASALL||!(t.to||[]).length?[meId()].filter(Boolean):t.to);put('rtpl',t);const sy=isNew?'':jbSyncTpl(t);d.close();renderJobs();toast((isNew?'業務を追加しました':'業務を保存しました')+sy,sy?4500:2500)}};
   draw();d.showModal()}
 let JB_WASALL=false;
 function jbAdminsOf(o){/* その営業所（親・子を含む）に所属する管理者 */const fam=o?new Set([officeMain(o),...officeChildren(officeMain(o)),o]):null;const L=staffSorted().filter(s=>s.access==='admin'&&(!fam||fam.has(s.affil)||fam.has(s.office))).map(s=>s.id);return L.length?L:[meId()].filter(Boolean)}

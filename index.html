@@ -191,7 +191,7 @@ body.mob #gBgBar{bottom:auto;top:calc(var(--hdrH,46px) + 54px)}
 #newVerBar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:90;background:#1e293b;color:#fff;border-radius:8px;padding:8px 12px 8px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:13px;max-width:94vw}
 #newVerBar button{padding:4px 12px}body.mob #newVerBar{bottom:calc(var(--mobNavH,60px) + 10px)}
 .vnm{display:inline-block;font-size:11.5px;margin-right:4px;line-height:1}.vnm.vnng{color:#dc2626;font-weight:800;outline:1px solid #dc2626;border-radius:4px;padding:0 0}
-.sh .vnm{font-size:11.5px;margin:0 0 0 0}.vnpick{border:1px solid var(--line);border-radius:8px;padding:4px 8px;cursor:pointer}.vnpick:has(input:checked){border-color:var(--accent);background:var(--accentBg,#eef2ff);font-weight:700}
+.sh .vnm{font-size:9px;margin:0 0 0 1px}.vnpick{border:1px solid var(--line);border-radius:8px;padding:4px 8px;cursor:pointer}.vnpick:has(input:checked){border-color:var(--accent);background:var(--accentBg,#eef2ff);font-weight:700}
 .clc{border:1px solid var(--line);border-left:5px solid #dc2626;border-radius:8px;padding:12px 12px;margin-bottom:12px;background:var(--panel)}
 .clc .clh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.clt{width:100%}.clt th{white-space:nowrap;width:110px}.clt td{width:45%}.clt tr.df td{background:#fef3c7;font-weight:700}
 #mobShift .hbar,.hleg .hbar{display:flex;gap:4px;margin:4px auto 0;width:30px;height:7px}
@@ -228,7 +228,7 @@ body.mob .mobro{opacity:.55}
 .msrec{display:flex;gap:8px;margin-top:12px}
 .msevl{padding:8px 0;cursor:pointer;color:#1d4ed8}.msevl+.msevl{border-top:1px dashed var(--line)}.msrec button{flex:1;padding:16px 4px;font-size:16px;font-weight:800;border-radius:8px;border:2px solid #0ea5e9;background:#f0f9ff;color:#075985;min-height:54px}   /* 1.23.1：押しやすく */.msrec button.done{background:#dcfce7;border-color:#86efac;color:#166534}
 .msbtn{display:flex;gap:8px;margin-top:12px}.msbtn button{flex:1;padding:12px;font-size:16px}
-.gychip{display:inline-block;background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c);border:1px solid var(--c);border-radius:4px;padding:0 4px;font-size:11.5px;font-weight:700;line-height:1.5;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;margin:0 0}
+.gychip{display:inline-block;background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c);border:1px solid var(--c);border-radius:4px;padding:0 4px;font-size:11px;font-weight:700;line-height:1.5;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;margin:1px 0}
 .gychip.band{display:block;text-align:left}
 tr.gyr td{background:#fffbeb;border-bottom:2px solid #f59e0b;vertical-align:top;padding:0 4px;height:22px}
 tr.gyr td.nm{font-weight:700;color:#92400e;white-space:nowrap}
@@ -520,7 +520,7 @@ body.mob #mtFab{bottom:calc(var(--mobNavH,58px) + 76px)!important}   /* 1.16.0�
 .dpbar{position:relative;display:block;height:9px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;overflow:hidden}.dpbar.off{background:repeating-linear-gradient(45deg,#fee2e2 0 3px,#fff 3px 6px)}
 .dpbar i{position:absolute;top:0;bottom:0}.dpbar .sh{background:#bfdbfe}.dpbar .bz{background:#7c3aed}.dpbar .tm{border-left:1.5px solid #dc2626;border-right:1.5px solid #dc2626;box-sizing:border-box}
 .dpbar .nx{position:absolute;right:1px;top:-2px;font-style:normal;font-size:11.5px;line-height:12px;color:#1e293b;background:rgba(255,255,255,.85);padding:0 0;border-radius:4px}
-.dpr .mk,.dpleg .mk{font-size:11.5px;text-align:center}.mk.o{color:#16a34a}.mk.x{color:#dc2626}
+.dpr .mk,.dpleg .mk{font-size:12px;text-align:center}.mk.o{color:#16a34a}.mk.x{color:#dc2626}
 .dpev{font-size:11.5px;color:#7c3aed}
 .dpleg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:11.5px;color:#475569}.dpleg .sw{display:inline-block;width:13px;height:11px;border-radius:4px;vertical-align:-1px;margin-right:4px}
 .dpleg .okb{box-shadow:inset 0 0 0 2px #16a34a}.dpleg .ngb{box-shadow:inset 0 0 0 2px #f59e0b}.dpleg .shc{background:#bfdbfe}.dpleg .bzc{background:#7c3aed}.dpleg .tmc{border:1.5px solid #dc2626}
@@ -633,36 +633,36 @@ body:not(.mob) .tbl:not(.audtbl):not([class*="hp"])>tbody>tr>td{height:30px}
 .sh td.c.today{border-left:2px solid #f59e0b;border-right:2px solid #f59e0b}.sh td.c.emp.today{background:#fff7db!important}
 .sh thead th.today{background:#f59e0b!important;color:#fff!important}
 .sh tbody tr.st:hover td.nm{background:#e0e7ff}.sh tbody tr.st:hover td.c.emp{background:#eef2ff!important}
-.sh tr.ofc td{background:#334155!important;color:#fff;font-weight:700;font-size:11.5px;padding:4px 8px;text-align:left}
-.sh td.nm .rl{display:inline-block;font-size:11.5px;font-weight:400;color:#64748b;margin-left:4px}
-.sh thead th{font-size:13px}.sh thead th .small{font-size:11.5px;font-weight:400}
+.sh tr.ofc td{background:#334155!important;color:#fff;font-weight:700;font-size:12px;padding:4px 8px;text-align:left}
+.sh td.nm .rl{display:inline-block;font-size:10.5px;font-weight:400;color:#64748b;margin-left:4px}
+.sh thead th{font-size:12.5px}.sh thead th .small{font-size:10.5px;font-weight:400}
 .sh th,.sh td{border-right:1px solid #d7dde5;border-bottom:1px solid #d7dde5;text-align:center;padding:0}
 .sh thead th{background:#eef1f5;position:sticky;top:0;z-index:2;padding:4px 0;min-width:34px;border-bottom:2px solid #94a3b8}
 .sh th.sun,.sh th.hol{color:var(--danger);background:#fbe0e0}.sh th.sat{color:var(--accent);background:#dcebff}
-.sh .nm{position:sticky;left:0;background:#fff;z-index:1;text-align:left;padding:4px 8px;min-width:120px;font-weight:600;white-space:nowrap}
+.sh .nm{position:sticky;left:0;background:#fff;z-index:1;text-align:left;padding:3px 8px;min-width:120px;font-weight:600;white-space:nowrap}
 .sh thead .nm{z-index:3;background:#f9fafb}
 .sh td.c{height:44px;min-width:44px;cursor:pointer;vertical-align:top;background:var(--bgc,#fff);position:relative}
 .sh td.c:hover{outline:2px solid var(--accent);outline-offset:-2px}
-.sh td.c .cd{font-weight:800;padding-top:4px;font-size:11.5px;white-space:nowrap;color:#111827}
-.sh td.c .tm{font-size:11.5px;color:#4b5563;line-height:1.1}.sh td.c .tm.fkp{color:#c2255c;font-weight:700}
+.sh td.c .cd{font-weight:800;padding-top:3px;font-size:12px;white-space:nowrap;color:#111827}
+.sh td.c .tm{font-size:9.5px;color:#4b5563;line-height:1.1}.sh td.c .tm.fkp{color:#c2255c;font-weight:700}
 .sh td.c .tm.ov{color:var(--accent);font-weight:700}
 .sh td.c.out{box-shadow:inset 0 0 0 2px var(--warn)}
-.sh td.c .tk{position:absolute;bottom:1px;right:1px;font-size:11.5px;line-height:12px;padding:0 4px;border-radius:4px;background:#7048e8;color:#fff;font-weight:700}
+.sh td.c .tk{position:absolute;bottom:1px;right:1px;font-size:9px;line-height:12px;padding:0 3px;border-radius:3px;background:#7048e8;color:#fff;font-weight:700}
 .scode .tkb,.cap .tkb{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;background:#7048e8;color:#fff;font-size:11.5px;font-style:normal}
 #shPop .tkrow{background:#f3f0ff;border-radius:8px;padding:4px 8px;margin-top:4px}#shPop .tkrow.tktop{margin:0 0 8px}
 #shPop .quick{font-weight:700;background:#e7f0ff;border:1px solid #74c0fc;margin-right:4px}#shPop .quick[data-tk="1"]{background:#f3f0ff;border-color:#9775fa}
 #shPop .codes button.offp,#shPop .codes button.offp:hover{background:#f1f3f5!important;color:#adb5bd;border-style:dashed;cursor:not-allowed;opacity:1}
 #shPop .flagbtn{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border:1px solid #ced4da;border-radius:8px;background:#fff;cursor:pointer;font-weight:600;margin-left:8px}
 #shPop .flagbtn input{margin:0}#shPop .flagbtn.fteiji:has(input:checked){background:#e6fcf5;border-color:#0ca678;color:#087f5b}#shPop .flagbtn.fhikyu:has(input:checked){background:#fff0f6;border-color:#d6336c;color:#a61e4d}
-.sh td.c .fg{position:absolute;bottom:1px;left:1px;display:flex;gap:0}.sh td.c .fg i{font-style:normal;font-size:11.5px;line-height:12px;padding:0 4px;border-radius:4px;color:#fff;font-weight:700}.sh td.c .fg i.t{background:#0ca678}.sh td.c .fg i.h{background:#d6336c}
-.sh td.c .pr{position:absolute;top:0;left:2px;font-size:11.5px;color:var(--accent)}
+.sh td.c .fg{position:absolute;bottom:1px;left:1px;display:flex;gap:1px}.sh td.c .fg i{font-style:normal;font-size:9px;line-height:12px;padding:0 2px;border-radius:3px;color:#fff;font-weight:700}.sh td.c .fg i.t{background:#0ca678}.sh td.c .fg i.h{background:#d6336c}
+.sh td.c .pr{position:absolute;top:0;left:2px;font-size:9px;color:var(--accent)}
 .sh .sum.bad{background:#ffe3e3;color:#c92a2a;font-weight:600}
 .fkb.cur{background:#ffd8d8;border-color:#e03131;font-weight:700}
 .sh .sum.fkrem{background:#fff4e6;color:#d9480f;font-weight:600}
 .sh tfoot .grp td{font-weight:400;color:var(--sub)}
 .sh thead th.reqng{box-shadow:inset 0 -3px 0 var(--danger)}
 .reqmk{display:inline-block;background:var(--danger);color:#fff;border-radius:8px;font-size:11.5px;line-height:14px;padding:0 4px;font-weight:700;margin-top:0;white-space:nowrap}
-.sh tfoot .req td{font-size:11.5px}
+.sh tfoot .req td{font-size:11px}
 .sh tfoot .req td.ng{background:#fee2e2;color:#991b1b}
 .sh tfoot .req td.ok{color:var(--ok)}
 #reqPanel{padding:8px 12px}
@@ -681,9 +681,9 @@ body:not(.mob) .tbl:not(.audtbl):not([class*="hp"])>tbody>tr>td{height:30px}
 #reqPanel .tbl td{padding:4px}
 .sh td.c.auto .cd{opacity:.6;font-style:italic}
 .sh td.c.warn{box-shadow:inset 0 0 0 2px var(--danger)}
-.sh td.c .mk{display:flex;gap:0;justify-content:center;flex-wrap:wrap;padding:0 0}
-.sh td.c .mk span{font-size:11.5px;line-height:13px;min-width:13px;padding:0 4px;border-radius:4px;color:var(--ci,#fff);background:var(--c);display:inline-flex;align-items:center;justify-content:center;text-align:center}
-.sh td.c .mk span i.vni{font-style:normal;font-size:11.5px;line-height:1;margin-left:0}.sh td.c .mk span i.vni.ng{outline:1px solid #dc2626;border-radius:4px;background:#fff;color:#dc2626}
+.sh td.c .mk{display:flex;gap:1px;justify-content:center;flex-wrap:wrap;padding:0 1px}
+.sh td.c .mk span{font-size:9.5px;line-height:13px;min-width:13px;padding:0 2px;border-radius:2px;color:var(--ci,#fff);background:var(--c);display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.sh td.c .mk span i.vni{font-style:normal;font-size:7.5px;line-height:1;margin-left:1px}.sh td.c .mk span i.vni.ng{outline:1px solid #dc2626;border-radius:2px;background:#fff;color:#dc2626}
 .sh td.c .r1,.sh td.c .r1row,.sh td.c .r1c{justify-content:center;text-align:center}
 .sh td.c .nt{position:absolute;top:1px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
 .sh td.c.weekend{background-image:linear-gradient(rgba(0,0,0,.02),rgba(0,0,0,.02))}
@@ -1024,7 +1024,7 @@ html[data-den=c] details.panel>summary{font-size:13px}
 html[data-den=c] .seg button{padding:4px 8px}
 html[data-den=c] .sidenav button{padding:4px 8px 4px 22px}html[data-den=c] .sidenav .sidegrp{padding:4px 8px}
 html[data-fs=l] body{font-size:13px}html[data-fs=l] .small{font-size:13px}html[data-fs=l] button.sm{font-size:13px}html[data-fs=l] nav button{font-size:16px}
-html[data-fs=s] body{font-size:11.5px}html[data-fs=s] .small{font-size:11.5px}html[data-fs=s] button.sm{font-size:11.5px}html[data-fs=s] nav button{font-size:13px}html[data-fs=s] .sh td.c .cd{font-size:11.5px}
+html[data-fs=s] body{font-size:11.5px}html[data-fs=s] .small{font-size:11.5px}html[data-fs=s] button.sm{font-size:11.5px}html[data-fs=s] nav button{font-size:13px}html[data-fs=s] .sh td.c .cd{font-size:11px}
 .swbtn{display:inline-flex;align-items:center;gap:4px;padding:4px 8px}.swbtn i,.swdot{display:inline-block;width:22px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.2);vertical-align:middle}
 #swPop{position:fixed;z-index:100001;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:12px;width:max-content;max-width:94vw;max-height:90vh;overflow:auto}
 .swgrid2{display:grid;grid-template-columns:repeat(4,34px);gap:4px}.swext{display:flex;align-items:center;gap:4px;margin-bottom:8px}.swopt.swc{padding:4px;justify-content:center;border-radius:8px}.swopt.swc i{width:28px;height:20px}.swopt.swc.on{border:2px solid #111;background:transparent}
@@ -1140,8 +1140,8 @@ html body .sh td.c.holdday.holdday{background-image:linear-gradient(color-mix(in
 /* 0.14.20：出番表のセルを3段に（上＝出番、中＝午前の予定、下＝午後の予定） */
 .sh td.c{height:58px}
 .sh td.c .r1{min-height:25px}
-.sh td.c .mk.am,.sh td.c .mk.pm{min-height:15px;align-items:center;border-top:1px dashed rgba(0,0,0,.14);padding-top:0}
-.sh td.c .tk{top:14px;bottom:auto;font-size:11.5px;line-height:11px;padding:0 4px}.sh td.c .fg{top:14px;bottom:auto}.sh td.c .fg i{font-size:11.5px;line-height:11px;padding:0 4px}
+.sh td.c .mk.am,.sh td.c .mk.pm{min-height:15px;align-items:center;border-top:1px dashed rgba(0,0,0,.14);padding-top:1px}
+.sh td.c .tk{top:14px;bottom:auto;font-size:8.5px;line-height:11px;padding:0 2px}.sh td.c .fg{top:14px;bottom:auto}.sh td.c .fg i{font-size:8.5px;line-height:11px;padding:0 1.5px}
 .sh td.c .pr{top:auto;bottom:0}.sh td.c .nt{top:auto;bottom:2px}
 @media print{.sh td.c .mk.am,.sh td.c .mk.pm{border-top-color:#bbb}}
 
@@ -1158,14 +1158,14 @@ html body .sh td.c.holdday.holdday{background-image:linear-gradient(color-mix(in
 
 /* 0.14.25：目印は、選んだ段の左右の端に出す */
 .sh td.c .r1,.sh td.c .mk{position:relative}
-.sh td.c .fgx{position:absolute;display:flex;gap:0;z-index:1}
+.sh td.c .fgx{position:absolute;display:flex;gap:1px;z-index:1}
 .sh td.c .fgx.l{left:1px}.sh td.c .fgx.r{right:1px}
 .sh td.c .r1 .fgx{bottom:1px}
 .sh td.c .mk .fgx{top:50%;transform:translateY(-50%)}
-.sh td.c .fgx i{font-style:normal;font-size:11.5px;line-height:11px;padding:0 4px;border-radius:4px;font-weight:700;background:var(--c);color:var(--ci,#fff)}
+.sh td.c .fgx i{font-style:normal;font-size:8.5px;line-height:11px;padding:0 2px;border-radius:3px;font-weight:700;background:var(--c);color:var(--ci,#fff)}
 .sh td.c .fgx i.flg[style*="--bd"]{box-shadow:inset 0 0 0 1.5px var(--bd)}
 .sh td.c .fgx i.pend{background:#fff;color:#a61e4d;border:1px dashed #d6336c}
-.sh td.c .fzt{font-weight:800;font-size:11.5px;margin:0 4px;white-space:nowrap}
+.sh td.c .fzt{font-weight:800;font-size:11px;margin:0 2px;white-space:nowrap}
 
 /* 0.14.26：各段の中で上下中央に（上段の出番の文字・時刻も、目印も） */
 .sh td.c .r1{display:flex;flex-direction:column;justify-content:center;align-items:center}
@@ -1174,12 +1174,12 @@ html body .sh td.c.holdday.holdday{background-image:linear-gradient(color-mix(in
 .sh td.c .mk .fzt{line-height:1.1}
 
 /* 0.14.27：目印は段の中で上下左右の中央に（内容と横に並ぶ） */
-.sh td.c .fgx,.sh td.c .r1 .fgx,.sh td.c .mk .fgx{position:static;transform:none;display:inline-flex;gap:0;align-items:center}
-.sh td.c .r1row{display:flex;align-items:center;justify-content:center;gap:4px}
+.sh td.c .fgx,.sh td.c .r1 .fgx,.sh td.c .mk .fgx{position:static;transform:none;display:inline-flex;gap:1px;align-items:center}
+.sh td.c .r1row{display:flex;align-items:center;justify-content:center;gap:2px}
 .sh td.c .r1c{display:flex;flex-direction:column;align-items:center}
-.sh td.c .mk{gap:4px}
+.sh td.c .mk{gap:2px}
 /* 0.14.27：出番表で客先の略語を出すときの記号 */
-.sh td.c .mk span.ab{font-size:11.5px;white-space:nowrap;max-width:60px;overflow:hidden;text-overflow:ellipsis}
+.sh td.c .mk span.ab{font-size:9px;white-space:nowrap;max-width:60px;overflow:hidden;text-overflow:ellipsis}
 
 /* 0.14.28：保存し忘れの帯が隠れているとき、画面の下に端が少し見えていたのを直す（中身が空のときに高さが足りず、下にずらしきれていなかった） */
 #uDirty:not(.on){transform:translate(-50%,calc(100% + 60px));visibility:hidden;pointer-events:none}
@@ -1330,7 +1330,7 @@ body:not(.mob) table.stkPage>thead th{top:var(--stkTop,calc(var(--hdrH,46px) + v
 #tab-set .sidenav small{font-size:11.5px;opacity:.75;margin-left:4px;font-weight:400}
 .sidebc{font-size:13px;color:#64748b;margin:0 0 8px 4px}.sidebc b{color:var(--aiInk,#16234a)}
 </style>
-<style id="ldStyle">.ldban{background:#fdecec;border-left:4px solid #c62828;padding:8px 12px;margin:0 0 12px;border-radius:4px;color:#7a1414;font-size:13px}.ldmig{border-left:4px solid #1e5bb8;background:#eef4fd}.ldbar{gap:8px;margin:0 0 8px;flex-wrap:wrap}.ldtbl{table-layout:fixed;width:100%}.ldtbl td,.ldtbl th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ldtbl tbody tr{cursor:default}.ldin{width:100%;height:22px!important;min-height:0;box-sizing:border-box;border:1px solid transparent!important;background:transparent;padding:0 4px!important;font-size:13px;color:inherit;border-radius:4px}.ldin:hover{border-color:#cbd5e1!important;background:#fff}.ldin:focus{border-color:#1E4F8F!important;background:#fff;outline:none}.ldret .ldin{color:#8a93a3}.ldlink{color:#1E4F8F;text-decoration:none;font-weight:700}.ldlink:hover{text-decoration:underline}.ldret .ldlink{color:#6b7280;font-weight:400}.ldtbl td{padding-top:4px;padding-bottom:4px}.ldtbl th.ldsort{cursor:pointer;user-select:none}.ldtbl th.ldsort:hover{background:#e8edf5}.ldtbl th.ldsort.on{color:#1E4F8F}.ldar{display:inline-block;width:12px;margin-left:4px;font-size:11.5px}.ldgrip{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:2}.ldgrip:hover,.ldresizing .ldgrip{background:rgba(30,79,143,.25)}body.ldresizing{cursor:col-resize;user-select:none}.ldtbl tbody tr:hover{background:#f3f6fb}.ldtbl tr.ldret td{color:#8a93a3;background:#f5f6f8}.ldtbl tr.ldret b{color:#8a93a3}.ldst{display:inline-block;padding:0 8px;border-radius:4px;font-size:11.5px;font-weight:700;color:#fff}.ldst.o{background:#1e5bb8}.ldst.n{background:#c62828}.ldst.r{background:#8a93a3}.ldext{display:inline-block;padding:0 4px;border-radius:4px;background:#6a2fa0;color:#fff;font-size:11.5px;font-weight:700}.ldform{grid-template-columns:120px 1fr}.ldform label{white-space:nowrap}.ldretbox{border:2px solid #e0a100;background:#fff8e1;border-radius:8px;padding:12px 12px;margin-top:8px}.ldform .req{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;background:#d32f2f;color:#fff;font-size:11.5px}</style>
+<style id="ldStyle">.ldban{background:#fdecec;border-left:4px solid #c62828;padding:8px 12px;margin:0 0 12px;border-radius:4px;color:#7a1414;font-size:13px}.ldmig{border-left:4px solid #1e5bb8;background:#eef4fd}.ldbar{gap:8px;margin:0 0 8px;flex-wrap:wrap}.ldtbl{table-layout:fixed;width:100%}.ldtbl td,.ldtbl th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ldtbl tbody tr{cursor:default}.ldin{width:100%;height:22px!important;min-height:0;box-sizing:border-box;border:1px solid transparent!important;background:transparent;padding:0 4px!important;font-size:13px;color:inherit;border-radius:4px}.ldin:hover{border-color:#cbd5e1!important;background:#fff}.ldin:focus{border-color:#1E4F8F!important;background:#fff;outline:none}.ldret .ldin{color:#8a93a3}.ldlink{color:#1E4F8F;text-decoration:none;font-weight:700}.ldlink:hover{text-decoration:underline}.lddupb{height:20px!important;min-height:0;padding:0 4px!important;margin-left:4px;font-size:11.5px!important;line-height:18px!important;border:1px solid transparent!important;background:transparent!important;color:#6b7280;cursor:pointer;opacity:0;vertical-align:1px}.ldtbl tr:hover .lddupb{opacity:1}.lddupb:hover{border-color:#DFE3E8!important;color:#1E4F8F}.ldret .ldlink{color:#6b7280;font-weight:400}.ldtbl td{padding-top:4px;padding-bottom:4px}.ldtbl th.ldsort{cursor:pointer;user-select:none}.ldtbl th.ldsort:hover{background:#e8edf5}.ldtbl th.ldsort.on{color:#1E4F8F}.ldar{display:inline-block;width:12px;margin-left:4px;font-size:11.5px}.ldgrip{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:2}.ldgrip:hover,.ldresizing .ldgrip{background:rgba(30,79,143,.25)}body.ldresizing{cursor:col-resize;user-select:none}.ldtbl tbody tr:hover{background:#f3f6fb}.ldtbl tr.ldret td{color:#8a93a3;background:#f5f6f8}.ldtbl tr.ldret b{color:#8a93a3}.ldst{display:inline-block;padding:0 8px;border-radius:4px;font-size:11.5px;font-weight:700;color:#fff}.ldst.o{background:#1e5bb8}.ldst.n{background:#c62828}.ldst.r{background:#8a93a3}.ldext{display:inline-block;padding:0 4px;border-radius:4px;background:#6a2fa0;color:#fff;font-size:11.5px;font-weight:700}.ldform{grid-template-columns:120px 1fr}.ldform label{white-space:nowrap}.ldretbox{border:2px solid #e0a100;background:#fff8e1;border-radius:8px;padding:12px 12px;margin-top:8px}.ldform .req{display:inline-block;margin-left:4px;padding:0 4px;border-radius:4px;background:#d32f2f;color:#fff;font-size:11.5px}</style>
 <style id="fgNoHoldStyle">.fgnohold{border-left:4px solid #e0a100;background:#fff8e1}</style>
 <style id="pcCopyStyle">.mem .pc[data-pccopy]{cursor:pointer}.mem .pc[data-pccopy]:hover{filter:brightness(.95);outline:1px solid var(--line)}</style>
 <style id="mobMonStyle">/* 1.30.4：スマホの出番表「月」・週の行事の幅 */
@@ -1350,12 +1350,12 @@ button.mmc .mcd{min-width:0;padding:0 4px;font-size:11.5px}
 <style id="mobGyStyle">/* 1.30.2：スマホの出番表に行事 */
 .mgyd{margin:4px 4px 4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11.5px}.mgyd .gychip{display:inline-block;max-width:70vw}
 .mwkt .mgyr th,.mwkt .mgyr td{background:#fffbe6;padding:0;vertical-align:top}
-.mwkt td.mgyc .gychip.mini,.mgym .gychip.mini{display:block;font-size:11.5px;line-height:1.35;padding:0 4px;margin:0 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mwkt td.mgyc .gychip.mini,.mgym .gychip.mini{display:block;font-size:9px;line-height:1.35;padding:0 2px;margin:1px 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mgym{display:block;max-width:100%}
 </style>
 <style id="shMidStyle">/* 1.30.1：出番表の「午前午後あわせて1件」は午前と午後の段の中央に1つだけ */
 .sh td.c .mkw{position:relative}
-.sh td.c .mk.mid{position:absolute;left:0;right:0;top:0;bottom:0;border-top:none!important;padding:0 0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.sh td.c .mk.mid{position:absolute;left:0;right:0;top:0;bottom:0;border-top:none!important;padding:0 1px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .sh td.c .mk.mid span{pointer-events:auto}
 .sh td.c .mkw.mix .mk.am,.sh td.c .mkw.mix .mk.pm{justify-content:flex-start}
 .sh td.c .mkw.mix .mk.mid{justify-content:flex-end}
@@ -1475,6 +1475,8 @@ body.mob input:not([type=checkbox]):not([type=radio]),body.mob select,body.mob t
 /* 並びのボタン（切り替え・小タブ・塗り・設定の左の一覧など）も高さ 28 に。表の行の中の小さいボタンは 22 */
 .seg:not(#viewSeg) button,.seg2 button,.offbtns button,.sctabs button,#shPaintBtns button,.chipk button,.hpvbs button,.jbbtns button,.jbyr button,.tlbbar button,.toolbar>button,#tab-set .sidenav button,td>button.fgc{height:28px!important;min-height:0!important;box-sizing:border-box;padding-top:0!important;padding-bottom:0!important;line-height:26px!important;font-size:13px}
 .sctabs button{font-size:13px}#tab-set .sidenav button{padding-left:16px!important;padding-right:8px!important}td>button.fgc{font-size:16px}
+/* 1.35.0：出番表の日の列は全部同じ幅（中身が長くても広がらない。はみ出す分は折り返すか切る）。出番表の中の文字は前の大きさのまま（細かい札が多いため） */
+table.sh{table-layout:fixed;width:max-content}table.sh th.nm,table.sh td.nm{width:120px;min-width:120px;max-width:120px}table.sh thead tr:first-child th:not(.nm):not(.small){width:50px;min-width:50px;max-width:50px}table.sh thead tr:first-child th.small{width:36px;min-width:36px;max-width:36px;white-space:normal;word-break:break-all}table.sh td.c{overflow:hidden;word-break:break-all}table.sh td.c .cd,table.sh td.c .tm{overflow:hidden;text-overflow:clip}
 .tkstbtns button,.mh button{height:22px!important;min-height:0!important;box-sizing:border-box;padding-top:0!important;padding-bottom:0!important;line-height:20px!important;font-size:11.5px}
 </style>
 </head>
@@ -2373,11 +2375,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.34.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.35.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=221;
+const APP_REL=222;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.35.0','2026-12-24','Visitor（予定と出番表を見るだけのアカウント）：従業員マスターの「立場」で Visitor にする（営業所には入れず、出番表の行・担当者には出ない。見せる営業所をチェックで選ぶ）。パスワードは管理者が決めたまま（本人は変えられない・初回の変更なし）、2段階認証なし、使える端末は1台だけ（2台目は断って管理者へ知らせる。入れ替えは「端末の登録」で外す）。サーバー 1.19.0 が必要。出番表：日の列を全部同じ幅に（中身が長くても広がらない）、出番表の中の文字は前の大きさに戻した。貸与物の社有携帯：従業員マスターの「社有携帯」の番号と台帳の「管理番号等」を連動（どちらで直しても、もう一方へ。台帳へ移すときも番号を入れる）。Task一覧：メンテ・設置・要対応のバッジの数を、選んでいる営業所の分だけに。貸与物の台帳：［⧉ 複製］で登録を写して新しく登録（表の名前の横と、開いた画面の下。管理番号・返却の記録は写さない）。定期業務：管理者は全営業所の業務を表示し、［全営業所／自分の営業所］のボタンで切り替え（選んだ方を端末に覚える。営業所の親子の設定を変えても業務が隠れない）'],
   ['1.34.0','2026-12-24','見た目は今までの「藍と金」に決定（試しの「新しい見た目」は外した）。全部の画面で大きさ・余白をそろえた：文字は 16・13・11.5 の3つ（大きな年月などの飾り文字だけ別）、余白とすき間は 4・8・12・16、角丸は 4 と 8、ボタン・入力欄の高さは 28 と 22（小さいボタン）。貸与物の台帳：表の中で直接書き換え（すぐ保存。返却日を入れると返却の記録の画面）、貸与物名を押すと内容を開いて編集。共有ファイル：拡張機能の拡張機能名・Ver・インストール方法・オプション設定手順・説明・説明書を任意に（拡張機能名が空なら表示名、Ver が空ならファイル名に Ver を付けない）'],
   ['1.33.0','2026-12-24','表示の設定に「見た目：新しい見た目（試し）」。DESIGN.md の決まり（藍1色の帯＋金の線1本・強調は藍・下地は白と薄いグレー・角丸4と8・影は2段階・見出し16/本文13/補足11.5・飾りのテープや和柄なし）。選んだ人の画面だけに効き、いつでも「今まで」に戻せる'],
   ['1.32.0','2026-12-24','貸与物(FormG)の台帳：列の見出しを押すと並べ替え（1回目 昇順▲・2回目 降順▼・3回目 元の並び。空欄はいつも下）。見出しの右端をドラッグで列幅を変える・ダブルクリックで中身に合わせる・「↔ 列幅を自動調整」で全部の列を合わせる（この PC・自分だけに覚える。横にはみ出さない）'],
@@ -2795,12 +2798,12 @@ function presets(){const c=cfg().rolePresets||{};if(c===_pmC&&_pmV)return _pmV;c
 /* 1.15.0：プリセットの「ほかの営業所」（offs＝営業所名の配列。['*']は全営業所。空は自分の営業所だけ）と「アカウントのみ」（acctOnly：出番表・担当者などの一覧に出さない）。DPC（ディスパッチセンター）用。データの守りではなく、画面の絞り込み */
 function pmOffsNorm(a){a=Array.isArray(a)?a.map(String).filter(Boolean):[];return a.includes('*')?['*']:[...new Set(a)]}
 function staffPreset(s){if(!s)return null;const r=s.access||'editor';if(r==='custom')return null;return presets()[r]||null}
-function isAcctOnly(s){const p=staffPreset(s);return !!(p&&p.acctOnly)}
+function isAcctOnly(s){if(s&&s.visitor)return true;const p=staffPreset(s);return !!(p&&p.acctOnly)}   /* 1.35.0：Visitor も出番表の行・担当者の一覧などに出さない */
 function pmOffsTxt(a,adm){a=pmOffsNorm(a);if(adm||a[0]==='*')return '全営業所';if(!a.length)return '自分の営業所だけ';return '＋'+a.join('・')}
 function roleLabel(k){k=k||'editor';if(k==='custom')return '個別設定';const p=presets()[k];return p?p.label:'（消えたプリセット）'}
 function staffRoleTxt(s){const r=s.access||'editor';if(r==='custom')return '個別'+(s.lvFrom&&presets()[s.lvFrom]?'（元：'+roleLabel(s.lvFrom)+'）':'');return roleLabel(r)+(s.tabOwn?'（タブは個別）':'')}
 function roleOpts(cur){const P=presets();return Object.keys(P).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${esc(P[k].label)}</option>`).join('')+`<option value="custom" ${cur==='custom'?'selected':''}>個別設定</option>`}
-function staffLv(s){if(!s)return{};const r=s.access||'editor';if(r==='custom')return s.lv||migrateLv(s);const p=presets()[r];return p?p.lv:{}}
+function staffLv(s){if(!s)return{};if(s.visitor)return{cal:1,shift:1};   /* 1.35.0：Visitor は予定と出番表を見るだけ */const r=s.access||'editor';if(r==='custom')return s.lv||migrateLv(s);const p=presets()[r];return p?p.lv:{}}
 function staffTabOff(s){if(!s)return{};const r=s.access||'editor';if(r==='custom'||s.tabOwn)return s.tabOff||{};const p=presets()[r];return p?p.tabOff:{}}
 function staffPerms(s){const l=staffLv(s);return AREAS.map(a=>a[0]).filter(k=>Number(l[k]||0)>=2)}
 /* 0.14.40：機能の使用（cfg().featOff＝{area:true}）。止めた機能は、管理者も含めて全員「権限なし」と同じ扱い（タブ・案内板の欄・ボタンが消える。データは残る） */
@@ -2814,7 +2817,7 @@ function renderFeat(){const b=$('#featList');if(!b)return;const off=cfg().featOf
   b.innerHTML=`<table class="tbl" style="width:auto" data-nodirty="1"><thead><tr><th>タブ（元の名前）</th><th>表示名</th><th class="c">使う</th><th></th></tr></thead><tbody>${Object.keys(TAB_NM0).map(k=>{const ic=k==='formg'?'🛡️':(($(`#tabs button[data-tab="${k}"] .ti`)||{}).textContent||'');const can=FA.has(k);
     return `<tr><td class="nw">${esc(ic)} ${esc(TAB_NM0[k])}</td><td><input type="text" data-tabname="${k}" value="${esc(TN[k]||'')}" placeholder="${esc(TAB_NM0[k])}" maxlength="10" style="width:140px"></td>
     <td class="c">${can?`<input type="checkbox" data-feat="${k}" ${off[k]?'':'checked'}>`:'<span class="small muted" title="ほかの機能の土台なので止められません">常に使う</span>'}</td><td class="small">${can&&off[k]?'<span class="pill" style="background:#fee2e2;color:#991b1b">停止中</span>':''}${k==='car'?'<span class="small muted">駐車場も含む</span>':''}${k==='rec'||k==='formg'?'<span class="small muted">「SC管理」の中のタブ</span>':''}${k==='sales'?'<span class="small muted">「使う」は売上管理のこと。SC管理は中のどれかを使っていれば出ます</span>':''}</td></tr>`}).join('')}</tbody></table>`}
-function lv(area){if(!featOn(area))return 0;if(!loginOn()||isAdminMode())return 2;const s=byId('staff',meId());if(!s)return 0;const k=KEYMAP[area]||area;const v=staffLv(s)[k];if(v==null&&k==='portal')return 1;if(v==null&&k==='tl')return Number(staffLv(s).task||0)>=1?1:0;return Number(v||0)}
+function lv(area){if(!featOn(area))return 0;if(!loginOn()||isAdminMode())return 2;const s=byId('staff',meId());if(!s)return 0;const k=KEYMAP[area]||area;const v=staffLv(s)[k];if(v==null&&k==='portal')return s.visitor?0:1;if(v==null&&k==='tl')return Number(staffLv(s).task||0)>=1?1:0;return Number(v||0)}
 function canView(k){return lv(k)>=1}
 /* 0.23.28：タブを出すかどうかは「権限だけ」で決める（タブの表示の設定は廃止）。実際の画面（applyPermUI）・権限付与の確認表・画面イメージは、すべてこの関数で判定する。
    タブの中の項目が1つでも閲覧以上ならタブを出す。車両は「自分の私有車」をだれでも登録・表示できるので、権限が「－」でも自分の分だけのタブとして出す。設定タブは全員（パスワード変更・表示設定）。
@@ -2824,6 +2827,7 @@ const TAB_AREAS={portal:['portal'],cal:['cal'],pend:['pend'],task:['task'],tl:['
 function featA(a){return featOn(a==='formgs'?'formg':a)}
 function areaLvFor(s,a){if(!featA(a))return 0;const v=lvFor(s,a);return a==='import'&&v<2?0:v}   /* インポートは「編集」のときだけ意味がある */
 function tabLvOf(s,t){const o={v:0,self:false,legacy:false};
+  if(s&&s.visitor){o.v=(t==='cal'||t==='shift')?1:0;return o}   /* 1.35.0：Visitor はカレンダーと出番表だけ */
   if(t==='set'){o.v=2;return o}
   if(!s)return o;
   if(t==='hist')o.v=histOf(s).length?1:0;else o.v=Math.max(0,...(TAB_AREAS[t]||[]).map(a=>areaLvFor(s,a)));
@@ -3555,6 +3559,7 @@ function applyPermUI(){
   if(vis.pend)vis.sales=true;   /* 1.8.1：未対応案件は SC管理の中 */
   vis.jobs=scVis('jobs');vis.asks=scVis('asks');if(vis.asks)vis.sales=true;vis.files=scVis('files');if(vis.files)vis.sales=true;   /* 1.29.0 */   /* 1.9.0 */
   vis.set=!!(vis.set||vis.master||vis.staff);   /* 1.28.0：マスタは設定の中。マスタだけ見られる人にも設定タブを出す */
+  if(meS&&meS.visitor&&!full){for(const t in vis)vis[t]=(t==='cal'||t==='shift');const sb=$('#tabs button[data-tab="sales"]');if(sb)sb.classList.add('hidden')}   /* 1.35.0：Visitor はカレンダーと出番表だけ */
   $$('#tabs button[data-tab]').forEach(b=>{const k=b.dataset.tab;if(k==='rec'||k==='pend'){b.classList.add('hidden');return}if(k==='master'){b.classList.add('merged');b.classList.toggle('hidden',!vis.master);return}if(k==='sales'){b.classList.toggle('hidden',!vis.sales);return}if(k in vis)b.classList.toggle('hidden',!vis[k])});
   if(S.tab!=='admin'&&!vis[S.tab])S.tab=Object.keys(vis).find(k=>vis[k])||'set';
   document.body.classList.toggle('ro-sales',!can('sales'));document.body.classList.toggle('ro-skill',!can('skill'));
@@ -3711,7 +3716,7 @@ function admLeftTxt(){const v=Number(sessionStorage.getItem(LS+'admin')||0),m=Ma
   const o=$('#admOthers');if(o){const L=(ADM_OTHERS||[]).filter(x=>Date.now()-tms(x.last)<ADM_MS);o.textContent=L.length?'👥 '+L.map(x=>`${x.name}さん（${Math.max(0,Math.round((Date.now()-tms(x.last))/60000))}分前に操作）`).join('・')+' も管理者モード中':''}}
 /* ---- 権限付与一覧：付与者ごとのタブの画面イメージ ---- */
 const PV_TAB={portal:['portal'],cal:['cal'],pend:['pend'],task:['task'],shift:['shift'],rec:['rec'],sales:['sales','rec','formg','formgs'],parts:['parts'],master:['staff','skill','master','import'],leave:['leave'],car:['car'],hist:[],set:['settings']};
-function lvFor(s,k){if(!s)return 0;const v=staffLv(s)[k];if(v==null&&k==='portal')return 1;if(v==null&&k==='tl')return lvFor(s,'task')>=1?1:0;   /* 1.5.0：Task一覧の権限がまだ無い人は、Task依頼が見られれば見られる */
+function lvFor(s,k){if(!s)return 0;const v=staffLv(s)[k];if(v==null&&k==='portal')return s.visitor?0:1;if(v==null&&k==='tl')return lvFor(s,'task')>=1?1:0;   /* 1.5.0：Task一覧の権限がまだ無い人は、Task依頼が見られれば見られる */
   return Number(v||0)}
 /* applyPermUI と同じ判定を、指定した人で行う（ログインしている前提） */
 function pvVis(s){const v={};for(const t of TAB_KEYS)v[t]=tabShownFor(s,t);v.rec=false;return v}   /* 0.23.28：実際の画面と同じ判定 */
@@ -3839,9 +3844,18 @@ async function sendIssuedLW(){const rows=ISSUE_ROWS||[];if(!rows.length)return;c
     $('#issueLWState').innerHTML=`<span style="color:var(--ok)">✓ 送信しました：${esc(sent.join('、')||'なし')}</span>${fail.length?`<br><span class="err">送れなかった人：${esc(fail.join('、'))}（LINE WORKS ID の誤り、または Bot が使えない設定の可能性）</span>`:''}${ng.length?`<br><span class="muted">LINE WORKS ID 未登録：${esc(ng.map(x=>x.name).join('、'))}（口頭などで伝えてください）</span>`:''}`;
     audSecurity('ID送付',sent.join('、'),'LINE WORKS でログインIDと初期パスワードを送付'+(fail.length?`（失敗：${fail.join('、')}）`:''));
   }catch(e){$('#issueLWState').innerHTML='<span class="err">送れませんでした：'+esc(e.message)+'</span>'}}
+/* 1.35.0：Visitor のパスワードを管理者が決める（8文字以上・2回入力。画面に残さない） */
+function visPwAsk(name){return new Promise(res=>{const d=fsDlgEl('visPwDlg',440);d.innerHTML=`<div class="dlg"><div class="dh"><h2>Visitor のパスワード</h2><span class="grow"></span><button data-vpx>✕</button></div><div class="db">
+  <p class="small">${esc(name)} さん（Visitor）のパスワードを決めてください。本人は変えられず、2段階認証もありません。使える端末は1台だけです。</p>
+  <div class="form"><label>パスワード</label><input type="password" id="vpw1" autocomplete="new-password"><label>もう一度</label><input type="password" id="vpw2" autocomplete="new-password"></div><div class="err small" id="vpwMsg" style="min-height:1em"></div></div>
+  <div class="row" style="gap:8px;padding:8px 16px;border-top:1px solid #e3e7ee"><span class="grow"></span><button data-vpx>やめる</button><button class="primary" data-vpok>決める</button></div></div>`;
+  let done=false;const fin=v=>{if(done)return;done=true;d.close();res(v)};
+  d.onclick=ev=>{if(ev.target.closest('[data-vpx]'))fin('');if(ev.target.closest('[data-vpok]')){const a=$('#vpw1').value,b=$('#vpw2').value;if(a.length<8){$('#vpwMsg').textContent='8文字以上にしてください';return}if(a!==b){$('#vpwMsg').textContent='2回の入力が合いません';return}fin(a)}};
+  d.onclose=()=>fin('');d.showModal();setTimeout(()=>{const x=$('#vpw1');if(x)x.focus()},50)})}
 async function issueFor(sid,silent){
   const s=byId('staff',sid);const a0=acct(sid);const row=document.querySelector(`[data-acc="${sid}"] [data-accid]`);
   let id=(row&&row.value.trim())||(a0&&a0.loginId)||defaultLoginId(s);const dup=acctByLogin(id);if(dup&&dup.id!==sid){alert(`ログインID「${id}」は ${sName(dup.id)} さんが使っています`);return null}
+  if(s&&s.visitor){const pw=await visPwAsk(s.name);if(!pw)return null;const a=acct(sid)||{id:sid};a.loginId=id;a.disabled=false;put('accounts',a);await setPassword(sid,pw,false);return{name:s.name,id,pw:'（決めたパスワード）',sid}}   /* 1.35.0：Visitor は管理者が決めたパスワードのまま（初回の変更なし） */
   const pw=genPassword();const a=acct(sid)||{id:sid};a.loginId=id;a.disabled=false;put('accounts',a);await setPassword(sid,pw,true);
   return{name:s.name,id,pw,sid};
 }
@@ -3942,9 +3956,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 /* ======================= 1.9.0：定期業務（管理者）と依頼・割り振り ======================= */
 const JB_KIND={monthly:'毎月',months:'年に何回（月を指定）',yearly:'毎年（月日）',dates:'日付を指定（年間日程を貼り付け）',holiday:'長い休みのあと',manual:'不定期（依頼が来たら作る）'};
 /* 1.10.0：定期業務は営業所ごと。その営業所に所属する管理者どうしで共有（見る・完了・直す）。営業所が空の業務（1.9.0で作ったもの）は全管理者に出す */
-function jbOffs(){const all=(cfg().offices||[]);if(!loginOn())return all.slice();const me=byId('staff',meId());if(!me)return [];const base=[me.affil,me.office].filter(Boolean),out=new Set();base.forEach(o=>{const m=officeMain(o);out.add(m);officeChildren(m).forEach(c=>out.add(c));out.add(o)});return all.filter(o=>out.has(o)).concat([...out].filter(o=>!all.includes(o)))}
+/* 1.35.0：管理者は全営業所の定期業務を扱える。「自分の営業所だけ」は jbMyOffs（所属・在籍とその下の営業所）で絞る */
+function jbOffs(){const all=(cfg().offices||[]);if(!loginOn()||isAdminUser()){const m=loginOn()?jbMyOffs():[];return all.concat(m.filter(o=>!all.includes(o)))}return jbMyOffs()}
+function jbMineOn(){try{return localStorage.getItem(LS+'jbMine|'+meId())==='1'}catch(e){return false}}
+function jbMineSet(v){try{localStorage.setItem(LS+'jbMine|'+meId(),v?'1':'0')}catch(e){}}
+function jbMyOffs(){const all=(cfg().offices||[]);if(!loginOn())return all.slice();const me=byId('staff',meId());if(!me)return [];const base=[me.affil,me.office].filter(Boolean),out=new Set();base.forEach(o=>{const m=officeMain(o);out.add(m);officeChildren(m).forEach(c=>out.add(c));out.add(o)});return all.filter(o=>out.has(o)).concat([...out].filter(o=>!all.includes(o)))}
 const jbOffOk=o=>!o||jbOffs().includes(o);
-const jbSelOk=o=>jbOffOk(o)&&(!S.jbOff||!o||o===S.jbOff);
+const jbSelOk=o=>jbOffOk(o)&&(!S.jbOff||!o||o===S.jbOff)&&(!jbMineOn()||!o||jbMyOffs().includes(o));
 const jbTplsAll=()=>live('rtpl').filter(t=>jbOffOk(t.office));
 const jbTpls=()=>jbTplsAll().filter(t=>jbSelOk(t.office)).sort((a,b)=>(a.order??999)-(b.order??999)||String(a.name).localeCompare(String(b.name),'ja'));
 const jbJobOff=j=>j.office!==undefined?j.office:((byId('rtpl',j.tplId)||{}).office||'');
@@ -4059,8 +4077,8 @@ function jbGrpHead(g){return g.c?`${g.c.emo?g.c.emo+' ':''}${esc(g.c.name)}`:'�
 function jbLateN(){try{return jbJobsAll().filter(jbLate).length}catch(e){return 0}}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-jbf]');if(!b)return;const [k,v]=b.dataset.jbf.split('|');if(k==='c1')S.jbC1=v;else S.jbC2=v;renderJobs()});
 function renderJobs(){if(!scVis('jobs')){$('#jbBody').innerHTML='<p class="muted">定期業務は管理者だけが使えます。</p>';return}const made=jbEnsure();if(made)toast(`定期業務の回を ${made}件 用意しました（期限が60日以内のもの）`);
-  S.jbV=S.jbV||'year';S.jbY=S.jbY||fyOf(today());const B=(v,l,n)=>`<button class="jbbig ${S.jbV===v?'on':''}" data-jbv="${v}">${l}${n?` <span class="badge2">${n}</span>`:''}</button>`;const OF=jbOffs();if(S.jbOff&&!OF.includes(S.jbOff))S.jbOff='';
-  $('#jbBar').innerHTML=`<span class="jbbtns">${B('year','年間表')}${B('month','今月')}${B('late','遅れ',jbLateN())}${B('done','完了の記録')}${B('tpl','業務の登録')}</span>${OF.length>1?`<select id="jbOffSel" class="jbbigsel" title="営業所ごとに管理します"><option value="">営業所：すべて</option>${OF.map(o=>`<option value="${esc(o)}"${S.jbOff===o?' selected':''}>営業所：${esc(officeDisp(o))}</option>`).join('')}</select>`:''}${S.jbV==='year'?`<span class="jbyr"><button data-jby="-1">◀</button><b>${S.jbY}年度</b><span class="small muted">（${S.jbY-1}/12〜${S.jbY}/11）</span><button data-jby="1">▶</button>${S.jbY!==fyOf(today())?'<button data-jby="0">今年度</button>':''}</span>`:''}<span class="grow"></span><button class="primary jbbig" data-jbnew>＋ 業務を追加</button>`;
+  S.jbV=S.jbV||'year';S.jbY=S.jbY||fyOf(today());const B=(v,l,n)=>`<button class="jbbig ${S.jbV===v?'on':''}" data-jbv="${v}">${l}${n?` <span class="badge2">${n}</span>`:''}</button>`;const MINE=jbMineOn(),OF=MINE?jbMyOffs():jbOffs();if(S.jbOff&&!OF.includes(S.jbOff))S.jbOff='';
+  $('#jbBar').innerHTML=`<span class="jbbtns">${B('year','年間表')}${B('month','今月')}${B('late','遅れ',jbLateN())}${B('done','完了の記録')}${B('tpl','業務の登録')}</span>${(loginOn()?`<span class="seg jbmine" title="定期業務を全営業所で見るか、自分の営業所（所属・在籍とその下の営業所）だけで見るか"><button data-jbmine="0" class="${MINE?'':'on'}">全営業所</button><button data-jbmine="1" class="${MINE?'on':''}">自分の営業所</button></span>`:'')+(OF.length>1?`<select id="jbOffSel" class="jbbigsel" title="営業所ごとに管理します"><option value="">営業所：すべて</option>${OF.map(o=>`<option value="${esc(o)}"${S.jbOff===o?' selected':''}>営業所：${esc(officeDisp(o))}</option>`).join('')}</select>`:'')}${S.jbV==='year'?`<span class="jbyr"><button data-jby="-1">◀</button><b>${S.jbY}年度</b><span class="small muted">（${S.jbY-1}/12〜${S.jbY}/11）</span><button data-jby="1">▶</button>${S.jbY!==fyOf(today())?'<button data-jby="0">今年度</button>':''}</span>`:''}<span class="grow"></span><button class="primary jbbig" data-jbnew>＋ 業務を追加</button>`;
   const body=$('#jbBody');if(S.jbV==='tpl')return jbTplList(body);if(S.jbV==='year')return jbYear(body);
   const t=today(),ym=t.slice(0,7);const TP=j=>byId('rtpl',j.tplId);let L=jbJobs().filter(j=>jbFiltOk(TP(j)));
   if(S.jbV==='month')L=L.filter(j=>!j.doneAt&&(j.due.slice(0,7)<=ym)||j.due.slice(0,7)===ym);else if(S.jbV==='late')L=L.filter(jbLate);else L=L.filter(j=>j.doneAt).sort((a,b)=>String(b.doneAt).localeCompare(String(a.doneAt)));
@@ -4148,6 +4166,7 @@ function jbOpen(id){const j0=byId('rjobs',id);if(!j0)return;const j=JSON.parse(J
     if(x.closest('[data-jbdel]')){if(!confirm('この回を削除しますか？'))return;remove('rjobs',j.id);d.close();renderJobs();return}};
   d.addEventListener('close',()=>{try{if(S.tab==='jobs')renderJobs();renderJbSide()}catch(e){}},{once:true});draw();d.showModal()}
 document.addEventListener('change',ev=>{if(ev.target.id==='jbOffSel'){S.jbOff=ev.target.value;renderJobs()}});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-jbmine]');if(!b)return;jbMineSet(b.dataset.jbmine==='1');S.jbOff='';renderJobs();try{renderJbSide()}catch(e){}});
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;if(!t.closest('#tab-jobs'))return;
   const v=t.closest('[data-jbv]');if(v){S.jbV=v.dataset.jbv;renderJobs();return}const y=t.closest('[data-jby]');if(y){S.jbY=Number(y.dataset.jby)?S.jbY+Number(y.dataset.jby):fyOf(today());renderJobs();return}
   if(t.closest('[data-jbnew]')){jbTplEdit();return}const tp=t.closest('[data-jbtpl]');if(tp){ev.preventDefault();jbTplEdit(tp.dataset.jbtpl);return}
@@ -4290,10 +4309,11 @@ function staffOptions(sel,val,allLabel='全担当者',office=''){sel.innerHTML=`
 /* ---- 見られる範囲：管理者以外は、自分の営業所のグループ（メイン営業所＋そのサブ営業所）の出番表・カレンダーだけ。メインだけの営業所は自分の営業所だけ ----
    ・ログイン管理を始めていないとき、従業員の権限が「管理者」の人、管理者モード中は制限なし
    ・予定は「担当者の在籍営業所」で判断。担当者がいない予定は、予定の営業所（保存した人の営業所）で判断 */
-function myScope(){if(!loginOn()||isAdminMode())return '';const me=byId('staff',meId());if(!me||me.access==='admin')return '';const a=officeMain(me.office)||staffAffil(me);return a?'@'+a:''}   /* 在籍営業所のメイン（サブならそのメイン）＝同じグループ全体 */
+function visOffs(me){return ((me&&me.vOffs)||[]).filter(o=>cfg().offices.includes(o))}
+function myScope(){if(!loginOn()||isAdminMode())return '';const me=byId('staff',meId());if(me&&me.visitor){const L=visOffs(me);return L.length?(officeParent(L[0])?L[0]:'@'+L[0]):'@__none__'}if(!me||me.access==='admin')return '';const a=officeMain(me.office)||staffAffil(me);return a?'@'+a:''}   /* 在籍営業所のメイン（サブならそのメイン）＝同じグループ全体 */
 function scopeOk(f,sc){if(!sc)return true;if(Array.isArray(sc))return sc.some(x=>scopeOk(f,x));if(!f)return false;const m=sc.slice(1);const o=f[0]==='@'?f.slice(1):f;return o===m||officeParent(o)===m}
 /* 1.15.0：カレンダー・出番表で見られる範囲。自分の営業所のグループ＋プリセットの「ほかの営業所」。全営業所なら ''（制限なし）。1つだけなら文字列、複数なら配列 */
-function viewScope(){const sc=myScope();if(!sc)return '';const p=staffPreset(byId('staff',meId()));const offs=p?pmOffsNorm(p.offs):[];if(offs[0]==='*')return '';
+function viewScope(){const sc=myScope();if(!sc)return '';{const me=byId('staff',meId());if(me&&me.visitor){const L=visOffs(me).map(o=>officeParent(o)?o:'@'+o);return !L.length?sc:L.length===1?L[0]:L}}const p=staffPreset(byId('staff',meId()));const offs=p?pmOffsNorm(p.offs):[];if(offs[0]==='*')return '';
   const L=[sc];for(const o of offs){if(!cfg().offices.includes(o))continue;if(!L.some(x=>officeMatch(o,x)))L.push('@'+o)}return L.length===1?L[0]:L}
 document.addEventListener('click',ev=>{const t=ev.target&&ev.target.closest&&ev.target.closest('[data-calof],[data-shof],[data-shdet]');if(!t)return;
   if(t.dataset.calof!=null){calOffSet(t.dataset.calof,'');renderCal();return}
@@ -7801,8 +7821,9 @@ function tlQbBar(){const bar=$('#tlQbBar');if(!bar)return;bar.className='tlbbar'
   const c=tlCfg(),L0=Object.values(TL.recs||{}).filter(r=>c.scs.includes(r.own)&&(S.tlv==='all'||r.state==='open'));
   const so=S.tlSort||TL_SORT0,isDef=so.k===TL_SORT0.k&&so.d===TL_SORT0.d;
   const g=myOffGroup(),codes=g?c.scs.filter(x=>[g.m,...g.ch].includes(TL_SCN[x])):[];const scNow=$('#tlSc').value;
+  const L0s=scNow?L0.filter(r=>r.own===scNow):L0;   /* 1.35.0：バッジの数は、選んでいる営業所（SC）の分だけ */
   const offH=codes.length?`<span class="offbtns">${[{v:'',l:'全部',ic:'🗾'}].concat(codes.map(x=>({v:x,l:TL_SCN[x],ic:TL_SCN[x]===g.m?'🏠':'📍'}))).map(b=>`<button type="button" class="offb${scNow===b.v?' on':''}" data-tlof="${esc(b.v)}" title="${esc(b.v?b.l+'（'+b.v+'）だけ':'対象の営業所すべて')}"><span>${b.ic}</span>${esc(b.l)}</button>`).join('')}</span><span class="offsep"></span>`:'';
-  bar.innerHTML=offH+Object.entries(TL_BB).map(([k,b])=>`<button type="button" class="tlbb${S.tlBb===k?' on':''}" style="--bbc:${b.c}" data-tlbb="${k}" title="${esc(b.l)}（${esc(b.sub)}）に絞ります。もう一度押すと全部に戻ります"><span class="ic">${b.ic}</span>${esc(b.l)}<span class="sub">${esc(b.sub)}</span><span class="n">${L0.filter(b.f).length}</span></button>`).join('')
+  bar.innerHTML=offH+Object.entries(TL_BB).map(([k,b])=>`<button type="button" class="tlbb${S.tlBb===k?' on':''}" style="--bbc:${b.c}" data-tlbb="${k}" title="${esc(b.l)}（${esc(b.sub)}）に絞ります。もう一度押すと全部に戻ります"><span class="ic">${b.ic}</span>${esc(b.l)}<span class="sub">${esc(b.sub)}</span><span class="n">${L0s.filter(b.f).length}</span></button>`).join('')
    +`<button type="button" class="tlbb reset" data-tlsortreset title="並び順を、初めの順（経過日数が少ない順。下へ行くほど日数がたったもの）に戻します"${isDef?' disabled style="opacity:.55;cursor:default"':''}>↕ 並び順を戻す</button>`
    +`<span class="small muted">並び：${esc((TL_COLS.find(x=>x.k===so.k)||{}).h||'')}${so.d>0?' ▲':' ▼'}${isDef?'（初めの順）':''}</span>`}
 /* 1.22.0：開いている間は10分おきに、保存してあるデータ（担当のPCが取り込んだ最新）を読み直す */
@@ -8279,8 +8300,10 @@ function openStaff(id){
     <label>氏名</label><input type="text" id="s_name" value="${esc(ST.name)}">
     <label>ふりがな</label><input type="text" id="s_kana" value="${esc(ST.kana||'')}">
     <label>表示名（短縮）</label><input type="text" id="s_short" value="${esc(ST.short||'')}" placeholder="カレンダー上の表示（例：佐々木）">
-    <label>所属営業所</label><select id="s_affil">${c.offices.filter(o=>!officeParent(o)).map(o=>`<option ${o===staffAffil(ST)?'selected':''}>${esc(o)}</option>`).join('')}</select>
-    <label>在籍営業所</label><select id="s_office">${stOfficeOpts(staffAffil(ST),ST.office)}</select>
+    ${canAdmin()?`<label>立場</label><span class="row"><select id="s_kind"><option value="">社員</option><option value="visitor" ${ST.visitor?'selected':''}>Visitor（予定と出番表を見るだけ）</option></select><span class="small muted">Visitor は営業所に入れず、出番表の行・担当者には出ません</span></span>
+    <label class="visonly">見せる営業所</label><span class="visonly row" style="flex-wrap:wrap;gap:8px">${c.offices.map(o=>`<label class="small"><input type="checkbox" data-voff="${esc(o)}" ${(ST.vOffs||[]).includes(o)?'checked':''}> ${esc(officeDisp(o))}</label>`).join('')}</span>`:(ST.visitor?'<label>立場</label><span class="small">Visitor（変更は管理者モードで）</span>':'')}
+    <label class="novis">所属営業所</label><select id="s_affil" class="novis">${c.offices.filter(o=>!officeParent(o)).map(o=>`<option ${o===staffAffil(ST)?'selected':''}>${esc(o)}</option>`).join('')}</select>
+    <label class="novis">在籍営業所</label><select id="s_office" class="novis">${stOfficeOpts(staffAffil(ST),ST.office)}</select>
     <label>CSRコード</label><span><input type="text" id="s_csr" value="${esc(ST.csr||'')}" placeholder="例：JP921A43（NCR委託の Task依頼の Assignee）">${ST.ucsNo&&!ST.csr?`<span class="small muted" style="margin-left:8px">以前の「UCS番号」欄の値：<b>${esc(ST.ucsNo)}</b> <button type="button" class="sm" onclick="document.getElementById('s_csr').value=${esc(JSON.stringify(String(ST.ucsNo)))}">CSRコードに入れる</button></span>`:''}</span>
     <label>役職・区分</label><input type="text" id="s_role" list="s_roles" value="${esc(ST.role||'')}"><datalist id="s_roles">${['課長','課長代理','SP','GL','CE','Part','ADM'].map(r=>`<option value="${r}">`).join('')}</datalist>
     <label>おすすめの優先度</label><select id="s_recPri"><option value="">役職から自動（${REC_PRI.find(x=>x[0]===(recRoles().includes(String(ST.role||'').trim())?'low':'normal'))[1]}）</option>${REC_PRI.map(([k,l])=>`<option value="${k}" ${ST.recPri===k?'selected':''}>${l}</option>`).join('')}</select>
@@ -8299,6 +8322,8 @@ function openStaff(id){
   </div><div class="box"><h4>対応可能機種</h4>
     ${models.length?`<div style="max-height:420px;overflow:auto"><table class="recgrid">${cats.map(cat=>`<tr><th colspan="2" style="text-align:left">${esc(cat)}</th></tr>`+models.filter(m=>(m.category||'その他')===cat).map(m=>`<tr><td>${esc(m.name)} <span class="muted small">${esc(m.maker||'')}</span></td><td><select data-skm="${m.id}">${[0,1,2,3].map(v=>`<option value="${v}" ${((ST.skills||{})[m.id]||0)==v?'selected':''}>${v?LV[v]+' '+LV_DESC[v]:'－ 対応外'}</option>`).join('')}</select></td></tr>`).join('')).join('')}</table></div>`:'<span class="muted small">機種マスタが未登録です</span>'}
   </div></div>`;
+  const vsync=()=>{const v=($('#s_kind')||{}).value==='visitor'||(!$('#s_kind')&&ST.visitor);$$('#stBody .visonly').forEach(e=>e.style.display=v?'':'none');$$('#stBody .novis').forEach(e=>e.style.display=v?'none':'')};
+  const k=$('#s_kind');if(k)k.onchange=vsync;vsync();
   $('#stDlg').showModal();
 }
 function stOfficeOpts(affil,cur){const list=[affil,...officeChildren(affil)];return list.map(o=>`<option value="${esc(o)}" ${o===cur?'selected':''}>${esc(o)}${o===affil?'（本所）':'（サブ）'}</option>`).join('')}
@@ -8306,9 +8331,10 @@ function saveStaff(){
   const s=ST;s.empNo=$('#s_no').value.trim();s.name=$('#s_name').value.trim();if(!s.name){alert('氏名を入力してください');return}
   s.kana=$('#s_kana').value.trim();s.short=$('#s_short').value.trim();s.affil=$('#s_affil').value;s.office=$('#s_office').value;s.csr=(($('#s_csr')||{}).value||'').trim().toUpperCase();s.mobile=$('#s_mobile').value.trim();s.kphone=$('#s_kphone').value.trim();s.hireDate=$('#s_hire').value;s.birthDate=$('#s_birth').value;s.role=$('#s_role').value.trim();{const rp=$('#s_recPri')&&$('#s_recPri').value;if(rp)s.recPri=rp;else delete s.recPri}s.email=$('#s_email').value.trim();s.kmail=$('#s_kmail').value.trim();s.lwId=$('#s_lw').value.trim();if($('#s_depMin')){const v=$('#s_depMin').value.trim();s.departMin=v===''?'':Math.max(0,Math.min(600,Number(v)||0))}
   s.order=$('#s_order').value===''?undefined:Number($('#s_order').value);s.status=$('#s_status').value;
-  if(s.status==='在職'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(s.email||'').trim())){alert('会社メールアドレスを入れてください。\n（Google版で、初めての端末からログインするときの確認コードの送り先になります）');const f=$('#s_email');if(f)f.focus();return}s.active=s.status==='在職';s.note=$('#s_note').value;if($('#s_access')&&canAdmin()){const a=$('#s_access').value;if(a!==(s.access||'editor'))pmSetRole(s,a)}
+  const kd=$('#s_kind');if(kd){s.visitor=kd.value==='visitor';if(s.visitor){s.vOffs=$$('[data-voff]:checked').map(x=>x.dataset.voff);if(!s.vOffs.length){alert('Visitor に見せる営業所を1つ以上選んでください');return}s.office='';s.affil='';s.access='viewer'}else{delete s.vOffs}}   /* 1.35.0 */
+  if(s.status==='在職'&&!s.visitor&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(s.email||'').trim())){alert('会社メールアドレスを入れてください。\n（Google版で、初めての端末からログインするときの確認コードの送り先になります）');const f=$('#s_email');if(f)f.focus();return}s.active=s.status==='在職';s.note=$('#s_note').value;if($('#s_access')&&canAdmin()){const a=$('#s_access').value;if(a!==(s.access||'editor'))pmSetRole(s,a)}
   s.skills={};$$('[data-skm]').forEach(sel=>{const v=Number(sel.value);if(v)s.skills[sel.dataset.skm]=v});
-  delete s._new;put('staff',s);$('#stDlg').close();renderAll();toast('保存しました');
+  delete s._new;put('staff',s);let kn=0;try{kn=ldPhoneFromStaff(s)}catch(e){}$('#stDlg').close();renderAll();toast(kn?'保存しました（貸与物の台帳の社有携帯の番号も直しました）':'保存しました');
 }
 
 /* ================= マスタ ================= */
@@ -11150,7 +11176,7 @@ function ldAll(){const o=fgOffice();return live('lends').filter(l=>ldMyArea(l.of
 function ldSyncHold(sid){if(!sid||!ldOn())return;const h={};live('lends').forEach(l=>{if(l.sid===sid&&!l.retAt&&l.item&&byId('fgitems',l.item))h[l.item]=true});const cur=fgHold(sid);const a=Object.keys(h).sort().join(','),b=Object.keys(cur).filter(k=>cur[k]).sort().join(',');if(a!==b)put('fghold',{id:sid,hold:h})}
 function ldMigrate(){if(!isAdminUser()&&loginOn()){toast('台帳への移行は管理者が行います');return}const its=fgItems();const H=live('fghold').filter(r=>r.id!=='_ld'&&byId('staff',r.id));let n=0;
   if(!confirm(`Form-G の貸与状況を台帳へ移します（${H.length}人分）。\n管理番号・貸与日は空欄で入ります。移したあとは、貸与状況の変更は台帳で行います。\nよろしいですか？`))return;
-  H.forEach(r=>{const s=byId('staff',r.id);Object.keys(r.hold||{}).forEach(iid=>{if(!(r.hold||{})[iid])return;const it=its.find(i=>i.id===iid);if(!it)return;put('lends',{id:uid(),item:it.id,name:it.name,sid:s.id,ext:'',office:s.office||'',src:'',media:'',no:'',lendAt:'',dueAt:'',retAt:'',note:'Form-G から移行',by:meId(),byName:meName()||''});n++})});
+  H.forEach(r=>{const s=byId('staff',r.id);Object.keys(r.hold||{}).forEach(iid=>{if(!(r.hold||{})[iid])return;const it=its.find(i=>i.id===iid);if(!it)return;put('lends',{id:uid(),item:it.id,name:it.name,sid:s.id,ext:'',office:s.office||'',src:'',media:'',no:/社有携帯/.test(it.name)?(s.kphone||''):'',lendAt:'',dueAt:'',retAt:'',note:'Form-G から移行',by:meId(),byName:meName()||''});n++})});
   put('fghold',{id:'_ld',on:true,at:nowISO(),by:meName()||''});fgAud('貸与状況を台帳へ移行',`${n}件`);toast(`${n}件を台帳へ移しました`);renderFormG()}
 /* 要確認 → 元の営業所の課長へ依頼（使用者ごとに1回。理由が変わったらもう一度） */
 let LD_ASKT=0;
@@ -11181,6 +11207,12 @@ document.addEventListener('mousemove',ev=>{if(!LD_DRAG.k)return;const d=ev.clien
 document.addEventListener('mouseup',()=>{if(!LD_DRAG.k)return;ldColWSet(LD_DRAG.W);LD_DRAG.k='';document.body.classList.remove('ldresizing');setTimeout(()=>{LD_DRAG.moved=false},0)},true);
 document.addEventListener('dblclick',ev=>{const g=ev.target.closest&&ev.target.closest('[data-ldgrip]');if(!g)return;ev.preventDefault();const W=ldColW()||ldCurW();if(!W)return;ldFitOne(g.dataset.ldgrip,W);ldColWSet(ldClamp(W));renderFormG()},true);
 /* 1.34.0：台帳の表で直接書き換える（変えたらすぐ保存）。返却日を入れたときは、返却先などが要るので画面を開く */
+/* 1.35.0：社有携帯は、従業員マスターの「社有携帯」の番号と台帳の「管理番号等」を同じにする（どちらで直しても、もう一方へ） */
+function ldIsPhone(l){return !!l&&/社有携帯/.test(String(l.name||''))}
+function ldPhoneToStaff(l){if(!ldIsPhone(l)||!l.sid||l.retAt)return;const s=byId('staff',l.sid);if(!s||String(s.kphone||'')===String(l.no||''))return;
+  if(!(can('staff')||isAdminUser())){toast('従業員マスターの社有携帯は、従業員を直せる人だけが変えられます（台帳は保存しました）',4000);return}
+  put('staff',Object.assign({},s,{kphone:String(l.no||'')}))}
+function ldPhoneFromStaff(s){if(!s)return 0;let n=0;live('lends').forEach(l=>{if(ldIsPhone(l)&&l.sid===s.id&&!l.retAt&&String(l.no||'')!==String(s.kphone||'')){put('lends',Object.assign({},l,{no:String(s.kphone||'')}));n++}});return n}
 function ldInline(el){const l=byId('lends',el.dataset.ldid);if(!l)return;const f=el.dataset.ldf,v=String(el.value||'').trim();if(String(l[f]||'')===v)return;
   if(f==='retAt'){if(!v){if(!confirm(`「${l.name}」の返却を取り消して、貸出中に戻しますか？`)){el.value=l.retAt||'';return}const y=Object.assign({},l,{retAt:'',retTo:'',retHow:'',carrier:'',shipAt:'',track:'',retBy:''});put('lends',y);ldSyncHold(l.sid);renderFormG();toast('貸出中に戻しました');return}
     if(l.lendAt&&v<l.lendAt){toast('返却日が貸与日より前になっています');el.value=l.retAt||'';return}
@@ -11189,7 +11221,7 @@ function ldInline(el){const l=byId('lends',el.dataset.ldid);if(!l)return;const f
   if(f==='lendAt'&&l.retAt&&l.retAt<v){toast('貸与日が返却日より後になっています');el.value=l.lendAt||'';return}
   const y=Object.assign({},l,{[f]:v});
   if(f==='sid'){const s=byId('staff',v);y.office=(s&&s.office)||l.office;y.askKey='';y.askAt=''}
-  put('lends',y);if(f==='sid'){ldSyncHold(l.sid);ldSyncHold(v)}
+  put('lends',y);if(f==='sid'){ldSyncHold(l.sid);ldSyncHold(v)}if(f==='no'||f==='sid')ldPhoneToStaff(y);
   toast('保存しました',1200);if(f==='sid'||f==='lendAt'||LD.sk===f||(LD.sk==='who'&&f==='sid'))renderFormG()}
 document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.ldf)ldInline(t)},true);
 document.addEventListener('keydown',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.ldf)return;if(ev.key==='Enter'&&t.tagName==='INPUT'){ev.preventDefault();t.blur()}if(ev.key==='Escape'){const l=byId('lends',t.dataset.ldid);if(l)t.value=t.dataset.ldf==='sid'?l.sid:(l[t.dataset.ldf]||'');t.blur()}},true);
@@ -11218,18 +11250,18 @@ function fgVLedger(){if(!ldCan())return '<div class="panel muted">台帳を見�
      const ed=(f,v,ph,list)=>`<input class="ldin" data-ldf="${f}" data-ldid="${l.id}" value="${esc(v||'')}" placeholder="${ph||''}"${list?` list="${list}"`:''}>`;
      const who=w.ext?`${esc(w.name)} <span class="ldext">名簿外</span>`:`<select class="ldin" data-ldf="sid" data-ldid="${l.id}">${ldMems.filter(s=>staffStatus(s)==='在職'||s.id===l.sid).map(s=>`<option value="${s.id}" ${s.id===l.sid?'selected':''}>${esc(s.name)}${staffStatus(s)!=='在職'?'（'+esc(staffStatus(s))+'）':''}</option>`).join('')}${l.sid&&!byId('staff',l.sid)?'<option selected>（削除された従業員）</option>':''}</select>`;
      const note=l.retAt?`<a href="#" class="ldlink" data-ldopen="${l.id}" title="押すと返却の記録を開きます">${esc(rm)||'—'}</a>`:nd?rm:ed('note',l.note,w.ext?'Form-G の対象外':'');
-     return `<tr class="${l.retAt?'ldret':''}"><td>${st}</td><td><a href="#" class="ldlink ldname" data-ldopen="${l.id}" title="押すと内容を開いて編集">${esc(l.name)}</a></td><td>${who}</td><td>${ed('src',l.src,'',"ldSrcAll")}</td><td>${ed('media',l.media,'',"ldMedAll")}</td><td>${ed('no',l.no)}</td><td><input type="date" class="ldin" data-ldf="lendAt" data-ldid="${l.id}" value="${esc(l.lendAt||'')}"></td><td><input type="date" class="ldin" data-ldf="retAt" data-ldid="${l.id}" value="${esc(l.retAt||'')}" title="入れると返却の記録の画面が開きます"></td><td>${note}</td></tr>`
+     return `<tr class="${l.retAt?'ldret':''}"><td>${st}</td><td><a href="#" class="ldlink ldname" data-ldopen="${l.id}" title="押すと内容を開いて編集">${esc(l.name)}</a><button type="button" class="lddupb" data-lddup2="${l.id}" title="複製して新しく登録">⧉</button></td><td>${who}</td><td>${ed('src',l.src,'',"ldSrcAll")}</td><td>${ed('media',l.media,'',"ldMedAll")}</td><td>${ed('no',l.no)}</td><td><input type="date" class="ldin" data-ldf="lendAt" data-ldid="${l.id}" value="${esc(l.lendAt||'')}"></td><td><input type="date" class="ldin" data-ldf="retAt" data-ldid="${l.id}" value="${esc(l.retAt||'')}" title="入れると返却の記録の画面が開きます"></td><td>${note}</td></tr>`
     }).join('')||'<tr><td colspan="9" class="muted c" style="padding:16px">該当する貸与物はありません。</td></tr>'}</tbody></table></div>
    <div class="small muted">表の中で直接書き換えられます（変えた所はすぐ保存）。貸与物名を押すと、すべての項目を開いて編集できます。返却日を入れると返却の記録の画面が開きます。日次チェックと報告は、この台帳の「貸出中」から自動で作ります（Form-G の品目を選んだものだけ。名簿外の人の分は対象外）。返却済はグレーで残ります。</div>`;
   return h}
-function ldEdit(id,preset){if(!ldCan()){toast('台帳を編集できるのは、管理者と課長だけです');return}
+function ldEdit(id,preset,dupId){/* dupId：その登録を写して新しく登録（1.35.0）。返却の記録・管理番号・確認の記録は写さず、貸与日は今日 */if(!ldCan()){toast('台帳を編集できるのは、管理者と課長だけです');return}
   if(!id&&!ldOn()&&live('fghold').some(r=>r.id!=='_ld'&&Object.keys(r.hold||{}).length)){alert('先に Form-G の貸与状況を台帳へ移してください（管理者の操作）。');return}
-  const src=id?byId('lends',id):null;const r=src?Object.assign(JSON.parse(JSON.stringify(src)),preset||{}):{id:uid(),item:'',name:'',sid:'',ext:'',office:'',src:'',media:'',no:'',lendAt:today(),dueAt:'',retAt:'',retTo:'',retHow:'',carrier:'',shipAt:'',track:'',retBy:'',note:''};
+  const src=id?byId('lends',id):null;const dup=!src&&dupId?byId('lends',dupId):null;const r=dup?Object.assign(JSON.parse(JSON.stringify(dup)),{id:uid(),no:'',lendAt:today(),dueAt:'',retAt:'',retTo:'',retHow:'',carrier:'',shipAt:'',track:'',retBy:'',askKey:'',askAt:'',by:'',byName:'',deleted:false}):src?Object.assign(JSON.parse(JSON.stringify(src)),preset||{}):{id:uid(),item:'',name:'',sid:'',ext:'',office:'',src:'',media:'',no:'',lendAt:today(),dueAt:'',retAt:'',retTo:'',retHow:'',carrier:'',shipAt:'',track:'',retBy:'',note:''};
   const its=fgItems(),o=fgOffice(),mems=staffSorted(true).filter(s=>ldMyArea(s.office)&&(staffStatus(s)==='在職'||s.id===r.sid)&&(!o||officeMatch(s.office,o)||s.id===r.sid));
   const exts=live('lendext'),xr=r.ext?byId('lendext',r.ext)||{}:{};const nd=src?ldNeed(src):'';
   const d=fsDlgEl('ldDlg',680);
   const isFree=r.name&&!(r.item&&its.some(i=>i.id===r.item));
-  d.innerHTML=`<div class="dlg"><div class="dh"><h2>📦 ${src?'貸与物の編集':'貸与物の登録'}</h2><span class="grow"></span><button data-ldx>✕</button></div><div class="db">
+  d.innerHTML=`<div class="dlg"><div class="dh"><h2>📦 ${src?'貸与物の編集':dup?'貸与物の登録（複製）':'貸与物の登録'}</h2><span class="grow"></span><button data-ldx>✕</button></div><div class="db">
    ${nd?`<div class="ldban" style="margin:0 0 12px">⚠ 使用者が${esc(nd)}のため、返却の確認が必要です。返却日を入れて返却済にするか、使用者を付け替えてください。${String(nd).startsWith('異動')?'<div style="margin-top:8px"><button class="sm" data-ldkeep>異動先でそのまま使う（所属を付け替える）</button></div>':''}</div>`:''}
    <div class="form ldform">
    <label>貸与物名<span class="req">必須</span></label><div class="row" style="gap:8px"><select id="ldItem"><option value="">（Form-G の品目から選ぶ）</option>${its.map(i=>`<option value="${i.id}" ${r.item===i.id?'selected':''}>${esc(i.name)}</option>`).join('')}<option value="_free" ${isFree?'selected':''}>その他（名前を入れる）</option></select><input id="ldName" value="${esc(isFree?r.name:'')}" placeholder="例：店舗設定データ" style="flex:1;${isFree?'':'display:none'}"></div>
@@ -11252,7 +11284,7 @@ function ldEdit(id,preset){if(!ldCan()){toast('台帳を編集できるのは、
    </div></div>
    <div class="form ldform" style="margin-top:8px"><label>備考</label><input id="ldNote" value="${esc(r.note||'')}" style="width:100%"></div>
    <div class="err small" id="ldMsg" style="min-height:1em;margin-top:8px"></div></div>
-   <div class="row" style="gap:8px;padding:12px 16px;border-top:1px solid #e3e7ee">${src?'<button data-lddel class="danger">削除</button>':''}<span class="grow"></span><button data-ldx>やめる</button><button class="primary" data-ldok>${r.retAt?'保存（返却済にする）':'保存'}</button></div></div>`;
+   <div class="row" style="gap:8px;padding:12px 16px;border-top:1px solid #e3e7ee">${src?'<button data-lddel class="danger">削除</button><button data-lddup title="この内容を写して、新しく登録します（管理番号・返却の記録は写しません）">⧉ 複製</button>':''}${dup?'<span class="small muted">「'+esc(dup.name)+'」を写しました。使用者・管理番号を確かめて保存してください</span>':''}<span class="grow"></span><button data-ldx>やめる</button><button class="primary" data-ldok>${r.retAt?'保存（返却済にする）':'保存'}</button></div></div>`;
   const $d=s=>d.querySelector(s);
   const sync=()=>{const ret=!!$d('#ldRet').value;$d('.ldretbox').hidden=!ret;const hand=$d('#ldHow').value.trim()==='手渡し';d.querySelectorAll('.ldship').forEach(e=>e.style.display=hand?'none':'');
     const ex=$d('#ldIsExt').checked;$d('#ldSidSel').style.display=ex?'none':'';d.querySelectorAll('.ldx').forEach(e=>{e.hidden=!ex;e.style.display=ex?'':'none'});
@@ -11260,6 +11292,7 @@ function ldEdit(id,preset){if(!ldCan()){toast('台帳を編集できるのは、
   d.oninput=d.onchange=()=>{$d('#ldMsg').textContent='';sync()};sync();
   d.onclick=ev=>{const x=ev.target;if(x.closest('[data-ldx]')){d.close();return}
     if(x.closest('[data-ldkeep]')){const s=byId('staff',r.sid);if(!s)return;if(!confirm(`使用者の所属を「${officeDisp(s.office)}」に付け替えて、このまま貸出中にします。よろしいですか？`))return;put('lends',Object.assign({},src,{office:s.office||'',askKey:'',askAt:''}));d.close();renderFormG();toast('所属を付け替えました');return}
+    if(x.closest('[data-lddup]')){d.close();ldEdit(null,null,src.id);return}
     if(x.closest('[data-lddel]')){if(!confirm(`「${src.name}」を台帳から削除しますか？\n（返却した記録として残すなら、削除ではなく返却日を入れてください）`))return;const y=Object.assign({},src,{deleted:true});put('lends',y);ldSyncHold(src.sid);d.close();renderFormG();toast('削除しました');return}
     if(!x.closest('[data-ldok]'))return;
     const v=s=>$d(s).value.trim(),msg=t=>{$d('#ldMsg').textContent=t};
@@ -11280,12 +11313,14 @@ function ldEdit(id,preset){if(!ldCan()){toast('台帳を編集できるのは、
     const y=Object.assign({},r,{item:iv==='_free'?'':iv,name,sid,ext,office,src:v('#ldSrc'),media:v('#ldMedia'),no:v('#ldNo'),lendAt:$d('#ldLend').value,dueAt:$d('#ldDue').value,note:v('#ldNote'),by:r.by||meId(),byName:r.byName||meName()||''},rv);
     if(!src||src.sid!==sid||src.ext!==ext){y.askKey='';y.askAt=''}
     if(!ldOn()&&!live('lends').length)put('fghold',{id:'_ld',on:true,at:nowISO(),by:meName()||''});
-    put('lends',y);if(oldSid&&oldSid!==sid)ldSyncHold(oldSid);ldSyncHold(sid);d.close();renderFormG();toast(src?(ret&&!src.retAt?'返却済にしました':'保存しました'):'登録しました')};
+    if(ldIsPhone(y)&&!y.no&&sid&&(byId('staff',sid)||{}).kphone)y.no=byId('staff',sid).kphone;   /* 社有携帯の番号が空なら従業員マスターから */
+    put('lends',y);if(oldSid&&oldSid!==sid)ldSyncHold(oldSid);ldSyncHold(sid);ldPhoneToStaff(y);d.close();renderFormG();toast(src?(ret&&!src.retAt?'返却済にしました':'保存しました'):dup?'複製して登録しました':'登録しました')};
   d.showModal()}
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest||!t.closest('#tab-formg'))return;let x;
   if(t.closest('[data-ldgrip]')||LD_DRAG.moved)return;
   if(x=t.closest('[data-ldsort]')){const k=x.dataset.ldsort;if(LD.sk===k){if(LD.sd>0)LD.sd=-1;else{LD.sk='';LD.sd=1}}else{LD.sk=k;LD.sd=1}renderFormG();return}   /* 1.32.0：昇順 → 降順 → 元の並び */
   if(x=t.closest('[data-ldst]')){LD.st=x.dataset.ldst;renderFormG();return}
+  if(x=t.closest('[data-lddup2]')){ev.preventDefault();ldEdit(null,null,x.dataset.lddup2);return}
   if(x=t.closest('[data-ldopen]')){ev.preventDefault();ldEdit(x.dataset.ldopen);return}
   if(x=t.closest('[data-lddo]')){const k=x.dataset.lddo;if(k==='add')ldEdit('');if(k==='fit')ldFitAll();if(k==='wreset'){ldColWSet(null);renderFormG()}if(k==='mig')ldMigrate();return}},true);
 document.addEventListener('change',ev=>{const t=ev.target;if(!t.closest||!t.closest('#tab-formg'))return;if(t.id==='ldSid'){LD.sid=t.value;renderFormG()}if(t.id==='ldMed'){LD.med=t.value;renderFormG()}},true);
@@ -11656,7 +11691,7 @@ async function gDevRender(){const box=$('#pwDev')||($('#admMain')&&S.admView==='
   box.innerHTML=`${mine?'<h3 style="margin:12px 0 4px">登録している端末</h3>':'<h3 style="margin-top:0">端末の登録（2段階認証）</h3>'}${j.off?'<div class="err small">いまは GAS の MFA_OFF で2段階認証を止めています</div>':''}
    <div class="small muted" style="margin-bottom:8px">初めての端末でログインするときに会社メールの確認コードで登録した端末です。${j.days}日使っていない端末は自動で外れます。なくした・使わなくなった端末は外してください。</div>
    ${j.list.length?`<table class="tbl" style="width:auto"><thead><tr>${mine?'':'<th>従業員</th>'}<th>端末</th><th>登録</th><th>最後に使った</th><th></th></tr></thead><tbody>${j.list.map(d=>`<tr>${mine?'':`<td>${esc(d.name)}</td>`}<td>${esc(d.ua||'')}${d.id===cur?' <span class="pill">この端末</span>':''}</td><td class="nw small">${esc(fmtAt(d.first))}</td><td class="nw small">${esc(fmtAt(d.last))}</td><td><button class="sm" data-devdel="${esc(d.sid)}|${esc(d.id)}">外す</button></td></tr>`).join('')}</tbody></table>`:'<p class="small muted">登録している端末はありません</p>'}`}
-async function gSetPw(sid,pw,mustChange,curPw){const salt=uid()+uid(),hash=await pwHash(pw,salt);const a=acct(sid)||{id:sid};
+async function gSetPw(sid,pw,mustChange,curPw){if((byId('staff',sid)||{}).visitor)mustChange=false;const salt=uid()+uid(),hash=await pwHash(pw,salt);const a=acct(sid)||{id:sid};
   const body={api:'setPw',sid,salt,hash,mustChange:!!mustChange,loginId:a.loginId||''};
   if(curPw!=null){const s=await gApi({api:'salt',loginId:a.loginId});body.curHash=await pwHash(curPw,s.salt)}
   const j=await gApi(body);const r=gAcctLocal(Object.assign({},a,{hasPw:true,mustChange:!!mustChange,fails:0,lockUntil:'',pwChangedAt:nowISO()}));

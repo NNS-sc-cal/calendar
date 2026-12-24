@@ -1330,7 +1330,57 @@ body:not(.mob) table.stkPage>thead th{top:var(--stkTop,calc(var(--hdrH,46px) + v
 #tab-set .sidenav small{font-size:10.5px;opacity:.75;margin-left:2px;font-weight:400}
 .sidebc{font-size:12.5px;color:#64748b;margin:0 0 8px 2px}.sidebc b{color:var(--aiInk,#16234a)}
 </style>
-<style id="ldStyle">.ldban{background:#fdecec;border-left:4px solid #c62828;padding:8px 12px;margin:0 0 10px;border-radius:4px;color:#7a1414;font-size:13px}.ldmig{border-left:4px solid #1e5bb8;background:#eef4fd}.ldbar{gap:8px;margin:0 0 8px;flex-wrap:wrap}.ldtbl{table-layout:fixed;width:100%}.ldtbl td,.ldtbl th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ldtbl tbody tr{cursor:pointer}.ldtbl tbody tr:hover{background:#f3f6fb}.ldtbl tr.ldret td{color:#8a93a3;background:#f5f6f8}.ldtbl tr.ldret b{color:#8a93a3}.ldst{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:700;color:#fff}.ldst.o{background:#1e5bb8}.ldst.n{background:#c62828}.ldst.r{background:#8a93a3}.ldext{display:inline-block;padding:0 5px;border-radius:3px;background:#6a2fa0;color:#fff;font-size:11px;font-weight:700}.ldform{grid-template-columns:120px 1fr}.ldform label{white-space:nowrap}.ldretbox{border:2px solid #e0a100;background:#fff8e1;border-radius:6px;padding:10px 12px;margin-top:8px}.ldform .req{display:inline-block;margin-left:4px;padding:0 4px;border-radius:3px;background:#d32f2f;color:#fff;font-size:10px}</style>
+<style id="ldStyle">.ldban{background:#fdecec;border-left:4px solid #c62828;padding:8px 12px;margin:0 0 10px;border-radius:4px;color:#7a1414;font-size:13px}.ldmig{border-left:4px solid #1e5bb8;background:#eef4fd}.ldbar{gap:8px;margin:0 0 8px;flex-wrap:wrap}.ldtbl{table-layout:fixed;width:100%}.ldtbl td,.ldtbl th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ldtbl tbody tr{cursor:pointer}.ldtbl th.ldsort{cursor:pointer;user-select:none}.ldtbl th.ldsort:hover{background:#e8edf5}.ldtbl th.ldsort.on{color:#1E4F8F}.ldar{display:inline-block;width:12px;margin-left:2px;font-size:10px}.ldgrip{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:2}.ldgrip:hover,.ldresizing .ldgrip{background:rgba(30,79,143,.25)}body.ldresizing{cursor:col-resize;user-select:none}.ldtbl tbody tr:hover{background:#f3f6fb}.ldtbl tr.ldret td{color:#8a93a3;background:#f5f6f8}.ldtbl tr.ldret b{color:#8a93a3}.ldst{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:700;color:#fff}.ldst.o{background:#1e5bb8}.ldst.n{background:#c62828}.ldst.r{background:#8a93a3}.ldext{display:inline-block;padding:0 5px;border-radius:3px;background:#6a2fa0;color:#fff;font-size:11px;font-weight:700}.ldform{grid-template-columns:120px 1fr}.ldform label{white-space:nowrap}.ldretbox{border:2px solid #e0a100;background:#fff8e1;border-radius:6px;padding:10px 12px;margin-top:8px}.ldform .req{display:inline-block;margin-left:4px;padding:0 4px;border-radius:3px;background:#d32f2f;color:#fff;font-size:10px}</style>
+<style id="dsV1">
+/* 1.33.0：見た目「すっきり」（DESIGN.md v1）。表示の設定で「新しい見た目」を選んだ人だけ（html[data-ds=v1][data-ds][lang]）。今までの見た目はそのまま残す
+   色：帯 #1C2D4A＋金の線1本／強調 #1E4F8F／下地 #F5F6F8・#FFF／線 #DFE3E8／文字 #1F2937・#6B7280／状態 赤 #C62828・黄 #E0A100・緑 #2E7D32
+   文字：見出し16・本文13・補足11.5（スマホ 17・14・12）／余白 4・8・12・16／角丸 4（ボタン・入力・札）と 8（枠・入力画面）／影は2段階 */
+html[data-ds=v1][data-ds][lang]{--accent:#1E4F8F!important;--accent2:#E3ECF7!important;--bg:#F5F6F8;--panel:#fff;--line:#DFE3E8;--text:#1F2937;--sub:#6B7280;--danger:#C62828;--ok:#2E7D32;--warn:#E0A100;
+  --aiInk:#1C2D4A;--ai:#1E4F8F;--kin:#C9A227;--kinari:#fff;--mk:#FFF3C4;--gold:#C9A227;--goldL:#C9A227;--ds-sh1:0 1px 2px rgba(15,23,42,.06);--ds-sh2:0 8px 24px rgba(15,23,42,.18)}
+html[data-ds=v1][data-ds][lang] body{background:#F5F6F8!important;background-image:none!important;color:#1F2937}
+html[data-ds=v1][data-ds][lang] header{background:#1C2D4A!important;border-bottom:3px solid #C9A227!important;box-shadow:none!important}
+html[data-ds=v1][data-ds][lang] header::after{display:none!important}
+html[data-ds=v1][data-ds][lang] header .gld,html[data-ds=v1][data-ds][lang] .gld{background:none!important;color:#C9A227!important;-webkit-text-fill-color:#C9A227!important;filter:none!important}
+html[data-ds=v1][data-ds][lang] header button,html[data-ds=v1][data-ds][lang] header select{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.25)!important;color:#fff!important;border-radius:4px!important}
+html[data-ds=v1][data-ds][lang] nav#tabs{background:#fff!important;border-bottom:1px solid #DFE3E8!important;box-shadow:none!important}
+html[data-ds=v1][data-ds][lang] nav#tabs button{color:#1F2937}
+html[data-ds=v1][data-ds][lang] nav#tabs button.active{color:#1E4F8F!important;background:#fff!important;border-bottom-color:#1E4F8F!important;box-shadow:none!important}
+html[data-ds=v1][data-ds][lang] nav button.active::after,html[data-ds=v1][data-ds][lang] #mobNav button.on::after{background:#1E4F8F!important;box-shadow:none!important;height:2px!important}
+html[data-ds=v1][data-ds][lang] #mobNav{border-image:none!important;border-top:1px solid #DFE3E8!important}
+html[data-ds=v1][data-ds][lang] .panel{background:#fff;border:1px solid #DFE3E8!important;border-top:1px solid #DFE3E8!important;border-radius:8px!important;box-shadow:var(--ds-sh1)!important}
+html[data-ds=v1][data-ds][lang] .panel>h2,html[data-ds=v1][data-ds][lang] .panel>h3{font-size:16px}
+html[data-ds=v1][data-ds][lang] .panel>h2::after{display:none!important}
+/* 題字のテープ・手書き風の飾りはやめて、ふつうの見出しに */
+html[data-ds=v1][data-ds][lang] #tab-portal .panel h2,html[data-ds=v1][data-ds][lang] #tab-set .sidebody>.panel>h2,html[data-ds=v1][data-ds][lang] .tape,html[data-ds=v1][data-ds][lang] .ptmust>h3{display:block!important;background:none!important;transform:none!important;clip-path:none!important;padding:0!important;margin-left:0!important;color:#1F2937!important;font-size:16px}
+html[data-ds=v1][data-ds][lang] .ptmust{border:1px solid #DFE3E8!important;border-left:4px solid #C62828!important;border-radius:8px!important;background:#fff!important}
+html[data-ds=v1][data-ds][lang] .ptmust>h3{color:#C62828!important}
+html[data-ds=v1][data-ds][lang] #tab-set .sidenav .sidegrp::before{display:none!important}html[data-ds=v1][data-ds][lang] #tab-set .sidenav .sidegrp{padding-left:4px!important;color:#6B7280!important}
+html[data-ds=v1][data-ds][lang] #tab-set .sidenav button.on{background:#1E4F8F!important;color:#fff!important}
+html[data-ds=v1][data-ds][lang] dialog .dh{border-image:none!important;border-bottom:1px solid #DFE3E8!important}
+html[data-ds=v1][data-ds][lang] dialog,html[data-ds=v1][data-ds][lang] dialog .dlg,html[data-ds=v1][data-ds][lang] #uiPop,html[data-ds=v1][data-ds][lang] .tgmenu,html[data-ds=v1][data-ds][lang] #fsMenuPop{border-radius:8px!important;box-shadow:var(--ds-sh2)!important}
+html[data-ds=v1][data-ds][lang] #uiPop .h{background:#1C2D4A!important;border-bottom:2px solid #C9A227!important}
+/* ボタン・入力欄は角丸 4 */
+html[data-ds=v1][data-ds][lang] button,html[data-ds=v1][data-ds][lang] input,html[data-ds=v1][data-ds][lang] select,html[data-ds=v1][data-ds][lang] textarea{border-radius:4px}
+html[data-ds=v1][data-ds][lang] button:not(.hk):not(.pc):not([style*=background]){border-color:#DFE3E8;background:#fff;color:#1F2937}
+html[data-ds=v1][data-ds][lang] button:not(.hk):not([style*=background]):hover{background:#F0F3F7}
+html[data-ds=v1][data-ds][lang] button.primary{background:#1E4F8F!important;border-color:#1E4F8F!important;color:#fff!important}
+html[data-ds=v1][data-ds][lang] button.primary:hover{background:#173F73!important}
+html[data-ds=v1][data-ds][lang] button.danger{color:#C62828;border-color:#F0C7C7;background:#fff}
+html[data-ds=v1][data-ds][lang] .seg button.on,html[data-ds=v1][data-ds][lang] .seg button.active{background:#1E4F8F!important;border-color:#1E4F8F!important;color:#fff!important}
+/* 文字の大きさ */
+html[data-ds=v1][data-ds][lang] body{font-size:13px}
+html[data-ds=v1][data-ds][lang] .small,html[data-ds=v1][data-ds][lang] .muted.small,html[data-ds=v1][data-ds][lang] .note{font-size:11.5px}
+html[data-ds=v1][data-ds][lang] .muted,html[data-ds=v1][data-ds][lang] .small.muted{color:#6B7280}
+html[data-ds=v1][data-ds][lang] .err{color:#C62828}
+html[data-ds=v1][data-ds][lang] body.mob{font-size:14px}html[data-ds=v1][data-ds][lang] body.mob .small{font-size:12px}html[data-ds=v1][data-ds][lang] body.mob .panel>h2,html[data-ds=v1][data-ds][lang] body.mob .panel>h3{font-size:17px}
+/* 今日の目印：黄色の線ではなく、うすい藍の地と藍の枠 */
+html[data-ds=v1][data-ds][lang] #tab-cal .day.today{background:#EEF3FA!important;box-shadow:inset 0 0 0 2px #1E4F8F!important}
+html[data-ds=v1][data-ds][lang] table.sh th.today{background:#1E4F8F!important;color:#fff!important}
+html[data-ds=v1][data-ds][lang] table.sh td.today{background-color:#F3F7FC!important}
+html[data-ds=v1][data-ds][lang] table.sh tr.ofc td{background:#1C2D4A!important;color:#fff!important}
+html[data-ds=v1][data-ds][lang] .tlh.today,html[data-ds=v1][data-ds][lang] .mkday{background:#E3ECF7!important;border-bottom-color:#1E4F8F}
+html[data-ds=v1][data-ds][lang] .tbl th{background:#F5F6F8}
+</style>
 <style id="fgNoHoldStyle">.fgnohold{border-left:4px solid #e0a100;background:#fff8e1}</style>
 <style id="pcCopyStyle">.mem .pc[data-pccopy]{cursor:pointer}.mem .pc[data-pccopy]:hover{filter:brightness(.95);outline:1px solid var(--line)}</style>
 <style id="mobMonStyle">/* 1.30.4：スマホの出番表「月」・週の行事の幅 */
@@ -2356,11 +2406,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.31.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.33.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=218;
+const APP_REL=220;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.33.0','2026-12-24','表示の設定に「見た目：新しい見た目（試し）」。DESIGN.md の決まり（藍1色の帯＋金の線1本・強調は藍・下地は白と薄いグレー・角丸4と8・影は2段階・見出し16/本文13/補足11.5・飾りのテープや和柄なし）。選んだ人の画面だけに効き、いつでも「今まで」に戻せる'],
+  ['1.32.0','2026-12-24','貸与物(FormG)の台帳：列の見出しを押すと並べ替え（1回目 昇順▲・2回目 降順▼・3回目 元の並び。空欄はいつも下）。見出しの右端をドラッグで列幅を変える・ダブルクリックで中身に合わせる・「↔ 列幅を自動調整」で全部の列を合わせる（この PC・自分だけに覚える。横にはみ出さない）'],
   ['1.31.1','2026-12-24','「予行演習」（?reh=1）を「テスト環境」と呼ぶように（画面の下の赤い帯も）。貸与物(FormG)：台帳に切り替えたあとは、日次チェック・報告の案内も「台帳で登録」に。未保存の変更の一覧に貸与物・依頼の名前（サーバー 1.18.1 と合わせて）'],
   ['1.31.0','2026-12-24','SC管理の「Form-G」を「📦 貸与物(FormG)」に。台帳（貸与物名・使用者・貸与元・媒体品目・管理番号・貸与日・返却日）を追加。返却日を入れると返却先・方法（手渡し以外は輸送業者・発送日・問い合わせ番号）が必須、返却済はグレーで残る。名簿外の人（部長など）も登録できる（Form-G には入れない）。使用者が退職・異動すると「要確認」になり、元の営業所の課長へ依頼（LINE WORKS）。Form-G の貸与状況は台帳の貸出中から自動で作る。見る・登録するのは管理者と課長だけ（サーバー 1.18.0 が必要）。Task依頼：一覧の行を押すと元の予定（単発は単発の画面）が開いて編集できる。「選んだ〇件で下書きメールを作る」などのボタンを上の「＋ 単発でTaskを作る」の並びへ'],
   ['1.30.7','2026-12-23','案内板の「今日の予定」で、名前の札を押すと「名前 社有携帯の番号」をクリップボードにコピー（番号が未登録なら知らせる）'],
@@ -6414,24 +6466,25 @@ try{new MutationObserver(needLater).observe(document.documentElement,{childList:
    その人の分として、カレンダーのデータ（seen の「ui_従業員ID」）に保存し、PC・スマホで同じ配色・色にする。文字の大きさは PC とスマホで別々に覚える。
    表示の詰め具合は、すべてコンパクトにそろえた（ゆったりは廃止）。ログイン前は、この端末に覚えている最後の設定で出す */
 const UI_COLORS=['#1661d8','#0c9bb0','#13b07e','#7c3aed','#db2777','#ea580c','#ca8a04','#475569'];
-const UI_DEF={theme:'light',accent:'#1661d8',fsPc:5,fsMob:5,flOn:true,flDays:3,flCal:5,flSh:3,scOn:true,sc:{}};   /* 1.1.0：sc＝ショートカットキー（初期値から変えた分だけ）・scOn＝使う／使わない */   /* 0.23.24：fl＝ほかの人の変更の点滅（する・しない／〇日以内／秒） */
+const UI_DEF={ds:'',theme:'light',accent:'#1661d8',fsPc:5,fsMob:5,flOn:true,flDays:3,flCal:5,flSh:3,scOn:true,sc:{}};   /* 1.1.0：sc＝ショートカットキー（初期値から変えた分だけ）・scOn＝使う／使わない */   /* 0.23.24：fl＝ほかの人の変更の点滅（する・しない／〇日以内／秒） */
 let UIP=(()=>{try{return Object.assign({},UI_DEF,JSON.parse(localStorage.getItem(LS+'uip')||'{}'))}catch(e){return Object.assign({},UI_DEF)}})();
 (()=>{try{const t=localStorage.getItem(LS+'theme');if(t&&!localStorage.getItem(LS+'uip'))UIP.theme=t==='dark'?'dark':'light';const f=localStorage.getItem(LS+'fs');if(f&&!localStorage.getItem(LS+'uip')){const n={s:3,m:5,l:7}[f]||5;UIP.fsPc=n;UIP.fsMob=n}}catch(e){}})();
 function uiFsNow(){return Math.max(1,Math.min(10,Number((typeof isMob==='function'&&isMob())?UIP.fsMob:UIP.fsPc)||5))}
 function uiMix(hex,w){const h=String(hex).replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);const m=x=>Math.round(x+(255-x)*w);return `rgb(${m(r)},${m(g)},${m(b)})`}
-function uiApply(){const de=document.documentElement;de.dataset.theme=UIP.theme==='dark'?'dark':'light';de.dataset.fs='m';de.dataset.den='c';
-  const ac=/^#[0-9a-f]{6}$/i.test(UIP.accent||'')?UIP.accent:UI_DEF.accent;de.style.setProperty('--accent',ac);de.style.setProperty('--accent2',uiMix(ac,.86));
+function uiApply(){const de=document.documentElement;de.dataset.theme=UIP.theme==='dark'?'dark':'light';if(UIP.ds==='v1'&&UIP.theme!=='dark')de.dataset.ds='v1';else delete de.dataset.ds;de.dataset.fs='m';de.dataset.den='c';
+  const ac=/^#[0-9a-f]{6}$/i.test(UIP.accent||'')?UIP.accent:UI_DEF.accent;if(de.dataset.ds==='v1'){de.style.removeProperty('--accent');de.style.removeProperty('--accent2')}else{de.style.setProperty('--accent',ac);de.style.setProperty('--accent2',uiMix(ac,.86))}
   const z=0.8+(uiFsNow()-1)*0.05;de.style.zoom=Math.abs(z-1)<.001?'':String(z);
   if(typeof fitHeader==='function')setTimeout(fitHeader,0)}
 function uiRecId(){return 'ui_'+(meId()||'')}
 function uiSet(p){Object.assign(UIP,p);try{localStorage.setItem(LS+'uip',JSON.stringify(UIP))}catch(e){}uiApply();
-  if(meId()&&DB.seen){const r={id:uiRecId(),staffId:meId(),ui:{theme:UIP.theme,accent:UIP.accent,fsPc:UIP.fsPc,fsMob:UIP.fsMob,flOn:UIP.flOn,flDays:UIP.flDays,flCal:UIP.flCal,flSh:UIP.flSh,scOn:UIP.scOn,sc:UIP.sc||{},tlFix:UIP.tlFix||null,tlQb:UIP.tlQb||null}};put('seen',r);UI_AT=r.updatedAt||''}
+  if(meId()&&DB.seen){const r={id:uiRecId(),staffId:meId(),ui:{ds:UIP.ds||'',theme:UIP.theme,accent:UIP.accent,fsPc:UIP.fsPc,fsMob:UIP.fsMob,flOn:UIP.flOn,flDays:UIP.flDays,flCal:UIP.flCal,flSh:UIP.flSh,scOn:UIP.scOn,sc:UIP.sc||{},tlFix:UIP.tlFix||null,tlQb:UIP.tlQb||null}};put('seen',r);UI_AT=r.updatedAt||''}
   uiPanelRefresh()}
 let UI_AT='';
 function uiSync(){try{if(!meId()||!DB.seen)return;const r=DB.seen.find(x=>x.id===uiRecId()&&!x.deleted);if(!r||!r.ui||r.updatedAt===UI_AT)return;UI_AT=r.updatedAt||'';
   Object.assign(UIP,UI_DEF,r.ui);try{localStorage.setItem(LS+'uip',JSON.stringify(UIP))}catch(e){}uiApply();uiPanelRefresh()}catch(e){}}
 function uiPanelHTML(){const fs=uiFsNow(),mob=typeof isMob==='function'&&isMob();
-  return `<div class="uip"><div><div class="k">配色</div><div class="seg2"><button type="button" data-ui="theme:light" class="${UIP.theme!=='dark'?'on':''}">☀ ライト</button><button type="button" data-ui="theme:dark" class="${UIP.theme==='dark'?'on':''}">🌙 ダーク</button></div></div>
+  return `<div class="uip"><div><div class="k">見た目</div><div class="seg2"><button type="button" data-ui="ds:" class="${UIP.ds!=='v1'?'on':''}">今まで（藍と金）</button><button type="button" data-ui="ds:v1" class="${UIP.ds==='v1'?'on':''}">新しい見た目（試し）</button></div><div class="note">新しい見た目は、すっきりした業務ツールの形（DESIGN.md）。自分の画面だけに効き、いつでも戻せます。ダークのときは今まで通り</div></div>
+   <div><div class="k">配色</div><div class="seg2"><button type="button" data-ui="theme:light" class="${UIP.theme!=='dark'?'on':''}">☀ ライト</button><button type="button" data-ui="theme:dark" class="${UIP.theme==='dark'?'on':''}">🌙 ダーク</button></div></div>
    <div><div class="k">細かいところの色（ボタン・選択中・印など）</div><div class="sw">${swatchHTML('tag',UIP.accent,'id="uiColor"')}</div></div>
    <div><div class="k">文字の大きさ（${mob?'スマホ':'PC'}）</div><div class="fs">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-ui="fs:${n}" class="${n===fs?'on':''}">${n}</button>`).join('')}</div><div class="note">5 が標準。1 で小さく、10 で大きく。文字の大きさは PC とスマホで別々に覚えます</div></div>
    <div><div class="k">ほかの人の変更を点滅で知らせる</div>
@@ -6477,6 +6530,7 @@ function uiOpen(){if(typeof isMob==='function'&&isMob()){mobSheet('表示設定(
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;if(t.closest('#uiBtn')||t.closest('#mobUi')){uiOpen();return}
   const b=t.closest('[data-ui]');if(b){const[k,v]=b.dataset.ui.split(':');if(k==='close'){$('#uiPop').classList.add('hidden');return}
     if(k==='flOn'){uiSet({flOn:v==='1'});return}
+    if(k==='ds'){uiSet({ds:v||''});return}
     if(k==='theme')uiSet({theme:v});else if(k==='accent')uiSet({accent:v});else if(k==='fs')uiSet((typeof isMob==='function'&&isMob())?{fsMob:Number(v)}:{fsPc:Number(v)});return}
   const p=$('#uiPop');if(p&&!p.classList.contains('hidden')&&!t.closest('#uiPop'))p.classList.add('hidden')});
 document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='uiColor')uiSet({accent:ev.target.value})});
@@ -11119,7 +11173,7 @@ document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset
    ・Form-G の「誰が何を持っているか」（fghold）は、台帳の「貸出中」から作り直す（Form-G の品目を選んだものだけ）。名簿外の人は Form-G に入れない
    ・使用者が名簿から外れた・所属が変わった → 「要確認」。元の営業所の課長へ依頼（LINE WORKS）を1回だけ送る */
 const LD_HOW0=['手渡し','郵送','宅配便'],LD_CAR0=['ヤマト運輸','佐川急便','日本郵便','西濃運輸'],LD_MED0=['カード','携帯電話','PC','USBメモリ','HDD','ICカード','鍵','紙'];
-const LD={st:'out',sid:'',med:'',q:''};
+const LD={st:'out',sid:'',med:'',q:'',sk:'',sd:1};   /* 1.32.0：sk＝並べ替えの列、sd＝1 昇順／-1 降順 */
 function ldCan(){if(!loginOn())return true;const s=byId('staff',meId());return !!s&&(s.access==='admin'||String(s.role||'').trim()==='課長')}
 function ldOn(){return !!(byId('fghold','_ld')||{}).on}
 function ldMyArea(o){if(!loginOn()||isAdminUser())return true;const me=byId('staff',meId());const m=me&&officeMain(me.office);return !!m&&officeMatch(o,'@'+m)}
@@ -11144,6 +11198,23 @@ function ldAskCheck(force){if(!ldCan()||!meId()||!live('staff').length)return;if
 function ldRetTxt(l){if(!l.retAt)return '';const hand=(l.retHow||'')==='手渡し';return [l.retTo,hand?'手渡し':[l.carrier,l.shipAt?fmtMD(l.shipAt)+'発送':'',l.track].filter(Boolean).join(' ')].filter(Boolean).join('／')}
 function fmtMD(d){const m=String(d||'').match(/^\d{4}-(\d\d)-(\d\d)/);return m?`${+m[1]}/${+m[2]}`:String(d||'')}
 const ldD=d=>d?String(d).replace(/-/g,'/'):'—';
+const LD_COLS=[['st','状態'],['name','貸与物名'],['who','使用者'],['src','貸与元'],['media','媒体品目'],['no','管理番号等'],['lend','貸与日'],['ret','返却日'],['note','備考・返却先']];
+const LD_SORT={st:l=>l.retAt?2:ldNeed(l)?0:1,name:l=>l.name||'',who:l=>ldWho(l).name,src:l=>l.src||'',media:l=>l.media||'',no:l=>l.no||'',lend:l=>l.lendAt||'',ret:l=>l.retAt||'',note:l=>l.retAt?ldRetTxt(l):(l.note||'')};
+/* 1.32.0：台帳の列幅（見出しの右端をドラッグで変える・ダブルクリックで中身に合わせる）。この PC・自分だけに覚える。横にはみ出さないよう、最後の列（備考）に残りを回す */
+const LD_W0={st:72,name:'16%',who:'15%',src:'11%',media:'9%',no:'12%',lend:92,ret:92};
+const LD_DRAG={k:'',x:0,w:0,moved:false};
+function ldColW(){try{return JSON.parse(localStorage.getItem(LS+'ldColW|'+(meId()||''))||'null')}catch(e){return null}}
+function ldColWSet(o){try{if(o)localStorage.setItem(LS+'ldColW|'+(meId()||''),JSON.stringify(o));else localStorage.removeItem(LS+'ldColW|'+(meId()||''))}catch(e){}}
+function ldColsHTML(){const W=ldColW()||{};return LD_COLS.map(([k])=>{if(k==='note')return '<col>';const w=W[k]!=null?W[k]+'px':(typeof LD_W0[k]==='number'?LD_W0[k]+'px':LD_W0[k]);return `<col data-ldc="${k}" style="width:${w}">`}).join('')}
+function ldCurW(){const t=document.querySelector('.ldtbl');if(!t)return null;const o={};LD_COLS.forEach(([k],i)=>{if(k==='note')return;const th=t.querySelectorAll('thead th')[i];o[k]=Math.round(th.getBoundingClientRect().width)});return o}
+function ldFree(W){const t=document.querySelector('.ldtbl');const tot=t?t.parentElement.clientWidth:1200;return tot-Object.values(W).reduce((a,b)=>a+b,0)}
+function ldFitOne(k,W){const t=document.querySelector('.ldtbl');if(!t)return;const i=LD_COLS.findIndex(c=>c[0]===k);let m=40;t.querySelectorAll('tr').forEach(tr=>{const c=tr.children[i];if(!c||c.colSpan>1)return;const pad=parseFloat(getComputedStyle(c).paddingLeft)+parseFloat(getComputedStyle(c).paddingRight);m=Math.max(m,Math.ceil([...c.childNodes].filter(n=>!(n.classList&&n.classList.contains('ldgrip'))).reduce((a,n)=>{if(n.nodeType===1){const st=getComputedStyle(n);if(st.display==='inline-block'||st.display==='block'||st.display==='inline-flex')return a+n.getBoundingClientRect().width+parseFloat(st.marginLeft||0)+parseFloat(st.marginRight||0)}const r=document.createRange();r.selectNodeContents(n);return a+r.getBoundingClientRect().width},0))+pad+6)});W[k]=Math.min(Math.max(m,48),480)}
+function ldClamp(W){let free=ldFree(W);const minLast=140;if(free>=minLast)return W;const ks=Object.keys(W).sort((a,b)=>W[b]-W[a]);for(const k of ks){if(free>=minLast)break;const cut=Math.min(W[k]-60,minLast-free);if(cut>0){W[k]-=cut;free+=cut}}return W}
+function ldFitAll(){const W=ldCurW();if(!W)return;LD_COLS.forEach(([k])=>{if(k!=='note')ldFitOne(k,W)});ldColWSet(ldClamp(W));renderFormG();toast('列の幅を中身に合わせました')}
+document.addEventListener('mousedown',ev=>{const g=ev.target.closest&&ev.target.closest('[data-ldgrip]');if(!g)return;ev.preventDefault();ev.stopPropagation();const W=ldColW()||ldCurW();if(!W)return;Object.assign(LD_DRAG,{k:g.dataset.ldgrip,x:ev.clientX,w:W[g.dataset.ldgrip],W,moved:false});document.body.classList.add('ldresizing')},true);
+document.addEventListener('mousemove',ev=>{if(!LD_DRAG.k)return;const d=ev.clientX-LD_DRAG.x;if(Math.abs(d)>2)LD_DRAG.moved=true;const W=LD_DRAG.W;const nw=Math.max(40,LD_DRAG.w+d);const others=ldFree(Object.assign({},W,{[LD_DRAG.k]:0}));W[LD_DRAG.k]=Math.min(nw,others-140);const c=document.querySelector(`.ldtbl col[data-ldc="${LD_DRAG.k}"]`);if(c)c.style.width=W[LD_DRAG.k]+'px'},true);
+document.addEventListener('mouseup',()=>{if(!LD_DRAG.k)return;ldColWSet(LD_DRAG.W);LD_DRAG.k='';document.body.classList.remove('ldresizing');setTimeout(()=>{LD_DRAG.moved=false},0)},true);
+document.addEventListener('dblclick',ev=>{const g=ev.target.closest&&ev.target.closest('[data-ldgrip]');if(!g)return;ev.preventDefault();const W=ldColW()||ldCurW();if(!W)return;ldFitOne(g.dataset.ldgrip,W);ldColWSet(ldClamp(W));renderFormG()},true);
 function fgVLedger(){if(!ldCan())return '<div class="panel muted">台帳を見られるのは、管理者と課長だけです。</div>';
   const all=ldAll(),fg=live('fghold').some(r=>r.id!=='_ld'&&Object.keys(r.hold||{}).length);let h='';
   if(!ldOn()&&fg)h+=`<div class="panel ldmig"><b>Form-G の貸与状況が、まだ台帳に移っていません。</b><div class="small" style="margin:4px 0 6px">移すと、Form-G の「誰が何を持っているか」は台帳の「貸出中」から自動で作られます（管理番号・貸与日は空欄で入るので、分かる分だけ後から入れてください）。</div>${isAdminUser()||!loginOn()?'<button class="sm primary" data-lddo="mig">台帳へ移す</button>':'<span class="small muted">管理者が移行します。</span>'}</div>`;
@@ -11155,12 +11226,13 @@ function fgVLedger(){if(!ldCan())return '<div class="panel muted">台帳を見�
   h+=`<div class="row ldbar"><span class="seg">${[['out','貸出中'],['ret','返却済'],['all','すべて']].map(([k,l])=>`<button data-ldst="${k}" class="${LD.st===k?'on':''}">${l} ${n[k]}</button>`).join('')}</span>
     <select id="ldSid"><option value="">使用者：すべて</option>${users.map(([k,v])=>`<option value="${esc(k)}" ${LD.sid===k?'selected':''}>${esc(v)}</option>`).join('')}</select>
     <select id="ldMed"><option value="">媒体品目：すべて</option>${meds.map(m=>`<option ${LD.med===m?'selected':''}>${esc(m)}</option>`).join('')}</select>
-    <input type="search" id="ldQ" placeholder="名前・管理番号で探す" value="${esc(LD.q)}" style="width:180px"><span class="grow"></span><button class="primary" data-lddo="add">＋ 貸与物を登録</button></div>`;
+    <input type="search" id="ldQ" placeholder="名前・管理番号で探す" value="${esc(LD.q)}" style="width:180px"><span class="grow"></span><button data-lddo="fit" title="すべての列の幅を中身に合わせます">↔ 列幅を自動調整</button>${ldColW()?'<button data-lddo="wreset" title="列幅を最初の形に戻します">列幅を戻す</button>':''}<button class="primary" data-lddo="add">＋ 貸与物を登録</button></div>`;
   const q=LD.q.trim().toLowerCase();
   let L=all.filter(l=>LD.st==='all'||(LD.st==='out'?!l.retAt:!!l.retAt)).filter(l=>!LD.sid||(l.ext?'x:'+l.ext:l.sid)===LD.sid).filter(l=>!LD.med||l.media===LD.med).filter(l=>!q||[l.name,l.no,ldWho(l).name,l.src].some(v=>String(v||'').toLowerCase().includes(q)));
   L.sort((a,b)=>(!!a.retAt-!!b.retAt)||(!!ldNeed(b)-!!ldNeed(a))||String(b.retAt||'').localeCompare(String(a.retAt||''))||ldWho(a).name.localeCompare(ldWho(b).name,'ja')||String(a.name).localeCompare(String(b.name),'ja'));
-  h+=`<div class="panel" style="padding:0"><table class="tbl ldtbl"><colgroup><col style="width:72px"><col style="width:16%"><col style="width:15%"><col style="width:11%"><col style="width:9%"><col style="width:12%"><col style="width:92px"><col style="width:92px"><col></colgroup>
-   <thead><tr><th>状態</th><th>貸与物名</th><th>使用者</th><th>貸与元</th><th>媒体品目</th><th>管理番号等</th><th>貸与日</th><th>返却日</th><th>備考・返却先</th></tr></thead><tbody>
+  if(LD.sk){const V=LD_SORT[LD.sk];L=L.map((l,i)=>[l,i]).sort((x,y)=>{const a=V(x[0]),b=V(y[0]);const ea=a===''||a==null,eb=b===''||b==null;if(ea!==eb)return ea?1:-1;const c=typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b),'ja',{numeric:true});return c*LD.sd||x[1]-y[1]}).map(x=>x[0])}   /* 空欄はいつも下 */
+  h+=`<div class="panel" style="padding:0"><table class="tbl ldtbl"><colgroup>${ldColsHTML()}</colgroup>
+   <thead><tr>${LD_COLS.map(([k,l])=>`<th class="ldsort${LD.sk===k?' on':''}" data-ldsort="${k}" title="押すと並べ替え（もう一度押すと逆順）">${l}<span class="ldar">${LD.sk===k?(LD.sd>0?'▲':'▼'):''}</span>${k==='note'?'':`<span class="ldgrip" data-ldgrip="${k}" title="ドラッグで幅を変える／ダブルクリックで中身に合わせる"></span>`}</th>`).join('')}</tr></thead><tbody>
    ${L.map(l=>{const w=ldWho(l),nd=ldNeed(l),st=l.retAt?'<span class="ldst r">返却済</span>':nd?'<span class="ldst n">要確認</span>':'<span class="ldst o">貸出中</span>';
      const rm=l.retAt?ldRetTxt(l):nd?`<b class="err">課長の確認待ち</b>${l.askAt?` <span class="small muted">（${fmtMD(l.askAt)} 依頼）</span>`:''}`:esc(l.note||'')+(w.ext?' <span class="small muted">Form-G の対象外</span>':'');
      return `<tr class="${l.retAt?'ldret':''}" data-ldopen="${l.id}" title="押すと編集"><td>${st}</td><td><b>${esc(l.name)}</b></td><td>${esc(w.name)}${w.ext?' <span class="ldext">名簿外</span>':(w.s&&staffStatus(w.s)!=='在職'?` <span class="small muted">（${esc(staffStatus(w.s))}）</span>`:'')}</td><td>${esc(l.src||'—')}</td><td>${esc(l.media||'—')}</td><td>${esc(l.no||'—')}</td><td>${ldD(l.lendAt)}</td><td>${ldD(l.retAt)}</td><td>${l.retAt?esc(rm):rm}</td></tr>`}).join('')||'<tr><td colspan="9" class="muted c" style="padding:14px">該当する貸与物はありません。</td></tr>'}</tbody></table></div>
@@ -11227,9 +11299,11 @@ function ldEdit(id){if(!ldCan()){toast('台帳を編集できるのは、管理�
     put('lends',y);if(oldSid&&oldSid!==sid)ldSyncHold(oldSid);ldSyncHold(sid);d.close();renderFormG();toast(src?(ret&&!src.retAt?'返却済にしました':'保存しました'):'登録しました')};
   d.showModal()}
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest||!t.closest('#tab-formg'))return;let x;
+  if(t.closest('[data-ldgrip]')||LD_DRAG.moved)return;
+  if(x=t.closest('[data-ldsort]')){const k=x.dataset.ldsort;if(LD.sk===k){if(LD.sd>0)LD.sd=-1;else{LD.sk='';LD.sd=1}}else{LD.sk=k;LD.sd=1}renderFormG();return}   /* 1.32.0：昇順 → 降順 → 元の並び */
   if(x=t.closest('[data-ldst]')){LD.st=x.dataset.ldst;renderFormG();return}
   if(x=t.closest('[data-ldopen]')){ldEdit(x.dataset.ldopen);return}
-  if(x=t.closest('[data-lddo]')){const k=x.dataset.lddo;if(k==='add')ldEdit('');if(k==='mig')ldMigrate();return}},true);
+  if(x=t.closest('[data-lddo]')){const k=x.dataset.lddo;if(k==='add')ldEdit('');if(k==='fit')ldFitAll();if(k==='wreset'){ldColWSet(null);renderFormG()}if(k==='mig')ldMigrate();return}},true);
 document.addEventListener('change',ev=>{const t=ev.target;if(!t.closest||!t.closest('#tab-formg'))return;if(t.id==='ldSid'){LD.sid=t.value;renderFormG()}if(t.id==='ldMed'){LD.med=t.value;renderFormG()}},true);
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id!=='ldQ')return;LD.q=t.value;clearTimeout(LD._t);LD._t=setTimeout(()=>{renderFormG();const q=$('#ldQ');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},250)},true);
 

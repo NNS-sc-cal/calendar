@@ -2380,7 +2380,7 @@ const APP_VERSION='1.35.0';   /* 2026-12-05：ここから正式版（1.0.0）�
 const APP_REL=222;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
-  ['1.35.0','2026-12-24','Visitor（予定と出番表を見るだけのアカウント）：従業員マスターの「立場」で Visitor にする（営業所には入れず、出番表の行・担当者には出ない。見せる営業所をチェックで選ぶ）。パスワードは管理者が決めたまま（本人は変えられない・初回の変更なし）、2段階認証なし、使える端末は1台だけ（2台目は断って管理者へ知らせる。入れ替えは「端末の登録」で外す）。サーバー 1.19.0 が必要。出番表：日の列を全部同じ幅に（中身が長くても広がらない）、出番表の中の文字は前の大きさに戻した。貸与物の社有携帯：従業員マスターの「社有携帯」の番号と台帳の「管理番号等」を連動（どちらで直しても、もう一方へ。台帳へ移すときも番号を入れる）。Task一覧：メンテ・設置・要対応のバッジの数を、選んでいる営業所の分だけに。従業員マスターで立場を Visitor にすると、氏名・ふりがな・立場・見せる営業所・メモだけを出す（対応可能機種も隠す）。貸与物の台帳：［⧉ 複製］で登録を写して新しく登録（表の名前の横と、開いた画面の下。管理番号・返却の記録は写さない）。定期業務：管理者は全営業所の業務を表示し、［全営業所／自分の営業所］のボタンで切り替え（選んだ方を端末に覚える。営業所の親子の設定を変えても業務が隠れない）'],
+  ['1.35.0','2026-12-24','Visitor（予定と出番表を見るだけのアカウント）：従業員マスターの「立場」で Visitor にする（営業所には入れず、出番表の行・担当者には出ない。見せる営業所をチェックで選ぶ）。パスワードは管理者が決めたまま（本人は変えられない・初回の変更なし）、2段階認証なし、使える端末は1台だけ（2台目は断って管理者へ知らせる。入れ替えは「端末の登録」で外す）。サーバー 1.19.0 が必要。出番表：日の列を全部同じ幅に（中身が長くても広がらない）、出番表の中の文字は前の大きさに戻した。貸与物の社有携帯：従業員マスターの「社有携帯」の番号と台帳の「管理番号等」を連動（どちらで直しても、もう一方へ。台帳へ移すときも番号を入れる）。Task一覧：メンテ・設置・要対応のバッジの数を、選んでいる営業所の分だけに。従業員マスターで立場を Visitor にすると、氏名・ふりがな・立場・見せる営業所・ログインID・パスワード・メモだけを出す（対応可能機種も隠す）。ログインIDと固定パスワードはその場で決められる（パスワードは変えるときだけ入れる）。貸与物の台帳：［⧉ 複製］で登録を写して新しく登録（表の名前の横と、開いた画面の下。管理番号・返却の記録は写さない）。定期業務：管理者は全営業所の業務を表示し、［全営業所／自分の営業所］のボタンで切り替え（選んだ方を端末に覚える。営業所の親子の設定を変えても業務が隠れない）'],
   ['1.34.0','2026-12-24','見た目は今までの「藍と金」に決定（試しの「新しい見た目」は外した）。全部の画面で大きさ・余白をそろえた：文字は 16・13・11.5 の3つ（大きな年月などの飾り文字だけ別）、余白とすき間は 4・8・12・16、角丸は 4 と 8、ボタン・入力欄の高さは 28 と 22（小さいボタン）。貸与物の台帳：表の中で直接書き換え（すぐ保存。返却日を入れると返却の記録の画面）、貸与物名を押すと内容を開いて編集。共有ファイル：拡張機能の拡張機能名・Ver・インストール方法・オプション設定手順・説明・説明書を任意に（拡張機能名が空なら表示名、Ver が空ならファイル名に Ver を付けない）'],
   ['1.33.0','2026-12-24','表示の設定に「見た目：新しい見た目（試し）」。DESIGN.md の決まり（藍1色の帯＋金の線1本・強調は藍・下地は白と薄いグレー・角丸4と8・影は2段階・見出し16/本文13/補足11.5・飾りのテープや和柄なし）。選んだ人の画面だけに効き、いつでも「今まで」に戻せる'],
   ['1.32.0','2026-12-24','貸与物(FormG)の台帳：列の見出しを押すと並べ替え（1回目 昇順▲・2回目 降順▼・3回目 元の並び。空欄はいつも下）。見出しの右端をドラッグで列幅を変える・ダブルクリックで中身に合わせる・「↔ 列幅を自動調整」で全部の列を合わせる（この PC・自分だけに覚える。横にはみ出さない）'],
@@ -3845,6 +3845,8 @@ async function sendIssuedLW(){const rows=ISSUE_ROWS||[];if(!rows.length)return;c
     audSecurity('ID送付',sent.join('、'),'LINE WORKS でログインIDと初期パスワードを送付'+(fail.length?`（失敗：${fail.join('、')}）`:''));
   }catch(e){$('#issueLWState').innerHTML='<span class="err">送れませんでした：'+esc(e.message)+'</span>'}}
 /* 1.35.0：Visitor のパスワードを管理者が決める（8文字以上・2回入力。画面に残さない） */
+/* 1.35.0：従業員マスターで決めた Visitor のログインIDと固定パスワードを保存（パスワードはサーバーで照合値にする。画面には残さない） */
+async function visAccSave(s,v){try{const a=Object.assign({},acct(s.id)||{id:s.id},{loginId:v.vid,disabled:false});put('accounts',a);if(v.pw){await setPassword(s.id,v.pw,false);toast(`${s.name} さんのログインIDとパスワードを決めました`)}else toast(`${s.name} さんのログインIDを保存しました`)}catch(e){alert('パスワードを保存できませんでした：'+(e&&e.message||e)+'\n設定 → ログインID管理 の［再発行］から決め直してください')}}
 function visPwAsk(name){return new Promise(res=>{const d=fsDlgEl('visPwDlg',440);d.innerHTML=`<div class="dlg"><div class="dh"><h2>Visitor のパスワード</h2><span class="grow"></span><button data-vpx>✕</button></div><div class="db">
   <p class="small">${esc(name)} さん（Visitor）のパスワードを決めてください。本人は変えられず、2段階認証もありません。使える端末は1台だけです。</p>
   <div class="form"><label>パスワード</label><input type="password" id="vpw1" autocomplete="new-password"><label>もう一度</label><input type="password" id="vpw2" autocomplete="new-password"></div><div class="err small" id="vpwMsg" style="min-height:1em"></div></div>
@@ -8301,7 +8303,9 @@ function openStaff(id){
     <label>ふりがな</label><input type="text" id="s_kana" value="${esc(ST.kana||'')}">
     <label>表示名（短縮）</label><input type="text" id="s_short" value="${esc(ST.short||'')}" placeholder="カレンダー上の表示（例：佐々木）">
     ${canAdmin()?`<label>立場</label><span class="row"><select id="s_kind"><option value="">社員</option><option value="visitor" ${ST.visitor?'selected':''}>Visitor（予定と出番表を見るだけ）</option></select><span class="small muted">Visitor は営業所に入れず、出番表の行・担当者には出ません</span></span>
-    <label class="visonly">見せる営業所</label><span class="visonly row" style="flex-wrap:wrap;gap:8px">${c.offices.map(o=>`<label class="small"><input type="checkbox" data-voff="${esc(o)}" ${(ST.vOffs||[]).includes(o)?'checked':''}> ${esc(officeDisp(o))}</label>`).join('')}</span>`:(ST.visitor?'<label>立場</label><span class="small">Visitor（変更は管理者モードで）</span>':'')}
+    <label class="visonly">見せる営業所</label><span class="visonly row" style="flex-wrap:wrap;gap:8px">${c.offices.map(o=>`<label class="small"><input type="checkbox" data-voff="${esc(o)}" ${(ST.vOffs||[]).includes(o)?'checked':''}> ${esc(officeDisp(o))}</label>`).join('')}</span>`+(()=>{const A=acct(ST.id)||{},hp=!!(A.hasPw||A.pwChangedAt);return `
+    <label class="visonly">ログインID</label><span class="visonly row"><input type="text" id="s_vid" value="${esc(A.loginId||'')}" placeholder="例：visitor01" autocomplete="off" style="width:200px"><span class="small muted">ログイン画面で入れるID（ほかの人と同じものは不可）</span></span>
+    <label class="visonly">パスワード</label><span class="visonly row" style="flex-wrap:wrap"><input type="password" id="s_vpw1" autocomplete="new-password" placeholder="${hp?'変えるときだけ入れる':'8文字以上'}" style="width:200px"><input type="password" id="s_vpw2" autocomplete="new-password" placeholder="もう一度" style="width:200px"><span class="small muted">${hp?'決めてあります。空欄のままなら変わりません':'固定のパスワード（本人は変えられず、2段階認証なし）'}</span></span>`})():(isAdminUser()||ST.visitor?`<label>立場</label><span class="small">${ST.visitor?'Visitor':'社員'}（変更は管理者モードで）</span>`:'')}
     <label class="novis">所属営業所</label><select id="s_affil" class="novis">${c.offices.filter(o=>!officeParent(o)).map(o=>`<option ${o===staffAffil(ST)?'selected':''}>${esc(o)}</option>`).join('')}</select>
     <label class="novis">在籍営業所</label><select id="s_office" class="novis">${stOfficeOpts(staffAffil(ST),ST.office)}</select>
     <label>CSRコード</label><span><input type="text" id="s_csr" value="${esc(ST.csr||'')}" placeholder="例：JP921A43（NCR委託の Task依頼の Assignee）">${ST.ucsNo&&!ST.csr?`<span class="small muted" style="margin-left:8px">以前の「UCS番号」欄の値：<b>${esc(ST.ucsNo)}</b> <button type="button" class="sm" onclick="document.getElementById('s_csr').value=${esc(JSON.stringify(String(ST.ucsNo)))}">CSRコードに入れる</button></span>`:''}</span>
@@ -8334,10 +8338,15 @@ function saveStaff(){
   const s=ST;s.empNo=$('#s_no').value.trim();s.name=$('#s_name').value.trim();if(!s.name){alert('氏名を入力してください');return}
   s.kana=$('#s_kana').value.trim();s.short=$('#s_short').value.trim();s.affil=$('#s_affil').value;s.office=$('#s_office').value;s.csr=(($('#s_csr')||{}).value||'').trim().toUpperCase();s.mobile=$('#s_mobile').value.trim();s.kphone=$('#s_kphone').value.trim();s.hireDate=$('#s_hire').value;s.birthDate=$('#s_birth').value;s.role=$('#s_role').value.trim();{const rp=$('#s_recPri')&&$('#s_recPri').value;if(rp)s.recPri=rp;else delete s.recPri}s.email=$('#s_email').value.trim();s.kmail=$('#s_kmail').value.trim();s.lwId=$('#s_lw').value.trim();if($('#s_depMin')){const v=$('#s_depMin').value.trim();s.departMin=v===''?'':Math.max(0,Math.min(600,Number(v)||0))}
   s.order=$('#s_order').value===''?undefined:Number($('#s_order').value);s.status=$('#s_status').value;
-  const kd=$('#s_kind');if(kd){s.visitor=kd.value==='visitor';if(s.visitor){s.vOffs=$$('[data-voff]:checked').map(x=>x.dataset.voff);if(!s.vOffs.length){alert('Visitor に見せる営業所を1つ以上選んでください');return}s.office='';s.affil='';s.access='viewer';s.status='在職';s.skills={}}else{delete s.vOffs}}   /* 1.35.0（Visitor は在職・対応機種なし） */
+  let VIS_ACC=null;const kd=$('#s_kind');if(kd){s.visitor=kd.value==='visitor';if(s.visitor){s.vOffs=$$('[data-voff]:checked').map(x=>x.dataset.voff);if(!s.vOffs.length){alert('Visitor に見せる営業所を1つ以上選んでください');return}
+      if($('#s_vid')){const A=acct(s.id)||{},hp=!!(A.hasPw||A.pwChangedAt),vid=$('#s_vid').value.trim(),p1=$('#s_vpw1').value,p2=$('#s_vpw2').value;
+        if(!vid){alert('Visitor のログインIDを入れてください');$('#s_vid').focus();return}const dp=acctByLogin(vid);if(dp&&dp.id!==s.id){alert(`ログインID「${vid}」は ${sName(dp.id)} さんが使っています`);$('#s_vid').focus();return}
+        if(!hp&&!p1){alert('Visitor のパスワードを入れてください（8文字以上）');$('#s_vpw1').focus();return}
+        if(p1||p2){if(p1.length<8){alert('パスワードは8文字以上にしてください');$('#s_vpw1').focus();return}if(p1!==p2){alert('パスワードが2回の入力で合いません');$('#s_vpw2').focus();return}}
+        VIS_ACC={vid,pw:p1}}s.office='';s.affil='';s.access='viewer';s.status='在職';s.skills={}}else{delete s.vOffs}}   /* 1.35.0（Visitor は在職・対応機種なし） */
   if(s.status==='在職'&&!s.visitor&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(s.email||'').trim())){alert('会社メールアドレスを入れてください。\n（Google版で、初めての端末からログインするときの確認コードの送り先になります）');const f=$('#s_email');if(f)f.focus();return}s.active=s.status==='在職';s.note=$('#s_note').value;if($('#s_access')&&canAdmin()&&!s.visitor){const a=$('#s_access').value;if(a!==(s.access||'editor'))pmSetRole(s,a)}
   s.skills={};if(!s.visitor)$$('[data-skm]').forEach(sel=>{const v=Number(sel.value);if(v)s.skills[sel.dataset.skm]=v});
-  delete s._new;put('staff',s);let kn=0;try{kn=ldPhoneFromStaff(s)}catch(e){}$('#stDlg').close();renderAll();toast(kn?'保存しました（貸与物の台帳の社有携帯の番号も直しました）':'保存しました');
+  delete s._new;put('staff',s);if(VIS_ACC&&s.visitor)visAccSave(s,VIS_ACC);let kn=0;try{kn=ldPhoneFromStaff(s)}catch(e){}$('#stDlg').close();renderAll();toast(kn?'保存しました（貸与物の台帳の社有携帯の番号も直しました）':'保存しました');
 }
 
 /* ================= マスタ ================= */

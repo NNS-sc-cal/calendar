@@ -410,7 +410,7 @@ main{padding:12px 14px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
 .panel h2{font-size:15px;margin:0 0 10px}
 .panel h3{font-size:13px;margin:14px 0 6px}
-body.reh::before{content:'予行演習（本番ではありません）';position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:99400;background:#b91c1c;color:#fff;font-weight:800;font-size:13px;padding:4px 14px;border-radius:999px;pointer-events:none;opacity:.92}
+body.reh::before{content:'テスト環境（本番ではありません）';position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:99400;background:#b91c1c;color:#fff;font-weight:800;font-size:13px;padding:4px 14px;border-radius:999px;pointer-events:none;opacity:.92}
 body.reh:not(.mob)::before{bottom:8px}body.reh.mob::before{bottom:auto;top:calc(var(--hdrH,46px) + 4px);font-size:11px;padding:2px 10px}
 #banner{margin:10px 14px 0;padding:10px 12px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
@@ -923,7 +923,7 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 .tcmb>input.tcin:focus{box-shadow:inset 0 0 0 2px #2563eb55}.tcmb>input.tcin.bad{box-shadow:inset 0 0 0 2px #dc2626}
 .tkpick{position:relative}.tkpick input{width:100%}.tksug{position:absolute;z-index:30;left:0;right:0;top:100%;max-height:260px;overflow:auto;background:var(--panel,#fff);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.15)}
 .tksug>div{padding:4px 8px;cursor:pointer;border-bottom:1px solid #f1f5f9}.tksug>div:hover{background:#eff6ff}.tksel{background:#dbeafe;border-color:#93c5fd;color:#1e3a8a;font-size:12px}
-.tkbox h4{font-size:13px}.tkform{grid-template-columns:120px 1fr}.tktbl td{vertical-align:top}
+.tkbox h4{font-size:13px}.tkform{grid-template-columns:120px 1fr}.tktbl td{vertical-align:top}#tkBody tr[data-tkrow]{cursor:pointer}#tkBody tr[data-tkrow]:hover td{background:#f3f6fb}.tkacttop{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}.tkacttop:empty{display:none}
 .pddrop{border:2px dashed #94a3b8;border-radius:10px;padding:14px;text-align:center;color:#334155;background:#f8fafc;margin:6px 0 10px;font-weight:600}.pddrop .small{display:block;font-weight:400;margin-top:4px}
 .pddrop.pdactive{border-color:var(--accent);background:#eff6ff}.pddrop.pdon,.pdtbl tr.pdon td{background:#dbeafe!important;outline:2px solid var(--accent)}.pddrop2{padding:8px;margin:0 0 4px;font-weight:400;font-size:12px}
 .pdtbl tr.pdrow{cursor:pointer}.pdtbl tr.pdrow:hover td{background:#f8fafc}.pdcols{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important}
@@ -1330,6 +1330,7 @@ body:not(.mob) table.stkPage>thead th{top:var(--stkTop,calc(var(--hdrH,46px) + v
 #tab-set .sidenav small{font-size:10.5px;opacity:.75;margin-left:2px;font-weight:400}
 .sidebc{font-size:12.5px;color:#64748b;margin:0 0 8px 2px}.sidebc b{color:var(--aiInk,#16234a)}
 </style>
+<style id="ldStyle">.ldban{background:#fdecec;border-left:4px solid #c62828;padding:8px 12px;margin:0 0 10px;border-radius:4px;color:#7a1414;font-size:13px}.ldmig{border-left:4px solid #1e5bb8;background:#eef4fd}.ldbar{gap:8px;margin:0 0 8px;flex-wrap:wrap}.ldtbl{table-layout:fixed;width:100%}.ldtbl td,.ldtbl th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ldtbl tbody tr{cursor:pointer}.ldtbl tbody tr:hover{background:#f3f6fb}.ldtbl tr.ldret td{color:#8a93a3;background:#f5f6f8}.ldtbl tr.ldret b{color:#8a93a3}.ldst{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:700;color:#fff}.ldst.o{background:#1e5bb8}.ldst.n{background:#c62828}.ldst.r{background:#8a93a3}.ldext{display:inline-block;padding:0 5px;border-radius:3px;background:#6a2fa0;color:#fff;font-size:11px;font-weight:700}.ldform{grid-template-columns:120px 1fr}.ldform label{white-space:nowrap}.ldretbox{border:2px solid #e0a100;background:#fff8e1;border-radius:6px;padding:10px 12px;margin-top:8px}.ldform .req{display:inline-block;margin-left:4px;padding:0 4px;border-radius:3px;background:#d32f2f;color:#fff;font-size:10px}</style>
 <style id="fgNoHoldStyle">.fgnohold{border-left:4px solid #e0a100;background:#fff8e1}</style>
 <style id="pcCopyStyle">.mem .pc[data-pccopy]{cursor:pointer}.mem .pc[data-pccopy]:hover{filter:brightness(.95);outline:1px solid var(--line)}</style>
 <style id="mobMonStyle">/* 1.30.4：スマホの出番表「月」・週の行事の幅 */
@@ -1591,14 +1592,14 @@ button.hk:hover{background:#fff1f0}button.hk small{font-weight:400;color:#64748b
     <div class="stickhead"><div class="toolbar">
       <div class="seg" id="tkSeg"><button data-tkv="wait">依頼待ち</button><button data-tkv="req">依頼済（番号待ち）</button><button data-tkv="done">発行済</button><button data-tkv="need">要連絡</button><button data-tkv="all">すべて</button></div>
       <input type="search" id="tkQ" placeholder="店舗・客先・担当・Task番号で検索" style="width:240px">
-      <span class="grow"></span>
+      <span class="grow"></span><span id="tkActsTop" class="tkacttop"></span>
       <button class="primary" id="tkSoloNew" title="予定に関係なく、Taskだけを作ります">＋ 単発でTaskを作る</button><button id="tkImpBtn" title="委託元から届いた Task番号入りのメール（またはExcel）を読み込みます">📥 Task番号を取り込む</button><input type="file" id="tkImpFile" accept=".eml,.msg,.xlsx" class="hidden">
       <button id="tkSetBtn">⚙ 設定</button>
     </div>
+    <div id="tkActs"></div>
     <div id="tkInfo" style="margin-bottom:6px"></div>
     <div id="tkDrop" class="pddrop">📥 委託元から届いた Task番号入りの返信メール（.eml・.msg）か Excel を、ここにドラッグ＆ドロップ<span class="small muted">依頼済みの行に Task番号が入ります（入れる前に確認画面が出ます）</span></div></div>
     <div id="tkBody"></div>
-    <div id="tkActs"></div>
   </section>
 
   <!-- shift -->
@@ -2355,11 +2356,13 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.30.7';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.31.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=216;
+const APP_REL=218;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.31.1','2026-12-24','「予行演習」（?reh=1）を「テスト環境」と呼ぶように（画面の下の赤い帯も）。貸与物(FormG)：台帳に切り替えたあとは、日次チェック・報告の案内も「台帳で登録」に。未保存の変更の一覧に貸与物・依頼の名前（サーバー 1.18.1 と合わせて）'],
+  ['1.31.0','2026-12-24','SC管理の「Form-G」を「📦 貸与物(FormG)」に。台帳（貸与物名・使用者・貸与元・媒体品目・管理番号・貸与日・返却日）を追加。返却日を入れると返却先・方法（手渡し以外は輸送業者・発送日・問い合わせ番号）が必須、返却済はグレーで残る。名簿外の人（部長など）も登録できる（Form-G には入れない）。使用者が退職・異動すると「要確認」になり、元の営業所の課長へ依頼（LINE WORKS）。Form-G の貸与状況は台帳の貸出中から自動で作る。見る・登録するのは管理者と課長だけ（サーバー 1.18.0 が必要）。Task依頼：一覧の行を押すと元の予定（単発は単発の画面）が開いて編集できる。「選んだ〇件で下書きメールを作る」などのボタンを上の「＋ 単発でTaskを作る」の並びへ'],
   ['1.30.7','2026-12-23','案内板の「今日の予定」で、名前の札を押すと「名前 社有携帯の番号」をクリップボードにコピー（番号が未登録なら知らせる）'],
   ['1.30.6','2026-12-23','定期業務：業務の名前や段階を直しても、もう作られている回が作った時のまま残っていたのを直す。まだ済んでいない回は名前・段階・通知先を反映（済んだ段階の印とメモは残す）、済んだ回は名前を直し、段階が増えたときは足すか確かめる'],
   ['1.30.5','2026-12-23','スマホの出番表「月」をカレンダーの形に（マスに自分の出番・出る人数・休みの人数・行事の印）。日付を押すとその週の表へ'],
@@ -2454,7 +2457,7 @@ const VERSION_HISTORY=[
   ['0.23.14','2026-12-02','NCR委託の作業内容：「Task番号依頼ツールのマスタの値に戻す」ボタンを削除（誤って押しやすいため）。管理者の診断に「サーバーと照らし合わせる」を追加：GAS の版と、この画面とサーバーで権限が食い違う人を出し、この画面の内容で保存し直せる'],
   ['0.23.13','2026-12-02','マスタに「NCR委託の作業内容（ボタン）」を追加：予定・Task依頼の作業内容ボタン（新店作業・PM など）を、追加・修正・削除・並び替えできる（全員共通）。Task番号依頼ツールのマスタの値に戻すこともできる'],
   ['0.23.12','2026-12-02','管理者の診断に、ログインIDの確認を追加：同じログインIDが複数の記録に付いている／ログインIDが一覧にない・退職の記録に付いている／直近3日にログインした記録（どの従業員IDに入ったか）'],
-  ['0.23.11','2026-12-02','予行演習（?reh=1）で開いているとき、画面の下に赤い「予行演習（本番ではありません）」をいつも出す（スマホも）。［👤］に保存先（本番／予行演習）を出し、予行演習なら本番のアドレスで開き直すよう案内。管理者の診断で「本番の版が古いまま」の人に予行演習の可能性を出す'],
+  ['0.23.11','2026-12-02','テスト環境（?reh=1）で開いているとき、画面の下に赤い「テスト環境（本番ではありません）」をいつも出す（スマホも）。［👤］に保存先（本番／テスト環境）を出し、テスト環境なら本番のアドレスで開き直すよう案内。管理者の診断で「本番の版が古いまま」の人にテスト環境の可能性を出す'],
   ['0.23.10','2026-12-02','管理者にしたのにボタンが出ない人の調べ方を追加：ログインID管理の上に「🩺 管理者の診断」（同じ名前の記録が2件・ログインIDが別の記録に付いている・管理者でない権限名・古い版を検出し、直すボタン付き）。本人の［👤］に従業員ID・この画面の権限・サーバーの判定を表示（食い違えば合わせ直す）'],
   ['0.23.9','2026-12-02','出番表：「貼り付け取込」を「📋 要員体制」に置き換え。平日は要員体制確認表、土日祝は出勤者リスト（横浜 H7・町田 J7・藤沢 L7 に営業所ごとに貼る）。日付・営業所を選ぶと、要員体制確認表の A3 にそのまま貼れる表（1人4行・A〜AD列：区分・CSR番号・出番・役職・社員番号・氏名・社有携帯・予定の時刻と客先）を出し、ボタンでコピー（値だけ）。本日のイベント一覧も別にコピーできる。A列の区分とB列のメモは画面で直して覚えられる'],
   ['0.23.8','2026-12-02','設定・従業員・作業種別が人や端末ごとにずれる原因を直した：①権限がなくて保存されなかった変更が、その端末にだけ残っていた（共有の内容に戻す。GAS 1.2.1）②端末の記憶から開いたとき、共有と違う内容があれば合わせ直す。管理者モードに入れないときに理由（GAS が古い・サーバーの記録で管理者でない・通信）をはっきり出す'],
@@ -2508,12 +2511,12 @@ const VERSION_HISTORY=[
   ['0.18.1','2026-11-28','スマホ版：出番表は最初「週」、予定は最初「1週間」（◀▶で1週間ずつ）。スマホでは Task 依頼・細かい設定はしないため、「その他」から Task依頼・マスタ・設定 を外し（文字の大きさ・配色は ☰ に残す）、予定の画面の Task 依頼の欄も出さない（Task番号の表示は残す）。権限はPCと同じ。移行：「Google へ移行」に「移行を確定（本番で使い始める）」。確定すると Google 側に本番の印を付け、このOneDrive版は開くと「Google版に移りました」と出て、入力できなくなる（見るだけ）'],
   ['0.18.0','2026-11-28','スマホ版（試作）：画面幅760px以下で自動で切り替え。上の帯は小さく（文字の大きさ・配色・管理者・パスワードは ☰ メニューへ）、タブは画面の下に4つ（予定・出番・案内板・その他）。予定は日ごとのリスト（2週間・◀▶で1週間ずつ、自分のみ、Task番号も表示、＋予定）と月の一覧。出番表は「日（その日の体制）」「週（7日の表）」「人（1人の1か月）」で、出番を押すと1件だけ直せる。☰ →「PC版で見る」でPCと同じ画面にもできる'],
   ['0.17.0','2026-11-28','Google版（3回目）：データ・バックアップ設定に「Google の保存の設定」（データの種類ごとの書庫へ移すまでの月数・毎晩のバックアップの日数・ログインしたままの日数・使用量のお知らせ。変えられるのは管理者）と「今すぐ書庫へ移す」。古い期間（カレンダー・出番表・売上・駐車場・応援の年度）を開くと、その年の書庫を自動で読み込む。管理者に「Googleの使用量」（今日の割合・60日分の記録）'],
-  ['0.16.5','2026-11-28','設定 → データ・バックアップ設定に「Google版を開く（予行演習）」ボタン。GAS のURLの後ろに足す手間なしで、押すだけで新しいタブに開く。本番を使い始めたら「Google版を開く（本番）」も出る'],
+  ['0.16.5','2026-11-28','設定 → データ・バックアップ設定に「Google版を開く（テスト環境）」ボタン。GAS のURLの後ろに足す手間なしで、押すだけで新しいタブに開く。本番を使い始めたら「Google版を開く（本番）」も出る'],
   ['0.16.4','2026-11-28','Google版：ログインのとき・開いたときに、画面の真ん中に「ログインしています…」「データを読み込んでいます…」とくるくる回る印を出す（時間がかかっているときは経過秒数も）。ログインを速く：ログインと読み込みを1回のやり取りにまとめた（サーバー側も、まとめファイルが無いときに作る・アカウント等を一時置き場に置く）。携帯：画面の上の帯・タブ・カレンダーの操作欄を、下にスクロールしても上に貼り付かないように（小さい画面で予定が隠れていたため）。入力欄の文字を16pxにして、入力したときに画面が拡大されてはみ出さないように。予定の入力画面は1列に'],
   ['0.16.3','2026-11-28','Google版で開くと画面が動かなかった件を修正：GAS は画面を出すときにプログラムの注釈を消すが、そのとき文字列の中の「スラッシュ2つ」（http:の後ろなど）まで注釈と見なして消し、プログラムが壊れていた。文字列・正規表現の中のスラッシュ2つ・注釈の記号を、意味を変えずに書き換え（30か所）。今後の版も、出す前に「注釈をすべて消しても壊れない」ことを確かめる'],
   ['0.16.2','2026-11-28','設定の保存を「項目ごとに新しい方を残す」形に（これまでは設定全体を丸ごと新しい方で置き換えていたため、古い設定を持ったPCが別の項目を保存すると、GASのURL・連携トークンなどが空に戻ることがあった）。変えた項目だけに変更時刻（_fu）を付け、合わせるときは項目ごとに比べる。時刻が同じ（どちらも記録なし）ときは空でない方を残す。GASのURL・連携トークンを空にする保存は確認を出す。Google版のサーバーも同じ決まり'],
   ['0.16.1','2026-11-28','Google へ移行：送り始めに全データの写しを取り、その写しを送って照らし合わせるように（送っている数分の間に、LINE WORKS の記録の取り込みや自動保存で画面のデータが変わり「ちがう」と出ていたため）。移行中は LINE WORKS の記録の取り込みを止める。送ったあとに画面側で変わった件数は別に表示'],
-  ['0.16.0','2026-11-28','Google版の土台：GAS（?action=app）から開くと、データを Google ドライブに保存して全員で使う形に（ID・パスワードでログイン必須、照合はサーバー側、変わった記録だけ送る、30秒ごとにほかの人の変更を受け取る、送れなかった分はこのブラウザに控えて次に送る）。&reh=1 で予行演習の保存箱。今の画面（共有フォルダ版）に、管理者向け「Google へ移行」（予行演習へ送る・1件ずつ照らし合わせ）を追加'],
+  ['0.16.0','2026-11-28','Google版の土台：GAS（?action=app）から開くと、データを Google ドライブに保存して全員で使う形に（ID・パスワードでログイン必須、照合はサーバー側、変わった記録だけ送る、30秒ごとにほかの人の変更を受け取る、送れなかった分はこのブラウザに控えて次に送る）。&reh=1 でテスト環境の保存箱。今の画面（共有フォルダ版）に、管理者向け「Google へ移行」（テスト環境へ送る・1件ずつ照らし合わせ）を追加'],
   ['0.15.16','2026-11-28','応援（HelpInOut）の「📊 月度別レポート」を、最初は閉じた状態に（開いたら、その画面を開いている間は開いたまま）'],
   ['0.15.15','2026-11-28','出番コードに「よく使う」（赤枠・太枠・赤の太枠）を追加。マスタ→出番コードで選ぶと、出番の入力画面のボタン・連続入力のボタンが目立ち、入力画面の一番上に「★よく使う」として並ぶ'],
   ['0.15.14','2026-11-28','件名の入力履歴（過去の予定の候補）を、最初に選んだ区分の予定だけに絞るように（例：会議・Schoolを選んだら会議・スクールの予定だけ）。「＋ほか」を押すと全部から'],
@@ -2781,10 +2784,10 @@ function staffLv(s){if(!s)return{};const r=s.access||'editor';if(r==='custom')re
 function staffTabOff(s){if(!s)return{};const r=s.access||'editor';if(r==='custom'||s.tabOwn)return s.tabOff||{};const p=presets()[r];return p?p.tabOff:{}}
 function staffPerms(s){const l=staffLv(s);return AREAS.map(a=>a[0]).filter(k=>Number(l[k]||0)>=2)}
 /* 0.14.40：機能の使用（cfg().featOff＝{area:true}）。止めた機能は、管理者も含めて全員「権限なし」と同じ扱い（タブ・案内板の欄・ボタンが消える。データは残る） */
-const FEAT_AREAS=[['portal','案内板'],['pend','未対応案件'],['task','Task依頼'],['tl','Task一覧'],['rec','確認記録'],['sales','売上管理'],['formg','Form-G'],['leave','年次休暇'],['parts','部品持出'],['car','車両・駐車場']];
+const FEAT_AREAS=[['portal','案内板'],['pend','未対応案件'],['task','Task依頼'],['tl','Task一覧'],['rec','確認記録'],['sales','売上管理'],['formg','貸与物(FormG)'],['leave','年次休暇'],['parts','部品持出'],['car','車両・駐車場']];
 function featOn(k){return !(cfg().featOff||{})[KEYMAP[k]||k]}
 /* 0.14.41：タブの表示名（cfg().tabNames＝{tab:'名前'}）。空欄なら元の名前 */
-const TAB_NM0={portal:'案内板',cal:'カレンダー',pend:'未対応案件',task:'Task依頼',tl:'Task一覧',shift:'出番表',rec:'確認記録',sales:'SC管理',master:'マスタ',leave:'年次休暇',parts:'部品持出',car:'車両',hist:'変更履歴',set:'設定',formg:'Form-G'};
+const TAB_NM0={portal:'案内板',cal:'カレンダー',pend:'未対応案件',task:'Task依頼',tl:'Task一覧',shift:'出番表',rec:'確認記録',sales:'SC管理',master:'マスタ',leave:'年次休暇',parts:'部品持出',car:'車両',hist:'変更履歴',set:'設定',formg:'貸与物(FormG)'};
 function tabLabel(k){const n=(cfg().tabNames||{})[k];return n&&String(n).trim()?String(n).trim():(TAB_NM0[k]||k)}
 function applyTabNames(){$$('#tabs button[data-tab]').forEach(b=>{const k=b.dataset.tab;if(!TAB_NM0[k])return;const tn=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());const v=tabLabel(k);if(tn){if(tn.textContent!==v)tn.textContent=v}else{const ti=b.querySelector('.ti');b.insertBefore(document.createTextNode(v),ti?ti.nextSibling:b.firstChild)}})}
 function renderFeat(){const b=$('#featList');if(!b)return;const off=cfg().featOff||{},TN=cfg().tabNames||{};const FA=new Map(FEAT_AREAS);
@@ -2846,7 +2849,7 @@ function newVerCheck(){{}const L=live('seen').filter(r=>Number(r.rel||0)>APP_REL
   let b=$('#newVerBar');if(!b){b=document.createElement('div');b.id='newVerBar';b.className='noprint';document.body.appendChild(b)}
   b.innerHTML=`<span>🆕 新しい版 <b>v${esc(top.ver||'')}</b> が出ています（この画面は v${APP_VERSION}）</span><button type="button" class="primary" data-newver="go">最新にする</button><button type="button" data-newver="x">あとで</button>`;b.classList.remove('hidden')}
 /* 0.23.2：画面（index.html）を、ブラウザやホーム画面のアプリが覚えている古いものではなく、必ず最新を取りに行って開き直す。
-   URL に一度だけ ?v=時刻 を付けて開き直し、開いたあとで URL から消す（予行演習の ?reh=1 などはそのまま） */
+   URL に一度だけ ?v=時刻 を付けて開き直し、開いたあとで URL から消す（テスト環境の ?reh=1 などはそのまま） */
 function hardReload(){const go=()=>{try{const u=new URL(location.href);u.searchParams.set('v',String(Date.now()));location.replace(u.toString())}catch(e){location.reload()}};try{Promise.resolve(saveAll()).finally(go)}catch(e){go()}}
 try{const u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}}catch(e){}
 document.addEventListener('click',ev=>{const x=ev.target.closest&&ev.target.closest('[data-newver]');if(!x)return;if(x.dataset.newver==='go'){hardReload()}else $('#newVerBar').classList.add('hidden')});
@@ -2859,7 +2862,7 @@ async function showLogin(){
   $('#lgBody').innerHTML=`<label class="small">ログインID</label><input type="text" id="lgId" autocomplete="username" value="${esc(localStorage.getItem(LS+'lastLoginId')||'')}">
    <label class="small">パスワード</label><input type="password" id="lgPw" autocomplete="current-password">
    <div class="lgerr" id="lgErr"></div>
-   <label class="small" style="display:block;margin-bottom:10px"><input type="checkbox" id="lgRem"> ${('このPC・携帯でログインしたままにする')}</label>${(G_TARGET==='reh')?'<div class="err small" style="margin-bottom:8px">予行演習の保存箱です（本番ではありません）</div>':''}
+   <label class="small" style="display:block;margin-bottom:10px"><input type="checkbox" id="lgRem"> ${('このPC・携帯でログインしたままにする')}</label>${(G_TARGET==='reh')?'<div class="err small" style="margin-bottom:8px">テスト環境の保存箱です（本番ではありません）</div>':''}
    <button class="primary" id="lgBtn">ログイン</button>
    <div class="small muted" style="margin-top:10px">ログイン後、画面右上の「👤 自分の名前 🔑」から、いつでも自分でパスワードを変更できます。<br>IDやパスワードが分からない場合は、管理者に発行・再発行を依頼してください。</div>`;
   setTimeout(()=>{const f=$('#lgId').value?$('#lgPw'):$('#lgId');f&&f.focus()},50);
@@ -2875,8 +2878,8 @@ async function submitLogin(){
 }
 let PW_FORCE=false;
 async function pwDiag(){const el=$('#pwDiag');if(!el)return;const me=byId('staff',meId());
-  const rehW=G_TARGET==='reh'?`<br><span class="err"><b>この画面は「予行演習」です（アドレスの最後が ?reh=1）。</b>本番とは別の保存箱なので、本番で付けた管理者の権限はここには効きません。本番のアドレス <b>${esc(location.origin+location.pathname)}</b> で開き直してください（スマホのホーム画面のアイコンが予行演習のアドレスなら、作り直してください）。</span>`:'';
-  const loc=`保存先：<b>${G_TARGET==='reh'?'予行演習':'本番'}</b>　従業員ID：<b>${esc(meId())}</b>　権限（この画面）：<b>${me?esc(staffRoleTxt(me)):'（従業員の記録が見つかりません）'}</b>`;el.innerHTML=loc+'<br>サーバーの判定：確かめています…';
+  const rehW=G_TARGET==='reh'?`<br><span class="err"><b>この画面は「テスト環境」です（アドレスの最後が ?reh=1）。</b>本番とは別の保存箱なので、本番で付けた管理者の権限はここには効きません。本番のアドレス <b>${esc(location.origin+location.pathname)}</b> で開き直してください（スマホのホーム画面のアイコンがテスト環境のアドレスなら、作り直してください）。</span>`:'';
+  const loc=`保存先：<b>${G_TARGET==='reh'?'テスト環境':'本番'}</b>　従業員ID：<b>${esc(meId())}</b>　権限（この画面）：<b>${me?esc(staffRoleTxt(me)):'（従業員の記録が見つかりません）'}</b>`;el.innerHTML=loc+'<br>サーバーの判定：確かめています…';
   {}
   try{const j=await gApi({api:'me'});const sv=j&&j.me||{};let warn='';
     if(!!sv.admin!==isAdminUser()){const n=await gHeal(['staff'],true);warn=`<br><span class="err">この画面とサーバーで食い違っていました${n?'（共有の内容に合わせ直しました）':''}。</span>`;try{applyPermUI()}catch(e){}}
@@ -2905,7 +2908,7 @@ async function hashPass(pw,salt){
   try{if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return 'sha256:'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
   let h1=0x811c9dc5,h2=5381;for(let i=0;i<s.length;i++){h1=Math.imul(h1^s.charCodeAt(i),16777619);h2=((h2<<5)+h2+s.charCodeAt(i))|0}return 'fnv:'+(h1>>>0).toString(16)+(h2>>>0).toString(16);
 }
-const COLS=['fgitems','fghold','fgrecs','settings','tags','models','staff','events','shifts','logs','leaves','accounts','customers','notices','acks','comments','vehicles','licenses','parkings','parklogs','helps','sites','reqs','reports','pkstate','pends','tksolo','seen','gyoji','clashes','rrules','rtpl','rjobs','asks','askst','mytasks','gcdbx','tlmap','gcdbchk','shfiles'];   /* 0.23.23：clashes＝予定の重なり（サーバーが作る）／1.3.0：rrules＝繰り返しの決まり */
+const COLS=['fgitems','fghold','fgrecs','settings','tags','models','staff','events','shifts','logs','leaves','accounts','customers','notices','acks','comments','vehicles','licenses','parkings','parklogs','helps','sites','reqs','reports','pkstate','pends','tksolo','seen','gyoji','clashes','rrules','rtpl','rjobs','asks','askst','mytasks','gcdbx','tlmap','gcdbchk','shfiles','lends','lendext'];   /* 1.31.0：lends＝貸与物の台帳、lendext＝名簿外の使用者／0.23.23：clashes＝予定の重なり（サーバーが作る）／1.3.0：rrules＝繰り返しの決まり */
 const DB={}; COLS.forEach(c=>DB[c]=[]);
 const dirty=new Set();
 let storeMode='gas', saveTimer=null, gasTimer=null, saving=false;   /* 1.26.0：保存先は Google だけ（共有フォルダ版の仕組みは外しました） */
@@ -3090,8 +3093,8 @@ function fuMerge(o,r){const fo=o._fu||{},fr=r._fu||{},nw=tms(r.updatedAt)>tms(o.
   out.id=o.id;out.updatedAt=tms(o.updatedAt)>=tms(r.updatedAt)?o.updatedAt:r.updatedAt;if(nw.updatedBy!=null)out.updatedBy=nw.updatedBy;if(nw._cid!=null)out._cid=nw._cid;out._fu=fu;return out}
 
 /* ================= 変更記録（監査ログ） ================= */
-const AUD_CATS={files:'共有ファイル',formg:'Form-G',portal:'案内板',car:'車両',event:'スケジュール',shift:'出番表',sales:'売上',leave:'年次休暇',staff:'従業員',account:'アカウント',login:'ログイン',master:'設定・マスタ'};
-const COL_CAT={shfiles:'files',clashes:'event',sites:'master',reqs:'shift',reports:'event',helps:'sales',vehicles:'car',licenses:'car',parkings:'car',parklogs:'car',notices:'portal',acks:'portal',comments:'portal',customers:'sales',events:'event',shifts:'shift',leaves:'leave',staff:'staff',accounts:'account',settings:'master',tags:'master',models:'master'};
+const AUD_CATS={files:'共有ファイル',formg:'貸与物(FormG)',portal:'案内板',car:'車両',event:'スケジュール',shift:'出番表',sales:'売上',leave:'年次休暇',staff:'従業員',account:'アカウント',login:'ログイン',master:'設定・マスタ'};
+const COL_CAT={lends:'formg',lendext:'formg',shfiles:'files',clashes:'event',sites:'master',reqs:'shift',reports:'event',helps:'sales',vehicles:'car',licenses:'car',parkings:'car',parklogs:'car',notices:'portal',acks:'portal',comments:'portal',customers:'sales',events:'event',shifts:'shift',leaves:'leave',staff:'staff',accounts:'account',settings:'master',tags:'master',models:'master'};
 const AUD={},audDirty=new Set();let AUD_SUSPEND=false,AUD_Q=[],AUD_QT=null;const SNAP={};
 const audMonth=iso=>{const d=new Date(iso);return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
 function snapCol(c){const m=SNAP[c]||(SNAP[c]=new Map());for(const r of DB[c]){const o=m.get(r.id);if(!o||o.u!==r.updatedAt)m.set(r.id,{u:r.updatedAt,j:JSON.stringify(r)})}}
@@ -3106,6 +3109,11 @@ function auditDesc(c,p,r){
   const cat=COL_CAT[c];if(!cat)return null;
   const act=!p||p.deleted?(r.deleted?null:'追加'):r.deleted?'削除':'変更';if(!act)return null;
   const d=[];const ch=(lbl,a,b,fmt=x=>x)=>{if(!same(a,b))d.push(`${lbl} ${fmt(a)||'（なし）'}→${fmt(b)||'（なし）'}`)};
+  if(c==='lends'){const x=r.deleted?p:r,w=ldWho(x).name,target=`貸与物 ${x.name||''}（${w}）`;   /* 1.31.1：貸与物の台帳 */
+    if(act!=='変更')return {cat,action:act==='追加'?'貸与を登録':act,target,detail:[x.src&&'貸与元 '+x.src,x.no&&'管理番号 '+x.no,x.lendAt&&'貸与日 '+md(x.lendAt)].filter(Boolean).join('／')};
+    ch('使用者',ldWho(p).name,w);ch('貸与元',p.src,x.src);ch('媒体品目',p.media,x.media);ch('管理番号',p.no,x.no);ch('貸与日',p.lendAt,x.lendAt,md);ch('返却予定',p.dueAt,x.dueAt,md);ch('返却日',p.retAt,x.retAt,md);ch('返却先',p.retTo,x.retTo);ch('返却の方法',p.retHow,x.retHow);ch('輸送業者',p.carrier,x.carrier);ch('発送日',p.shipAt,x.shipAt,md);ch('問い合わせ番号',p.track,x.track);ch('所属',officeDisp(p.office),officeDisp(x.office));ch('備考',p.note,x.note);
+    if(!d.length)return null;return {cat,action:!p.retAt&&x.retAt?'返却':'変更',target,detail:d.join('／')}}
+  if(c==='lendext'){const x=r.deleted?p:r;const dd=[];if(p&&!p.deleted){if(!same(p.dept,x.dept))dd.push('所属 '+(x.dept||'（なし）'));if(!same(p.contact,x.contact))dd.push('連絡先を変更')}if(act==='変更'&&!dd.length&&same(p.name,x.name))return null;return {cat,action:act,target:`貸与物の名簿外の人 ${x.name||''}`,detail:act==='変更'?dd.join('／'):(x.dept||'')}}
   if(c==='reqs'){const x=r.deleted?p:r;const target=`休みの申請 ${sName(x.staffId)} ${md(x.from)}${x.to&&x.to!==x.from?'〜'+md(x.to):''} ${x.code}`;return {cat,action:act==='追加'?'申請':act==='変更'?(x.status||'変更'):act,target,detail:[x.note,x.comment&&('返答：'+x.comment)].filter(Boolean).join('／')}}
   if(c==='reports'){const x=r.deleted?p:r;const ev=byId('events',x.eventId)||{};const target=`作業報告書 ${ev.date?md(ev.date):''} ${ev.title||''}`;return {cat,action:act==='追加'?'提出':act,target,detail:x.fileName||''}}
   if(c==='sites'){const x=r.deleted?p:r;const target='客先・店舗 '+siteLabel(x);if(act==='変更'){ch('客先名',p.customer,r.customer);ch('店舗名',p.name,r.name);ch('住所',p.address,r.address);ch('電話',p.tel,r.tel);ch('店舗番号',p.code,r.code);ch('メモ',p.memo,r.memo)}return act!=='変更'||d.length?{cat,action:act,target,detail:act==='変更'?d.join('／'):(x.address||'')}:null}
@@ -3500,7 +3508,7 @@ function tabOrderSave(){const ord=[...$('#tabs').querySelectorAll(':scope>button
     if(b&&b!==drag){e.preventDefault();const r=b.getBoundingClientRect(),left=e.clientX<r.left+r.width/2;const tm=mem(b),dm=mem(drag);if(tm.length&&dm.length){
       const ref=left?(b.classList.contains('tgrp')?b:tm[0]):tm[tm.length-1].nextSibling;const par=nav();dm.forEach(m=>par.insertBefore(m,ref));if(drag.classList.contains('tgrp'))drag.remove();tabOrderSave();try{navGroupApply()}catch(x){}}}clr()});
   document.addEventListener('dragend',()=>{if(drag)drag.classList.remove('tdrag');drag=null;clr()});})();
-function renderAll(fromPoll){try{uiSync()}catch(e){}try{rptHdr()}catch(e){}try{scTabs()}catch(e){}setTimeout(()=>{try{flashSoon()}catch(e){}},0);
+function renderAll(fromPoll){try{uiSync()}catch(e){}try{ldAskCheck()}catch(e){}try{rptHdr()}catch(e){}try{scTabs()}catch(e){}setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   LOGIX=null;CODEMAP=null;applyPermUI();try{applyTabOrder()}catch(e){console.warn(e)}
   $('#hdrOffice').textContent='';
   renderMeSel();
@@ -3733,7 +3741,7 @@ function admDiag(){const all=live('staff');const byName=new Map();for(const s of
     if(grp.length>1)probs.push(`同じ名前の従業員の記録が ${grp.length}件 あります`);
     if(admins.length&&!withAcc.length)probs.push('管理者の記録にログインIDが付いていません（未発行）');
     if(admins.length&&withAcc.length&&!withAcc.some(x=>x.access==='admin')){probs.push(`ログインIDが付いているのは、管理者になっていない方の記録です（ID：${withAcc.map(x=>x.id).join('・')}）`);fix=withAcc[0].id}
-    for(const x of grp){const o=live('seen').find(r=>r.id===x.id);if(x.access==='admin'&&acct(x.id)&&o&&o.rel&&o.rel<APP_REL)probs.push(`本番で最後に開いた版が古いままです（v${o.ver}）。本人の画面が新しい版なのにここが古いままなら、その人は「予行演習」の画面（アドレスの最後が ?reh=1）を開いています。予行演習では本番の管理者の権限は効かないので、本番のアドレスで開き直してもらってください`)}
+    for(const x of grp){const o=live('seen').find(r=>r.id===x.id);if(x.access==='admin'&&acct(x.id)&&o&&o.rel&&o.rel<APP_REL)probs.push(`本番で最後に開いた版が古いままです（v${o.ver}）。本人の画面が新しい版なのにここが古いままなら、その人は「テスト環境」の画面（アドレスの最後が ?reh=1）を開いています。テスト環境では本番の管理者の権限は効かないので、本番のアドレスで開き直してもらってください`)}
     rows.push({grp,probs,fix})}
   return rows}
 /* 0.23.12：ログインIDの側の確認。同じログインIDが2つの記録に付いていると、ログインしたとき先に見つかった方（古い記録など）に入ってしまう */
@@ -6337,7 +6345,7 @@ function saveNotice(){
   else if(!pick&&n.important&&(wasNew||!prevImp||(n.rev||1)>prevRev)&&(cfg().notifyNotice||{}).on)ntNotify(n,wasNew?'':(!prevImp?'（重要に変更）':'（改訂）'));
 }
 /* 0.14.1〜：重要なお知らせを LINE WORKS へ（設定でオンのときだけ。送り先は「追加の通知 → 重要なお知らせ」） */
-async function ntNotify(n,tag){const c=cfg();if(!c.gasUrl)return;if((G_TARGET==='reh')){toast('予行演習なので LINE WORKS には送りません',3000);return}
+async function ntNotify(n,tag){const c=cfg();if(!c.gasUrl)return;if((G_TARGET==='reh')){toast('テスト環境なので LINE WORKS には送りません',3000);return}
   const body=String(n.body||'').replace(/\s+\n/g,'\n').trim();
   const head=ntTo(n).length?'【SC Control Calendar：あなたへの案内】':n.important?'【重要なお知らせ】':'【SC Control Calendar：お知らせ】';
   const text=[`${head}${tag||''}`,n.title,'',body.length>300?body.slice(0,300)+'…':body,'',`（${n.postedBy||meName()||''}　SC Control Calendarの案内板で全文を確認できます）`].join('\n');
@@ -8697,7 +8705,7 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
 function renderSettings(){try{renderOffRooms()}catch(e){console.warn(e)}try{renderQuiet()}catch(e){console.warn(e)}try{renderJbCats()}catch(e){console.warn(e)}try{renderFeat()}catch(e){console.warn(e)}try{lwmModeApply()}catch(e){console.warn(e)}try{if(canAdmin()&&admShown())renderAdmin()}catch(e){console.warn(e)}try{renderRooms()}catch(e){console.warn(e)}try{renderDst()}catch(e){console.warn(e)}try{renderLwm()}catch(e){console.warn(e)}
   const c=cfg();renderPerm();
   try{renderMigBox()}catch(e){console.warn(e)}
-  $('#setStore').innerHTML=(G_TARGET==='reh'?'<b class="err">● 予行演習の保存箱（Google）に保存中</b>（本番ではありません）':'<span class="okc">● Google ドライブに保存中</span>（全員で共有）');
+  $('#setStore').innerHTML=(G_TARGET==='reh'?'<b class="err">● テスト環境の保存箱（Google）に保存中</b>（本番ではありません）':'<span class="okc">● Google ドライブに保存中</span>（全員で共有）');
   $('#sDayBefore').value=c.dayBeforeTime;$('#sBeforeMin').value=c.beforeMin;$('#sAllDayStart').value=c.allDayStart;$('#sCutoff').value=String(c.shiftCutoff);
   $('#gStatus').innerHTML=c.gasUrl?`<span class="okc">● 連携：設定済み</span>（管理者が設定）${localStorage.getItem(LS+'gasLast')?'　前回送信：'+esc(localStorage.getItem(LS+'gasLast')):''}`:'<span class="err">● 連携：未設定</span>（管理者が設定すると通知が届くようになります）';
   $('#gUrl').value=c.gasUrl;$('#gToken').value=c.gasToken;$('#gAuto').checked=c.gasAuto!==false;$('#gGuide').value=c.guideUrl||'';$('#gViewBase').value=c.viewBase||'';
@@ -8774,7 +8782,7 @@ async function gasWhy(c){
     return 'GASにはつながりますが、この操作の途中でGASが止まりました。GASが古い版のままの可能性が高いです。新しい calendar_notify.gs と richmenu.gs を貼り付けて「デプロイを管理 → 編集 → 新しいバージョン」で更新してください（更新後は、止まった理由がここに出ます）'}
   catch(e){return 'GASにつながりません。GASのURL、デプロイの「アクセスできるユーザー：全員」、ネットへの接続を確認してください'}}
 async function gasFetch(body){
-  if((G_TARGET==='reh')&&body.api!=='mig')throw new Error('予行演習中は、LINE WORKS への通知・送信はしません');
+  if((G_TARGET==='reh')&&body.api!=='mig')throw new Error('テスト環境中は、LINE WORKS への通知・送信はしません');
   const c=cfg();if(!c.gasUrl)throw new Error('GASのURLが未設定です');
   let r;try{r=await fetch(c.gasUrl,{method:'POST',body:JSON.stringify(body)})}catch(e){throw new Error(await gasWhy(c))}
   let j;try{j=await r.json()}catch(e){throw new Error('GASから正しい返事が来ませんでした（GASのURL・デプロイを確認してください）')}
@@ -10203,8 +10211,9 @@ function renderTask(){const v=S.tkView||(S.tkView='wait');const sec=$('#tab-task
    else if(v==='req')a=`<button data-tkdo="back" ${n?'':'disabled'}>依頼待ちに戻す（送っていなかった場合）</button><button data-tkdo="del" ${n?'':'disabled'} title="どの状態の行でも、削除依頼のメールを作れます（まだ依頼していない行は「不要」にします）">✉ 削除依頼メールを作る</button>`;
    else if(v==='done'||v==='all')a=`<button data-tkdo="del" ${n?'':'disabled'} title="どの状態の行でも、削除依頼のメールを作れます（まだ依頼していない行は「不要」にします）">✉ 削除依頼メールを作る</button>`;
    else if(v==='need')a=`<button class="primary" data-tkdo="del" ${n?'':'disabled'}>✉ 選んだ行の削除依頼メールを作る</button><button data-tkdo="ack" ${n?'':'disabled'}>連絡済みにする（変更を伝えた）</button>`;}
-  if(ed)a+=`<span class="small" style="margin-left:12px">選んだ行を</span><span class="tkstbtns">${TK_STSET.map(k=>`<button type="button" class="${k}" data-tkdo="setst" data-to="${k}" ${n?'':'disabled'} title="選んだ行を「${TK_ST[k]}」にする">${TK_STS[k]}</button>`).join('')}</span><span class="small">にする</span>`;
-  $('#tkActs').innerHTML=a?`<div class="row" style="margin-top:8px">${a}<span class="small muted">送信はしません。下書きを開いて、宛先と添付を確認してから送ってください。</span></div>`:'';
+  $('#tkActsTop').innerHTML=a;let a2='';   /* 1.31.0：下書きメール等のボタンは上の「単発でTaskを作る」の並びへ */
+  if(ed)a2+=`<span class="small">選んだ行を</span><span class="tkstbtns">${TK_STSET.map(k=>`<button type="button" class="${k}" data-tkdo="setst" data-to="${k}" ${n?'':'disabled'} title="選んだ行を「${TK_ST[k]}」にする">${TK_STS[k]}</button>`).join('')}</span><span class="small">にする</span>`;
+  $('#tkActs').innerHTML=a2?`<div class="row" style="margin:4px 0 6px">${a2}<span class="small muted">送信はしません。下書きを開いて、宛先と添付を確認してから送ってください。</span></div>`:'';
   $('#tkDrop').classList.toggle('hidden',!ed)}
 function tkSelRows(){const out=[];for(const id of TK_SEL){const f=tkFindT(id);if(f)out.push(f)}return out}
 async function tkProduce(withMail){if(!TKM){alert(TK_ERR||'マスタを読み込み中です');return}const sel=tkSelRows().filter(x=>x.t.st==='wait'||x.t.st==='new');if(!sel.length)return;
@@ -10382,6 +10391,7 @@ function tkSoloDelete(){if(!SOLO)return;const n=(SOLO.tasks||[]).filter(t=>t.st=
 document.addEventListener('click',ev=>{const cl=s=>ev.target.closest&&ev.target.closest(s);let x;
   if(cl('#tkSoloNew')){tkSoloOpen(null);return}
   if(x=cl('[data-tksolo]')){tkSoloOpen(x.dataset.tksolo);return}
+  if((x=cl('#tkBody tr[data-tkrow]'))&&!cl('input,button,select,a,label,textarea')){const f=tkFindT(x.dataset.tkrow);if(!f||f.e.deleted)return;if(f.e.solo)tkSoloOpen(f.e.id);else openEvent(f.e.id);return}   /* 1.31.0：行を押すと元の予定を開いて編集 */
   if(x=cl('[data-tkdup]')){const f=tkFindT(x.dataset.tkdup);if(!f)return;tkSoloOpen(null,{date:f.e.date,startTime:f.e.startTime,effort:tkEffort(f.e),ncr:Object.assign({},f.e.ncr,{effort:tkEffort(f.e),desc:(f.e.ncr||{}).desc||f.e.title}),asg:[{code:tkTCode(f.t),name:tkTName(f.t)}]});return}
   if(cl('#tkSoloSave')){tkSoloSave();return}
   if(cl('#tkSoloDel')){tkSoloDelete();return}
@@ -10577,11 +10587,11 @@ async function optClose(){const d=$('#optDlg');if(!d)return;
   d.close();try{sideSync()}catch(e){}renderTab()}
 /* ================= SC管理（0.15.0〜）：売上管理・確認記録・Form-G を1つのタブにまとめる ================= */
 const SC_GRP=['sales','pend','jobs','asks','rec','formg','files'];   /* 1.8.1：未対応案件も SC管理の中へ */
-function scVis(k){if(k==='files')return fsVis();if(k==='jobs')return !loginOn()||isAdminUser();if(k==='asks')return !loginOn()||!!meId();return k==='formg'?canView('formg'):canView(k)}
+function scVis(k){if(k==='files')return fsVis();if(k==='jobs')return !loginOn()||isAdminUser();if(k==='asks')return !loginOn()||!!meId();return k==='formg'?(canView('formg')||ldCan()):canView(k)}
 function scFirst(){const v=SC_GRP.filter(scVis);return v.includes(S.scSub)?S.scSub:(v[0]||'sales')}
 function scSubSync(){let b=$('#scSub');if(!SC_GRP.includes(S.tab)){if(b)b.remove();return}S.scSub=S.tab==='sales'&&['help','hrate'].includes(S.slView)?'help':S.tab;
   if(!b){b=document.createElement('div');b.id='scSub';b.className='scsub noprint'}
-  const lbl={sales:'💴 売上',help:'🤝 応援（HelpInOut）',pend:'📨 未対応案件',jobs:'🗓 定期業務',asks:'📝 依頼・マイタスク',rec:'✅ '+tabLabel('rec'),formg:'🛡️ '+tabLabel('formg'),files:'📁 共有ファイル'};const bn=id=>{const x=$('#'+id);return x&&!x.classList.contains('hidden')?x.textContent:''};const rn=bn('recBadge'),pn=bn('pdBadge');
+  const lbl={sales:'💴 売上',help:'🤝 応援（HelpInOut）',pend:'📨 未対応案件',jobs:'🗓 定期業務',asks:'📝 依頼・マイタスク',rec:'✅ '+tabLabel('rec'),formg:'📦 '+tabLabel('formg'),files:'📁 共有ファイル'};const bn=id=>{const x=$('#'+id);return x&&!x.classList.contains('hidden')?x.textContent:''};const rn=bn('recBadge'),pn=bn('pdBadge');
   const keys=scOrder(SC_GRP.filter(scVis).flatMap(k=>k==='sales'?['sales','help']:[k]));
   b.innerHTML=`<span class="sctabs">${keys.map(k=>`<button data-sc="${k}" draggable="true" title="ドラッグで並び替えできます" class="${S.scSub===k?'on':''}"><span class="grip">⋮⋮</span>${lbl[k]}${k==='rec'&&rn?` <span class="badge">${esc(rn)}</span>`:''}${k==='pend'&&pn?` <span class="badge">${esc(pn)}</span>`:''}${k==='asks'&&(akMyN()+mtDueN())?` <span class="badge">${akMyN()+mtDueN()}</span>`:''}${k==='jobs'&&scVis('jobs')&&jbLateN()?` <span class="badge">${jbLateN()}</span>`:''}</button>`).join('')}</span>`;
   const sec=$('#tab-'+S.tab);const sh=sec&&(sec.querySelector(':scope>.stickhead')||sec);if(sh&&b.parentNode!==sh)sh.insertBefore(b,sh.firstChild);else if(sh&&sh.firstChild!==b)sh.insertBefore(b,sh.firstChild)}
@@ -10852,13 +10862,13 @@ function fgFill(t,d,type){if(!fgExitN())t=String(t||'').split('\n').filter(l=>!l
 /* ---- 画面 ---- */
 const FG_ST={none:['未入力','b-none'],part:['入力途中','b-part'],done:['入力済','b-done'],rep:['報告済','b-rep'],off:['全員休み','b-none']};
 function renderFormG(){if(!FG.date)FG.date=today();const bar=$('#fgBar'),body=$('#fgBody');if(!bar)return;const sc=myScope();const o=fgOffice();const mgr=fgCanStamp();
-  const V=[['daily','日次チェック'],['monthly','月度一覧'],['mail','報告（PDF・メール）'],['master','貸与物とメンバー'],['settings','報告先・ひな形']].filter(([k])=>mgr||(k!=='master'&&k!=='settings'));
-  if(!V.some(x=>x[0]===FG.view))FG.view='daily';
+  const V=[['ledger','台帳'],['daily','日次チェック'],['monthly','月度一覧'],['mail','報告（PDF・メール）'],['master','貸与物とメンバー'],['settings','報告先・ひな形']].filter(([k])=>k==='ledger'?ldCan():(k==='master'||k==='settings')?mgr:canView('formg')||!loginOn());
+  if(!V.some(x=>x[0]===FG.view))FG.view=(V[0]||['daily'])[0];
   bar.innerHTML=`<span class="seg">${V.map(([k,l])=>`<button data-fgv="${k}" class="${FG.view===k?'on':''}">${l}</button>`).join('')}</span><select id="fgOff" title="営業所">${officeOptsHTML(o,sc?'':'（営業所を選んでください）')}</select><span class="grow"></span>`;
   try{optSync()}catch(e){}
-  if(!o){body.innerHTML='<div class="panel muted">営業所を選んでください。Form-G は営業所ごとに記録します。</div>';return}
-  if(!fgItems().length&&FG.view!=='master'&&FG.view!=='settings'){body.innerHTML=`<div class="panel">貸与物（品目）が登録されていません。${mgr?'「貸与物とメンバー」で登録してください。':'責任者（Form-G押印・設定の権限がある人）に登録を依頼してください。'}</div>`;return}
-  body.innerHTML=({daily:fgVDaily,monthly:fgVMonthly,mail:fgVMail,master:fgVMaster,settings:fgVSettings})[FG.view]()}
+  if(!o&&FG.view!=='ledger'){body.innerHTML='<div class="panel muted">営業所を選んでください。Form-G は営業所ごとに記録します。</div>';return}
+  if(!fgItems().length&&FG.view!=='master'&&FG.view!=='settings'&&FG.view!=='ledger'){body.innerHTML=`<div class="panel">貸与物（品目）が登録されていません。${mgr?'「貸与物とメンバー」で登録してください。':'責任者（Form-G押印・設定の権限がある人）に登録を依頼してください。'}</div>`;return}
+  body.innerHTML=({ledger:fgVLedger,daily:fgVDaily,monthly:fgVMonthly,mail:fgVMail,master:fgVMaster,settings:fgVSettings})[FG.view]()}
 function fgCloseBanner(){const t=today(),p=fgPeriod(t);const left=dayLen(t,p.end);if(left>2||fgRepM(p.ym))return '';const ms=fgMonth(t);
   return `<div class="panel" style="border-color:#e0b84a;background:#fff9e6"><div class="row"><b>${left===0?'今日':left+'日後'}（${md(p.end)}）が${p.label}の締め日です。</b><span class="small muted">未入力の日 ${ms.noInput.length}日／入力途中 ${ms.partial.length}日／紛失・異常 ${ms.anom.length}件</span><span class="grow"></span><button class="sm primary" data-fgdo="tomail" data-d="${t}">${p.label}を報告する →</button></div></div>`}
 const fgRepM=ym=>(byId('fgrecs',fgRecId(fgOffice(),'M'+ym))||{}).rep;
@@ -10868,7 +10878,7 @@ function fgVDaily(){const d=FG.date,r=fgRec(d)||{},st=fgDay(d),p=fgPeriod(d),its
   let h=fgCloseBanner()+`<div class="panel"><div class="row"><button class="sm" data-fgdo="dprev">◀ 前日</button><input type="date" id="fgDate" value="${d}"><button class="sm" data-fgdo="dnext">翌日 ▶</button><button class="sm" data-fgdo="dtoday">今日</button>
     <b style="font-size:16px;margin-left:6px">${md(d)}</b><span class="fgbadge ${scl}">${sl}</span><span class="small muted">${p.label}：${md(p.start)}〜${md(p.end)}</span></div>${fgStrip(d)}
     <div class="small muted" style="margin-top:4px">色：黄＝入力途中／緑＝入力済／青＝報告済／灰＝全員休み／赤点＝紛失・異常あり。<b>休み</b>は出番表から自動で入ります（休み系の出番・土日祝の空欄・必休）。</div></div>`;
-  if(!mems.length)return h+`<div class="panel">この営業所に、貸与物が登録されたメンバーがいません。${fgCanStamp()?'「貸与物とメンバー」で貸与状況を登録してください。':''}</div>`+fgNoHoldNote();
+  if(!mems.length)return h+`<div class="panel">この営業所に、貸与物が登録されたメンバーがいません。${ldOn()?(ldCan()?'「台帳」で貸与物を登録してください。':'課長に「台帳」への登録を頼んでください。'):fgCanStamp()?'「貸与物とメンバー」で貸与状況を登録してください。':''}</div>`+fgNoHoldNote();
   h+=`<div class="panel">${ed?`<div class="row" style="margin-bottom:8px"><button class="sm primary" data-fgdo="allok">未入力をすべて〇にする</button><button class="sm" data-fgdo="alloff">全員休み（営業所の休業日）</button><button class="sm" data-fgdo="dclear">この日の入力をクリア</button>
     <span class="small muted">マスを押すと「空 → 〇 → × → 空」。×は紛失・不携帯・破損など。グレーは貸与なし。</span></div>`:'<div class="small muted" style="margin-bottom:6px">閲覧のみ（入力は「Form-G入力」の権限が必要です）</div>'}
    <div class="scroll" style="max-height:none" data-nodirty="1"><table class="fggrid"><thead><tr><th rowspan="2">No</th><th rowspan="2">氏名</th><th rowspan="2">休み</th>${fgCatRuns(its).map(c=>`<th colspan="${c.n}">${esc(c.cat)}</th>`).join('')}<th rowspan="2">行</th><th rowspan="2">備考（異常の内容など）</th></tr>
@@ -10892,7 +10902,7 @@ function fgVDaily(){const d=FG.date,r=fgRec(d)||{},st=fgDay(d),p=fgPeriod(d),its
 /* 1.30.2：この営業所（サブを含む）に在籍しているのに、貸与物が1つも登録されていないため Form-G に出ていない人を知らせる（黙って消えると気づけないため） */
 function fgNoHoldNote(){const o=fgOffice();if(!o)return '';const L=staffSorted(true).filter(s=>officeMatch(s.office,o)&&staffStatus(s)==='在職'&&!Object.keys(fgHold(s.id)).length);if(!L.length)return '';
   const by={};L.forEach(s=>{const k=s.office||'（営業所なし）';(by[k]=by[k]||[]).push(s.name)});
-  return `<div class="panel fgnohold"><b>⚠ 貸与物が登録されていないため、Form-G に出ていない人：${L.length}名</b><div class="small" style="margin-top:4px">${Object.keys(by).map(k=>`${esc(officeDisp(k))}：${by[k].map(esc).join('、')}`).join('<br>')}</div><div class="small muted" style="margin-top:4px">${fgCanStamp()?'「貸与物とメンバー」で貸与している品目にチェックを入れると、日次チェックと報告に出ます。':'責任者に「貸与物とメンバー」での登録を頼んでください。'}</div></div>`}
+  return `<div class="panel fgnohold"><b>⚠ 貸与物が登録されていないため、Form-G に出ていない人：${L.length}名</b><div class="small" style="margin-top:4px">${Object.keys(by).map(k=>`${esc(officeDisp(k))}：${by[k].map(esc).join('、')}`).join('<br>')}</div><div class="small muted" style="margin-top:4px">${ldOn()?(ldCan()?'「台帳」で Form-G の品目を貸出中にすると、日次チェックと報告に出ます。':'課長に「台帳」への登録を頼んでください。'):fgCanStamp()?'「貸与物とメンバー」で貸与している品目にチェックを入れると、日次チェックと報告に出ます。':'責任者に「貸与物とメンバー」での登録を頼んでください。'}</div></div>`}
 function fgVMonthly(){const p=fgPeriod(FG.date),its=fgItems(),mems=fgMembers(p.days),ed=fgCanIn();
   let h=fgCloseBanner()+`<div class="panel"><div class="row"><button class="sm" data-fgdo="mprev">◀ 前月度</button><b style="font-size:16px">${p.label}</b><button class="sm" data-fgdo="mnext">次月度 ▶</button><span class="small muted">${md(p.start)}〜${md(p.end)}</span>${fgRepM(p.ym)?'<span class="fgbadge b-rep">報告済</span>':''}<span class="grow"></span>
     ${fgCanStamp()?`<button class="sm" data-fgdo="bulkstamp">${esc(meName()||'責任者')}の確認印を一括で押す</button>`:''}<button class="sm" data-fgdo="mpdf">PDFを表示</button><button class="sm primary" data-fgdo="tomail">この月度を報告（PDF・メール）へ →</button></div>
@@ -10934,6 +10944,7 @@ function fgVMaster(){const its=fgItems(),cats=[...new Set(its.map(i=>i.cat).conc
    ${its.map((it,i)=>`<tr><td class="c">${i+1}</td><td><input type="text" list="fgcatlist" style="width:90px" data-fgit="${it.id}|cat" value="${esc(it.cat)}"></td><td><input type="text" style="width:240px" data-fgit="${it.id}|name" value="${esc(it.name)}"></td>
     <td><button class="sm" data-fgitmv="${it.id}|-1">↑</button><button class="sm" data-fgitmv="${it.id}|1">↓</button></td><td><button class="sm danger" data-fgitdel="${it.id}">削除</button></td></tr>`).join('')}</tbody></table>
    <div class="row" style="margin-top:8px"><button class="sm" data-fgdo="itadd">＋ 品目を追加</button>${its.length?'':'<button class="sm primary" data-fgdo="itseed">標準の11品目を入れる</button>'}<span class="small muted">同じ区分を続けて並べると、帳票で区分がまとまります。</span></div></div>`;
+  if(ldOn())return h+`<div class="panel"><h3 style="margin:0 0 8px">メンバーと貸与状況</h3><div class="small">貸与状況は「台帳」で管理しています。台帳の「貸出中」（Form-G の品目を選んだもの）から自動で作られます。${ldCan()?'<button class="sm" data-fgv="ledger" style="margin-left:8px">台帳を開く</button>':'変更は課長に依頼してください。'}</div></div>`;
   h+=`<div class="panel"><h3 style="margin:0 0 8px">メンバーと貸与状況（${esc(fgOffName())}）<span class="small muted" style="font-weight:400">　チェック＝貸与あり。メンバーは従業員マスター（この営業所に在籍）から自動で並びます。貸与物が1つもない人は Form-G に出ません。</span></h3>
    ${mems.length&&its.length?`<div class="scroll" style="max-height:none" data-nodirty="1"><table class="tbl fgmt" style="width:auto"><thead><tr><th>氏名</th>${its.map((it,i)=>`<th class="vert">${i+1}.${esc(it.name)}</th>`).join('')}<th>行</th></tr></thead><tbody>
     ${mems.map(m=>{const hd=fgHold(m.id);return `<tr><td class="nw">${esc(m.name)}</td>${its.map(it=>`<td class="c"><input type="checkbox" data-fghold="${m.id}|${it.id}" ${hd[it.id]?'checked':''}></td>`).join('')}<td class="nw"><button class="sm" data-fgholdall="${m.id}|1">全部</button><button class="sm" data-fgholdall="${m.id}|0">なし</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="small muted">品目かメンバーがいません。</div>'}</div>
@@ -11059,7 +11070,7 @@ function fgPdfBytes(pages){const enc=new TextEncoder(),parts=[],offs=[];let len=
     obj(pid+2,`<< /Type /XObject /Subtype /Image /Width ${p.c.width} /Height ${p.c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`,jpg,'\nendstream')});
   const tot=3+n*3,xr=len;let x=`xref\n0 ${tot}\n0000000000 65535 f \n`;for(let id=1;id<tot;id++)x+=String(offs[id]).padStart(10,'0')+' 00000 n \n';push(x);push(`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
   const out=new Uint8Array(len);let o=0;parts.forEach(p=>{out.set(p,o);o+=p.length});return out}
-function fgBuildPdf(){const t=FG.mailType,d=FG.date;if(!fgItems().length||!fgMembers([d]).length){alert('貸与物とメンバー（貸与状況）を先に登録してください。');return null}
+function fgBuildPdf(){const t=FG.mailType,d=FG.date;if(!fgItems().length||!fgMembers([d]).length){alert(ldOn()?'台帳で貸与物（Form-G の品目）を先に登録してください。':'貸与物とメンバー（貸与状況）を先に登録してください。');return null}
   if(t!=='monthly'){const st=fgDay(d);if(!st.any){if(!confirm(`${md(d)} はまだ何も入力されていません。このまま作成しますか？`))return null}else if(st.blank){if(!confirm(`${md(d)} に未入力が ${st.blank} 件あります。このまま作成しますか？`))return null}}
   else{const ms=fgMonth(d);if(ms.noInput.length||ms.partial.length){if(!confirm(`${ms.p.label}に未入力の日が ${ms.noInput.length} 日、入力途中の日が ${ms.partial.length} 日あります。このまま作成しますか？`))return null}}
   return fgPdfBytes(t==='daily'?fgDrawDaily(d):fgDrawMonthly(d))}
@@ -11103,13 +11114,131 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t.closest||!t.clos
   if(ds.fgset){if(!fgCanStamp()){deny('formgs');renderFormG();return}const k=ds.fgset;fgSetCfg({[k]:k==='exits'?parseInt(t.value):t.value});FG.draft=null;toast('保存しました');if(k==='exits')renderFormG();return}
 },true);
 document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.fgdr&&FG.draft)FG.draft[t.dataset.fgdr]=t.value},true);
+/* ================= 1.31.0：貸与物(FormG)の台帳 =================
+   ・1件＝貸与物1つ。見る・登録するのは管理者と、役職が「課長」の人（自分の営業所＋サブ営業所）。サーバーも同じ制限（lends・lendext）
+   ・Form-G の「誰が何を持っているか」（fghold）は、台帳の「貸出中」から作り直す（Form-G の品目を選んだものだけ）。名簿外の人は Form-G に入れない
+   ・使用者が名簿から外れた・所属が変わった → 「要確認」。元の営業所の課長へ依頼（LINE WORKS）を1回だけ送る */
+const LD_HOW0=['手渡し','郵送','宅配便'],LD_CAR0=['ヤマト運輸','佐川急便','日本郵便','西濃運輸'],LD_MED0=['カード','携帯電話','PC','USBメモリ','HDD','ICカード','鍵','紙'];
+const LD={st:'out',sid:'',med:'',q:''};
+function ldCan(){if(!loginOn())return true;const s=byId('staff',meId());return !!s&&(s.access==='admin'||String(s.role||'').trim()==='課長')}
+function ldOn(){return !!(byId('fghold','_ld')||{}).on}
+function ldMyArea(o){if(!loginOn()||isAdminUser())return true;const me=byId('staff',meId());const m=me&&officeMain(me.office);return !!m&&officeMatch(o,'@'+m)}
+function ldOpt(k){const c=fgCfg(),b={ldHow:LD_HOW0,ldCar:LD_CAR0,ldMed:LD_MED0}[k],f={ldHow:'retHow',ldCar:'carrier',ldMed:'media'}[k];const L=(Array.isArray(c[k])&&c[k].length?c[k]:b).slice();live('lends').forEach(l=>{const v=String(l[f]||'').trim();if(v&&!L.includes(v))L.push(v)});return L}
+function ldWho(l){if(l.ext){const x=byId('lendext',l.ext)||{};return {name:x.name||'（名簿外）',ext:true,x}}const s=byId('staff',l.sid);return {name:s?s.name:'（削除された従業員）',s}}
+function ldNeed(l){if(l.retAt||!l.sid)return '';if(!live('staff').length)return '';const s=byId('staff',l.sid);if(!s)return '名簿にいない';const st=staffStatus(s);if(st!=='在職')return st;if(String(s.office||'')!==String(l.office||''))return `異動（${officeDisp(s.office)||'所属なし'}へ）`;return ''}
+function ldAll(){const o=fgOffice();return live('lends').filter(l=>ldMyArea(l.office)&&(!o||officeMatch(l.office,o)))}
+function ldSyncHold(sid){if(!sid||!ldOn())return;const h={};live('lends').forEach(l=>{if(l.sid===sid&&!l.retAt&&l.item&&byId('fgitems',l.item))h[l.item]=true});const cur=fgHold(sid);const a=Object.keys(h).sort().join(','),b=Object.keys(cur).filter(k=>cur[k]).sort().join(',');if(a!==b)put('fghold',{id:sid,hold:h})}
+function ldMigrate(){if(!isAdminUser()&&loginOn()){toast('台帳への移行は管理者が行います');return}const its=fgItems();const H=live('fghold').filter(r=>r.id!=='_ld'&&byId('staff',r.id));let n=0;
+  if(!confirm(`Form-G の貸与状況を台帳へ移します（${H.length}人分）。\n管理番号・貸与日は空欄で入ります。移したあとは、貸与状況の変更は台帳で行います。\nよろしいですか？`))return;
+  H.forEach(r=>{const s=byId('staff',r.id);Object.keys(r.hold||{}).forEach(iid=>{if(!(r.hold||{})[iid])return;const it=its.find(i=>i.id===iid);if(!it)return;put('lends',{id:uid(),item:it.id,name:it.name,sid:s.id,ext:'',office:s.office||'',src:'',media:'',no:'',lendAt:'',dueAt:'',retAt:'',note:'Form-G から移行',by:meId(),byName:meName()||''});n++})});
+  put('fghold',{id:'_ld',on:true,at:nowISO(),by:meName()||''});fgAud('貸与状況を台帳へ移行',`${n}件`);toast(`${n}件を台帳へ移しました`);renderFormG()}
+/* 要確認 → 元の営業所の課長へ依頼（使用者ごとに1回。理由が変わったらもう一度） */
+let LD_ASKT=0;
+function ldAskCheck(force){if(!ldCan()||!meId()||!live('staff').length)return;if(!force&&Date.now()-LD_ASKT<10*60e3)return;LD_ASKT=Date.now();
+  const G={};live('lends').forEach(l=>{const why=ldNeed(l);if(!why||!ldMyArea(l.office))return;const key=l.sid+'|'+why;if(l.askKey===key)return;(G[key]=G[key]||[]).push(l)});
+  Object.entries(G).forEach(([key,L])=>{const why=key.split('|')[1],s=byId('staff',L[0].sid)||{},m=officeMain(L[0].office)||L[0].office;
+    const to=staffSorted().filter(x=>String(x.role||'').trim()==='課長'&&staffStatus(x)==='在職'&&officeMatch(x.office,'@'+m)&&x.id!==meId()).map(x=>x.id);
+    if(to.length){put('asks',{id:uid(),title:`貸与物の返却確認：${s.name||''}（${why}）`,body:`${s.name||''}さんが${why}のため、貸与物の返却を確認してください。\n\n`+L.map(l=>`・${l.name}${l.no?'（'+l.no+'）':''}　貸与元：${l.src||'—'}`).join('\n')+`\n\nSC管理 → 📦 貸与物(FormG) → 台帳 で、返却済にするか、使用者を付け替えてください。`,link:'',due:addDays(today(),7),prio:'',ans:'check',to,from:meId(),fromName:meName()||'',remind:{auto:false,from:2},notify:{before:1,onDay:true},hist:[{at:nowISO(),by:meName()||'',what:'貸与物の返却確認（自動）'}]})}
+    L.forEach(l=>put('lends',Object.assign({},l,{askKey:key,askAt:nowISO(),askTo:to})));
+    if(to.length)toast(`${s.name||''}さんの貸与物の返却確認を、課長（${to.length}人）へ依頼しました`,4000)})}
+function ldRetTxt(l){if(!l.retAt)return '';const hand=(l.retHow||'')==='手渡し';return [l.retTo,hand?'手渡し':[l.carrier,l.shipAt?fmtMD(l.shipAt)+'発送':'',l.track].filter(Boolean).join(' ')].filter(Boolean).join('／')}
+function fmtMD(d){const m=String(d||'').match(/^\d{4}-(\d\d)-(\d\d)/);return m?`${+m[1]}/${+m[2]}`:String(d||'')}
+const ldD=d=>d?String(d).replace(/-/g,'/'):'—';
+function fgVLedger(){if(!ldCan())return '<div class="panel muted">台帳を見られるのは、管理者と課長だけです。</div>';
+  const all=ldAll(),fg=live('fghold').some(r=>r.id!=='_ld'&&Object.keys(r.hold||{}).length);let h='';
+  if(!ldOn()&&fg)h+=`<div class="panel ldmig"><b>Form-G の貸与状況が、まだ台帳に移っていません。</b><div class="small" style="margin:4px 0 6px">移すと、Form-G の「誰が何を持っているか」は台帳の「貸出中」から自動で作られます（管理番号・貸与日は空欄で入るので、分かる分だけ後から入れてください）。</div>${isAdminUser()||!loginOn()?'<button class="sm primary" data-lddo="mig">台帳へ移す</button>':'<span class="small muted">管理者が移行します。</span>'}</div>`;
+  const need=all.filter(l=>ldNeed(l));
+  if(need.length){const by={};need.forEach(l=>{const k=l.sid;(by[k]=by[k]||[]).push(l)});h+=`<div class="ldban">⚠ <b>返却の確認が必要：${need.length}件</b>　${Object.values(by).map(L=>`${esc(ldWho(L[0]).name)}（${esc(ldNeed(L[0]))}）の${L.map(l=>esc(l.name)).join('・')}`).join('、')}<span class="small">　返却済にするか、使用者を付け替えると消えます</span></div>`}
+  const n={out:all.filter(l=>!l.retAt).length,ret:all.filter(l=>l.retAt).length,all:all.length};
+  const users=[...new Map(all.map(l=>[l.ext?'x:'+l.ext:l.sid,ldWho(l).name])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'ja'));
+  const meds=[...new Set(all.map(l=>l.media).filter(Boolean))];
+  h+=`<div class="row ldbar"><span class="seg">${[['out','貸出中'],['ret','返却済'],['all','すべて']].map(([k,l])=>`<button data-ldst="${k}" class="${LD.st===k?'on':''}">${l} ${n[k]}</button>`).join('')}</span>
+    <select id="ldSid"><option value="">使用者：すべて</option>${users.map(([k,v])=>`<option value="${esc(k)}" ${LD.sid===k?'selected':''}>${esc(v)}</option>`).join('')}</select>
+    <select id="ldMed"><option value="">媒体品目：すべて</option>${meds.map(m=>`<option ${LD.med===m?'selected':''}>${esc(m)}</option>`).join('')}</select>
+    <input type="search" id="ldQ" placeholder="名前・管理番号で探す" value="${esc(LD.q)}" style="width:180px"><span class="grow"></span><button class="primary" data-lddo="add">＋ 貸与物を登録</button></div>`;
+  const q=LD.q.trim().toLowerCase();
+  let L=all.filter(l=>LD.st==='all'||(LD.st==='out'?!l.retAt:!!l.retAt)).filter(l=>!LD.sid||(l.ext?'x:'+l.ext:l.sid)===LD.sid).filter(l=>!LD.med||l.media===LD.med).filter(l=>!q||[l.name,l.no,ldWho(l).name,l.src].some(v=>String(v||'').toLowerCase().includes(q)));
+  L.sort((a,b)=>(!!a.retAt-!!b.retAt)||(!!ldNeed(b)-!!ldNeed(a))||String(b.retAt||'').localeCompare(String(a.retAt||''))||ldWho(a).name.localeCompare(ldWho(b).name,'ja')||String(a.name).localeCompare(String(b.name),'ja'));
+  h+=`<div class="panel" style="padding:0"><table class="tbl ldtbl"><colgroup><col style="width:72px"><col style="width:16%"><col style="width:15%"><col style="width:11%"><col style="width:9%"><col style="width:12%"><col style="width:92px"><col style="width:92px"><col></colgroup>
+   <thead><tr><th>状態</th><th>貸与物名</th><th>使用者</th><th>貸与元</th><th>媒体品目</th><th>管理番号等</th><th>貸与日</th><th>返却日</th><th>備考・返却先</th></tr></thead><tbody>
+   ${L.map(l=>{const w=ldWho(l),nd=ldNeed(l),st=l.retAt?'<span class="ldst r">返却済</span>':nd?'<span class="ldst n">要確認</span>':'<span class="ldst o">貸出中</span>';
+     const rm=l.retAt?ldRetTxt(l):nd?`<b class="err">課長の確認待ち</b>${l.askAt?` <span class="small muted">（${fmtMD(l.askAt)} 依頼）</span>`:''}`:esc(l.note||'')+(w.ext?' <span class="small muted">Form-G の対象外</span>':'');
+     return `<tr class="${l.retAt?'ldret':''}" data-ldopen="${l.id}" title="押すと編集"><td>${st}</td><td><b>${esc(l.name)}</b></td><td>${esc(w.name)}${w.ext?' <span class="ldext">名簿外</span>':(w.s&&staffStatus(w.s)!=='在職'?` <span class="small muted">（${esc(staffStatus(w.s))}）</span>`:'')}</td><td>${esc(l.src||'—')}</td><td>${esc(l.media||'—')}</td><td>${esc(l.no||'—')}</td><td>${ldD(l.lendAt)}</td><td>${ldD(l.retAt)}</td><td>${l.retAt?esc(rm):rm}</td></tr>`}).join('')||'<tr><td colspan="9" class="muted c" style="padding:14px">該当する貸与物はありません。</td></tr>'}</tbody></table></div>
+   <div class="small muted">日次チェックと報告は、この台帳の「貸出中」から自動で作ります（Form-G の品目を選んだものだけ。名簿外の人の分は対象外）。返却済はグレーで残ります。</div>`;
+  return h}
+function ldEdit(id){if(!ldCan()){toast('台帳を編集できるのは、管理者と課長だけです');return}
+  if(!id&&!ldOn()&&live('fghold').some(r=>r.id!=='_ld'&&Object.keys(r.hold||{}).length)){alert('先に Form-G の貸与状況を台帳へ移してください（管理者の操作）。');return}
+  const src=id?byId('lends',id):null;const r=src?JSON.parse(JSON.stringify(src)):{id:uid(),item:'',name:'',sid:'',ext:'',office:'',src:'',media:'',no:'',lendAt:today(),dueAt:'',retAt:'',retTo:'',retHow:'',carrier:'',shipAt:'',track:'',retBy:'',note:''};
+  const its=fgItems(),o=fgOffice(),mems=staffSorted(true).filter(s=>ldMyArea(s.office)&&(staffStatus(s)==='在職'||s.id===r.sid)&&(!o||officeMatch(s.office,o)||s.id===r.sid));
+  const exts=live('lendext'),xr=r.ext?byId('lendext',r.ext)||{}:{};const nd=src?ldNeed(src):'';
+  const d=fsDlgEl('ldDlg',680);
+  const isFree=r.name&&!(r.item&&its.some(i=>i.id===r.item));
+  d.innerHTML=`<div class="dlg"><div class="dh"><h2>📦 ${src?'貸与物の編集':'貸与物の登録'}</h2><span class="grow"></span><button data-ldx>✕</button></div><div class="db">
+   ${nd?`<div class="ldban" style="margin:0 0 10px">⚠ 使用者が${esc(nd)}のため、返却の確認が必要です。返却日を入れて返却済にするか、使用者を付け替えてください。${String(nd).startsWith('異動')?'<div style="margin-top:6px"><button class="sm" data-ldkeep>異動先でそのまま使う（所属を付け替える）</button></div>':''}</div>`:''}
+   <div class="form ldform">
+   <label>貸与物名<span class="req">必須</span></label><div class="row" style="gap:6px"><select id="ldItem"><option value="">（Form-G の品目から選ぶ）</option>${its.map(i=>`<option value="${i.id}" ${r.item===i.id?'selected':''}>${esc(i.name)}</option>`).join('')}<option value="_free" ${isFree?'selected':''}>その他（名前を入れる）</option></select><input id="ldName" value="${esc(isFree?r.name:'')}" placeholder="例：店舗設定データ" style="flex:1;${isFree?'':'display:none'}"></div>
+   <span></span><div class="small muted" style="margin-top:-4px">Form-G の品目を選ぶと、日次チェックに出ます。</div>
+   <label>使用者<span class="req">必須</span></label><div class="row" style="gap:8px"><select id="ldSidSel" ${r.ext?'style="display:none"':''}><option value="">（選んでください）</option>${mems.map(s=>`<option value="${s.id}" ${r.sid===s.id?'selected':''}>${esc(s.name)}${staffStatus(s)!=='在職'?'（'+esc(staffStatus(s))+'）':''}</option>`).join('')}</select><label class="small"><input type="checkbox" id="ldIsExt" ${r.ext?'checked':''}> 名簿外の人</label></div>
+   <span class="ldx" ${r.ext?'':'hidden'}></span><div class="ldx row" style="gap:6px;${r.ext?'':'display:none'}"><input id="ldXn" list="ldXl" value="${esc(xr.name||'')}" placeholder="氏名" style="width:140px"><datalist id="ldXl">${exts.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist><input id="ldXd" value="${esc(xr.dept||'')}" placeholder="所属（例：第2CS部 部長）" style="width:190px"><input id="ldXc" value="${esc(xr.contact||'')}" placeholder="連絡先" style="width:130px"></div>
+   <label>貸与元<span class="req">必須</span></label><div class="row" style="gap:6px"><input id="ldSrc" list="ldSrcL" value="${esc(r.src)}" style="width:260px"><datalist id="ldSrcL">${[...new Set(live('lends').map(l=>l.src).filter(Boolean).concat(['総務部','情報システム部']))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div>
+   <label>媒体品目</label><div class="row" style="gap:6px"><input id="ldMedia" list="ldMedL" value="${esc(r.media)}" style="width:140px"><datalist id="ldMedL">${ldOpt('ldMed').map(v=>`<option value="${esc(v)}">`).join('')}</datalist><span class="small muted">一覧に無いものは、そのまま入れれば足せます</span></div>
+   <label>管理番号等</label><input id="ldNo" value="${esc(r.no)}" style="width:260px">
+   <label>貸与日<span class="req">必須</span></label><div class="row" style="gap:6px"><input type="date" id="ldLend" value="${esc(r.lendAt)}"><span class="small">返却予定</span><input type="date" id="ldDue" value="${esc(r.dueAt||'')}"></div>
+   <label>返却日</label><div class="row" style="gap:6px"><input type="date" id="ldRet" value="${esc(r.retAt||'')}"><span class="small muted">入れると下の欄が必須になります</span></div>
+   </div>
+   <div class="ldretbox" ${r.retAt?'':'hidden'}><div class="small" style="font-weight:700;margin-bottom:6px">返却の記録</div><div class="form ldform">
+    <label>返却先<span class="req">必須</span></label><input id="ldTo" value="${esc(r.retTo||'')}" style="width:100%">
+    <label>返却の方法<span class="req">必須</span></label><div class="row" style="gap:6px"><input id="ldHow" list="ldHowL" value="${esc(r.retHow||'')}" style="width:140px"><datalist id="ldHowL">${ldOpt('ldHow').map(v=>`<option value="${esc(v)}">`).join('')}</datalist><span class="small muted">手渡し・郵送・宅配便（入れれば足せます）</span></div>
+    <label class="ldship">輸送業者<span class="req">必須</span></label><div class="row ldship" style="gap:6px"><input id="ldCar" list="ldCarL" value="${esc(r.carrier||'')}" style="width:140px"><datalist id="ldCarL">${ldOpt('ldCar').map(v=>`<option value="${esc(v)}">`).join('')}</datalist><span class="small muted">手渡し以外のとき</span></div>
+    <label class="ldship">発送日<span class="req">必須</span></label><div class="row ldship" style="gap:6px"><input type="date" id="ldShip" value="${esc(r.shipAt||'')}"><span class="small muted">手渡し以外のとき</span></div>
+    <label class="ldship">問い合わせ番号<span class="req">必須</span></label><div class="row ldship" style="gap:6px"><input id="ldTrack" value="${esc(r.track||'')}" style="width:200px"><span class="small muted">手渡し以外のとき</span></div>
+    <label>返却した人</label><select id="ldBy"><option value="">—</option>${staffSorted(true).filter(s=>ldMyArea(s.office)).map(s=>`<option value="${s.id}" ${r.retBy===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+   </div></div>
+   <div class="form ldform" style="margin-top:8px"><label>備考</label><input id="ldNote" value="${esc(r.note||'')}" style="width:100%"></div>
+   <div class="err small" id="ldMsg" style="min-height:1em;margin-top:6px"></div></div>
+   <div class="row" style="gap:8px;padding:10px 16px;border-top:1px solid #e3e7ee">${src?'<button data-lddel class="danger">削除</button>':''}<span class="grow"></span><button data-ldx>やめる</button><button class="primary" data-ldok>${r.retAt?'保存（返却済にする）':'保存'}</button></div></div>`;
+  const $d=s=>d.querySelector(s);
+  const sync=()=>{const ret=!!$d('#ldRet').value;$d('.ldretbox').hidden=!ret;const hand=$d('#ldHow').value.trim()==='手渡し';d.querySelectorAll('.ldship').forEach(e=>e.style.display=hand?'none':'');
+    const ex=$d('#ldIsExt').checked;$d('#ldSidSel').style.display=ex?'none':'';d.querySelectorAll('.ldx').forEach(e=>{e.hidden=!ex;e.style.display=ex?'':'none'});
+    $d('#ldName').style.display=$d('#ldItem').value==='_free'?'':'none';$d('[data-ldok]').textContent=ret?(src&&src.retAt?'保存':'保存（返却済にする）'):'保存'};
+  d.oninput=d.onchange=()=>{$d('#ldMsg').textContent='';sync()};sync();
+  d.onclick=ev=>{const x=ev.target;if(x.closest('[data-ldx]')){d.close();return}
+    if(x.closest('[data-ldkeep]')){const s=byId('staff',r.sid);if(!s)return;if(!confirm(`使用者の所属を「${officeDisp(s.office)}」に付け替えて、このまま貸出中にします。よろしいですか？`))return;put('lends',Object.assign({},src,{office:s.office||'',askKey:'',askAt:''}));d.close();renderFormG();toast('所属を付け替えました');return}
+    if(x.closest('[data-lddel]')){if(!confirm(`「${src.name}」を台帳から削除しますか？\n（返却した記録として残すなら、削除ではなく返却日を入れてください）`))return;const y=Object.assign({},src,{deleted:true});put('lends',y);ldSyncHold(src.sid);d.close();renderFormG();toast('削除しました');return}
+    if(!x.closest('[data-ldok]'))return;
+    const v=s=>$d(s).value.trim(),msg=t=>{$d('#ldMsg').textContent=t};
+    const iv=$d('#ldItem').value,it=its.find(i=>i.id===iv),name=iv==='_free'?v('#ldName'):(it?it.name:'');
+    if(!name){msg('貸与物名を選ぶか入れてください');return}
+    const ex=$d('#ldIsExt').checked;let sid='',ext='',office=r.office;
+    if(ex){const xn=v('#ldXn');if(!xn){msg('名簿外の人の氏名を入れてください');return}let xx=exts.find(e=>e.name===xn);const xd=v('#ldXd'),xc=v('#ldXc');
+      if(!xx)xx={id:uid(),name:xn};if(xx.dept!==xd||xx.contact!==xc||!byId('lendext',xx.id))put('lendext',Object.assign({},xx,{dept:xd,contact:xc}));ext=xx.id;
+      if(!office){const oo=fgOffice();office=oo?(oo[0]==='@'?oo.slice(1):oo):((byId('staff',meId())||{}).office||'')}}
+    else{sid=$d('#ldSidSel').value;if(!sid){msg('使用者を選んでください');return}const s=byId('staff',sid);if(!src||src.sid!==sid)office=(s&&s.office)||''}
+    if(!v('#ldSrc')){msg('貸与元を入れてください');return}if(!$d('#ldLend').value){msg('貸与日を入れてください');return}
+    const ret=$d('#ldRet').value;let rv={retAt:'',retTo:'',retHow:'',carrier:'',shipAt:'',track:'',retBy:''};
+    if(ret){const how=v('#ldHow'),hand=how==='手渡し';if(!v('#ldTo')){msg('返却先を入れてください');return}if(!how){msg('返却の方法を選んでください');return}
+      if(!hand){if(!v('#ldCar')){msg('輸送業者を入れてください');return}if(!$d('#ldShip').value){msg('発送日を入れてください');return}if(!v('#ldTrack')){msg('問い合わせ番号を入れてください');return}}
+      if(ret<$d('#ldLend').value){msg('返却日が貸与日より前になっています');return}
+      rv={retAt:ret,retTo:v('#ldTo'),retHow:how,carrier:hand?'':v('#ldCar'),shipAt:hand?'':$d('#ldShip').value,track:hand?'':v('#ldTrack'),retBy:$d('#ldBy').value}}
+    const oldSid=src&&src.sid;
+    const y=Object.assign({},r,{item:iv==='_free'?'':iv,name,sid,ext,office,src:v('#ldSrc'),media:v('#ldMedia'),no:v('#ldNo'),lendAt:$d('#ldLend').value,dueAt:$d('#ldDue').value,note:v('#ldNote'),by:r.by||meId(),byName:r.byName||meName()||''},rv);
+    if(!src||src.sid!==sid||src.ext!==ext){y.askKey='';y.askAt=''}
+    if(!ldOn()&&!live('lends').length)put('fghold',{id:'_ld',on:true,at:nowISO(),by:meName()||''});
+    put('lends',y);if(oldSid&&oldSid!==sid)ldSyncHold(oldSid);ldSyncHold(sid);d.close();renderFormG();toast(src?(ret&&!src.retAt?'返却済にしました':'保存しました'):'登録しました')};
+  d.showModal()}
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest||!t.closest('#tab-formg'))return;let x;
+  if(x=t.closest('[data-ldst]')){LD.st=x.dataset.ldst;renderFormG();return}
+  if(x=t.closest('[data-ldopen]')){ldEdit(x.dataset.ldopen);return}
+  if(x=t.closest('[data-lddo]')){const k=x.dataset.lddo;if(k==='add')ldEdit('');if(k==='mig')ldMigrate();return}},true);
+document.addEventListener('change',ev=>{const t=ev.target;if(!t.closest||!t.closest('#tab-formg'))return;if(t.id==='ldSid'){LD.sid=t.value;renderFormG()}if(t.id==='ldMed'){LD.med=t.value;renderFormG()}},true);
+document.addEventListener('input',ev=>{const t=ev.target;if(t.id!=='ldQ')return;LD.q=t.value;clearTimeout(LD._t);LD._t=setTimeout(()=>{renderFormG();const q=$('#ldQ');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},250)},true);
 
 /* ================= Google版（2.0〜）：GAS から開いたとき =================
    画面は GAS の ?action=app から開く（google.script.run がある）。データは佐々木さんの Google ドライブ（GAS の保存箱）。
    ・ログイン必須（ID・パスワード）。照合はサーバー側。パスワードの照合値（hash）は画面に来ない
    ・保存：変わった記録だけ送る（G_SNAP＝サーバーにある版の更新日時）。送れなかった分はこのブラウザに控え（G_OUT）、次に送る
    ・30秒ごとに、ほかの人の変更だけを受け取る（画面を隠している間は止める）
-   ・&reh=1 で開くと「予行演習」の保存箱を使う。予行演習では LINE WORKS への通知・送信をしない */
+   ・&reh=1 で開くと「テスト環境」の保存箱を使う。テスト環境では LINE WORKS への通知・送信をしない */
 const IS_GAS=typeof google!=='undefined'&&!!(google.script&&google.script.run);
 /* 画面を GAS 以外の置き場から出すとき：同じフォルダの config.js で window.CAL_API に GAS のウェブアプリURL（…/exec）を入れておく */
 const CAL_API=(typeof window!=='undefined'&&typeof window.CAL_API==='string')?window.CAL_API.trim():'';
@@ -11296,7 +11425,7 @@ async function gSave(cols){
 /* 1.25.0：「保存できなかった変更」。権限がなくて断られた・ほかの人があとから直していた、で本人の入力が残らなかったものを、消さずにこの端末に残し、その場で内容を見せる。
    ふだんの保存・受け取りは表示しないが、人が何かしないと失われるものだけは必ず知らせる（保存したのにされていない、を起こさないため） */
 function gRecDiff(a,b){const z=o=>JSON.stringify(Object.assign({},o,{updatedAt:0,updatedBy:0,_cid:0,_base:0}));return z(a)!==z(b)}
-const UNS_JA={events:'予定',shifts:'出番',notices:'案内板',reqs:'休みの申請',staff:'従業員',settings:'設定',tags:'作業種別',parts:'部品',cars:'車両',logs:'記録',parklogs:'駐車場の記録',pends:'未対応案件',tasks:'Task'};
+const UNS_JA={lends:'貸与物の台帳',lendext:'貸与物（名簿外の人）',fghold:'Form-G の貸与状況',asks:'依頼',events:'予定',shifts:'出番',notices:'案内板',reqs:'休みの申請',staff:'従業員',settings:'設定',tags:'作業種別',parts:'部品',cars:'車両',logs:'記録',parklogs:'駐車場の記録',pends:'未対応案件',tasks:'Task'};
 function gUnsavedLoad(){try{return JSON.parse(localStorage.getItem(LS+'unsaved')||'[]')||[]}catch(e){return []}}
 /* 1.29.1：アプリが自分で書く記録（seen＝最後に開いた版・画面の表示設定）は、PCとスマホで書き合っても失うものが無いので「保存できなかった変更」に出さない */
 const UNS_SKIP={seen:1};
@@ -11410,7 +11539,7 @@ async function gPoll(now){
     if(now&&!n&&G_TIME.cache)gCacheSave();
     if(!dirty.size&&!saving)setState('ok',gStateTxt());
   }catch(e){if(e.auth)gAuthLost(e.message);else console.warn('受け取れませんでした',e)}finally{G_BUSY=false}}
-function gStateTxt(){return G_TARGET==='reh'?'保存済み（予行演習）':'保存済み'}
+function gStateTxt(){return G_TARGET==='reh'?'保存済み（テスト環境）':'保存済み'}
 function gAuthLost(msg){gCacheClear();if(!gTok()&&$('#loginOv')&&!$('#loginOv').classList.contains('hidden'))return;gClearTok();toast(msg||'もう一度ログインしてください',5000);showLogin()}
 /* ---- ログイン・パスワード ---- */
 let G_LOAD_T=null;
@@ -11546,7 +11675,7 @@ function gStoreCfgSave(){if(!canAdmin()){toast('管理者モードで操作し�
   const wu=$('#gsWeb').value.trim();if(wu&&!/^https:\/{2}\S+/.test(wu)){alert('画面の置き場のURLは https:\/\/ から入れてください');return}
   setCfg({arcWin:aw,bkDaily:bkD,bkWeeks:bkW,purgeOn:pgOn,purgeDays:pgD,loginDays:lg,devDays:dv,usageAlert:$('#gsAlert').checked,webUrl:wu});toast('保存しました');renderMigBox()}
 /* ================= 0.23.29：容量の内訳・完全に削除・控えから戻す（管理者モード。ボタンを押したときだけ Google に聞きに行く） ================= */
-const COL_JA={seen:'既読・表示の設定',usage:'使用量',events:'予定',shifts:'出番',logs:'確認・出発記録',leaves:'年次休暇の期間',notices:'案内板の書き込み',acks:'案内板の確認',comments:'案内板の返信',staff:'従業員',tags:'種別',models:'機種',customers:'客先',sites:'店舗',vehicles:'車両',licenses:'免許証',parkings:'駐車場',parklogs:'駐車場の入出庫',pkstate:'駐車場の状態',helps:'応援',reqs:'申請',reports:'報告',fgitems:'Form-Gの項目',fghold:'Form-Gの保有',fgrecs:'Form-Gの記録',settings:'設定',accounts:'ログインID',tksolo:'Task依頼',pends:'未対応案件',gyoji:'行事',clashes:'予定の重なり',shfiles:'共有ファイル'};
+const COL_JA={lends:'貸与物の台帳',lendext:'貸与物（名簿外の使用者）',seen:'既読・表示の設定',usage:'使用量',events:'予定',shifts:'出番',logs:'確認・出発記録',leaves:'年次休暇の期間',notices:'案内板の書き込み',acks:'案内板の確認',comments:'案内板の返信',staff:'従業員',tags:'種別',models:'機種',customers:'客先',sites:'店舗',vehicles:'車両',licenses:'免許証',parkings:'駐車場',parklogs:'駐車場の入出庫',pkstate:'駐車場の状態',helps:'応援',reqs:'申請',reports:'報告',fgitems:'Form-Gの項目',fghold:'Form-Gの保有',fgrecs:'Form-Gの記録',settings:'設定',accounts:'ログインID',tksolo:'Task依頼',pends:'未対応案件',gyoji:'行事',clashes:'予定の重なり',shfiles:'共有ファイル'};
 const colJa=c=>COL_JA[c]||(DZ_CATS[c]&&DZ_CATS[c].l)||c;
 const MB=b=>b==null?'－':b>=1048576?(b/1048576).toFixed(1)+' MB':b>=1024?Math.round(b/1024)+' KB':b+' B';
 function recSum(c,r){if(!r)return '';try{const C=DZ_CATS[c];if(C)return [C.d(r),C.t(r),C.s(r)].filter(Boolean).join('　')}catch(e){}return [r.date,r.name,r.title,r.label,r.code].filter(Boolean).join('　')||r.id}
@@ -11563,7 +11692,7 @@ function gMaintHTML0(){if(!canAdmin())return `<h3 style="margin-top:16px">容量
      <tr><td>書庫（古いデータ）</td><td class="nw">${MB(sz.arc.b)}</td><td class="small">${sz.arc.n||0}ファイル</td></tr>
      ${sz.other.b?`<tr><td>そのほかのフォルダ</td><td class="nw">${MB(sz.other.b)}</td><td></td></tr>`:''}
      <tr><th>保存フォルダの合計</th><th class="nw">${MB(tot)}</th><th></th></tr>
-     ${sz.reh?`<tr><td>予行演習のフォルダ</td><td class="nw">${MB(sz.reh.b)}</td><td class="small">本番とは別</td></tr>`:''}
+     ${sz.reh?`<tr><td>テスト環境のフォルダ</td><td class="nw">${MB(sz.reh.b)}</td><td class="small">本番とは別</td></tr>`:''}
      ${sz.trash?`<tr><td>ゴミ箱</td><td class="nw">${MB(sz.trash.b)}</td><td class="small">${sz.trash.n}${sz.trash.cut?'件以上':'件'}。30日たつと Google が自動で消します（それまでは容量に数えられます）</td></tr>`:''}
      ${sz.used!=null?`<tr><th>このGoogleアカウント全体の使用量</th><th class="nw">${MB(sz.used)}</th><th class="small">${sz.limit?'上限 '+MB(sz.limit)+'（'+(sz.used/sz.limit*100).toFixed(1)+'%）・Gmail・フォトと共有':''}</th></tr>`:''}</tbody></table>`;
     const del={};for(const c of Object.keys(DB))if(!['settings','accounts'].includes(c)&&Array.isArray(DB[c])){const L=DB[c].filter(r=>r&&r.deleted);if(L.length)del[c]=L}
@@ -12146,7 +12275,7 @@ function invOpen(){if(!canAdmin()){toast('管理者モードで操作してく�
   const L=staffSorted(false,true).filter(s=>s.status!=='退職'&&s.active!==false);const reh=(G_TARGET==='reh');
   INV={list:L};
   d.innerHTML=`<div class="dlg" style="width:min(1100px,96vw)"><div class="dh"><b>移行の案内メールを送る</b><span class="grow"></span><button type="button" id="invX">✕</button></div><div class="db" style="max-height:78vh;overflow:auto">
-   ${reh?'<div class="err small" style="margin-bottom:6px">予行演習の画面です。試すときは、自分だけにチェックを入れて送ってください（チェックを入れた人には本当にメールが届きます）。</div>':''}
+   ${reh?'<div class="err small" style="margin-bottom:6px">テスト環境の画面です。試すときは、自分だけにチェックを入れて送ってください（チェックを入れた人には本当にメールが届きます）。</div>':''}
    <div class="small muted" style="margin-bottom:6px">チェックを入れた人に、会社メールアドレスへ送ります。最初は「カレンダーを開いたことがあり、まだ案内していない人」にチェックが入っています。「未発行」「初期のまま」の人は、送るときに新しい初期パスワードを発行してメールに書きます（今の初期パスワードは使えなくなります）。「変更済み」の人には、自分のパスワードで入るよう案内します。</div>
    <label class="row" style="gap:6px;margin-bottom:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fffbeb"><input type="checkbox" id="invFix"><b>URLの訂正として送る</b><span class="small muted">前に案内した人へ、新しいURLだけを知らせ直します。パスワードは発行し直しません（前の初期パスワードのまま使えます）。チェックすると、件名・本文が訂正用になり、「案内済み」の人にチェックが入ります</span></label>
    ${/script\.google\.com/.test(gasAppUrl(false))?'<div class="err small" style="margin-bottom:6px">URL が GAS のアドレスになっています。設定 →「データ・バックアップ設定」の「画面の置き場」に GitHub のURL（例：https:\/\/nns-sc-cal.github.io/calendar/）を入れて保存すると、ここも LINE WORKS のボタンもそのURLになります。</div>':''}
@@ -12187,14 +12316,14 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;le
 document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.inv)invSum()});
 document.addEventListener('click',ev=>{const x=ev.target.closest&&ev.target.closest('[data-invsel]');if(!x)return;const k=x.dataset.invsel;$$('[data-inv]:not(:disabled)').forEach(i=>{i.checked=k==='all'?true:k==='none'?false:k==='seen'?i.dataset.seen==='1':k==='done'?i.dataset.invd==='1':i.dataset.invd!=='1'});invSum()});
 
-/* GAS の画面の URL（設定の GAS ウェブアプリURL ＋ action=app、予行演習は reh=1） */
+/* GAS の画面の URL（設定の GAS ウェブアプリURL ＋ action=app、テスト環境は reh=1） */
 function gasAppUrl(reh){const c=cfg();if(c.webUrl&&/^https?:/.test(c.webUrl)){try{const u=new URL(c.webUrl.trim());if(reh)u.searchParams.set('reh','1');return u.toString()}catch(e){}}if(!c.gasUrl)return '';try{const u=new URL(c.gasUrl.trim());u.search='';u.searchParams.set('action','app');if(reh)u.searchParams.set('reh','1');return u.toString()}catch(e){return ''}}
 let G_LIVE_CHK=0;
 /* 移行を確定したあとの OneDrive 版：見るだけ。開くと案内を出す */
 /* 1.26.0：Google版のアドレス。共有フォルダに残った古い html を開いたときは、ここへ移す（init の先頭） */
 const WEB_HOME='https:\/\/nns-sc-cal.github.io/calendar/';
 function renderMigBox(){const b=$('#migBox');if(!b)return;
-  {b.innerHTML=`<h3>Google版</h3><div class="small muted">${esc(gTimeTxt())}</div><div class="small" style="margin-bottom:10px">${G_TARGET==='reh'?'<b class="err">● 予行演習の保存箱を使っています</b>（本番ではありません。LINE WORKS への通知・送信はしません）':'<span class="okc">● Google ドライブに保存しています</span>'}</div>`+gStoreCfgHTML()+gMaintHTML();return}
+  {b.innerHTML=`<h3>Google版</h3><div class="small muted">${esc(gTimeTxt())}</div><div class="small" style="margin-bottom:10px">${G_TARGET==='reh'?'<b class="err">● テスト環境の保存箱を使っています</b>（本番ではありません。LINE WORKS への通知・送信はしません）':'<span class="okc">● Google ドライブに保存しています</span>'}</div>`+gStoreCfgHTML()+gMaintHTML();return}
   }
 
 (async function init(){
@@ -12203,7 +12332,7 @@ function renderMigBox(){const b=$('#migBox');if(!b)return;
   if(!IS_GAS&&!IS_WEB){document.body.innerHTML=`<div style="max-width:560px;margin:15vh auto;padding:24px;font:16px/1.7 sans-serif;text-align:center"><b>SC Control Calendar は Google版に移りました。</b><br>自動で開きます。開かないときは <a href="${WEB_HOME}">こちら</a> を押してください。</div>`;try{location.replace(WEB_HOME)}catch(e){}return}
   {storeMode='gas';const loc=await gLoc();G_TARGET=(loc.parameter&&loc.parameter.reh==='1')?'reh':'';G_DEEP=String(loc.parameter&&loc.parameter.go||'');document.body.classList.add('gasMode');
     if(G_TARGET==='reh')document.body.classList.add('reh');
-    if(G_TARGET==='reh')showBanner('<b>予行演習の保存箱です。</b><span>本番ではありません。ここで入力・変更しても本番には影響しません。LINE WORKS への通知・送信もしません。</span>');
+    if(G_TARGET==='reh')showBanner('<b>テスト環境の保存箱です。</b><span>本番ではありません。ここで入力・変更しても本番には影響しません。LINE WORKS への通知・送信もしません。</span>');
     setState('busy','読み込み中…');let ok=false;
     if(gTok()){let gLT=0;try{gLT=setTimeout(()=>gLoading('データを読み込んでいます…'),500);await gBoot();ok=true;setState('ok',gStateTxt());gStartPoll()}catch(e){console.warn(e);if(e.auth)gClearTok();else{setState('err','読み込めません');toast('読み込めませんでした：'+e.message,6000)}}finally{clearTimeout(gLT);gLoadingOff()}}   /* 1.25.1：端末に覚えた分ですぐ開けるときは「読み込み中」を出さない（0.5秒以上かかるときだけ） */
     renderAll();if(!ok){showLogin()}else{await checkLogin();if(isMob()&&!G_DEEP)mobGo(mobLastTab());setTimeout(deepGo,200)}   /* 1.27.0：スマホは最後に見ていた「予定」か「出番」から始める */

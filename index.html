@@ -142,8 +142,8 @@ body.mob #shPop{left:2vw!important;width:96vw!important;top:8vh!important;max-he
 #gLoad .sec{font-size:11.5px;color:#6b7280}
 @keyframes gspin{to{transform:rotate(360deg)}}
 /* 0.23.7：サーバーとのやり取りを待っている間の「読み込み中」 */
-#busyPill{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:99500;background:#0f172a;color:#fff;border-radius:999px;padding:12px 27px 12px 21px;font-size:21px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;pointer-events:none;max-width:92vw}
-#busyPill.hidden{display:none}#busyPill .sp{width:24px;height:24px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gspin .8s linear infinite;flex:0 0 auto}
+#busyPill{position:fixed;inset:auto;margin:0;border:0;overflow:visible;width:max-content;height:auto;left:50%;top:72px;transform:translateX(-50%);z-index:99500;background:#0f172a;color:#fff;border-radius:999px;padding:12px 27px 12px 21px;font-size:21px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;pointer-events:none;max-width:92vw}
+#busyPill.hidden{display:none}#busyPill .sp{width:24px;height:24px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gspin .8s linear infinite;will-change:transform;flex:0 0 auto}
 #busyPill .slow{font-weight:400;font-size:16px;opacity:.85}
 body.mob #busyPill{font-size:13px;padding:8px 16px 8px 16px}body.mob #busyPill .sp{width:16px;height:16px;border-width:3px}body.mob #busyPill .slow{font-size:11.5px}
 body.mob #busyPill{top:calc(var(--hdrH,46px) + 8px);bottom:auto}
@@ -1465,6 +1465,10 @@ button.hk:hover{background:#fff1f0}button.hk small{font-weight:400;color:#64748b
 </style>
 <style id="sizeRule">
 /* 1.35.1：Visitor には、申請・登録・書き出しのボタンを出さない */
+.colwait #fgBody,.colwait #pdBody,.colwait #carBody,.colfail #fgBody,.colfail #pdBody,.colfail #carBody{display:none}
+.colwait::after,.colfail::after{display:block;padding:24px 12px;text-align:center;font-size:14px;color:var(--ink,#0f172a);background:#fff;border:1px solid var(--line,#d5dbe6);border-radius:8px}
+.colwait::after{content:'読み込んでいます…'}
+.colfail::after{content:'読み込めませんでした。電波の届く所で、この画面を開き直してください。'}
 html.isvis #tplBtn,html.isvis #calCsvBtn,html.isvis #btnImpEv,html.isvis #lrNew,html.isvis #gyAdd,html.isvis #lrListBtn,html.isvis #reqBtn,html.isvis #yoinBtn,html.isvis #shCsv,html.isvis #shXlsx,html.isvis #mtFab,html.isvis [data-mobclick="#lrNew"],html.isvis [data-lrmob]{display:none!important}
 /* 1.34.0：全部の画面で大きさ・余白をそろえる（DESIGN.md）。色と飾りは今までの「藍と金」のまま
    文字 16・13・11.5／余白とすき間 4・8・12・16／角丸 4（ボタン・入力欄・札）と 8（枠・入力画面）
@@ -1486,6 +1490,7 @@ table.sh{table-layout:fixed;width:max-content}table.sh th.nm,table.sh td.nm{widt
 </style>
 </head>
 <body>
+<div id="bootLd" class="noprint" style="position:fixed;inset:0;z-index:99990;background:#eef2f8;display:flex;align-items:center;justify-content:center;gap:12px;font:700 16px/1.6 sans-serif;color:#1e3a6e"><span style="width:26px;height:26px;border:3px solid #cbd5e1;border-top-color:#2563eb;border-radius:50%;animation:gspin .8s linear infinite;box-sizing:border-box"></span>画面を開いています…</div>
 <header>
   <h1><span class="gld">SC</span> Control Calendar</h1>
   <span class="office hidden" id="hdrOffice"></span>
@@ -2380,11 +2385,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.37.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.38.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=225;
+const APP_REL=226;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.38.0','2026-12-25','固まって見える所の直し。①Task一覧・予定を開く画面・一覧の描き方を見直し、件数が多いときに数秒止まっていたのを短くした。②待っている間は、どの画面でも「読み込んでいます…」などを出す（ダイアログを開いているときは、その手前に出す）。3秒を超えたら秒数も出す。③画面の描き直しに時間がかかるボタン・タブ・選択欄は、押した時点で「表示しています…」を先に出す（遅かった操作を端末ごとに覚える）。④ページを開いた直後の真っ白な間にも表示を出す。⑤Task一覧の取り込み（自動も）は、読み取りを裏の列で行い、その間も画面を操作できるように（前は取り込みのたびに、どの画面でも数秒以上止まっていた）。⑥確認記録は最初の500行まで表示し、［残りも表示］で全部出す。⑦スマホで、貸与物・売上・応援・作業報告書・客先の画面が空のままになることがあったのを直した（開いたときに読みに行く）。裏での保存・受け取りは、今までどおり表示しない'],
   ['1.37.0','2026-12-25','異動の処理：従業員の所属を変えて保存すると「入力の訂正」か「異動・転勤」かを選ぶ。訂正は貸与物の所属も一緒に直し、返却の依頼は出さない。異動は、異動日と、貸与物ごとの「返却する／持っていく／あとで決める」を選ぶ。先の日付なら予約になり、当日に管理者が［異動を確定］を押して初めて変わる（自動では変わらない）。異動の前の出番表・予定は、元の営業所の表に残る。貸与物の台帳：状態を 貸出中・返却待ち・故障・紛失・返却済・廃棄 に。紛失した物と、修理に出した物は日次チェックから外れる。紛失は「見つかった・再発行した・廃棄扱い」、故障は「直った」で終わらせる。サーバー 1.20.0 とあわせて使う'],
   ['1.36.0','2026-12-25','従業員を「退職」にして保存するとき、担当のまま残っている今日以降の予定と、未返却の貸与物の件数・一覧を出して確かめる。保存したあとは一覧の行を押して、そのまま担当の付け替え・返却の入力ができる（あとからでも、従業員の画面の「状態」の横のボタンで見られる）。Excel・CSVの取込で退職にするときも、確認の表に件数を出す。端末の時計がサーバーと3分以上ずれているときは、画面の下に警告を出す（サーバー 1.19.2 が必要）'],
   ['1.35.1','2026-12-25','テストで見つかった問題の直し：営業所の名前を変えたとき、予定・定期業務・貸与物・Visitorの「見せる営業所」なども新しい名前になる（前は従業員だけ変わり、ほかは古い名前のまま隠れていた）。見るだけの人（閲覧者・Visitor）が予定を開いたとき、入力欄は直せない表示にし、押せないボタン・選ばれていない担当者は出さない。Visitor には休みの申請・行事の追加・ひな形・CSV／Excel出力・タスクのボタンも出さず、スマホの出番表も見せる営業所の人だけにした。サーバー 1.19.1 とあわせて：Visitor には「見せる営業所」の予定・出番だけを送る（ほかの営業所の予定、休みの申請・理由、客先マスタ、売上、連携トークンは送らない）。「退職」にした人はログインできない'],
@@ -3334,8 +3340,14 @@ async function renderAuditAdmin(){
 function miniHistory(ref,n=5){const ok=histCats().concat(canAdmin()?Object.keys(AUD_CATS):[]);const l=auditFor(ref).filter(e=>ok.includes(e.cat)).slice(0,n);return l.length?`<div class="audmini">${l.map(e=>`<div title="${esc(e.detail||'')}">${fmtAud(e.at)} ${esc(e.by)}：${esc(e.action==='一括'?'一括変更':e.detail||e.action)}</div>`).join('')}</div>`:''}
 
 /* ================= データ操作 ================= */
-const live=c=>DB[c].filter(r=>!r.deleted);
-const byId=(c,id)=>DB[c].find(r=>r.id===id&&!r.deleted);
+/* 1.38.0：画面を描いている間だけの索引（IDX）。同じ一覧を何千回も先頭から探さないため。
+   withIdx(f) の中だけで効き、終わったら捨てる。途中で put() があれば作り直す。答えは索引なしのときと同じ */
+let IDX=null;
+function withIdx(f){if(IDX)return f();IDX={};try{return f()}finally{IDX=null}}
+function idxOf(k,make){return IDX?(IDX[k]!==undefined?IDX[k]:(IDX[k]=make())):make()}
+const live0=c=>DB[c].filter(r=>!r.deleted);
+const live=c=>IDX?idxOf('l:'+c,()=>live0(c)).slice():live0(c);
+const byId=(c,id)=>IDX?idxOf('i:'+c,()=>{const m=new Map();for(const r of DB[c])if(!r.deleted&&!m.has(r.id))m.set(r.id,r);return m}).get(id):DB[c].find(r=>r.id===id&&!r.deleted);
 function meId(){if(loginOn()){const s=getSess();return s?s.sid:''}return localStorage.getItem(LS+'me')||''}
 function meName(){const s=byId('staff',meId());return s?s.name:(localStorage.getItem(LS+'meName')||'')}
 /* スマホで保存してよいもの：予定（入れる・直す）・Task・確認や出発の記録・案内板の確認・最後に開いた版や表示の設定・休みの申請 */
@@ -3343,6 +3355,7 @@ const MOB_PUT_OK=['events','tksolo','logs','acks','seen','reqs','parklogs','pkst
 /* 1.35.1：Visitor の画面からは、自分の既読のほかは何も書かない（起動時の自動の整えも含む。サーバーでも断る） */
 function visMe(){if(!loginOn())return false;const m=byId('staff',meId());return !!(m&&m.visitor)}
 function put(c,rec){
+  if(IDX)IDX={};
   if(c!=='seen'&&visMe())return rec;
   if(typeof isMob==='function'&&isMob()&&!MOB_PUT_OK.includes(c)&&!(c==='shifts'&&typeof shEditOk==='function'&&shEditOk())){if(c!=='settings'&&Date.now()-MOB_PUT_TOAST>4000){MOB_PUT_TOAST=Date.now();toast('スマホでは見るだけです。直すときは PC（ブラウザ版）で',3500)}return rec}   /* 0.23.0 */
   if(c==='pends'&&typeof pdCanEdit==='function'){const o=DB.pends.find(r=>r.id===rec.id);if(o?!pdCanEdit(o):!pdCanEdit(rec)){toast(`${(o||rec).office||''}の案件は見るだけです（直せるのは自分の営業所の案件）`,3500);return rec}}if((ADM_COLS.includes(c))&&rec&&rec.id){const k=c+'|'+rec.id,L=LATE.get(k);if(L&&L.at>viewAt()){const sr=(SNAPREC[c]||new Map()).get(rec.id);if(sr){try{admMerge(c,JSON.parse(L.prev),JSON.parse(sr),rec)}catch(e){console.warn('admMerge',e)}}}LATE.delete(k)}   /* 0.23.27 */
@@ -3555,7 +3568,8 @@ function tabOrderSave(){const ord=[...$('#tabs').querySelectorAll(':scope>button
     if(b&&b!==drag){e.preventDefault();const r=b.getBoundingClientRect(),left=e.clientX<r.left+r.width/2;const tm=mem(b),dm=mem(drag);if(tm.length&&dm.length){
       const ref=left?(b.classList.contains('tgrp')?b:tm[0]):tm[tm.length-1].nextSibling;const par=nav();dm.forEach(m=>par.insertBefore(m,ref));if(drag.classList.contains('tgrp'))drag.remove();tabOrderSave();try{navGroupApply()}catch(x){}}}clr()});
   document.addEventListener('dragend',()=>{if(drag)drag.classList.remove('tdrag');drag=null;clr()});})();
-function renderAll(fromPoll){document.documentElement.classList.toggle('isvis',visMe());try{uiSync()}catch(e){}try{ldAskCheck()}catch(e){}try{mvBar()}catch(e){}try{rptHdr()}catch(e){}try{scTabs()}catch(e){}setTimeout(()=>{try{flashSoon()}catch(e){}},0);
+function renderAll(fromPoll){return withIdx(()=>renderAll_x(fromPoll))}
+function renderAll_x(fromPoll){document.documentElement.classList.toggle('isvis',visMe());try{uiSync()}catch(e){}try{ldAskCheck()}catch(e){}try{mvBar()}catch(e){}try{rptHdr()}catch(e){}try{scTabs()}catch(e){}setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   LOGIX=null;CODEMAP=null;applyPermUI();try{applyTabOrder()}catch(e){console.warn(e)}
   $('#hdrOffice').textContent='';
   renderMeSel();
@@ -4305,8 +4319,9 @@ document.addEventListener('focusout',()=>{setTimeout(()=>{if(ED_PEND&&!edBusy())
 document.addEventListener('click',ev=>{if(!ev.target.closest||!ev.target.closest('#edPend'))return;
   if(ED_DIRTY&&!confirm('入力中でまだ保存していない内容は消えます。画面を最新にしますか？'))return;ED_DIRTY=0;renderAll()});
 function mobLastTab(){try{return localStorage.getItem(LS+'mobLast')==='shift'?'shift':'cal'}catch(e){return 'cal'}}
-function renderTab(){VIEW_TAB_AT=Date.now();if(isMob()&&(S.tab==='cal'||S.tab==='shift')){try{localStorage.setItem(LS+'mobLast',S.tab)}catch(e){}}ED_DIRTY=0;ED_PEND=false;edPendUi();setTimeout(()=>{try{flashSoon()}catch(e){}},0);
-  if(G_MOBP){if(!isMob())gNeedAll();else if(MOB_TAB_COLS[S.tab])gNeedCols(MOB_TAB_COLS[S.tab])}   /* 0.23.0：スマホは画面に要る分だけ */
+function renderTab(){return withIdx(()=>renderTab_x())}
+function renderTab_x(){VIEW_TAB_AT=Date.now();if(isMob()&&(S.tab==='cal'||S.tab==='shift')){try{localStorage.setItem(LS+'mobLast',S.tab)}catch(e){}}ED_DIRTY=0;ED_PEND=false;edPendUi();setTimeout(()=>{try{flashSoon()}catch(e){}},0);
+  if(G_MOBP){if(!isMob())gNeedAll();else if(MOB_TAB_COLS[S.tab])gTabCols()}   /* 0.23.0：スマホは画面に要る分だけ */
   if(isMob())setTimeout(mobReadOnly,0);
   if(S.tab==='cal'&&LAST_TAB!=='cal')S.calJump=true;LAST_TAB=S.tab;   /* 0.22.3：カレンダーを開いたときは今日の位置へ */
   if(isMob())setTimeout(mobNavSync,0);
@@ -4316,12 +4331,12 @@ function renderTab(){VIEW_TAB_AT=Date.now();if(isMob()&&(S.tab==='cal'||S.tab===
   if(S.tab==='master'){S.tab='set';{const c=sideCur('set');const d=SIDE_DEF.set.find(x=>x[1]===c);if(!d||!['従業員','出番表','作業・客先','営業所・機種'].includes(d[0]))sideSet('set','従業員一覧')}}   /* 1.28.0：マスタは設定の中 */
   $$('#tabs button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===S.tab||(b.dataset.tab==='sales'&&SC_GRP.includes(S.tab))));
   try{scSubSync()}catch(e){console.warn(e)}
-  try{navGroupApply()}catch(e){console.warn(e)}setTimeout(()=>{try{stickFix()}catch(e){}},700);{const ab=$('#tabs button.active');if(ab&&ab.parentNode.scrollWidth>ab.parentNode.clientWidth)ab.scrollIntoView({block:'nearest',inline:'nearest'})}   /* 選んだタブが隠れていたら見える位置へ */
+  try{navGroupApply()}catch(e){console.warn(e)}setTimeout(()=>{try{stickFix()}catch(e){}},700);requestAnimationFrame(()=>{const ab=$('#tabs button.active');if(ab&&ab.parentNode.scrollWidth>ab.parentNode.clientWidth)ab.scrollIntoView({block:'nearest',inline:'nearest'})})   /* 選んだタブが隠れていたら見える位置へ */
   $$('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+S.tab));
   try{tlTabEnter()}catch(e){console.warn(e)}
   ({jobs:renderJobs,asks:renderAsks,parts:renderParts,task:renderTask,tl:renderTl,pend:renderPend,car:renderCars,portal:renderPortal,sales:renderSales,hist:renderHist,admin:renderAdmin,cal:renderCal,shift:renderShift,rec:renderRec,master:()=>{renderMaster();renderStaff();sideSync()},leave:renderLeave,files:renderFiles,set:()=>{renderSettings();try{renderMaster();renderStaff()}catch(e){console.warn(e)}sideSync()},formg:renderFormG})[S.tab]();
   try{optSync()}catch(e){console.warn(e)}
-  requestAnimationFrame(()=>{try{fitScroll()}catch(e){}});
+  requestAnimationFrame(()=>{try{fitScroll()}catch(e){}});try{partSync()}catch(e){}
 }
 function renderMeSel(){
   const sel=$('#meSel');const me=meId();
@@ -4651,7 +4666,8 @@ function evRoLock(){const B=$('#evBody');if(!B)return;B.querySelectorAll('input,
   B.querySelectorAll('.emobtn,.dpbtn,#e_sort').forEach(e=>e.classList.add('hidden'));B.querySelectorAll('[data-rec]').forEach(e=>{if(e.dataset.sid!==meId()||!can('rec')&&!canView('rec'))e.outerHTML='<span class="muted">－</span>'});
   B.querySelectorAll('button').forEach(e=>{if(/通知日時を追加/.test(e.textContent))e.classList.add('hidden')});
   B.querySelectorAll('.tagpick label').forEach(l=>{const i=l.querySelector('input');if(i&&!i.checked)l.classList.add('hidden')});B.querySelectorAll('#e_staff .strow').forEach(l=>{const i=l.querySelector('input');if(i&&!i.checked)l.classList.add('hidden')});B.querySelectorAll('#e_staff .recbadge').forEach(e=>e.remove())}
-function openEvent(id,preset){
+function openEvent(id,preset){return withIdx(()=>openEvent_x(id,preset))}
+function openEvent_x(id,preset){
   if(isMob()&&id&&!preset&&!MOB_EDIT&&(byId('events',id)||byId('tksolo',id))){try{mobSheetClose()}catch(e){}mobEvSummary(id);return}
   MOB_EDIT=false;
   if(G_MOBP)gNeedCols(['sites','customers']);   /* 客先・店舗の候補のため、予定を入れるときだけ読む */
@@ -4668,7 +4684,8 @@ function openEvent(id,preset){
   $('#evTplSave').classList.toggle('hidden',ro);$('#evCancel').textContent=ro?'閉じる':'キャンセル';if(ro){$('#evMeta').innerHTML='<span class="ropill">閲覧のみ</span> '+esc($('#evMeta').textContent);$('#evTitleH').textContent='予定の内容'}
   renderEvForm();$('#evDlg').classList.toggle('evro',ro);if(ro)evRoLock();$('#evDlg').showModal();if(EV_BASE){try{readEvForm();EV_BASE.ev0=JSON.parse(JSON.stringify(EV))}catch(x){EV_BASE.ev0=null}}setTimeout(()=>{if(EV&&EV._grpAsk){const b=document.querySelector('[data-grpk]');if(b)b.focus()}else if($('#e_title'))$('#e_title').focus()},50);
 }
-function renderEvForm(){
+function renderEvForm(){return withIdx(()=>renderEvForm_x())}
+function renderEvForm_x(){
   const e=EV,c=cfg();
   $('#evSave').disabled=!!e._grpAsk;$('#evTplSave').disabled=!!e._grpAsk;$('#evDlg').classList.toggle('asking',!!e._grpAsk);
   if(e._grpAsk){$('#evBody').innerHTML=grpAskHTML();return}
@@ -4811,7 +4828,7 @@ function mapUrl(q){return 'https:\/\/www.google.com/maps/search/?api=1&query='+e
    ・GCDB の店舗に電話・メモ・★を付けたときは、同じ MCN＋Site ID の sites を「上書き用」に作る（空欄の項目は GCDB の値）
    ・GCDBから更新しても sites は消えない。キー：GCDB＝g:MCN:SiteID／個別（MCN・Site IDなし）＝o:ID */
 function cmKey(mcn,sid,ownId){return mcn&&sid?`g:${mcn}:${sid}`:'o:'+ownId}
-function cmOwnFor(mcn,sid){return mcn&&sid?live('sites').find(x=>x.mcn===mcn&&x.siteId===sid):null}
+function cmOwnFor(mcn,sid){return mcn&&sid?idxOf('own',()=>{const m=new Map();for(const x of DB.sites)if(!x.deleted&&x.mcn&&x.siteId&&!m.has(x.mcn+'|'+x.siteId))m.set(x.mcn+'|'+x.siteId,x);return m}).get(mcn+'|'+sid):null}
 function cmGcust(no){return TKM&&(TKM.custByNo.get(String(no))||{}).name||''}
 function cmFromOwn(x){const g=x.mcn&&x.siteId&&TKM?tkSiteOf(x.mcn,x.siteId):null;
   return{key:cmKey(x.mcn,x.siteId,x.id),src:g?'both':'own',ownId:x.id,mcn:x.mcn||'',siteId:x.siteId||'',cust:x.customer||(g?cmGcust(g.cno):'')||'',name:x.name||(g&&g.name)||'',addr:x.address||(g?String(g.addr||'').replace(/^〒\S+\s*(?:)/,''):''),tel:x.tel||(g&&g.tel)||'',memo:x.memo||'',code:x.code||'',pin:!!x.pin,g}}
@@ -4823,7 +4840,8 @@ function cmLabel(u){return u?[u.cust,u.name].filter(Boolean).join(' '):''}
 function evCmKey(e){if(e.siteKey)return e.siteKey;const n=e.ncr||{};if(n.mcn&&n.site)return cmKey(n.mcn,n.site);const x=e.customer&&live('sites').find(y=>siteLabel(y)===e.customer);return x?cmKey(x.mcn,x.siteId,x.id):''}
 let CM_USE=null,CM_USE_N=-1;
 function cmUses(){const n=DB.events.length;if(CM_USE&&CM_USE_N===n)return CM_USE;const m=new Map();for(const e of live('events')){const k=evCmKey(e);if(k)m.set(k,(m.get(k)||0)+1)}CM_USE=m;CM_USE_N=n;return m}
-function cmSearch(q,limit=40,filter=''){const ws=tkQN(q).trim().split(/\s+/).filter(Boolean),use=cmUses(),out=new Map();
+function cmSearch(q,limit=40,filter=''){return withIdx(()=>cmSearch_x(q,limit,filter))}
+function cmSearch_x(q,limit=40,filter=''){const ws=tkQN(q).trim().split(/\s+/).filter(Boolean),use=cmUses(),out=new Map();
   const hit=k=>ws.every(w=>k.includes(w));
   if(filter!=='gcdb')for(const x of live('sites')){const u=cmFromOwn(x);if(filter==='own'&&u.src!=='own')continue;if(filter==='pin'&&!u.pin)continue;if(!ws.length||hit(tkQN([u.cust,u.name,u.addr,u.mcn,u.siteId,u.tel,u.memo,u.code].join(' '))))out.set(u.key,u)}
   if(TKM&&filter!=='own'&&filter!=='pin'){if(ws.length){let n=0;for(const[cno,L]of TKM.byC){const cn=tkQN(cno+' '+cmGcust(cno));for(const a of L){const k=cn+' '+(a._k||(a._k=tkQN([a[1],a[2],a[3],a[5],a[6],a[7]].join(' '))));if(hit(k)){const u=cmFromA(a);if(!out.has(u.key)){out.set(u.key,u);if(++n>=limit*5)break}}}if(n>=limit*5)break}}
@@ -5222,7 +5240,8 @@ document.addEventListener('change',ev=>{if(DP.open&&ev.target.closest&&ev.target
 /* 1.19.2：担当者の電話番号に乗せると［📋 コピー］。押すと「社員名 電話番号」だけをコピー（行のチェックは変えない） */
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';(document.querySelector('dialog[open]')||document.body).appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-cpcopy]');if(!b)return;ev.preventDefault();ev.stopPropagation();const t=b.dataset.cpcopy;copyText(t).then(ok=>toast(ok?`コピーしました：${t}`:'コピーできませんでした',2500))},true);
-function renderEvStaff(){
+function renderEvStaff(){return withIdx(()=>renderEvStaff_x())}
+function renderEvStaff_x(){
   const cur=new Set($$('#e_staff input').length?$$('#e_staff input:checked').map(i=>i.value):EV.staffIds||[]);
   const probe={...EV,date:$('#e_date').value,endDate:$('#e_end').value,allDay:$('#e_allday').checked,startTime:$('#e_st').value,endTime:$('#e_et').value};
   const mids=$$('#e_models input:checked').map(i=>i.value);
@@ -5552,7 +5571,8 @@ async function lwmApply(){
 const PTS={items:null,at:0,loading:false,err:'',img:new Map(),sel:new Set(),f:{st:'持出中',staff:'',office:null,from:'',to:'',q:''}};
 const PTS_ST=['持出中','使用','未使用返却','転送','取消'];   /* 1.21.0：転送（他の営業所へ。転送先は手入力）で完了 */
 function ptsStTxt(o){return o.status==='転送'?`転送（${o.toOff||'転送先未入力'}）`:o.status}
-async function ptsLoad(force){const c=cfg();if(!c.gasUrl){PTS.err='GASのURLが未設定です（設定 → LINE WORKS連携）';return}
+function ptsLoad(force){return PTS.items&&!force?ptsLoad0(force):busyWait('部品の持出を読み込んでいます…',ptsLoad0(force))}
+async function ptsLoad0(force){const c=cfg();if(!c.gasUrl){PTS.err='GASのURLが未設定です（設定 → LINE WORKS連携）';return}
   if(PTS.loading||(!force&&PTS.items&&Date.now()-PTS.at<60000))return;PTS.loading=true;PTS.err='';
   try{const r=await fetch(`${c.gasUrl}?action=parts&token=${encodeURIComponent(c.gasToken)}`);const j=await r.json();if(j.error)throw new Error(j.error);PTS.items=j.items||[];PTS.at=Date.now()}
   catch(e){PTS.err='読み込めませんでした：'+(/fetch/i.test(e.message)?await gasWhy(c):e.message)}finally{PTS.loading=false}}
@@ -7780,8 +7800,18 @@ function tlaInfoTxt(){const c=tlaCfg();if(!c.on)return '';const host=tlaIsHost(c
 function tlaInfo(){const e=$('#tlaInfo');if(e)e.innerHTML=tlaInfoTxt()}
 /* 1.21.0：取り込みを部品に分けた（手で押したとき・自動のとき共通） */
 async function tlOpenFiles(h){const [x,y]=await tlWithin(Promise.allSettled([h.getFileHandle('ES_TempAA.dat'),h.getFileHandle('ES_TempA.dat')]),3000);return {fa:x.status==='fulfilled'?x.value:null,fA:y.status==='fulfilled'?y.value:null}}
-async function tlImportRun(fa,fA){await loadXLSX();const scs=tlCfg().scs,msgs=[];let mAA=0,mA=0;
-  const one=async(f,mode)=>{const {made,rows}=tlRowsFromDat(new Uint8Array(await f.arrayBuffer()));const j=await gApi({api:'tlMerge',mode,made,scs,recs:rows.filter(r=>scs.includes(r.own))});const st=j.st||{};
+/* 1.38.0：OpenTask のファイル（20MB以上）は、読むのに数十秒かかる。画面と同じ列で読むと、その間どの画面も固まるため、裏の列（Web Worker）で読む。
+   Worker を作れない・部品を取れないときだけ、今までどおり画面の列で読む（先に表示を出す） */
+const XLSX_URL='https:\/\/cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+function tlWorkerParse(buf){return new Promise((res,rej)=>{let w,url,tm=0;const end=()=>{clearTimeout(tm);try{w&&w.terminate()}catch(e){}try{url&&URL.revokeObjectURL(url)}catch(e){}},no=m=>{end();rej(Object.assign(new Error(m||'worker'),{noWorker:true}))};
+  try{const src='let ok=false;try{importScripts('+JSON.stringify(XLSX_URL)+');ok=true}catch(e){postMessage({lib:0})}\nconst TL_XS='+TL_XS+';\nconst TL_NS='+TL_NS+';\n'+tlRowsFromDat+'\nif(ok)onmessage=e=>{try{postMessage({r:tlRowsFromDat(new Uint8Array(e.data))})}catch(x){postMessage({err:String(x&&x.message||x)})}};if(ok)postMessage({ready:1})';
+    url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));w=new Worker(url)}catch(e){no(e.message);return}
+  tm=setTimeout(()=>no('時間切れ'),30000);
+  w.onerror=e=>{try{e.preventDefault()}catch(x){}no(e.message)};
+  w.onmessage=e=>{const d=e.data||{};if(d.lib===0){no('部品');return}if(d.ready){clearTimeout(tm);tm=setTimeout(()=>{end();rej(new Error('読み取りに5分以上かかったため、やめました'))},300000);w.postMessage(buf,[buf]);return}end();if(d.err)rej(new Error(d.err));else res(d.r)}})}
+async function tlParse(f){try{return await tlWorkerParse(await f.arrayBuffer())}catch(e){if(!e.noWorker)throw e;console.warn('裏の列で読めないため、画面の列で読みます',e.message);await loadXLSX();const b=new Uint8Array(await f.arrayBuffer());return busyTask('Task一覧のファイルを読んでいます。数十秒、操作できません…',()=>tlRowsFromDat(b))}}
+async function tlImportRun(fa,fA){const scs=tlCfg().scs,msgs=[];let mAA=0,mA=0;
+  const one=async(f,mode)=>{const {made,rows}=await tlParse(f);const j=await gApi({api:'tlMerge',mode,made,scs,recs:rows.filter(r=>scs.includes(r.own))});const st=j.st||{};
     msgs.push(`${mode==='AA'?'完了を含む':'発行中'}（${made} 作成）${st.n}件：新規 ${st.add}・変化 ${st.chg}・完了 ${st.done}${st.del?'・削除 '+st.del:''}${st.miss?'・完了か削除 '+st.miss:''}`);return made};
   let madeAA='';const fAA=fa?await fa.getFile():null;if(fAA){mAA=fAA.lastModified;madeAA=await one(fAA,'AA')}
   if(fA){const f=await fA.getFile();mA=f.lastModified;if(!fAA||!madeAA||f.lastModified>fAA.lastModified)await one(f,'A')}   /* 発行中の方が新しいときだけ重ねる */
@@ -7811,9 +7841,9 @@ function tlRowsFromDat(bytes){if(bytes[0]===0xFF)bytes[0]=0xD0;else if(bytes[0]!
   return {made,rows:out}}
 async function tlLoad(quiet){{}TL.reading=true;TL.lastRead=Date.now();try{const y=new Date().getFullYear();const j=await gApi({api:'tlGet',years:[String(y),String(y-1),'other']});TL.recs=j.recs||{};TL.last=j.last||{};TL.years=j.years||[]}catch(e){toast('Task一覧を読めませんでした：'+(e&&e.message||e),5000)}finally{TL.reading=false;if(S.tab==='tl')renderTl()}}
 function tlSiteDig(v){return String(v||'').replace(/\D/g,'').replace(/^0+/,'')}
-function tlStaff(csr){const c=String(csr||'').toUpperCase();if(!c)return null;return live('staff').find(s=>String(s.csr||'').toUpperCase()===c)||null}
-function tlEvOf(no){for(const e of [...live('events'),...(DB.tksolo||[]).filter(x=>!x.deleted)])for(const t of (e.tasks||[]))if(String(t.taskNo||'')===String(no))return {e,t};return null}
-function tlX(r){const pool=tkRows();const rs=tlRes(r);const base=rs.site||r.cdb;const dig=tlSiteDig(base);const site=(pool.map(x=>String((x.e.ncr||{}).site||'')).find(v=>v&&tlSiteDig(v)===dig))||base;   /* 1.13.0：CDB は客先の番号。店舗は Task一覧の店舗名・住所から出した Site ID で照らす（決まらないときだけ、これまでどおり CDB） */
+function tlStaff(csr){const c=String(csr||'').toUpperCase();if(!c)return null;if(IDX)return idxOf('csr',()=>{const m=new Map();live0('staff').forEach(s=>{const k=String(s.csr||'').toUpperCase();if(k&&!m.has(k))m.set(k,s)});return m}).get(c)||null;return live('staff').find(s=>String(s.csr||'').toUpperCase()===c)||null}
+function tlEvOf(no){if(IDX)return idxOf('tkNo',()=>{const m=new Map();for(const e of [...live0('events'),...(DB.tksolo||[]).filter(x=>!x.deleted)])for(const t of (e.tasks||[])){const k=String(t.taskNo||'');if(!m.has(k))m.set(k,{e,t})}return m}).get(String(no))||null;for(const e of [...live('events'),...(DB.tksolo||[]).filter(x=>!x.deleted)])for(const t of (e.tasks||[]))if(String(t.taskNo||'')===String(no))return {e,t};return null}
+function tlX(r){const rs=tlRes(r);const base=rs.site||r.cdb;const dig=tlSiteDig(base);const site=idxOf('tlDig',()=>{const m=new Map();for(const x of tkRows()){const v=String((x.e.ncr||{}).site||'');if(!v)continue;const d=tlSiteDig(v);if(!m.has(d))m.set(d,v)}return m}).get(dig)||base;   /* 1.13.0：CDB は客先の番号。店舗は Task一覧の店舗名・住所から出した Site ID で照らす（決まらないときだけ、これまでどおり CDB） */
   return {site,alt:'',dig,date:(r.sS||'').slice(0,10),time:(r.sS||'').slice(11,16),asg:String(r.csr||'').toUpperCase(),taskNo:r.no}}
 /* 1.7.1：つながらない理由（詳細画面に出す） */
 function tlWhy(r){if(tlEvOf(r.no))return '';const rs=tlRes(r);if(!rs.site)return rs.how==='amb'?`この店舗の Site ID が1つに決まりません（同じ名前の店舗が ${rs.cands.length}件）。Site ID の［選ぶ］で決めてください`:'この店舗の Site ID が GCDB で見つかりません。Site ID の［選ぶ］で決めてください';const dig=tlSiteDig(rs.site);
@@ -7825,8 +7855,7 @@ function tlWhy(r){if(tlEvOf(r.no))return '';const rs=tlRes(r);if(!rs.site)return
   if(!c.length)return `同じ店舗の依頼済はありますが、日付が離れています（Task の対応予定日 ${tlMd(r.sS)||'なし'}／予定 ${pool.slice(0,3).map(x=>md(x.e.date)).join('、')}）`;
   return '1件だけ合っています（次の読み込みで自動でつながります）'}
 function tlCands(r){if(tlEvOf(r.no))return [];return tkMatch([tlX(r)])[0].cands}
-function tlAutoLink(){if(!can('task'))return;const L=Object.values(TL.recs||{}).filter(r=>r.state!=='deleted'&&r.cdb&&!tlEvOf(r.no));if(!L.length)return;
-  const M=tkMatch(L.map(tlX));let n=0;const touched=new Set(),at=nowISO();for(const m of M){if(!m.sel||m.cands.length!==1)continue;const f=tkFindT(m.sel);if(!f)continue;f.t.taskNo=m.x.taskNo;f.t.st='done';f.t.doneAt=at;f.t.byTl=1;touched.add(f.e);n++}
+function tlAutoLink(){if(!can('task'))return;const M=withIdx(()=>{const L=Object.values(TL.recs||{}).filter(r=>r.state!=='deleted'&&r.cdb&&!tlEvOf(r.no));return L.length?tkMatch(L.map(tlX)):null});if(!M)return;let n=0;const touched=new Set(),at=nowISO();for(const m of M){if(!m.sel||m.cands.length!==1)continue;const f=tkFindT(m.sel);if(!f)continue;f.t.taskNo=m.x.taskNo;f.t.st='done';f.t.doneAt=at;f.t.byTl=1;touched.add(f.e);n++}
   touched.forEach(e=>tkSave(e));if(n){toast(`Task一覧から、${n}件の予定に Task番号を入れました（店舗が同じで、日付などから1件に決まったもの）`,6000);renderAll()}}
 function tlState(r){return r.state==='open'?['残','#2563eb']:r.state==='done'?['完了','#64748b']:r.state==='deleted'?['削除','#dc2626']:['完了か削除（未確認）','#b45309']}
 function tlDays(r){const a=r.cr?parseYmd(r.cr.slice(0,10)):null;if(!a)return '';const b=r.state==='open'?parseYmd(today()):r.aE?parseYmd(r.aE.slice(0,10)):r.goneAt?parseYmd(String(r.goneAt).slice(0,10)):parseYmd(today());return Math.max(0,Math.round((b-a)/864e5))}
@@ -7848,7 +7877,8 @@ const TL_BB={
   mt:{ic:'🔧',l:'メンテ',sub:'Repair',c:'#2563eb',f:r=>r.typ==='Repair'&&tlNotDone(r)},
   in:{ic:'📦',l:'設置',sub:'Installation',c:'#7c3aed',f:r=>/^Installation/i.test(String(r.typ||''))&&tlNotDone(r)},
   due:{ic:'⚠',l:'要対応',sub:'期限切れ・訪問期限切れ',c:'#dc2626',f:r=>r.state==='open'&&(tlIsLate(r)||tlVis(r)==='over')}};
-function tlQbBar(){const bar=$('#tlQbBar');if(!bar)return;bar.className='tlbbar';
+function tlQbBar(){return withIdx(()=>tlQbBar_x())}
+function tlQbBar_x(){const bar=$('#tlQbBar');if(!bar)return;bar.className='tlbbar';
   if(UIP.tlQb&&!TL.qbGone){TL.qbGone=true;try{uiSet({tlQb:null})}catch(e){}}   /* 各自のマイボタンは消す */
   const c=tlCfg(),L0=Object.values(TL.recs||{}).filter(r=>c.scs.includes(r.own)&&(S.tlv==='all'||r.state==='open'));
   const so=S.tlSort||TL_SORT0,isDef=so.k===TL_SORT0.k&&so.d===TL_SORT0.d;
@@ -7878,7 +7908,8 @@ async function tlGetAsk(){if(!isAdminUser()){toast('取り込みは管理者だ�
 function tlDelBar(){const bar=$('#tlDelBar');if(!bar)return;const on=tlCanDel()&&TL.recs!==null;bar.classList.toggle('hidden',!on);if(!on)return;
   const c=tlCfg(),O=Object.values(TL.recs||{}).filter(r=>r.state==='open'&&c.scs.includes(r.own)),cand=O.filter(r=>tlIsLate(r)&&!r.dreq).length,n=TL.sel.size;
   bar.innerHTML=`<span class="muted">削除依頼：</span><button class="sm" data-tlckall title="対応予定日（スケジュール開始）から${tlLateN()}日以上過ぎた Open の Task にチェックを入れます（もう削除依頼したものは除く）"${cand?'':' disabled'}>☑ 対応予定日から${tlLateN()}日以上にチェック（${cand}件）</button><button class="sm" data-tlcknone${n?'':' disabled'}>チェックを外す</button><button class="sm danger" data-tldelmail${n?'':' disabled'} title="チェックした Task の削除依頼メール（下書き .eml・Excel添付）を作ります。送るのはご自身です">🗑 削除依頼メールを作る（${n}件）</button>`}
-function renderTl(){const body=$('#tlBody');if(!body)return;TL_RES.clear();
+function renderTl(){return withIdx(()=>renderTl_x())}
+function renderTl_x(){const body=$('#tlBody');if(!body)return;TL_RES.clear();
   if(!TKM&&!TL_TKWAIT){TL_TKWAIT=true;tkLoad().then(()=>{TL_TKWAIT=false;TL_RES.clear();if(TKM&&S.tab==='tl')renderTl()}).catch(()=>{TL_TKWAIT=false})}   /* 1.13.3：GCDB をまだ読んでいない端末（取り込んだ直後など）は、読み終わってから Site ID を出し直す */tlFixApply();$('#tlPin').checked=!!UIP.tlFix;S.tlv=S.tlv||'open';$$('#tlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.tlv===S.tlv));
   const c=tlCfg(),fs=tlCanFs();{const b=$('#tlGetA');b.classList.toggle('hidden',!isAdminUser());b.disabled=TL.loading||!fs;b.textContent=TL.loading?'⏳ 取込中…':'🔄 最新を取り込む';b.classList.toggle('tlbusy',!!TL.loading);if(!fs)b.title='取り込みは PC の Chrome・Edge からです'}tlQbBar();
   const W=TL.recs!==null&&TL.want||{};{const sel=$('#tlSc'),v=W.sc!=null?W.sc:sel.value;delete W.sc;sel.innerHTML='<option value="">対象の営業所すべて</option>'+c.scs.map(x=>`<option value="${x}">${esc(TL_SCN[x]||x)}（${x}）</option>`).join('');sel.value=c.scs.includes(v)?v:''}
@@ -8108,7 +8139,8 @@ function recRows(){
   }
   return rows;
 }
-function renderRec(){
+function renderRec(){return withIdx(()=>renderRec_x())}
+function renderRec_x(){
   S.recView=S.recView||'rec';$$('#recView button').forEach(b=>b.classList.toggle('on',b.dataset.rv===S.recView));$('#rState').classList.toggle('hidden',S.recView==='rep');$('#recExpRow').classList.toggle('hidden',S.recView==='rep');
   {const fp=$('#tab-rec .stickhead .panel');if(fp)fp.classList.toggle('hidden',S.recView==='stats')}
   $('#recBody').classList.toggle('rsFree',S.recView==='stats');if(S.recView!=='stats')$('#rsHead').innerHTML='';
@@ -8121,7 +8153,8 @@ function renderRec(){
   const cell=(l,due)=>l?`<span class="pill ok" title="${esc(fmtAtFull(l.at)+' / '+l.via+(l.by?' / '+l.by:''))}">${fmtAt(l.at)}${l.via==='LINE WORKS'?' LW':''}</span>`:(due?'<span class="pill ng">未</span>':'<span class="muted">－</span>');
   let h=`<div class="small muted" style="margin:4px 0">${rows.length} 件（担当者ごと）　<span class="pill ok">時刻</span>＝記録あり（LW＝LINE WORKSから）　<span class="pill ng">未</span>＝期限を過ぎて未記録</div>`;
   h+='<table class="tbl"><thead><tr><th>日付</th><th>時間</th><th>種別</th><th>件名</th><th>担当</th><th class="c">割当通知</th><th class="c">割当認識</th><th class="c">前日通知</th><th class="c">前日確認</th><th class="c">出発</th><th class="c">督促</th><th class="noprint"></th></tr></thead><tbody>';
-  for(const r of rows){const e=r.e,tg=tagOf(e),o=r.st.o;
+  const RMX=S.recAll?rows.length:500;   /* 1.38.0：多い月は最初の500行まで（全部描くと、ほかの画面を開くのまで遅くなる） */
+  for(const r of rows.slice(0,RMX)){const e=r.e,tg=tagOf(e),o=r.st.o;
     const isPastDayBefore=t>=e.date;const started=t>e.date||(t===e.date);
     h+=`<tr><td>${md(e.date)}</td><td>${esc(evTime(e))}</td><td><span class="tagname" style="--c:${tg.color};--ci:${ink(tg.color)}">${esc(tg.name)}</span></td><td data-open="${e.id}" style="cursor:pointer">${esc(e.title)}</td><td>${esc(sName(r.sid))}</td>
     <td class="c">${r.st.lastAssign?`<span class="pill sent">${fmtAt(r.st.lastAssign.at)}</span>`:'<span class="muted">－</span>'}</td>
@@ -8129,7 +8162,8 @@ function renderRec(){
     <td class="c">${o.sent.daybefore?`<span class="pill sent">${fmtAt(o.sent.daybefore.at)}</span>`:'<span class="muted">－</span>'}</td>
     <td class="c">${cell(r.confirm,isPastDayBefore)}</td><td class="c">${cell(r.depart,t>e.date)}</td><td class="c small nw">${remindCell(r)}</td>
     <td class="noprint">${['ack','confirm','depart'].filter(k=>!r[k]).map(k=>`<button class="sm" data-rec="${k}" data-sid="${r.sid}" data-ev="${e.id}">${REC_TYPES[k]}</button>`).join(' ')}</td></tr>`}
-  $('#recBody').innerHTML=h+'</tbody></table>';
+  $('#recBody').innerHTML=h+'</tbody></table>'+(rows.length>RMX?`<div class="row" style="margin:8px 0"><button type="button" id="recMore">残り ${rows.length-RMX}行も表示</button><span class="small muted">件数は ${rows.length}件あります。期間や担当で絞ると早く見つかります</span></div>`:'');
+  {const b=$('#recMore');if(b)b.onclick=()=>{S.recAll=true;busyTask('表示しています…',renderRec).finally(()=>{S.recAll=false})}}
 }
 /* ================= 確認記録のレポート（0.14.37〜） =================
    担当者ごと・年別／月別に、作業の件数（種別別）と、割当認識・前日確認・出発連絡の返信率、督促の回数をグラフで見る。
@@ -8593,7 +8627,7 @@ function parseDelimited(text){
   if(cell!==''||row.length){row.push(cell);rows.push(row)}
   return rows.filter(r=>r.some(c=>String(c).trim()!==''));
 }
-async function loadXlsxStyle(){if(window.XLSX&&window.XLSX.__style)return;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https:\/\/cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';s.onload=()=>{if(window.XLSX)window.XLSX.__style=true;res()};s.onerror=()=>rej(new Error('Excel作成ライブラリを取得できませんでした'));document.head.appendChild(s)})}
+async function loadXlsxStyle(){if(window.XLSX&&window.XLSX.__style)return;await busyWait('Excel の部品を読み込んでいます…',new Promise((res,rej)=>{const s=document.createElement('script');s.src='https:\/\/cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';s.onload=()=>{if(window.XLSX)window.XLSX.__style=true;res()};s.onerror=()=>rej(new Error('Excel作成ライブラリを取得できませんでした'));document.head.appendChild(s)}))}
 function buildShiftWb(ym){
   const X=window.XLSX;const c=cfg();const[from,to]=shiftRange(ym);const[y,m]=ym.split('-');const days=[];for(let d=from;d<=to;d=addDays(d,1))days.push(d);
   const staff=staffSeg(staffSorted(),days,'');const shiftMap=new Map(live('shifts').map(r=>[r.staffId+'_'+r.date,r]));
@@ -8644,7 +8678,8 @@ function buildShiftWb(ym){
   return{wb,name:`出番表_${y}年${pad(Number(m))}月度.xlsx`};
 }
 let XLSX_T=null,XLSX_BUSY=false;
-async function exportShiftXlsx(auto,yms){
+function exportShiftXlsx(auto,yms){return auto||XLSX_BUSY?exportShiftXlsx0(auto,yms):busyTask('Excel を作っています…',()=>exportShiftXlsx0(auto,yms))}
+async function exportShiftXlsx0(auto,yms){
   if(XLSX_BUSY)return;XLSX_BUSY=true;
   try{
     await loadXlsxStyle();
@@ -8656,7 +8691,7 @@ async function exportShiftXlsx(auto,yms){
   }catch(e){console.warn(e);if(!auto)alert('Excelを出力できませんでした：'+e.message)}
   finally{XLSX_BUSY=false}
 }
-async function loadXLSX(){if(window.XLSX)return;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https:\/\/cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=res;s.onerror=()=>rej(new Error('Excel読込ライブラリを取得できませんでした'));document.head.appendChild(s)})}
+async function loadXLSX(){if(window.XLSX)return;await busyWait('Excel の部品を読み込んでいます…',new Promise((res,rej)=>{const s=document.createElement('script');s.src='https:\/\/cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=res;s.onerror=()=>rej(new Error('Excel読込ライブラリを取得できませんでした'));document.head.appendChild(s)}))}
 async function readImportFile(f){
   const name=f.name.toLowerCase();
   if(/\.xls[xm]?$/.test(name)){
@@ -8980,18 +9015,22 @@ async function gasWhy(c){
     if(j.error)return 'GASにはつながりましたが「'+j.error+'」と返りました';
     return 'GASにはつながりますが、この操作の途中でGASが止まりました。GASが古い版のままの可能性が高いです。新しい calendar_notify.gs と richmenu.gs を貼り付けて「デプロイを管理 → 編集 → 新しいバージョン」で更新してください（更新後は、止まった理由がここに出ます）'}
   catch(e){return 'GASにつながりません。GASのURL、デプロイの「アクセスできるユーザー：全員」、ネットへの接続を確認してください'}}
-async function gasFetch(body){
+const GAS_LBL={sendAccount:'案内を送っています…',notifyReq:'お知らせを送っています…',notifyNotice:'お知らせを送っています…',richmenu:'LINE WORKS のメニューを反映しています…',remind:'督促を送っています…',ping:'つながるか確かめています…',sendLinks:'リンクを送っています…',partsUpdate:'保存しています…',partsDelete:'削除しています…',lwLink:'結びつけています…',roomMenuPost:'LINE WORKS へ送っています…'};
+function gasFetch(body){const l=body&&body.action&&body.action!=='sync'?GAS_LBL[body.action]||'送っています…':'';return l?busyWait(l,gasFetch0(body)):gasFetch0(body)}
+async function gasFetch0(body){
   if((G_TARGET==='reh')&&body.api!=='mig')throw new Error('テスト環境中は、LINE WORKS への通知・送信はしません');
   const c=cfg();if(!c.gasUrl)throw new Error('GASのURLが未設定です');
   let r;try{r=await fetch(c.gasUrl,{method:'POST',body:JSON.stringify(body)})}catch(e){throw new Error(await gasWhy(c))}
   let j;try{j=await r.json()}catch(e){throw new Error('GASから正しい返事が来ませんでした（GASのURL・デプロイを確認してください）')}
   if(j.error)throw new Error(j.error);return j;
 }
-async function syncGas(silent){
+function syncGas(silent){return silent?syncGas0(silent):busyWait('LINE WORKS へ送っています…',syncGas0(silent))}
+async function syncGas0(silent){
   try{if(ensureViewKeys())await saveAll();const p=gasPayload();const j=await gasFetch(p);const msg=`${fmtAt(nowISO())} 送信 ${p.events.length}件／通知 ${j.sent||0}件`;localStorage.setItem(LS+'gasLast',msg);if(j.quiet){localStorage.setItem(LS+'gasLast',msg+'（初回のため通知なしで登録）');toast('初回の送信のため、今ある予定は通知せずに登録しました。これ以降に追加・変更した予定から通知されます',6000)}else if(!silent)toast('通知データを送信しました（'+(j.sent||0)+'件通知）');if($('#gState'))$('#gState').textContent='前回：'+(localStorage.getItem(LS+'gasLast')||msg);if(j.sent)setTimeout(()=>pullGas(true),1500)}
   catch(e){console.warn(e);if(!silent)alert('送信に失敗しました：'+e.message)}
 }
-async function pullGas(silent,full){if((G_TARGET==='reh'))return;
+function pullGas(silent,full){return silent?pullGas0(silent,full):busyWait('記録を受け取っています…',pullGas0(silent,full))}
+async function pullGas0(silent,full){if((G_TARGET==='reh'))return;
   if((!full)&&gSverNew()&&isMob())return;   /* 0.23.1：スマホだけ自動の取り込みをしない。PC（ブラウザ版）は開きっぱなしで常につながっているので、今まで通り取り込む（GAS が書けなかった分の保険・車両のずれ防止） */
   const c=cfg();if(!c.gasUrl)return silent?null:alert('GASのURLが未設定です');
   try{
@@ -10232,7 +10271,8 @@ function tkReconcile(e){if(!tkOn(e)&&!(e.tasks||[]).length)return{ask:[],chg:[],
   for(const t of T){if((t.st==='req'||t.st==='done')&&!t.gone){const d=tkDiff(t.snap,tkSnap(e,t));if(d.length){if(!t.chg)chg.push(t);t.chg=d}}}
   return{ask,chg,gone}}
 /* Task依頼画面の行（予定×担当者）。削除済みの予定も「要連絡」のために見る */
-function tkRows(){const out=[];for(const e of [...DB.events,...(DB.tksolo||[])]){if(!e.tasks||!e.tasks.length)continue;const dead=!!e.deleted||evDead(e);
+function tkRows(){return IDX?idxOf('tkRows',tkRows0).slice():tkRows0()}
+function tkRows0(){const out=[];for(const e of [...DB.events,...(DB.tksolo||[])]){if(!e.tasks||!e.tasks.length)continue;const dead=!!e.deleted||evDead(e);
   for(const t of e.tasks){if(t.st==='new'&&dead)continue;if(!dead&&evHold(e)&&(t.st==='new'||t.st==='wait'))continue;out.push({e,t,dead,need:(t.st==='req'||t.st==='done')&&(dead||t.gone||t.chg)})}}
   return out.sort((a,b)=>String(a.e.date).localeCompare(String(b.e.date))||String(a.e.startTime||'').localeCompare(String(b.e.startTime||'')))}
 function tkPendingCount(){if(!canView('task'))return 0;return tkRows().filter(r=>!r.e.deleted&&(r.t.st==='wait'||r.t.st==='new')||r.need).length}
@@ -10251,7 +10291,7 @@ function tkValid(r){const e=[],w=[];const lov=(tkCF('lov')||{});
   if(TKM&&r.mcn&&r.site&&!tkSiteOf(r.mcn,r.site))w.push(`Site ID ${r.site} が店舗マスタにありません`);return{e,w}}
 /* ---- Excel（依頼フォーマットに書き込む） ---- */
 let TK_XL=null;
-function tkExcelJS(){if(window.ExcelJS)return Promise.resolve(window.ExcelJS);if(TK_XL)return TK_XL;TK_XL=new Promise((res,rej)=>{const s=document.createElement('script');s.src=EXCELJS_URL;s.onload=()=>res(window.ExcelJS);s.onerror=()=>{TK_XL=null;rej(new Error('Excel作成用の部品（ExcelJS）を読み込めません。ネットワーク接続を確認してください'))};document.head.appendChild(s)});return TK_XL}
+function tkExcelJS(){if(window.ExcelJS)return Promise.resolve(window.ExcelJS);if(TK_XL)return TK_XL;TK_XL=new Promise((res,rej)=>{const s=document.createElement('script');s.src=EXCELJS_URL;s.onload=()=>res(window.ExcelJS);s.onerror=()=>{TK_XL=null;rej(new Error('Excel作成用の部品（ExcelJS）を読み込めません。ネットワーク接続を確認してください'))};document.head.appendChild(s)});return busyWait('Excel の部品を読み込んでいます…',TK_XL)}
 const tkXDate=iso=>{const[y,m,d]=iso.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
 const tkXTime=t=>{const[h,m]=t.split(':').map(Number);return new Date(Date.UTC(1899,11,30,h,m))};
 const tkXNum=s=>/^\d{1,15}$/.test(s)?Number(s):s;
@@ -10305,8 +10345,10 @@ async function tkRowsFromXlsx(bytes){const X=await tkExcelJS(),wb=new X.Workbook
     if(!hr)return;for(let r=hr+1;r<=ws.rowCount;r++){const row=ws.getRow(r),g=f=>col[f]?tkXV(row.getCell(col[f]).value):'';const sc=tkNorm(g('siteCode')).replace(/\.0$/,''),ps=col.site&&col.site!==col.siteCode?tkNorm(g('site')).replace(/\.0$/,''):'',site=sc||ps;const task=tkNorm(g('task')),sr=tkNorm(g('sr'));
       if(!site||!(task||sr))continue;out.push({site,alt:sc&&ps&&ps!==sc?ps:'',mcn:tkNorm(g('mcn')).replace(/\.0$/,''),date:col.date?tkXlDate(row.getCell(col.date).value):'',time:col.time?tkXlTime(row.getCell(col.time).value):'',asg:tkNorm(g('asg')).toUpperCase(),taskNo:task||sr})}});
   return out}
-function tkMatch(xr){const pool=tkRows().filter(r=>r.t.st==='req'||(r.t.st==='done'&&!r.t.taskNo));const used=new Set();
-  return xr.map(x=>{const sOk=r=>{const v=String((r.e.ncr||{}).site||'').trim();return v&&(v===x.site||!!x.alt&&v===x.alt||!!x.dig&&tlSiteDig(v)===x.dig)};
+function tkMatch(xr){return withIdx(()=>tkMatch0(xr))}
+function tkMatch0(xr){const BK=idxOf('tkPool',()=>{const m=new Map();tkRows().filter(r=>r.t.st==='req'||(r.t.st==='done'&&!r.t.taskNo)).forEach((r,i)=>{r=Object.assign({_i:i},r);const k=tlSiteDig(String((r.e.ncr||{}).site||'').trim());let L=m.get(k);if(!L)m.set(k,L=[]);L.push(r)});return m});const used=new Set();
+  return xr.map(x=>{const ks=[...new Set([x.dig,tlSiteDig(x.site),x.alt&&tlSiteDig(x.alt)].filter(k=>k!==undefined&&k!==null&&k!==false))];let pool=ks.flatMap(k=>BK.get(k)||[]);if(ks.length>1)pool=pool.sort((a,b)=>a._i-b._i);
+    const sOk=r=>{const v=String((r.e.ncr||{}).site||'').trim();return v&&(v===x.site||!!x.alt&&v===x.alt||!!x.dig&&tlSiteDig(v)===x.dig)};
     /* 1.7.1：日付は予定の期間（開始〜終了日）に入っていればよい。Task一覧からのとき（x.dig）は、合う日が無ければ前後14日の同じ店舗も候補にする */
     const dOk=r=>!x.date||r.e.date===x.date||(r.e.endDate&&r.e.date<=x.date&&x.date<=r.e.endDate);let c=pool.filter(r=>sOk(r)&&dOk(r));
     if(!c.length&&x.dig&&x.date){const t0=parseYmd(x.date);c=pool.filter(r=>sOk(r)&&r.e.date&&Math.abs((parseYmd(r.e.date)-t0)/864e5)<=14);x.near=c.length>0}if(c.length>1&&x.time){const t=c.filter(r=>r.e.startTime===x.time);if(t.length)c=t}
@@ -10671,7 +10713,7 @@ window.addEventListener('beforeunload',ev=>{unsRefresh();if(UNS.on.size){ev.prev
 
 /* 0.14.12：部品持出の「受信の確認」。GAS が LINE WORKS から受け取った直近12件と、GAS 側の「部品持出のトークルーム」を見て、原因の見当を出す */
 async function ptDiagRun(){const c=cfg(),o=$('#ptDiagOut');if(!c.gasUrl){o.textContent='GASのURLが未設定です';return}o.textContent='確認しています…';
-  let j;try{const r=await fetch(`${c.gasUrl}?action=diag&token=${encodeURIComponent(c.gasToken)}`);j=await r.json()}catch(e){o.innerHTML='<span class="err">GASにつながりません（GASが止まっている・古い版の可能性）。GASのURLをブラウザで開いて、エラーが出ていないか確認してください。</span>';return}
+  let j;try{const r=await busyWait('確かめています…',fetch(`${c.gasUrl}?action=diag&token=${encodeURIComponent(c.gasToken)}`));j=await r.json()}catch(e){o.innerHTML='<span class="err">GASにつながりません（GASが止まっている・古い版の可能性）。GASのURLをブラウザで開いて、エラーが出ていないか確認してください。</span>';return}
   if(j.error){o.innerHTML='<span class="err">'+esc(j.error==='unknown action'?'GASが古い版です（受信の確認に未対応）。新しい calendar_notify.gs を貼り替えてデプロイしてください。':j.error)+'</span>';return}
   const room=(c.partsLw||{}).room||'',rn=ch=>{try{const L=lwRoomsList();const f=L.find(r=>r.id===ch);return f?f.name:''}catch(e){return ''}};
   const R=j.recent||[],hints=[];
@@ -11557,13 +11599,40 @@ async function gParse(s,body){if(body.api==='boot'||body.boot)G_TIME.size=(s||''
 function gApi(body,_n){const n=_n||0;return gApi1(body).catch(e=>{if(e&&e.net&&n<2&&!/^invite/.test(String(body.api||'')))return new Promise(r=>setTimeout(r,800+n*1200)).then(()=>gApi(body,n+1));throw e})}
 /* 0.23.7：画面の操作で待つやり取りは、0.4秒たっても返らなければ「〇〇中…」を出す（8秒たつと「時間がかかっています」も）。
    裏で動くもの（定期の確認・保存・記録・起動時の読み込み・管理者モードの延長）は出さない */
-const BUSY_LBL={pwCheck:'パスワードを確かめています…',audGet:'変更履歴を読み込んでいます…',arc:'過去のデータを読み込んでいます…',setPw:'パスワードを保存しています…',acct:'ログインIDを処理しています…',devList:'端末の一覧を読み込んでいます…',devDel:'端末の登録を消しています…',invite:'メールを送っています…',inviteLw:'LINE WORKS に送っています…',kvGet:'読み込んでいます…',kvPut:'保存しています…',me:'確かめています…',usage:'使用量を読み込んでいます…',archiveNow:'古いデータを移しています…'};
-let BUSY_N=0,BUSY_T=null,BUSY_S=null;const BUSY_L=[];
-function busyLabel(b){if(!b||!b.api)return '';if(b.api==='admLock')return b.op==='enter'||b.op==='take'?'パスワードを確かめています…':'';return BUSY_LBL[b.api]||''}
-function busyOn(lbl){BUSY_N++;BUSY_L.push(lbl);if(BUSY_N===1){BUSY_T=setTimeout(busyShow,400);BUSY_S=setTimeout(()=>{const e=$('#busyPill .slow');if(e)e.textContent='サーバーの返事に時間がかかっています（数十秒かかることがあります）'},8000)}else busyShow(true)}
-function busyShow(upd){let e=$('#busyPill');if(upd&&(!e||e.classList.contains('hidden')))return;if(!e){e=document.createElement('div');e.id='busyPill';e.setAttribute('role','status');e.innerHTML='<span class="sp"></span><span><span class="lb"></span><br><span class="slow"></span></span>';document.body.appendChild(e)}
-  e.querySelector('.lb').textContent=BUSY_L[BUSY_L.length-1]||'読み込んでいます…';e.classList.remove('hidden')}
-function busyOff(lbl){const i=BUSY_L.lastIndexOf(lbl);if(i>=0)BUSY_L.splice(i,1);BUSY_N=Math.max(0,BUSY_N-1);if(BUSY_N)return busyShow(true);clearTimeout(BUSY_T);clearTimeout(BUSY_S);const e=$('#busyPill');if(e){e.classList.add('hidden');const s=e.querySelector('.slow');if(s)s.textContent=''}}
+const BUSY_LBL={pwCheck:'パスワードを確かめています…',audGet:'変更履歴を読み込んでいます…',arc:'過去のデータを読み込んでいます…',setPw:'パスワードを保存しています…',acct:'ログインIDを処理しています…',devList:'端末の一覧を読み込んでいます…',devDel:'端末の登録を消しています…',invite:'メールを送っています…',inviteLw:'LINE WORKS に送っています…',kvGet:'読み込んでいます…',kvPut:'保存しています…',me:'確かめています…',usage:'使用量を読み込んでいます…',archiveNow:'古いデータを移しています…',
+  tlGet:'Task一覧を読み込んでいます…',tlMerge:'取り込んだデータを保存しています…',tlMark:'Task一覧に印を付けています…',fsUp:'ファイルを送っています…',fsGet:'ファイルを受け取っています…',fsTrash:'ファイルを消しています…',fsLog:'記録を読み込んでいます…',quietList:'読み込んでいます…',askRemind:'督促を送っています…',sums:'データを照らし合わせています…',storeSize:'データの大きさを調べています…',purge:'削除しています…',bkList:'控えを読み込んでいます…',bkDiff:'控えと比べています…',bkRestore:'控えから戻しています…'};
+/* 裏で動く分は出さない（保存・30秒ごとの受け取り・ログインの延長・見張り）。ログインと最初の読み込みは、画面全体の表示が別にある */
+const BUSY_QUIET=['put','poll','aud','renew','salt','login','mfa','boot','ping','admLock','tlAutoBeat','tlAutoState'];
+let BUSY_N=0,BUSY_T=null;const BUSY_L=[];
+function busyLabel(b){if(!b||!b.api)return '';if(b.api==='boot')return b.phase==='cols'?'この画面のデータを読み込んでいます…':'';if(b.api==='tlGet'&&TL.recs)return '';if(b.api==='tlMerge'&&TLA.importing)return '';if(b.api==='admLock')return b.op==='enter'||b.op==='take'?'パスワードを確かめています…':'';return BUSY_LBL[b.api]||(BUSY_QUIET.includes(b.api)?'':'読み込んでいます…')}
+/* 1.38.0：0.3秒を超えたら出す。ダイアログの手前に出すため popover を使う（無い端末は今までの重ね方）。3秒を超えたら秒数を出し、止まっていないことが分かるようにする */
+let BUSY_AT=0,BUSY_TK=0;
+function busyOn(lbl,now){BUSY_N++;BUSY_L.push(lbl);if(BUSY_N===1){BUSY_AT=Date.now();if(now)busyShow();else BUSY_T=setTimeout(busyShow,300);clearInterval(BUSY_TK);BUSY_TK=setInterval(busyTick,1000)}else busyShow(!now)}
+function busyTick(){const e=$('#busyPill .slow'),n=Math.round((Date.now()-BUSY_AT)/1000);if(e)e.textContent=n<3?'':n+' 秒'+(n>=8?'　サーバーの返事に時間がかかっています。そのままお待ちください':'')}
+function busyTop(e){if(!e.showPopover)return;try{if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch(x){}}
+function busyShow(upd){let e=$('#busyPill');if(upd===true&&(!e||e.classList.contains('hidden')))return;if(!e){e=document.createElement('div');e.id='busyPill';e.className='noprint';if(e.showPopover)e.setAttribute('popover','manual');e.setAttribute('role','status');e.innerHTML='<span class="sp"></span><span><span class="lb"></span><br><span class="slow" aria-hidden="true"></span></span>';document.body.appendChild(e)}
+  e.querySelector('.lb').textContent=BUSY_L[BUSY_L.length-1]||'読み込んでいます…';e.classList.remove('hidden');if(upd!==true)busyTop(e)}
+function busyOff(lbl){const i=BUSY_L.lastIndexOf(lbl);if(i>=0)BUSY_L.splice(i,1);BUSY_N=Math.max(0,BUSY_N-1);if(BUSY_N)return busyShow(true);clearTimeout(BUSY_T);clearInterval(BUSY_TK);const e=$('#busyPill');if(e){e.classList.add('hidden');try{if(e.showPopover&&e.matches(':popover-open'))e.hidePopover()}catch(x){}const w=e.querySelector('.slow');if(w)w.textContent=''}}
+/* 表示が画面に出てから f を動かす（重い処理の前に「〜しています」を見せる） */
+function afterPaint(f){let d=false;const g=()=>{if(d)return;d=true;f()};requestAnimationFrame(()=>setTimeout(g,0));setTimeout(g,150)}
+async function busyTask(lbl,f){busyOn(lbl,true);try{await new Promise(afterPaint);return await f()}finally{busyOff(lbl)}}
+function busyWait(lbl,p){busyOn(lbl);return Promise.resolve(p).finally(()=>busyOff(lbl))}
+function bootLdOff(){const e=$('#bootLd');if(e)e.remove()}
+setTimeout(bootLdOff,60000);
+/* 1.38.0：押してから描き終わるまでに 0.3秒以上かかった操作を端末ごとに覚え、次からは先に「表示しています…」を出してから動かす。
+   覚えるのは操作の種類と時間だけ（内容・名前は入れない）。この端末の中だけに置く */
+const SLOW_MS=300,SLOW=(()=>{try{return JSON.parse(localStorage.getItem(LS+'slowOps')||'{}')||{}}catch(e){return {}}})();let SLOW_T=0,SLOW_DLG=0,SLOW_PRE=false;
+['alert','confirm','prompt'].forEach(k=>{const f=window[k].bind(window);window[k]=(...a)=>{const t=performance.now();try{return f(...a)}finally{SLOW_DLG+=performance.now()-t}}});
+function slowKey(el,p){if(!el)return '';let k='';if(el.id)k='#'+el.id;else for(const n of Object.keys(el.dataset)){const v=el.dataset[n];k+='['+n+(/^[A-Za-z_]{1,12}$/.test(v)?'='+v:'')+']';if(k.length>40)break}return k?(p||'')+S.tab+'/'+el.tagName+k:''}
+function slowIs(k){return k in SLOW?SLOW[k]>=SLOW_MS:/\[(tab|sc)=(cal|shift|task|tl|rec|set)\]/.test(k)}
+function slowMeas(k){const t=performance.now(),d=SLOW_DLG;requestAnimationFrame(()=>setTimeout(()=>{const ms=Math.round(performance.now()-t-(SLOW_DLG-d));if(ms>20000||document.hidden)return;const o=SLOW[k];if(o==null&&ms<SLOW_MS&&!/\[(tab|sc)=/.test(k))return;SLOW[k]=o==null?ms:Math.round(o*.5+ms*.5);clearTimeout(SLOW_T);SLOW_T=setTimeout(()=>{try{const L=Object.entries(SLOW).slice(-300);localStorage.setItem(LS+'slowOps',JSON.stringify(Object.fromEntries(L)))}catch(e){}},1500)},0))}
+function slowRun(ev,k,again){ev.stopImmediatePropagation();ev.preventDefault();SLOW_PRE=true;const L='表示しています…';busyOn(L,true);afterPaint(()=>{SLOW_PRE=false;try{slowMeas(k);again()}finally{afterPaint(()=>busyOff(L))}})}
+window.addEventListener('click',ev=>{if(!ev.isTrusted)return;if(SLOW_PRE){ev.stopImmediatePropagation();ev.preventDefault();return}
+  const t=ev.target;if(!t||!t.closest||t.closest('input,select,textarea,label,summary,option,a[target],a[download],a[href^="http"],a[href^="mailto"],a[href^="tel"]'))return;const el=t.closest('button,a,[role=button],td,tr,[data-open],[data-id]'),k=slowKey(el);if(!k)return;
+  if(!slowIs(k)){slowMeas(k);return}
+  slowRun(ev,k,()=>{let x=t;if(!x.isConnected){x=document.elementFromPoint(ev.clientX,ev.clientY);if(!x||slowKey(x.closest('button,a,[role=button],td,tr,[data-open],[data-id]'))!==k)return}
+    x.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:window,detail:ev.detail,screenX:ev.screenX,screenY:ev.screenY,clientX:ev.clientX,clientY:ev.clientY,ctrlKey:ev.ctrlKey,shiftKey:ev.shiftKey,altKey:ev.altKey,metaKey:ev.metaKey,button:ev.button}))})},true);
+window.addEventListener('change',ev=>{const t=ev.target;if(!ev.isTrusted||!t||t.tagName!=='SELECT')return;const k=slowKey(t,'c:');if(!k)return;if(!slowIs(k)){slowMeas(k);return}slowRun(ev,k,()=>{if(t.isConnected)t.dispatchEvent(new Event('change',{bubbles:true}))})},true);
 /* ボタンを押してから終わるまで、そのボタンを押せなくする（二度押しの防止）＋「読み込み中」 */
 async function busyRun(btn,lbl,fn){if(btn&&btn.dataset.busy)return;if(btn){btn.dataset.busy='1';btn.classList.add('busyBtn')}busyOn(lbl);try{return await fn()}finally{busyOff(lbl);if(btn){delete btn.dataset.busy;btn.classList.remove('busyBtn')}}}
 function gApi1(body){const lbl=busyLabel(body);if(lbl){busyOn(lbl);return gApi1_(body).finally(()=>busyOff(lbl))}return gApi1_(body)}
@@ -11593,7 +11662,7 @@ function gSnapSet(c,r){(G_SNAP[c]=G_SNAP[c]||new Map()).set(r.id,r.updatedAt||''
      自分が変えていない項目 → ほかの人の内容を残す ／ ほかの人が変えていない項目 → 自分の内容 ／ 同じ項目を両方が変えた → 本人に聞く */
 const ADM_COLS=['settings','tags','models','staff','customers','vehicles','licenses','parkings','sites','fgitems','gyoji','helps','notices'];
 const SNAPREC={},LATE=new Map();let VIEW_TAB_AT=Date.now(),VIEW_DLG_AT=Date.now();
-{const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){VIEW_DLG_AT=Date.now();return sm.apply(this,arguments)}}
+{const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){VIEW_DLG_AT=Date.now();const r=sm.apply(this,arguments);const b=document.getElementById('busyPill');if(b&&!b.classList.contains('hidden'))busyTop(b);return r}}
 function viewAt(){return [...document.querySelectorAll('dialog')].some(d=>d.open)?VIEW_DLG_AT:VIEW_TAB_AT}
 function snapRec(c,r){if(!ADM_COLS.includes(c)||!r||!r.id)return;const m=SNAPREC[c]=SNAPREC[c]||new Map();const js=JSON.stringify(r),old=m.get(r.id);
   if(old&&old!==js&&String(r.updatedBy||'')!==meName()){const k=c+'|'+r.id,L=LATE.get(k);if(!L||L.at<=viewAt())LATE.set(k,{at:Date.now(),prev:old})}
@@ -11758,7 +11827,7 @@ async function gReadAudit(m){try{const j=await gApi({api:'audGet',month:m});cons
 /* ---- 0.21.2：全部の読み直しを裏で行う。画面は今のデータのまま使え、読み終わったら入れ替える。
    読み直しの間に入力したもの（まだ送っていない変更）は、入れ替えたあとにも残して送る ---- */
 let G_BG=false;
-async function gReloadBg(){if(G_BG)return;G_BG=true;G_BUSY=true;gBgBar(true);const tb=Date.now();
+async function gReloadBg(){if(G_BG)return;G_BG=true;G_BUSY=true;gBgBar(true);const NL=G_MOBP?'この画面のデータを読み込んでいます…':'';if(NL)busyOn(NL);const tb=Date.now();
   try{const j=await gApi({api:'boot'});G_TIME.data=Date.now()-tb;
     const keep={};COLS.forEach(c=>{const sn=G_SNAP[c]||new Map();keep[c]=(DB[c]||[]).filter(r=>sn.get(r.id)!==(r.updatedAt||''))});   /* 送っていない変更 */
     G_TIME.bg=true;await gBoot(j);G_TIME.bg=false;G_PART=false;G_MOBP=false;G_MOBR=null;G_LAZY=new Set();gCacheSave();
@@ -11766,7 +11835,7 @@ async function gReloadBg(){if(G_BG)return;G_BG=true;G_BUSY=true;gBgBar(true);con
     if(n){clearTimeout(saveTimer);saveTimer=setTimeout(saveAll,800)}
     renderAll(true)}
   catch(e){console.warn('裏での読み直しに失敗',e);if(e.auth)gAuthLost&&gAuthLost(e.message)}
-  finally{G_BG=false;G_BUSY=false;gBgBar(false)}}
+  finally{G_BG=false;G_BUSY=false;gBgBar(false);if(NL)busyOff(NL)}}
 function gBgBar(on,msg){let b=$('#gBgBar');if(on&&!b){b=document.createElement('div');b.id='gBgBar';b.className='noprint';b.innerHTML='<span class="spin"></span><span class="t"></span>';document.body.appendChild(b)}if(b){if(on)b.querySelector('.t').textContent=msg||'最新のデータを裏で読み込んでいます（このまま使えます）';b.classList.toggle('hidden',!on)}}
 /* ---- 0.21.5：開くときは「今見る分を先に、残りは裏で」。最初に最近40日より新しい分と日付のないデータを受け取って画面を出し、
    古い分はこのあと裏で受け取って足す（端末に覚えるのは、全部そろってから） ---- */
@@ -11775,16 +11844,26 @@ let G_PART=false,G_REST_TRY=0;
    ほかの画面を開いたとき・期間の外を見たとき・予定を編集するとき・PC版の画面にしたときに、全部を裏で読み込む（gNeedAll） */
 let G_MOBP=false,G_MOBR=null,G_NEED_RUN=false,G_LAZY=new Set(),G_COLS_RUN=null;
 /* 0.23.0：スマホは、選んだ画面に要る種類だけを、そのときに取りに行く（全部は読まない） */
-const MOB_TAB_COLS={car:['vehicles','parkings','parklogs','pkstate','licenses'],pend:['pends']};
-async function gNeedCols(cols){const want=(cols||[]).filter(c=>G_LAZY.has(c));if(!want.length||!gTok())return;if(G_COLS_RUN)return G_COLS_RUN;
+const MOB_TAB_COLS={car:['vehicles','parkings','parklogs','pkstate','licenses'],pend:['pends'],formg:['fgitems','fghold','fgrecs','lends','lendext'],sales:['customers','helps','sites'],rec:['reports'],set:['customers','sites'],task:['customers','sites']};
+/* 1.38.0：届くまでの間に「登録されていません」と出ると誤解するので、本文を隠して読み込み中と書く。届かなかったときも、空とは別の文にする */
+const MOB_TAB_BODY={car:1,pend:1,formg:1};
+function gTabCols(){const t=S.tab,want=MOB_TAB_COLS[t].filter(c=>G_LAZY.has(c)),el=$('#tab-'+t);if(!want.length||!gTok()){if(el)el.classList.remove('colwait','colfail');return}
+  if(G_COLS_RUN){if(el&&MOB_TAB_BODY[t])el.classList.add('colwait');G_COLS_RUN.then(ok=>{if(el)el.classList.remove('colwait');if(ok&&S.tab===t)setTimeout(()=>{if(S.tab===t)renderTab()},0)});return}   /* 別の画面の分を読んでいる最中：終わってから、この画面の分を読む */
+  if(el&&MOB_TAB_BODY[t]){el.classList.remove('colfail');el.classList.add('colwait')}
+  gNeedCols(want).then(ok=>{if(!el)return;el.classList.remove('colwait');el.classList.toggle('colfail',!ok&&!!MOB_TAB_BODY[t])})}
+async function gNeedCols(cols){const want=(cols||[]).filter(c=>G_LAZY.has(c));if(!want.length||!gTok())return true;if(G_COLS_RUN)return G_COLS_RUN;
   G_COLS_RUN=(async()=>{gBgBar(true,'この画面のデータを読み込んでいます…');try{const j=await gApi({api:'boot',phase:'cols',cols:want});
     for(const c of (j.cols||want)){const L=((j.data||{})[c]||[]).map(r=>c==='accounts'?gAcctLocal(r):r);const sn=G_SNAP[c]=G_SNAP[c]||new Map();const pend=(DB[c]||[]).filter(r=>sn.get(r.id)!==(r.updatedAt||''));
       DB[c]=mergeRecs(L,pend);L.forEach(r=>gSnapSet(c,r));G_LAZY.delete(c)}
-    snapAll();gCacheSave();renderAll(true)}catch(e){console.warn('この画面のデータを読み込めませんでした',e);toast('読み込めませんでした：'+e.message,4000)}finally{gBgBar(false);G_COLS_RUN=null}})();return G_COLS_RUN}
+    snapAll();gCacheSave();renderAll(true);return true}catch(e){console.warn('この画面のデータを読み込めませんでした',e);toast('読み込めませんでした：'+e.message,4000)}finally{gBgBar(false);G_COLS_RUN=null}})();return G_COLS_RUN}
 function gMobRange(){const td=today();let f=addDays(td,-35),t=addDays(td,65);   /* 締め日の設定がまだ無くても、今月度と来月度が入る幅 */try{const cy=currentShiftYM();const[a]=shiftRange(cy);if(a<f)f=a;const[y,m]=cy.split('-').map(Number);const nx=m===12?`${y+1}-01`:`${y}-${String(m+1).padStart(2,'0')}`;const[,b]=shiftRange(nx);if(b>t)t=b}catch(e){}return [f,t]}
 function gBootArgs(){if(!isMob())return {phase:'first'};const[f,t]=gMobRange();return {phase:'mob',from:f,to:t}}
 function gInMob(a,b){return !G_MOBP||!G_MOBR||(a>=G_MOBR[0]&&b<=G_MOBR[1])}
 function gNeedAll(){if(!G_MOBP||G_NEED_RUN||!gTok())return;G_NEED_RUN=true;Promise.resolve(gReloadBg()).finally(()=>{G_NEED_RUN=false})}
+/* 1.38.0：古い分をまだ受け取っていないときに、古い期間を開いた → 空に見えないよう、届くまで出す */
+let PART_ON=false;
+function partSync(){let from='';if(G_PART&&!G_MOBP&&gTok())from=S.tab==='cal'?String(S.view==='list'&&S.listFrom||S.cur||'').slice(0,8)+'01':S.tab==='shift'?shiftRange(S.shiftYM||currentShiftYM())[0]:S.tab==='rec'?($('#rFrom')||{}).value||'':'';
+  const need=!!from&&from<addDays(today(),-40),L='古いデータを読み込んでいます…';if(need===PART_ON)return;PART_ON=need;need?busyOn(L):busyOff(L)}
 async function gBootRest(){if(!G_PART||!gTok())return;gBgBar(true,'古いデータを裏で読み込んでいます（このまま使えます）');const tb=Date.now();
   try{const j=await gApi({api:'boot',phase:'rest'});
     if(j.epoch&&G_EPOCH&&j.epoch!==G_EPOCH){G_PART=false;gBgBar(false);return gReloadBg()}
@@ -11795,7 +11874,7 @@ async function gBootRest(){if(!G_PART||!gTok())return;gBgBar(true,'古いデー�
     G_PART=false;G_REST_TRY=0;G_TIME.restMs=Date.now()-tb;gCacheSave();snapAll();renderAll(true);
     try{const t=JSON.parse(localStorage.getItem(LS+'gBootMs')||'null');if(t){t.restMs=G_TIME.restMs;t.restN=n;localStorage.setItem(LS+'gBootMs',JSON.stringify(t))}}catch(e){}}
   catch(e){console.warn('古い分を受け取れませんでした',e);if(e.auth){gAuthLost(e.message);return}if(++G_REST_TRY<=5)setTimeout(gBootRest,Math.min(60000,5000*G_REST_TRY))}
-  finally{if(!G_PART||G_REST_TRY>5)gBgBar(false)}}
+  finally{if(!G_PART||G_REST_TRY>5)gBgBar(false);if(G_REST_TRY>5&&PART_ON){PART_ON=false;busyOff('古いデータを読み込んでいます…')}else if(!G_PART)partSync()}}
 /* ---- ほかの人の変更を受け取る ---- */
 let G_POLL_AT=0,G_POLL_OK=0,G_SAVE_AT=0;
 /* ================= 0.23.22：照合 =================
@@ -12635,9 +12714,9 @@ function renderMigBox(){const b=$('#migBox');if(!b)return;
   {storeMode='gas';const loc=await gLoc();G_TARGET=(loc.parameter&&loc.parameter.reh==='1')?'reh':'';G_DEEP=String(loc.parameter&&loc.parameter.go||'');document.body.classList.add('gasMode');
     if(G_TARGET==='reh')document.body.classList.add('reh');
     if(G_TARGET==='reh')showBanner('<b>テスト環境の保存箱です。</b><span>本番ではありません。ここで入力・変更しても本番には影響しません。LINE WORKS への通知・送信もしません。</span>');
-    setState('busy','読み込み中…');let ok=false;
+    setState('busy','読み込み中…');let ok=false;if(!gTok())bootLdOff();
     if(gTok()){let gLT=0;try{gLT=setTimeout(()=>gLoading('データを読み込んでいます…'),500);await gBoot();ok=true;setState('ok',gStateTxt());gStartPoll()}catch(e){console.warn(e);if(e.auth)gClearTok();else{setState('err','読み込めません');toast('読み込めませんでした：'+e.message,6000)}}finally{clearTimeout(gLT);gLoadingOff()}}   /* 1.25.1：端末に覚えた分ですぐ開けるときは「読み込み中」を出さない（0.5秒以上かかるときだけ） */
-    renderAll();if(!ok){showLogin()}else{await checkLogin();if(isMob()&&!G_DEEP)mobGo(mobLastTab());setTimeout(deepGo,200)}   /* 1.27.0：スマホは最後に見ていた「予定」か「出番」から始める */
+    renderAll();bootLdOff();if(!ok){showLogin()}else{await checkLogin();if(isMob()&&!G_DEEP)mobGo(mobLastTab());setTimeout(deepGo,200)}   /* 1.27.0：スマホは最後に見ていた「予定」か「出番」から始める */
     fetchHolidays(false);setupSideNav();$('#impDlg').addEventListener('close',closeImpDlg);
     setInterval(()=>{if(cfg().gasUrl&&G_TARGET!=='reh')pullGas(true)},180000);
   }

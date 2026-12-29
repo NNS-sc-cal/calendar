@@ -683,6 +683,7 @@ body:not(.mob) .tbl:not(.audtbl):not([class*="hp"])>tbody>tr>td{height:30px}
 .sh td.c .pr{position:absolute;top:0;left:2px;font-size:9px;color:var(--accent)}
 .sh .sum.bad{background:#ffe3e3;color:#c92a2a;font-weight:600}
 .fkb.cur{background:#ffd8d8;border-color:#e03131;font-weight:700}
+.furitodo{color:#1d4ed8;font-weight:600}.sh .fktodo{font-size:10px;line-height:1.2;color:#1d4ed8;white-space:nowrap}table.sh thead tr:first-child th.small.fkc{width:50px;min-width:50px;max-width:50px}
 .sh .sum.fkrem{background:#fff4e6;color:#d9480f;font-weight:600}
 .sh tfoot .grp td{font-weight:400;color:var(--sub)}
 .sh thead th.reqng{box-shadow:inset 0 -3px 0 var(--danger)}
@@ -2407,11 +2408,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.39.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.39.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=228;
+const APP_REL=229;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.39.2','2026-12-29','出番表：土日祝で、予定は入っているのに出番が未入力の日は「振出？」と表示する（今までは入力済みと同じ「振出」が薄い字で出ていて、振休残に入っていないことが分からなかった）。振休残の列には、その月度の未入力の日数を「未入力1」のように添え、列に合わせると日付が出る。振休残の数え方は今までどおりで、「日勤」を入れた日だけを数える（自動では数えない）。出番を押した画面にも、まだ数えていないことを出す。Excel の出番表も同じ表示。'],
   ['1.39.1','2026-12-29','計上・売上の変更では、担当者へ LINE WORKS の【変更】を出さない。計上先の客先を選ぶと、空だった予定の「客先」にも同じ名前が自動で入り、それが予定の変更と見なされていたのを直した（自分で「客先」を書き換えたときは、今までどおり知らせる）。対応日を過ぎた予定は、内容を変えても知らせない（予定の重なりの知らせも。GAS 1.20.1）'],
   ['1.39.0','2026-12-28','日付をカレンダーから選べるように。①マイタスク（自分のメモ）の期限を、登録するときも直すときもカレンダーで選ぶ（文字で打つ画面をやめた）。定期業務の期限の変更・今回分の作成も同じ。②スマホの予定に［📅 日程変更］。日付を直すか延期にするかを選び、担当者の空きを見ながら日を選ぶ。日を押すと、その日の出番・空いている時間・予定が下に出る。③予定の延期（PC・スマホ）でも、空きを見ながら延期先の日を選べる。④スマホの予定の編集画面で、保存ボタンが右に隠れていたのを見える位置にした。⑤スマホで「日付は未定」の延期をすると、未対応案件に登録されなかったのを直した'],
   ['1.38.0','2026-12-25','固まって見える所の直し。①Task一覧・予定を開く画面・一覧の描き方を見直し、件数が多いときに数秒止まっていたのを短くした。②待っている間は、どの画面でも「読み込んでいます…」などを出す（ダイアログを開いているときは、その手前に出す）。3秒を超えたら秒数も出す。③画面の描き直しに時間がかかるボタン・タブ・選択欄は、押した時点で「表示しています…」を先に出す（遅かった操作を端末ごとに覚える）。④ページを開いた直後の真っ白な間にも表示を出す。⑤Task一覧の取り込み（自動も）は、読み取りを裏の列で行い、その間も画面を操作できるように（前は取り込みのたびに、どの画面でも数秒以上止まっていた）。⑥確認記録は最初の500行まで表示し、［残りも表示］で全部出す。⑦スマホで、貸与物・売上・応援・作業報告書・客先の画面が空のままになることがあったのを直した（開いたときに読みに行く）。裏での保存・受け取りは、今までどおり表示しない'],
@@ -5545,6 +5547,7 @@ function coveredByPrev(sid,d,e,shiftMap){
 }
 /* 土日祝の日勤＝振替出勤：表示を「振出」にする（コードは「日」のまま。振休1日分として数えるのは今までどおり） */
 function isFuri(code,d){return code==='日'&&!!d&&isHolDay(d)}
+const FURI_TODO='予定は入っていますが、出番が未入力です。振休残にはまだ入っていません（出勤なら「日勤」を入れてください）';
 function furiDisp(code,d){return isFuri(code,d)?'振出':code}
 /* 出番表の右端の集計列（マスタで表示する列を選べる。cfg().sumHide＝隠す列） */
 function sumColDefs(){const groups=[...new Set(codesSorted().filter(c=>c.cat==='直勤務').map(c=>c.group||c.code))];
@@ -6853,17 +6856,17 @@ function renderShift(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   const sumCols=sumColsOrdered().filter(c=>!sumHide.has(c.k)&&(c.k!=='g:夏休'||(()=>{for(let x=from;x<=to;x=addDays(x,1))if(codeAllowed(codeInfo('夏休'),x))return true;return false})()));
   const dcls=d=>{const w=parseYmd(d).getDay();return holName(d)||w==0?'sun':w==6?'sat':''};const tdy=today();const xcls=d=>`${dcls(d)} ${parseYmd(d).getDay()===6||d===to?'wke':''} ${d===tdy?'today':''}`;   /* 0.14.21：週（日〜土）の終わり＝土曜と期間の最後の日に太線 */
   const FK=fkMap(to);
-  let h='<table class="sh"><thead><tr><th class="nm">担当者</th>'+days.map(d=>{const dd=parseYmd(d);const i=days.indexOf(d),rq=reqs[i],ng=rq.some(x=>x.ng);return `<th class="${xcls(d)} ${holName(d)?'hol':''} ${ng?'reqng':''}" title="${esc([holName(d),reqTip(rq)].filter(Boolean).join('\n'))}">${dd.getDate()}<div class="small">${WD[dd.getDay()]}</div>${ng?'<div class="reqmk">⚠</div>':''}</th>`}).join('')+sumCols.map(c=>`<th class="small">${esc(c.l)}</th>`).join('')+'</tr></thead><tbody>';
+  let h='<table class="sh"><thead><tr><th class="nm">担当者</th>'+days.map(d=>{const dd=parseYmd(d);const i=days.indexOf(d),rq=reqs[i],ng=rq.some(x=>x.ng);return `<th class="${xcls(d)} ${holName(d)?'hol':''} ${ng?'reqng':''}" title="${esc([holName(d),reqTip(rq)].filter(Boolean).join('\n'))}">${dd.getDate()}<div class="small">${WD[dd.getDay()]}</div>${ng?'<div class="reqmk">⚠</div>':''}</th>`}).join('')+sumCols.map(c=>`<th class="small${c.k==='fkbal'?' fkc':''}">${esc(c.l)}</th>`).join('')+'</tr></thead><tbody>';
   {const ed=ptCanPost();h+=`<tr class="gyr"><td class="nm">行事${ed?' <button type="button" class="sm" data-gyadd="" title="案内板に行事を書き込む（出番表にも出ます）">＋</button>':''}</td>`+days.map(d=>`<td class="gyc ${xcls(d)}" data-gyday="${d}" ${ed?'title="押すと、この日の行事を案内板に書き込みます"':''}><div class="gyw">${gyOn(d,S.shOffice||'').map(g=>gyChip(g)).join('')}</div></td>`).join('')+(sumCols.length?`<td colspan="${sumCols.length}"></td>`:'')+'</tr>'}   /* 0.22.0：行事の段 */
   const dayWork=days.map(()=>0),dayGroup={},dayOff={};const offW=(s,i)=>{const k=s.office||'（営業所未設定）';(dayOff[k]=dayOff[k]||days.map(()=>0))[i]++};shiftGroups.forEach(g=>dayGroup[g]=days.map(()=>0));let lastOff=null,rowN=0;
   for(const s of staff){
     if(s.office!==lastOff){lastOff=s.office;h+=`<tr class="ofc"><td class="nm"><span class="tape" style="--tape:var(--tapeG,#9fdcae)">${esc(officeDisp(s.office))}</span></td><td colspan="${days.length+sumCols.length}"></td></tr>`;rowN=0}
-    const sum={days:0,leave:0,night:0};h+=`<tr class="st ${rowN++%2?'odd':''}"><td class="nm">${esc(s.name)}<span class="rl">${esc(s.role||'')}</span></td>`;
+    const sum={days:0,leave:0,night:0},todo=[];h+=`<tr class="st ${rowN++%2?'odd':''}"><td class="nm">${esc(s.name)}<span class="rl">${esc(s.role||'')}</span></td>`;
     days.forEach((d,i)=>{
       if(segOut(s,d)){h+=`<td class="noff" title="この日は ${esc(officeDisp(offAtId(s.id,d)))} に在籍"></td>`;return}
       const my=evs.filter(e=>evOnDate(e,d)&&e.staffIds.includes(s.id));const c=shiftCellInfo(s.id,d,my,shiftMap);const ci=c.ci;
       if(c.taiki)sum.taiki=(sum.taiki||0)+1;
-      if(c.auto){sum.days+=1;dayWork[i]++;offW(s,i)}
+      if(c.auto){sum.days+=1;dayWork[i]++;offW(s,i);if(isHolDay(d))todo.push(d)}   /* 1.39.2：todo＝予定はあるが出番が未入力の土日祝（振休残には入っていない） */
       else if(ci){sum.days+=Number(ci.days||0);sum.leave+=Number(ci.leave||0);if(!c.tm.ov)sum.night+=hm2h(ci.night);
         const gk='g:'+(ci.group||ci.code),ck='c:'+ci.cat;sum[gk]=(sum[gk]||0)+1;sum[ck]=(sum[ck]||0)+1;
         sum.hw=(sum.hw||0)+hwDays(d,ci);
@@ -6882,7 +6885,7 @@ function renderShift(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
       const wkd=dcls(d),isNikkin=c.code==='日',restWk=!!wkd&&(!c.code||c.code==='休')&&!c.auto;
       const furi=!!wkd&&(isNikkin||c.auto);   /* 土日祝の日勤（予定から自動の「出」も）＝振出 */
       const furiTk=false;   /* 0.22.20：振出と待機は別もの。振出で待機の日は「振出」の文字と、待機の印の両方を出す（0.14.23〜の「振出待」1語にまとめる表示はやめた） */
-      const cdTxt=furi?furiCfg().t:isNikkin||(restWk&&c.code==='休')?'':c.sd;
+      const cdTxt=furi?furiCfg().t+(c.auto?'？':''):isNikkin||(restWk&&c.code==='休')?'':c.sd;
       const bgStyle=furi||restWk?'':isNikkin?'--bgc:#fff':ci?`--bgc:${ci.color}`:'';   /* 振出は土日祝の色のまま */
       const holdEv=c.ev.find(e=>e.tentative);const holdC=holdEv?tagOf(holdEv).color:'';
       /* 0.14.25：待機・定時・必休の目印と、振出・振出待の文字を、設定で選んだ段（上・中・下）に出す。待機は右端、定時・必休は左端 */
@@ -6894,11 +6897,11 @@ function renderShift(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
       const furiRow=furi?(furiCfg().row||'u'):'u';const furiTxtH=furi?`<b class="fzt" style="color:${furiCfg().c};${furiCfg().fs?'font-size:'+furiCfg().fs+'px':''}">${esc(cdTxt)}</b>`:'';
       /* 0.14.31：Task番号が必要な予定（NCR委託）で、この人の Task がまだ発行されていないものがある日は赤枠。不要・発行済み・依頼しない・仮押さえは赤枠なし */
       const tkNg=my.filter(tkNgE);
-      h+=`<td class="c ${xcls(d)} ${ci||restWk||furi?'':'emp'} ${restWk||furi?'rest':''} ${isNikkin&&!furi?'nk':''} ${furi?'furi':''} ${c.auto?'auto':''} ${c.warn||c.unknown?'warn':''} ${holdC?'holdday':''} ${c.outside.length?'out':''}" ${bgStyle||holdC?`style="${[bgStyle,holdC?'--hc:'+holdC:''].filter(Boolean).join(';')}"`:''} data-sh="${s.id}" data-d="${d}" data-tip="${esc((isFuri(c.code,d)?'振替出勤（土日祝の日勤。振休1日分）\n':isNikkin?(c.rec&&c.rec._virt?'日勤（空欄＝日勤）\n':'日勤\n'):'')+tip+(tkNg.length?'\n⚠ Task番号が未発行：'+tkNg.map(e=>e.title).join('、'):''))}"><div class="r1"><div class="r1row">${bgL('u')}<div class="r1c"><div class="cd"${(()=>{const fs=furi?furiCfg().fs:ci&&ci.fs;const col=furi?furiCfg().c:'';return fs||col?` style="${fs?'font-size:'+fs+'px;':''}${col?'color:'+col:''}"`:''})()}>${furiRow==='u'?esc(cdTxt):''}</div>${tmTxt?`<div class="tm ${c.tm.ov?'ov':''}">${tmTxt}</div>`:''}${ci&&ci.cat!=='振替休日'&&hwDays(d,ci)&&fkPairOk(s.id,d,c.rec)?`<div class="tm fkp" title="この休日出勤の振休を取った日">→${mdShort(c.pair)}休</div>`:''}</div>${bgR('u')}</div></div><div class="mkw${midM.length?' hasmid'+(amM.length||pmM.length?' mix':''):''}"><div class="mk am">${bgL('m')}${furiRow==='m'?furiTxtH:''}${amM.join('')}${bgR('m')}</div><div class="mk pm">${bgL('d')}${furiRow==='d'?furiTxtH:''}${pmM.join('')}${bgR('d')}</div>${midM.length?`<div class="mk mid">${midM.join('')}</div>`:''}</div>${c.note?'<i class="nt"></i>':''}</td>`;
+      h+=`<td class="c ${xcls(d)} ${ci||restWk||furi?'':'emp'} ${restWk||furi?'rest':''} ${isNikkin&&!furi?'nk':''} ${furi?'furi':''} ${c.auto?'auto':''} ${c.warn||c.unknown?'warn':''} ${holdC?'holdday':''} ${c.outside.length?'out':''}" ${bgStyle||holdC?`style="${[bgStyle,holdC?'--hc:'+holdC:''].filter(Boolean).join(';')}"`:''} data-sh="${s.id}" data-d="${d}" data-tip="${esc((c.auto&&furi?FURI_TODO+'\n':isFuri(c.code,d)?'振替出勤（土日祝の日勤。振休1日分）\n':isNikkin?(c.rec&&c.rec._virt?'日勤（空欄＝日勤）\n':'日勤\n'):'')+tip+(tkNg.length?'\n⚠ Task番号が未発行：'+tkNg.map(e=>e.title).join('、'):''))}"><div class="r1"><div class="r1row">${bgL('u')}<div class="r1c"><div class="cd"${(()=>{const fs=furi?furiCfg().fs:ci&&ci.fs;const col=furi?furiCfg().c:'';return fs||col?` style="${fs?'font-size:'+fs+'px;':''}${col?'color:'+col:''}"`:''})()}>${furiRow==='u'?esc(cdTxt):''}</div>${tmTxt?`<div class="tm ${c.tm.ov?'ov':''}">${tmTxt}</div>`:''}${ci&&ci.cat!=='振替休日'&&hwDays(d,ci)&&fkPairOk(s.id,d,c.rec)?`<div class="tm fkp" title="この休日出勤の振休を取った日">→${mdShort(c.pair)}休</div>`:''}</div>${bgR('u')}</div></div><div class="mkw${midM.length?' hasmid'+(amM.length||pmM.length?' mix':''):''}"><div class="mk am">${bgL('m')}${furiRow==='m'?furiTxtH:''}${amM.join('')}${bgR('m')}</div><div class="mk pm">${bgL('d')}${furiRow==='d'?furiTxtH:''}${pmM.join('')}${bgR('d')}</div>${midM.length?`<div class="mk mid">${midM.join('')}</div>`:''}</div>${c.note?'<i class="nt"></i>':''}</td>`;
     });
     const fk=FK.get(s.id)||{earn:0,used:0};sum.fkbal=fk.earn-fk.used;
     h+=sumCols.map(c=>{const v=sum[c.k]||0;const txt=c.k==='night'?(v?v.toFixed(1):''):(v?(c.day?fmtDay(v):String(Math.round(v*10)/10)):'');
-      if(c.k==='fkbal'){const t=`${md(to)}までの累計：休日出勤 ${fmtDay(fk.earn)}／振休・代休 ${fmtDay(fk.used)}`;return `<td class="sum ${v<0?'bad':v>0?'fkrem':''}" title="${esc(t+(v<0?'\n振替休日が休日出勤より多くなっています':v>0?'\n未消化の振替休日があります':''))}">${v||fk.earn||fk.used?fmtDay(v):''}</td>`}
+      if(c.k==='fkbal'){const t=`${md(to)}までの累計：休日出勤 ${fmtDay(fk.earn)}／振休・代休 ${fmtDay(fk.used)}`;return `<td class="sum ${v<0?'bad':v>0?'fkrem':''}" title="${esc(t+(v<0?'\n振替休日が休日出勤より多くなっています':v>0?'\n未消化の振替休日があります':'')+(todo.length?`\n出番が未入力の土日祝：${todo.map(mdShort).join('、')}（この数には入っていません。出勤なら「日勤」を入れてください）`:''))}">${v||fk.earn||fk.used||todo.length?fmtDay(v):''}${todo.length?`<div class="fktodo">未入力${todo.length}</div>`:''}</td>`}
       return `<td class="sum">${txt}</td>`}).join('')+'</tr>';
   }
   const wkc=i=>parseYmd(days[i]).getDay()===6||days[i]===to?'wke':'';
@@ -6932,6 +6935,7 @@ function openShPop(td){
    ${(()=>{const F=cfg().shiftCodes.filter(c=>c.fav&&codeInfo(c.code));return F.length?`<div class="favrow"><span class="gl">★ よく使う</span><div class="codes">${F.map(c=>btn(codeInfo(c.code))).join('')}</div></div>`:''})()}
    <div class="grps">${codeGroups(true,rec&&!rec.deleted?rec.code:'').map((g,i,a)=>`${!['通常勤務','直勤務','振替出勤'].includes(g.cat)&&(i===0||['通常勤務','直勤務','振替出勤'].includes(a[i-1].cat))?'<div class="brk"></div>':''}<div class="grp ${g.codes.length>12?'big':''}"><div class="gl">${esc(g.cat===g.group?g.cat:g.cat+'：'+g.group)}</div><div class="codes">${g.codes.map(btn).join('')}</div></div>`).join('')}</div>
    <div class="det">
+    ${!(rec&&!rec.deleted&&(rec.code||rec.taiki))&&isHolDay(d)&&shiftCellInfo(sid,d,evs,new Map(rec&&!rec.deleted?[[sid+'_'+d,rec]]:[])).auto?`<div class="small furitodo">${esc(FURI_TODO)}</div>`:''}
     ${rec&&!rec.deleted&&rec.code?`<div class="small" style="margin-top:4px"><b>${esc(rec.code)}</b> ${esc(ci?ci.label:'（未登録のコード）')}</div>
     <div class="row small" style="margin-top:4px">時刻 <input type="text" id="shSt" value="${esc(rec.start||'')}" placeholder="${esc(ci&&ci.start||'開始')}" style="width:62px"> 〜 <input type="text" id="shEt" value="${esc(rec.end||'')}" placeholder="${esc(ci&&ci.end||'終了')}" style="width:62px"><span class="muted">空欄＝コードの時刻（24時超えは25:00形式）</span></div>
     ${ci&&ci.cat==='振替休日'?fkPairButtons(sid,d,rec):ci&&(ci.pair||hwDays(d,ci))?`<div class="row small fkrow" style="margin-top:4px"><b>土日祝の出勤</b>（振休1日分）→ 振替休日の日 <input type="date" id="shPair" value="${esc(rec.pair||'')}"><span class="muted">選んで保存すると、その日に「振休」が入ります（未定なら空欄のまま）</span></div>`:''}`:'<div class="small muted" style="margin-top:4px">勤務体系コードを選ぶと入力されます（待機だけの日はコードなしで「＋待機」にチェック）</div>'}
@@ -8732,7 +8736,7 @@ function buildShiftWb(ym){
       const w0=parseYmd(d).getDay(),hol0=!!holName(d)||w0===0,sat0=!hol0&&w0===6,nk0=ci0.code==='日',rest0=(hol0||sat0)&&(!ci0.code||ci0.code==='休')&&!ci0.auto;
       const furi0=(hol0||sat0)&&(nk0||ci0.auto);
       const fillHex=rest0||furi0?(sat0?'D4EBFF':'FFDDE5'):nk0?'FFFFFF':ci?hex(ci.color):(ci0.auto?'FFFFFF':'F3F4F6');
-      let v=furi0?'振出':nk0||(rest0&&ci0.code==='休')?'':(ci0.sd||ci0.disp||'');if(ci0.tm.sm!=null&&ci&&(ci.cat!=='通常勤務'||ci0.tm.ov))v+='\n'+shFmt(ci0.tm.sm);if(ci0.taiki)v+=(v?'\n':'')+'＋待';if(ci0.teiji)v+=(v?'\n':'')+'定時';if(ci0.hikyu)v+=(v?'\n':'')+'必休';
+      let v=furi0?(ci0.auto?'振出？':'振出'):nk0||(rest0&&ci0.code==='休')?'':(ci0.sd||ci0.disp||'');if(ci0.tm.sm!=null&&ci&&(ci.cat!=='通常勤務'||ci0.tm.ov))v+='\n'+shFmt(ci0.tm.sm);if(ci0.taiki)v+=(v?'\n':'')+'＋待';if(ci0.teiji)v+=(v?'\n':'')+'定時';if(ci0.hikyu)v+=(v?'\n':'')+'必休';
       if(ci0.auto){wd++;dayCnt[i]++}else if(ci){wd+=Number(ci.days||0);lv+=Number(ci.leave||0);if(!ci0.tm.ov)nt+=hm2h(ci.night);if(ci.work)dayCnt[i]++}if(ci0.taiki)tk++;
       put(r,2+i,v,{font:{sz:8,bold:true,color:{rgb:ci0.warn?'DC2626':furi0?'1D4ED8':'111827'}},fill:{fgColor:{rgb:fillHex}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border})});
     const sc={font:{sz:9},alignment:{horizontal:'center',vertical:'center'},border};
@@ -12567,6 +12571,7 @@ function shSumHTML(sid,d,edit){const s=byId('staff',sid);if(!s)return '';const r
   const extra=[rec&&rec.taiki?'＋待機'+(rec.tkTime?'（'+esc(rec.tkTime)+'）':''):'',rec&&rec.teiji?'定時':'',rec&&rec.hikyu?'必休':''].filter(Boolean).join('・');
   return `<div class="msum"><div class="mstt" style="--c:${ci?ci.color:'#ccc'}">${dd.getMonth()+1}/${dd.getDate()}（${WD[dd.getDay()]}）${esc(s.name)}</div>
     ${row('出番',ci?`<span class="mcd" style="--bgc:${ci.color};--ci:${ink(ci.color)}">${esc(furiDisp(rec.code,d))}</span> ${esc(isFuri(rec.code,d)?'振替出勤（土日祝の日勤）':ci.label||'')}<span class="muted small">（${esc(ci.cat||'')}）</span>`:(shIsOff(d)?'休み':'日勤'))}
+    ${!(byId('shifts',sid+'_'+d)||{}).code&&isHolDay(d)&&shiftCellInfo(sid,d,evs,new Map(byId('shifts',sid+'_'+d)?[[sid+'_'+d,byId('shifts',sid+'_'+d)]]:[])).auto?row('確認',`<span class="furitodo">${esc(FURI_TODO)}</span>`):''}
     ${row('時刻',tm?`<b style="font-size:16px">${esc(tm)}</b>${t.ov?' <span class="small muted">（この日だけ変更）</span>':''}`:'')}
     ${(()=>{const f=fkTxt(sid,d,byId('shifts',sid+'_'+d));return f?row('振替',`<b style="color:#1d4ed8">${esc(f.l)}</b>`):''})()}
     ${row('ほか',esc(extra))}${row('メモ',rec&&rec.note?esc(rec.note):'')}

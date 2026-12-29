@@ -527,7 +527,29 @@ body.mob #mtFab{bottom:calc(var(--mobNavH,58px) + 76px)!important}   /* 1.16.0�
 .dpev{font-size:11.5px;color:#7c3aed}
 .dpleg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:11.5px;color:#475569}.dpleg .sw{display:inline-block;width:13px;height:11px;border-radius:4px;vertical-align:-1px;margin-right:4px}
 .dpleg .okb{box-shadow:inset 0 0 0 2px #16a34a}.dpleg .ngb{box-shadow:inset 0 0 0 2px #f59e0b}.dpleg .shc{background:#bfdbfe}.dpleg .bzc{background:#7c3aed}.dpleg .tmc{border:1.5px solid #dc2626}
-.dpbtn{padding:4px 8px}.ctcol.ctover{outline:2px dashed #2563eb;outline-offset:2px;border-radius:8px}
+.dpbtn{padding:4px 8px}
+/* 1.39.0：日付を選ぶカレンダー */
+dialog.dkdlg,dialog.dpdlg{border:0;border-radius:12px;padding:12px;box-sizing:border-box;width:min(420px,96vw);max-height:92vh;overflow:auto;background:var(--panel,#fff);color:inherit}
+dialog.dpdlg:not(.m){width:min(1060px,96vw)}dialog.dpdlg .dppop{border:0;box-shadow:none;padding:0;max-height:none!important;width:auto!important}
+.dkt,.dkh,.dkf{display:flex;align-items:center;gap:8px}.dkt{margin-bottom:8px;font-size:16px}.dkh{margin-bottom:8px}.dkh>b{min-width:104px;text-align:center;font-size:16px}.dkf{margin-top:12px;justify-content:flex-end}
+.dkin{width:100%;box-sizing:border-box;padding:8px 12px;font-size:16px;border:1px solid #94a3b8;border-radius:8px}.dkdue{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.dkg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#cbd5e1;border:1px solid #cbd5e1}
+.dkw{background:#f1f5f9;color:#1e293b;text-align:center;font-weight:700;font-size:12px;padding:2px 0}.dkw.su{color:#dc2626}.dkw.sa{color:#2563eb}
+button.dkd{border:0;border-radius:0;margin:0;padding:4px 0;min-height:46px;height:auto;background:#fff;color:#1e293b;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;line-height:1.2}
+button.dkd b{font-size:16px}button.dkd i{font-style:normal;font-size:11px;min-height:14px;color:#6d28d9;white-space:nowrap}
+button.dkd.su{background:#fff5f5}button.dkd.sa{background:#f3f7ff}button.dkd.su b{color:#dc2626}button.dkd.sa b{color:#2563eb}button.dkd.out b{opacity:.4}button.dkd.out i{opacity:.5}button.dkd.td b{text-decoration:underline 2px}button.dkd.cur{outline:3px solid #2563eb;outline-offset:-3px}
+button.dkd i.ok{color:#15803d;font-weight:700;font-size:12px}button.dkd i.ng{color:#dc2626;font-weight:700;font-size:12px}button.dkd i.mid{color:#b45309;font-weight:700;font-size:12px}button.dkd i.off{color:#64748b}
+dialog.dkdlg button:not(.dkd),dialog.dpdlg.m button:not(.dkd){min-height:36px}
+body.mob dialog.dkdlg,dialog.dpdlg.m{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:16px 16px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+dialog.dpdlg.m .dpday{border:1px solid var(--line,#d5dbe6);border-radius:8px;padding:8px;margin-top:8px;height:150px;overflow:auto;font-size:13px;line-height:1.5}
+.dpdt{font-size:15px;margin-bottom:4px}.dpp{padding:4px 0 8px;border-top:1px solid var(--line,#d5dbe6)}.dpp .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dpp .w{font-size:12px;color:#475569}.dpp.ng .w{color:#b91c1c;font-weight:700}.dpp .r2{font-size:12px;color:#475569}.dpp .r2.bz{color:#6d28d9}
+dialog.dpdlg.m .dkf button{flex:1;font-size:15px;min-height:44px}
+dialog.dpdlg.m .dkf{position:sticky;bottom:0;margin-top:0;padding-top:8px;background:var(--panel,#fff)}@media(max-height:760px){dialog.dpdlg.m .dpday{height:96px}dialog.dpdlg.m button.dkd{min-height:40px;padding:2px 0}}
+.mdtb{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;width:100%;box-sizing:border-box;height:auto!important;padding:12px!important;margin-bottom:8px;text-align:left;white-space:normal}.mdtb b{font-size:16px}.mdtb span{font-size:13px;color:#64748b}
+body.mob #e_date,body.mob #e_end,body.mob #pp_d{pointer-events:none}
+body.mob #evDlg .df{flex-wrap:wrap;gap:8px}body.mob #evDlg .df #evCancel,body.mob #evDlg .df #evSave{order:-1;flex:1 1 calc(50% - 8px);min-height:44px;font-size:16px}
+body.mob #evDlg .form,body.mob #ppDlg .form{grid-template-columns:72px minmax(0,1fr)}body.mob #evDlg .form>*,body.mob #ppDlg .form>*{min-width:0}body.mob #evDlg .form input:not([type=checkbox]):not([type=radio]),body.mob #evDlg .form textarea,body.mob #evDlg .form select,body.mob #ppDlg .form input[type=text]{max-width:100%;box-sizing:border-box}
+.ctcol.ctover{outline:2px dashed #2563eb;outline-offset:2px;border-radius:8px}
 #calSetMenu{left:auto;right:0;min-width:250px;display:flex;flex-direction:column;gap:4px;padding:8px}
 #calSetMenu button{text-align:left;white-space:nowrap}
 .calnavw{display:flex;align-items:center;gap:8px;flex:none}.calnavw .caltt{min-height:68px}
@@ -2385,11 +2407,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.38.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.39.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=226;
+const APP_REL=227;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.39.0','2026-12-28','日付をカレンダーから選べるように。①マイタスク（自分のメモ）の期限を、登録するときも直すときもカレンダーで選ぶ（文字で打つ画面をやめた）。定期業務の期限の変更・今回分の作成も同じ。②スマホの予定に［📅 日程変更］。日付を直すか延期にするかを選び、担当者の空きを見ながら日を選ぶ。日を押すと、その日の出番・空いている時間・予定が下に出る。③予定の延期（PC・スマホ）でも、空きを見ながら延期先の日を選べる。④スマホの予定の編集画面で、保存ボタンが右に隠れていたのを見える位置にした。⑤スマホで「日付は未定」の延期をすると、未対応案件に登録されなかったのを直した'],
   ['1.38.0','2026-12-25','固まって見える所の直し。①Task一覧・予定を開く画面・一覧の描き方を見直し、件数が多いときに数秒止まっていたのを短くした。②待っている間は、どの画面でも「読み込んでいます…」などを出す（ダイアログを開いているときは、その手前に出す）。3秒を超えたら秒数も出す。③画面の描き直しに時間がかかるボタン・タブ・選択欄は、押した時点で「表示しています…」を先に出す（遅かった操作を端末ごとに覚える）。④ページを開いた直後の真っ白な間にも表示を出す。⑤Task一覧の取り込み（自動も）は、読み取りを裏の列で行い、その間も画面を操作できるように（前は取り込みのたびに、どの画面でも数秒以上止まっていた）。⑥確認記録は最初の500行まで表示し、［残りも表示］で全部出す。⑦スマホで、貸与物・売上・応援・作業報告書・客先の画面が空のままになることがあったのを直した（開いたときに読みに行く）。裏での保存・受け取りは、今までどおり表示しない'],
   ['1.37.0','2026-12-25','異動の処理：従業員の所属を変えて保存すると「入力の訂正」か「異動・転勤」かを選ぶ。訂正は貸与物の所属も一緒に直し、返却の依頼は出さない。異動は、異動日と、貸与物ごとの「返却する／持っていく／あとで決める」を選ぶ。先の日付なら予約になり、当日に管理者が［異動を確定］を押して初めて変わる（自動では変わらない）。異動の前の出番表・予定は、元の営業所の表に残る。貸与物の台帳：状態を 貸出中・返却待ち・故障・紛失・返却済・廃棄 に。紛失した物と、修理に出した物は日次チェックから外れる。紛失は「見つかった・再発行した・廃棄扱い」、故障は「直った」で終わらせる。サーバー 1.20.0 とあわせて使う'],
   ['1.36.0','2026-12-25','従業員を「退職」にして保存するとき、担当のまま残っている今日以降の予定と、未返却の貸与物の件数・一覧を出して確かめる。保存したあとは一覧の行を押して、そのまま担当の付け替え・返却の入力ができる（あとからでも、従業員の画面の「状態」の横のボタンで見られる）。Excel・CSVの取込で退職にするときも、確認の表に件数を出す。端末の時計がサーバーと3分以上ずれているときは、画面の下に警告を出す（サーバー 1.19.2 が必要）'],
@@ -3351,13 +3374,13 @@ const byId=(c,id)=>IDX?idxOf('i:'+c,()=>{const m=new Map();for(const r of DB[c])
 function meId(){if(loginOn()){const s=getSess();return s?s.sid:''}return localStorage.getItem(LS+'me')||''}
 function meName(){const s=byId('staff',meId());return s?s.name:(localStorage.getItem(LS+'meName')||'')}
 /* スマホで保存してよいもの：予定（入れる・直す）・Task・確認や出発の記録・案内板の確認・最後に開いた版や表示の設定・休みの申請 */
-const MOB_PUT_OK=['events','tksolo','logs','acks','seen','reqs','parklogs','pkstate','comments','askst','mytasks','notices'];   /* 1.20.3：案内板の書き込み・編集もスマホでできる */   /* 1.7.1：案内板の返信・コメントはスマホでも全員が書ける */   /* 0.23.1：駐車場の入出庫はスマホでもできる */let MOB_PUT_TOAST=0;
+const MOB_PUT_OK=['events','tksolo','logs','acks','seen','reqs','parklogs','pkstate','comments','askst','mytasks','notices'];let MOB_PP=false;   /* 1.20.3：案内板の書き込み・編集もスマホでできる */   /* 1.7.1：案内板の返信・コメントはスマホでも全員が書ける */   /* 0.23.1：駐車場の入出庫はスマホでもできる */let MOB_PUT_TOAST=0;
 /* 1.35.1：Visitor の画面からは、自分の既読のほかは何も書かない（起動時の自動の整えも含む。サーバーでも断る） */
 function visMe(){if(!loginOn())return false;const m=byId('staff',meId());return !!(m&&m.visitor)}
 function put(c,rec){
   if(IDX)IDX={};
   if(c!=='seen'&&visMe())return rec;
-  if(typeof isMob==='function'&&isMob()&&!MOB_PUT_OK.includes(c)&&!(c==='shifts'&&typeof shEditOk==='function'&&shEditOk())){if(c!=='settings'&&Date.now()-MOB_PUT_TOAST>4000){MOB_PUT_TOAST=Date.now();toast('スマホでは見るだけです。直すときは PC（ブラウザ版）で',3500)}return rec}   /* 0.23.0 */
+  if(typeof isMob==='function'&&isMob()&&!MOB_PUT_OK.includes(c)&&!(c==='pends'&&MOB_PP)&&!(c==='shifts'&&typeof shEditOk==='function'&&shEditOk())){if(c!=='settings'&&Date.now()-MOB_PUT_TOAST>4000){MOB_PUT_TOAST=Date.now();toast('スマホでは見るだけです。直すときは PC（ブラウザ版）で',3500)}return rec}   /* 0.23.0 */
   if(c==='pends'&&typeof pdCanEdit==='function'){const o=DB.pends.find(r=>r.id===rec.id);if(o?!pdCanEdit(o):!pdCanEdit(rec)){toast(`${(o||rec).office||''}の案件は見るだけです（直せるのは自分の営業所の案件）`,3500);return rec}}if((ADM_COLS.includes(c))&&rec&&rec.id){const k=c+'|'+rec.id,L=LATE.get(k);if(L&&L.at>viewAt()){const sr=(SNAPREC[c]||new Map()).get(rec.id);if(sr){try{admMerge(c,JSON.parse(L.prev),JSON.parse(sr),rec)}catch(e){console.warn('admMerge',e)}}}LATE.delete(k)}   /* 0.23.27 */
   rec.updatedAt=nowISO();rec.updatedBy=meName();rec._cid=CID;const a=DB[c];const i=a.findIndex(r=>r.id===rec.id);if(i>=0)a[i]=rec;else a.push(rec);audRecord(c,rec);markDirty(c);return rec}
 function remove(c,id){const r=DB[c].find(r=>r.id===id);if(r){r.deleted=true;put(c,r)}}
@@ -4179,7 +4202,7 @@ function jbTplEdit(id){const t=JSON.parse(JSON.stringify(id?byId('rtpl',id):{id:
   d.onclick=ev=>{const x=ev.target;if(x.closest('[data-jtx]')){d.close();return}if(x.closest('[data-jsadd]')){sync();t.steps.push({name:'',off:0});draw();return}
     const dl=x.closest('[data-jsdel]');if(dl){sync();t.steps.splice(+dl.dataset.jsdel,1);draw();return}
     if(x.closest('[data-jtdel]')){if(!confirm(`業務「${t.name}」を削除しますか？\n（これまでの回の記録は残ります）`))return;remove('rtpl',t.id);d.close();renderJobs();toast('削除しました');return}
-    if(x.closest('[data-jtone]')){sync();const due=prompt('今回分の期限（例：2027-01-15）',today());if(!due||!/^\d{4}-\d{2}-\d{2}$/.test(due))return;put('rjobs',jbMake(t,due));d.close();S.jbV='month';renderJobs();toast('今回分を作りました');return}
+    if(x.closest('[data-jtone]')){sync();dayPick({title:'今回分の期限',value:today()}).then(due=>{if(!due)return;put('rjobs',jbMake(t,due));d.close();S.jbV='month';renderJobs();toast('今回分を作りました')});return}
     if(x.closest('[data-jtok]')){sync();if(!t.name){alert('業務の名前を入れてください');return}t.steps=t.steps.filter(y=>String(y.name||'').trim());if(!t.steps.length)t.steps=[{name:t.name,off:0}];if(t.rule.kind==='months'&&!(t.rule.months||[]).length){alert('月を選んでください');return}
       const isNew=t._new;delete t._new;if(isNew)t.createdAt=nowISO();t.to=t.toAll?jbAdminsOf(t.office):(isNew||JB_WASALL||!(t.to||[]).length?[meId()].filter(Boolean):t.to);put('rtpl',t);const sy=isNew?'':jbSyncTpl(t);d.close();renderJobs();toast((isNew?'業務を追加しました':'業務を保存しました')+sy,sy?4500:2500)}};
   draw();d.showModal()}
@@ -4201,7 +4224,7 @@ function jbOpen(id){const j0=byId('rjobs',id);if(!j0)return;const j=JSON.parse(J
   d.onclick=ev=>{const x=ev.target;if(x.closest('[data-jbx]')){save();d.close();renderJobs();return}
     const dn=x.closest('[data-jbdo]');if(dn){const s=j.steps[+dn.dataset.jbdo];s.doneAt=nowISO();s.doneBy=meName()||'';save();draw();toast('完了にしました');return}
     const un=x.closest('[data-jbun]');if(un){const i=+un.dataset.jbun;j.steps.forEach((s,k)=>{if(k>=i){s.doneAt='';s.doneBy=''}});save();draw();return}
-    if(x.closest('[data-jbdue]')){const nd=prompt('この回の期限（例：2027-01-15）',j.due);if(!nd||!/^\d{4}-\d{2}-\d{2}$/.test(nd))return;const diff=Math.round((parseYmd(nd)-parseYmd(j.due))/864e5);j.due=nd;j.steps.forEach(s=>{if(s.due)s.due=addDays(s.due,diff)});save();draw();return}
+    if(x.closest('[data-jbdue]')){dayPick({title:'この回の期限',value:j.due}).then(nd=>{if(!nd||nd===j.due)return;const diff=Math.round((parseYmd(nd)-parseYmd(j.due))/864e5);j.due=nd;j.steps.forEach(s=>{if(s.due)s.due=addDays(s.due,diff)});save();draw()});return}
     if(x.closest('[data-jbdel]')){if(!confirm('この回を削除しますか？'))return;remove('rjobs',j.id);d.close();renderJobs();return}};
   d.addEventListener('close',()=>{try{if(S.tab==='jobs')renderJobs();renderJbSide()}catch(e){}},{once:true});draw();d.showModal()}
 document.addEventListener('change',ev=>{if(ev.target.id==='jbOffSel'){S.jbOff=ev.target.value;renderJobs()}});
@@ -4221,7 +4244,7 @@ function mtDueTxt(x){if(!x.due)return '期限なし';const d=Math.round((parseYm
 function mtAdd(title,due){title=String(title||'').trim();if(!title)return false;if(!meId()){toast('ログインしてから使えます');return false}const n=nowISO();put('mytasks',{id:uid(),owner:meId(),title:title.slice(0,200),due:due||'',done:'',createdAt:n});mtRefresh();toast('マイタスクに追加しました');return true}
 function mtRefresh(){try{if(S.tab==='asks')renderAsks();if(S.tab==='portal')renderMtPortal();mtSheetDraw();renderScBadge()}catch(e){}}
 function mtRow(x){const late=x.due&&x.due<today()&&!x.done;return `<div class="mtrow${late?' late':''}${x.done?' done':''}"><input type="checkbox" data-mtchk="${x.id}"${x.done?' checked':''} title="済んだらチェック"><span class="mtt" data-mted="${x.id}" title="${esc(x.title)}（押すと直せます）">${esc(x.title)}</span><span class="mtd">${esc(mtDueTxt(x))}</span><button class="sm mtdel" data-mtdel="${x.id}" title="消す">🗑</button></div>`}
-function mtQuick(ctx){return `<div class="mtq" data-mtq="${ctx}"><input class="mtin" placeholder="やること（自分だけが見えます）" maxlength="200" enterkeyhint="done"><div class="mtchips"><span class="chipk"><input type="hidden" class="mtdue" value="none">${[['today','今日'],['tom','明日'],['week','今週'],['none','期限なし']].map(([k,l])=>`<button type="button" data-mtdk="${k}" class="${k==='none'?'on':''}">${l}</button>`).join('')}</span><input type="date" class="mtdate" title="日付で決める"><button class="primary" data-mtadd>追加</button></div></div>`}
+function mtQuick(ctx){return `<div class="mtq" data-mtq="${ctx}"><input class="mtin" placeholder="やること（自分だけが見えます）" maxlength="200" enterkeyhint="done"><div class="mtchips"><span class="chipk"><input type="hidden" class="mtdue" value="none">${[['today','今日'],['tom','明日'],['week','今週'],['none','期限なし']].map(([k,l])=>`<button type="button" data-mtdk="${k}" class="${k==='none'?'on':''}">${l}</button>`).join('')}<button type="button" data-mtcal title="カレンダーで選ぶ">📅 日付</button></span><input type="hidden" class="mtdate"><button class="primary" data-mtadd>追加</button></div></div>`}
 function mtBlock(ctx){const L=mtOpen(),D=mtMine().filter(x=>x.done).sort((a,b)=>String(b.done).localeCompare(String(a.done))).slice(0,10);
   return `<div class="mtbox"><h3 class="akh" style="margin-top:0">🗒 自分のメモ（備忘）<span class="small muted" style="font-weight:400">　ほかの人・管理者からは見えません</span></h3>${mtQuick(ctx)}<div class="mtlist">${L.length?L.map(mtRow).join(''):'<div class="small muted" style="padding:8px">まだありません。上に入れて［追加］を押すと増えます。</div>'}</div>${D.length?`<details class="mtdone"><summary class="small muted">済んだもの（最近の${D.length}件）</summary>${D.map(mtRow).join('')}</details>`:''}</div>`}
 function renderMtPortal(){const b=$('#ptMt');if(!b)return;const p=b.closest('.panel');if(p)p.classList.toggle('hidden',!meId());if(!meId())return;const L=mtOpen();b.innerHTML=mtQuick('pt')+`<div class="mtlist">${L.length?L.slice(0,12).map(mtRow).join(''):'<div class="small muted" style="padding:4px">やることはありません</div>'}${L.length>12?`<div class="small muted">ほか ${L.length-12}件（［一覧］で全部）</div>`:''}</div>`;
@@ -4229,17 +4252,38 @@ function renderMtPortal(){const b=$('#ptMt');if(!b)return;const p=b.closest('.pa
 function mtSheetDraw(){const d=$('#mtSheet');if(!d||!d.open)return;const box=d.querySelector('.mtsbody');if(box){const keep=box.querySelector('.mtin');const v=keep?keep.value:'';box.innerHTML=mtBlock('mob');const ni=box.querySelector('.mtin');if(ni&&v)ni.value=v}}
 function mtSheetOpen(){if(!meId()){toast('ログインしてから使えます');return}let d=$('#mtSheet');if(!d){d=document.createElement('dialog');d.id='mtSheet';d.className='mtsheet';d.innerHTML='<div class="row" style="gap:8px;margin-bottom:8px"><b style="font-size:16px">マイタスク</b><span class="grow"></span><button data-mtsx>閉じる</button></div><div class="mtsbody"></div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-mtsx]'))d.close()})}
   d.showModal();mtSheetDraw();setTimeout(()=>{const i=d.querySelector('.mtin');if(i)i.focus()},60)}
-function mtEdit(id){const x0=byId('mytasks',id);if(!x0||x0.owner!==meId())return;const t=prompt('やること',x0.title);if(t===null)return;if(!t.trim()){alert('空にはできません。消すときは 🗑 を押してください');return}const dd=prompt('期限（例：2026-12-20。空なら期限なし）',x0.due||'');if(dd===null)return;if(dd&&!/^\d{4}-\d{2}-\d{2}$/.test(dd.trim())){alert('日付は 2026-12-20 の形で入れてください');return}put('mytasks',Object.assign({},x0,{title:t.trim(),due:dd.trim()}));mtRefresh()}
+/* 1.39.0：日付を選ぶ小さなカレンダー。1回押すとその日に決まる。返り値：日付／''（期限なし）／null（やめた） */
+function dkGrid(ym,cur){const [y,m]=ym.split('-').map(Number),st=new Date(y,m-1,1);st.setDate(1-st.getDay());const me=meId(),a=ymd(st),b=addDays(a,41);
+  const mine=me&&gInMob(a,b)?live('events').filter(e=>!evDead(e)&&!e.dateTbd&&(e.staffIds||[]).includes(me)&&e.date<=b&&evEnd(e)>=a):[];
+  let g=[...WD].map((w,i)=>`<div class="dkw${i===0?' su':i===6?' sa':''}">${w}</div>`).join('');
+  for(let i=0;i<42;i++){const d=addDays(a,i),dt=parseYmd(d),wd=dt.getDay(),inM=dt.getMonth()===m-1;if(i>=35&&wd===0&&!inM)break;const hol=holName(d),n=mine.filter(e=>evOnDate(e,d)).length;
+    g+=`<button type="button" class="dkd${inM?'':' out'}${wd===0||hol?' su':wd===6?' sa':''}${d===cur?' cur':''}${d===today()?' td':''}" data-dkd="${d}" aria-label="${md(d)}${hol?' '+esc(hol):''}${n?' 予定'+n+'件':''}"><b>${dt.getDate()}</b><i>${n?'予定'+n:''}</i></button>`}
+  return `<div class="dkh"><button type="button" data-dkm="-1" aria-label="前の月">◀</button><b>${y}年${m}月</b><button type="button" data-dkm="1" aria-label="次の月">▶</button><span class="grow"></span><button type="button" data-dkm="0">今月</button></div><div class="dkg">${g}</div>`}
+function dkMove(ym,k){if(!k)return today().slice(0,7);const [y,m]=ym.split('-').map(Number);return ymd(new Date(y,m-1+k,1)).slice(0,7)}
+function dayPick(o){return new Promise(res=>{let ym=(o.value||today()).slice(0,7),ret=null;const d=document.createElement('dialog');d.className='dkdlg';
+  const draw=()=>{d.innerHTML=`<div class="dkt"><b>${esc(o.title||'日付を選ぶ')}</b><span class="grow"></span><button type="button" data-dkx>✕</button></div>${dkGrid(ym,o.value||'')}${o.none?'<div class="dkf"><button type="button" data-dkn>期限なしにする</button></div>':''}`};
+  d.addEventListener('click',ev=>{const t=ev.target;if(t===d||t.closest('[data-dkx]')){d.close();return}const m=t.closest('[data-dkm]');if(m){ym=dkMove(ym,Number(m.dataset.dkm));draw();return}
+    if(t.closest('[data-dkn]')){ret='';d.close();return}const c=t.closest('[data-dkd]');if(c){ret=c.dataset.dkd;d.close()}});
+  d.addEventListener('close',()=>{d.remove();res(ret)},{once:true});document.body.appendChild(d);draw();d.showModal()})}
+function mtEdit(id){const x0=byId('mytasks',id);if(!x0||x0.owner!==meId())return;let due=x0.due||'',ym=(due||today()).slice(0,7);const d=document.createElement('dialog');d.className='dkdlg';
+  d.innerHTML=`<div class="dkt"><b>自分のメモを直す</b><span class="grow"></span><button type="button" data-dkx>✕</button></div><input class="dkin" maxlength="200" value="${esc(x0.title)}" aria-label="やること"><div class="dkdue"></div><div class="dkcal"></div><div class="dkf"><button type="button" data-dkx>やめる</button><button type="button" class="primary" data-dks>保存</button></div>`;
+  const draw=()=>{const Q=[['today','今日'],['tom','明日'],['week','今週'],['none','期限なし']].map(([k,l])=>{const v=mtDueOf(k);return `<button type="button" data-dkq="${v}" class="${v===due?'on':''}">${l}</button>`}).join('');
+    d.querySelector('.dkdue').innerHTML=`<div>期限：<b>${esc(due?mtDueTxt({due}):'なし')}</b></div><span class="chipk">${Q}</span>`;d.querySelector('.dkcal').innerHTML=dkGrid(ym,due)};
+  d.addEventListener('click',ev=>{const t=ev.target;if(t===d||t.closest('[data-dkx]')){d.close();return}const m=t.closest('[data-dkm]');if(m){ym=dkMove(ym,Number(m.dataset.dkm));draw();return}
+    const q=t.closest('[data-dkq]');if(q){due=q.dataset.dkq;if(due)ym=due.slice(0,7);draw();return}const c=t.closest('[data-dkd]');if(c){due=c.dataset.dkd;draw();return}
+    if(t.closest('[data-dks]')){const v=d.querySelector('.dkin').value.trim();if(!v){alert('空にはできません。消すときは 🗑 を押してください');return}const x=byId('mytasks',id);d.close();if(!x){toast('このメモは、すでに消されています');return}put('mytasks',Object.assign({},x,{title:v,due}));mtRefresh()}});
+  d.addEventListener('close',()=>d.remove(),{once:true});document.body.appendChild(d);draw();d.showModal();if(isMob())document.activeElement&&document.activeElement.blur();else d.querySelector('.dkin').focus()}
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
-  const dk=t.closest('[data-mtdk]');if(dk){const q=dk.closest('.mtq');q.querySelectorAll('[data-mtdk]').forEach(b=>b.classList.toggle('on',b===dk));q.querySelector('.mtdue').value=dk.dataset.mtdk;q.querySelector('.mtdate').value='';return}
-  const ad=t.closest('[data-mtadd]');if(ad){const q=ad.closest('.mtq'),i=q.querySelector('.mtin'),dt=q.querySelector('.mtdate').value;const due=dt?dt:mtDueOf(q.querySelector('.mtdue').value);if(!i.value.trim()){i.focus();return}const v=i.value;i.value='';if(!mtAdd(v,due))i.value=v;return}
+  const dk=t.closest('[data-mtdk]');if(dk){const q=dk.closest('.mtq');q.querySelectorAll('[data-mtdk]').forEach(b=>b.classList.toggle('on',b===dk));q.querySelector('.mtdue').value=dk.dataset.mtdk;mtDateSet(q,'');return}
+  const cb=t.closest('[data-mtcal]');if(cb){const q=cb.closest('.mtq');dayPick({title:'期限を選ぶ',value:q.querySelector('.mtdate').value}).then(v=>{if(v&&q.isConnected){q.querySelectorAll('[data-mtdk]').forEach(b=>b.classList.remove('on'));mtDateSet(q,v)}});return}
+  const ad=t.closest('[data-mtadd]');if(ad){const q=ad.closest('.mtq'),i=q.querySelector('.mtin'),dt=q.querySelector('.mtdate').value;const due=dt?dt:mtDueOf(q.querySelector('.mtdue').value);if(!i.value.trim()){i.focus();return}const v=i.value;i.value='';if(!mtAdd(v,due))i.value=v;else if(dt&&q.isConnected){mtDateSet(q,'');const n=q.querySelector('[data-mtdk=none]');if(n)n.click()}return}
   const ck=t.closest('[data-mtchk]');if(ck){const x=byId('mytasks',ck.dataset.mtchk);if(x&&x.owner===meId()){put('mytasks',Object.assign({},x,{done:ck.checked?nowISO():''}));setTimeout(mtRefresh,ck.checked?250:0)}return}
   const de=t.closest('[data-mtdel]');if(de){const x=byId('mytasks',de.dataset.mtdel);if(x&&x.owner===meId()&&confirm(`「${x.title}」を消しますか？`)){remove('mytasks',x.id);mtRefresh()}return}
   const ed=t.closest('[data-mted]');if(ed){mtEdit(ed.dataset.mted);return}
   const ag=t.closest('[data-akgo]');if(ag){akOpen(ag.dataset.akgo);return}
   if(t.closest('#mtFab')){mtSheetOpen();return}});
 document.addEventListener('keydown',ev=>{if(ev.key!=='Enter'||ev.isComposing||!ev.target.classList||!ev.target.classList.contains('mtin'))return;ev.preventDefault();const b=ev.target.closest('.mtq').querySelector('[data-mtadd]');if(b)b.click()});
-document.addEventListener('change',ev=>{if(ev.target.classList&&ev.target.classList.contains('mtdate')){const q=ev.target.closest('.mtq');if(ev.target.value)q.querySelectorAll('[data-mtdk]').forEach(b=>b.classList.remove('on'))}});
+function mtDateSet(q,v){q.querySelector('.mtdate').value=v;const b=q.querySelector('[data-mtcal]');b.classList.toggle('on',!!v);b.textContent='📅 '+(v?md(v):'日付')}
 /* ---- 依頼・割り振り ---- */
 const AK_ANS={check:'完了チェックだけ',text:'文字で回答',file:'提出物（リンク）'};
 function akCanCreate(){if(typeof isMob==='function'&&isMob())return false;if(!loginOn())return true;const s=byId('staff',meId());if(!s)return false;if(s.access==='admin')return true;return Object.values(staffLv(s)).some(v=>Number(v)>=2)}
@@ -5182,59 +5226,94 @@ function renderTplMaster(){const box=$('#mTpls');if(!box)return;const L=evTpls()
 /* 1.18.0：予定の画面の日付カレンダー。チェックした担当者の出番と空き状況（8時〜22時の帯）を日ごとに見ながら日付を選ぶ */
 const DP={open:false,ym:'',target:'e_date'};
 const DP_H0=8*60,DP_H1=22*60;
-function dpStaff(){const ids=new Set($$('#e_staff input:checked').map(i=>i.value));return staffSorted(true,true).filter(s=>ids.has(s.id))}   /* 並びは従業員の並び順（おすすめ順で入れ替わらないように） */
-function dpSel(){const ad=$('#e_allday')&&$('#e_allday').checked,tt=$('#e_ttbd')&&$('#e_ttbd').checked;if(ad||tt)return null;const a=shMin($('#e_st')&&$('#e_st').value),b0=shMin($('#e_et')&&$('#e_et').value);if(a==null||b0==null)return null;let b=b0;if(b<=a)b+=1440;return {a,b}}
+/* 1.39.0：予定の延期（延期先の日）でも使う。スマホは、日を押すとその日の出番・空き・予定を下に出し、ボタンで決める */
+const dpIsPp=()=>DP.target==='pp_d';
+function dpEv(){return dpIsPp()?byId('events',PP&&PP.id):EV}
+function dpIds(){return dpIsPp()?(($('#pp_keep')||{}).checked===false?[]:(dpEv()||{}).staffIds||[]):$$('#e_staff input:checked').map(i=>i.value)}
+function dpOff(){const e=dpEv()||{},me=byId('staff',meId());return e.office||(me&&me.office)||''}
+function dpSpan(){const e=dpIsPp()&&dpEv();return e&&e.endDate&&e.endDate>e.date?dayLen(e.date,e.endDate):0}
+function dpPs(ST,d,others,sel){const n=dpSpan(),P0=ST.map(s=>dpPerson(s,d,others,sel));for(let i=1;i<=n;i++){const x=addDays(d,i);P0.forEach(p=>{if(!p.ok)return;const q=dpPerson(p.s,x,others,sel);if(!q.ok){p.ok=false;p.why=md(x)+' '+q.why}})}return P0}
+function dpStaff(){const ids=new Set(dpIds());DP.any=false;const L=staffSorted(true,true).filter(s=>ids.has(s.id));if(L.length||!isMob())return L;DP.any=true;const o=dpOff();return staffSorted(true).filter(s=>staffStatus(s)==='在職'&&(!o||officeMatch(s.office,o)))}   /* 並びは従業員の並び順（おすすめ順で入れ替わらないように） */
+function dpSel(){if(dpIsPp()){const o=dpEv(),tm=(document.querySelector('input[name=pp_t]:checked')||{}).value;if(!o||tm==='tbd'||tm!=='set'&&(o.allDay||o.timeTbd))return null;const a=shMin(tm==='set'?$('#pp_st').value:o.startTime);let b=shMin(tm==='set'?$('#pp_et').value:o.endTime);if(a==null||b==null)return null;if(b<=a)b+=1440;return {a,b}}
+  const ad=$('#e_allday')&&$('#e_allday').checked,tt=$('#e_ttbd')&&$('#e_ttbd').checked;if(ad||tt)return null;const a=shMin($('#e_st')&&$('#e_st').value),b0=shMin($('#e_et')&&$('#e_et').value);if(a==null||b0==null)return null;let b=b0;if(b<=a)b+=1440;return {a,b}}
 function dpBusy(sid,d,others){/* その人のその日の予定の時間（分）。終日・何日にもまたがる予定はその日全部 */const L=[];
   for(const o of others){if(!(o.staffIds||[]).includes(sid)||!evOnDate(o,d))continue;const multi=o.endDate&&o.endDate!==o.date;
     if(o.allDay||o.timeTbd||multi||!o.startTime){L.push({a:0,b:2880,t:o.title,ad:true});continue}let a=shMin(o.startTime),b=shMin(o.endTime);if(a==null)continue;if(b==null)b=a+60;if(b<=a)b+=1440;L.push({a,b,t:o.title})}
   return L.sort((x,y)=>x.a-y.a)}
 function dpPerson(s,d,others,sel){const rr=shRecOrDef(byId('shifts',s.id+'_'+d),d);const rec=rr.rec,code=rec&&rec.code||'',ci=code?codeInfo(code):null;
   const work=!!(ci&&ci.work)||!!(rec&&rec.taiki);const tm=shiftTimes(rec,ci);const busy=dpBusy(s.id,d,others);
-  let sm=tm.sm!=null?tm.sm:DP_H0,em=tm.em!=null?tm.em:DP_H1;
+  const nt=tm.sm==null;let sm=tm.sm!=null?tm.sm:DP_H0,em=tm.em!=null?tm.em:DP_H1;
   if(code==='AM休')sm=Math.max(sm,720);if(code==='PM休')em=Math.min(em,720);tm.sm=sm;tm.em=em;   /* 午前半休は12時から、午後半休は12時まで（出番表の半日の帯と同じ決まり） */
   /* 空き＝出番の時間から予定の時間を引いたもの */let free=[];if(work){let cur=sm;for(const b of busy){if(b.b<=cur)continue;if(b.a>cur)free.push([cur,Math.min(b.a,em)]);cur=Math.max(cur,b.b);if(cur>=em)break}if(cur<em)free.push([cur,em]);free=free.filter(([a,b])=>b>a)}
   let ok;if(!work)ok=false;else if(!sel)ok=!busy.some(b=>b.ad);else ok=sel.a>=sm&&sel.b<=em&&!busy.some(b=>b.a<sel.b&&b.b>sel.a);
   const why=!work?(code?`出番が「${code}」（休み）`:'出番なし'):!sel?(ok?'出勤':'終日の予定あり'):ok?'この時間は空いている':(sel.a<sm||sel.b>em)?'この時間は出番の外':'この時間に予定あり';
-  return {s,code,ci,def:rr.def,work,sm:tm.sm,em:tm.em,busy,free,ok,why}}
+  return {s,code,ci,nt,def:rr.def,work,sm:tm.sm,em:tm.em,busy,free,ok,why}}
 function dpBar(p,sel){const W=DP_H1-DP_H0,pc=v=>(Math.max(0,Math.min(W,v-DP_H0))/W*100).toFixed(1)+'%',wd=(a,b)=>(Math.max(0,Math.min(DP_H1,b)-Math.max(DP_H0,a))/W*100).toFixed(1)+'%';
   if(!p.work)return '<span class="dpbar off"></span>';const sm=p.sm!=null?p.sm:DP_H0,em=p.em!=null?p.em:DP_H1;let h=`<i class="sh" style="left:${pc(sm)};width:${wd(sm,em)}"></i>`;
   for(const b of p.busy)h+=`<i class="bz" style="left:${pc(b.a)};width:${wd(b.a,b.b)}"></i>`;if(sel)h+=`<i class="tm" style="left:${pc(sel.a)};width:${wd(sel.a,sel.b)}"></i>`;
   const nx=em>DP_H1?`<em class="nx">→${shFmt(em)}</em>`:'';return `<span class="dpbar">${h}${nx}</span>`}
 function dpTip(p){const f=m=>shFmt(m);const L=[`${p.s.name}：${p.code||'出番なし'}${p.def?'（未入力のため'+(p.work?'出勤':'休み')+'扱い）':''}${p.sm!=null&&p.work?' '+f(p.sm)+'〜'+f(p.em):''}`];
   if(p.work)L.push(p.free.length?'空き '+p.free.map(([a,b])=>f(a)+'〜'+f(b)).join('、'):'空きなし');p.busy.forEach(b=>L.push('予定 '+(b.ad?'終日':f(b.a)+'〜'+f(b.b))+' '+b.t));L.push(p.why);return L.join('\n')}
-function dpDraw(){const P=document.getElementById('dpPop');if(!P||!DP.open)return;const [y,m]=DP.ym.split('-').map(Number);const first=new Date(y,m-1,1),st=new Date(first);st.setDate(1-first.getDay());
-  const ST=dpStaff(),sel=dpSel(),others=live('events').filter(x=>x.id!==(EV&&EV.id)&&!evDead(x));const cur=$('#'+DP.target).value||'',td=today();
+function dpDraw(){return withIdx(()=>DP.m?dpDrawM():dpDraw_x())}
+function dpDraw_x(){const P=document.getElementById('dpPop');if(!P||!DP.open)return;const [y,m]=DP.ym.split('-').map(Number);const first=new Date(y,m-1,1),st=new Date(first);st.setDate(1-first.getDay());
+  const ST=dpStaff(),sel=dpSel(),others=dpOthers(ymd(st),addDays(ymd(st),41+dpSpan()));const cur=$('#'+DP.target).value||'',td=today();
   const show=ST.slice(0,3),more=ST.length-show.length;let g=[...WD].map((w,i)=>`<div class="dpw${i===0?' su':i===6?' sa':''}">${w}</div>`).join('');
   for(let i=0;i<42;i++){const dt=new Date(st);dt.setDate(st.getDate()+i);const d=ymd(dt);const inM=dt.getMonth()===m-1;if(i>=35&&!inM&&dt.getDay()===0)break;
-    const hol=holName(d),wd=dt.getDay();const PS=ST.map(s=>dpPerson(s,d,others,sel));const allOff=PS.length&&PS.every(p=>!p.work);
+    const hol=holName(d),wd=dt.getDay();const PS=dpPs(ST,d,others,sel);const allOff=PS.length&&PS.every(p=>!p.work);
     const st2=!PS.length||allOff?'':PS.every(p=>p.ok)?' ok':' ng';const nEv=new Set(PS.flatMap(p=>p.busy.map(b=>b.t+'|'+b.a))).size;
     g+=`<div class="dpd${inM?'':' out'}${wd===0||hol?' su':wd===6?' sa':''}${st2}${d===cur?' cur':''}${d===td?' td':''}" data-dpd="${d}" title="${esc(PS.map(dpTip).join('\n\n')||d)}"><div class="dn">${dt.getDate()}${hol?` <span>${esc(hol)}</span>`:''}</div>`+
       show.map(s=>{const p=PS.find(x=>x.s.id===s.id);return `<div class="dpr" data-dps="${s.id}"><span class="k ${p.work?'w':'o'}${p.def?' df':''}" style="${p.ci&&p.work?`--bgc:${p.ci.color}`:''}">${esc(p.code||'－')}</span><span class="nm">${esc(s.short||s.name)}</span>${dpBar(p,sel)}<b class="mk ${p.ok?'o':'x'}">${p.ok?'○':'×'}</b></div>`}).join('')+
       (more?`<div class="small muted">ほか ${more}人（${PS.slice(3).filter(p=>p.ok).length}人 ○）</div>`:'')+(nEv?`<div class="dpev">予定 ${nEv}件</div>`:'')+`</div>`}
   P.querySelector('.dpgrid').innerHTML=g;P.querySelector('.dpym').textContent=`${y}年${m}月`;setTimeout(dpPlace,0);
   P.querySelector('.dpwho').innerHTML=ST.length?`チェックした担当者 ${ST.map(s=>`<span class="p">${esc(s.short||s.name)}</span>`).join('')}${sel?`<span class="small muted">　選んでいる時間 ${shFmt(sel.a)}〜${shFmt(sel.b)}</span>`:'<span class="small muted">　時間が未入力・終日なので、出勤しているかで色を付けます</span>'}`:'<span class="small muted">担当者にチェックを入れると、出番と空き状況が出ます</span>'}
-function dpOpen(target){const inp=$('#'+target);if(!inp)return;DP.target=target;const v=inp.value||($('#e_date')&&$('#e_date').value)||today();DP.ym=v.slice(0,7);DP.open=true;
-  let P=document.getElementById('dpPop');if(P)P.remove();const host=inp.closest('dialog')||document.body;P=document.createElement('div');P.id='dpPop';P.className='dppop';host.appendChild(P);
-  P.innerHTML=`<div class="dph"><button type="button" class="sm" data-dpm="-1">◀</button><b class="dpym"></b><button type="button" class="sm" data-dpm="1">▶</button><button type="button" class="sm" data-dpm="0">今日</button><span class="small muted">　${target==='e_end'?'終わりの日':'日付'}を選びます</span><span class="grow"></span><button type="button" class="sm" data-dpx title="閉じる（Esc）">✕</button></div><div class="dpwho"></div><div class="dpgrid"></div>
+function dpOthers(a,b){const id=(dpEv()||{}).id;return live('events').filter(x=>x.id!==id&&!evDead(x)&&!x.dateTbd&&x.date&&x.date<=b&&evEnd(x)>=a)}
+/* スマホ：まだ届いていない期間を「空き」と見せないように、届くまで印を出さない */
+function dpReady(a,b){if(gInMob(a,b))return true;gNeedAll();clearTimeout(DP.wt);DP.wt=setTimeout(()=>{if(DP.open)dpDraw()},500);return false}
+function dpDrawM(){const P=document.getElementById('dpPop');if(!P||!DP.open)return;const [y,m]=DP.ym.split('-').map(Number);const f=new Date(y,m-1,1);f.setDate(1-f.getDay());const a=ymd(f),b=addDays(a,41+dpSpan());
+  const rdy=dpReady(a,b),ST=dpStaff(),sel=dpSel(),others=rdy?dpOthers(a,b):[];let g=[...WD].map((w,i)=>`<div class="dkw${i===0?' su':i===6?' sa':''}">${w}</div>`).join('');
+  for(let i=0;i<42;i++){const d=addDays(a,i),dt=parseYmd(d),wd=dt.getDay(),inM=dt.getMonth()===m-1;if(i>=35&&wd===0&&!inM)break;const hol=holName(d);let c='',t='';
+    if(rdy&&ST.length){const PS=dpPs(ST,d,others,sel),n=PS.filter(p=>p.ok).length;if(PS.every(p=>!p.work)){c='off';t='休'}else if(DP.any){c=n?'ok':'ng';t=n?'空'+n:'×'}else if(n===PS.length){c='ok';t='○'}else if(n){c='mid';t=n+'/'+PS.length}else{c='ng';t='×'}}
+    g+=`<button type="button" class="dkd${inM?'':' out'}${wd===0||hol?' su':wd===6?' sa':''}${d===DP.day?' cur':''}${d===today()?' td':''}" data-dpd="${d}" aria-label="${md(d)} ${t}"><b>${dt.getDate()}</b><i class="${c}">${t}</i></button>`}
+  P.querySelector('.dpgrid').innerHTML=g;P.querySelector('.dpym').textContent=`${y}年${m}月`;
+  P.querySelector('.dpwho').innerHTML=(DP.any?`<span>担当者が未定なので、${esc(dpOff()?officeDisp(dpOff())+' で ':'')}空いている人数を出しています</span>`:ST.map(s=>`<span class="p">${esc(s.short||s.name)}</span>`).join(''))+`<span class="small muted">${sel?shFmt(sel.a)+'〜'+shFmt(sel.b)+' で判定':'終日・時間未定なので、出勤と終日の予定で判定'}</span>`;
+  const D=P.querySelector('.dpday'),B=P.querySelector('[data-dpgo]');const d=DP.day;B.classList.toggle('hidden',!d);
+  if(!rdy){D.innerHTML='<div class="muted">この期間の予定を読み込んでいます…</div>';B.classList.add('hidden');return}
+  if(!d){D.innerHTML='<div class="muted">日を押すと、その日の出番と空いている時間が出ます</div>';return}
+  const oth=d>=a&&addDays(d,dpSpan())<=b?others:dpOthers(d,addDays(d,dpSpan())),PS=dpPs(ST,d,oth,sel),n=PS.filter(p=>p.ok).length,sp=dpSpan(),F=x=>shFmt(x);
+  const one=p=>`<div class="dpp ${p.ok?'ok':'ng'}"><div class="r1"><b class="mk ${p.ok?'o':'x'}">${p.ok?'○':'×'}</b><b>${esc(p.s.name)}</b><span>${esc(p.code||'出番なし')}${p.work&&!p.nt?' '+F(p.sm)+'〜'+F(p.em):''}</span><span class="grow"></span><span class="w">${esc(p.why)}</span></div>${p.work?dpBar(p,sel)+`<div class="r2">空き：${p.nt&&!p.busy.length?'一日空いています':p.free.length?p.free.map(([x,z])=>F(x)+'〜'+F(z)).join('、'):'なし'}</div>`:''}${p.busy.map(z=>`<div class="r2 bz">予定：${z.ad?'終日':F(z.a)+'〜'+F(z.b)} ${esc(z.t||'')}</div>`).join('')}</div>`;
+  D.innerHTML=`<div class="dpdt"><b>${md(d)}${sp?'〜'+md(addDays(d,sp)):''}</b>${holName(d)?` <span class="err">${esc(holName(d))}</span>`:''}</div>`+(DP.any?`<div><b class="mk o">○</b> 空いている人（${n}人）：${esc(PS.filter(p=>p.ok).map(p=>p.s.short||p.s.name).join('、')||'なし')}</div>${PS.some(p=>!p.ok&&p.work)?`<div class="muted">予定あり・出番の外：${esc(PS.filter(p=>!p.ok&&p.work).map(p=>p.s.short||p.s.name).join('、'))}</div>`:''}`:PS.map(one).join(''));
+  B.textContent=`${!DP.any&&n<PS.length?'重なりがあるまま ':''}${md(d)} にする`}
+function dpOpen(target){const inp=$('#'+target);if(!inp)return;if(DP.open)dpClose();DP.target=target;DP.m=isMob();DP.dlg=null;DP.day=inp.value||'';const v=inp.value||($('#e_date')&&$('#e_date').value)||today();DP.ym=v.slice(0,7);DP.open=true;
+  let P=document.getElementById('dpPop');if(P)P.remove();let host=inp.closest('dialog')||document.body;if(DP.m||dpIsPp()){const D=DP.dlg=document.createElement('dialog');D.className='dpdlg'+(DP.m?' m':'');D.addEventListener('cancel',ev=>{ev.preventDefault();dpClose()});D.addEventListener('click',ev=>{if(ev.target===D)dpClose()});document.body.appendChild(D);D.showModal();host=D}P=document.createElement('div');P.id='dpPop';P.className='dppop';host.appendChild(P);
+  P.innerHTML=`<div class="dph"><button type="button" class="sm" data-dpm="-1">◀</button><b class="dpym"></b><button type="button" class="sm" data-dpm="1">▶</button><button type="button" class="sm" data-dpm="0">今日</button><span class="small muted">　${target==='e_end'?'終わりの日':dpIsPp()?'延期先の日付':'日付'}を選びます</span><span class="grow"></span><button type="button" class="sm" data-dpx title="閉じる（Esc）">✕</button></div><div class="dpwho"></div><div class="dpgrid"></div>
    <div class="dpleg"><span><i class="sw okb"></i>選んだ時間に全員空いている</span><span><i class="sw ngb"></i>空いていない人がいる</span><span><b class="mk o">○</b>空いている <b class="mk x">×</b>予定あり・休み・出番の外</span><span>帯（8時〜22時）：<i class="sw shc"></i>出番の時間 <i class="sw bzc"></i>予定 <i class="sw tmc"></i>選んでいる時間</span><span>日に乗せると空いている時間が出ます。日を押すとその日に決まります</span></div>`;
-  if(host!==document.body)P.style.position='absolute';DP.host=host;DP.inp=inp;
+  if(DP.m)P.innerHTML=`<div class="dkt"><b>${target==='e_end'?'終わりの日':dpIsPp()?'延期先の日':'日付'}を選ぶ</b><span class="grow"></span><button type="button" data-dpx>✕</button></div><div class="dkh"><button type="button" data-dpm="-1" aria-label="前の月">◀</button><b class="dpym"></b><button type="button" data-dpm="1" aria-label="次の月">▶</button><span class="grow"></span><button type="button" data-dpm="0">今月</button></div><div class="dpwho"></div><div class="dkg dpgrid"></div><div class="dpday"></div><div class="dkf">${target==='e_end'?'<button type="button" data-dpnone>1日だけにする</button>':''}<button type="button" class="primary" data-dpgo></button></div>`;
+  if(DP.dlg)P.style.position='static';else if(host!==document.body)P.style.position='absolute';DP.host=host;DP.inp=inp;
   P.addEventListener('click',ev=>{const t=ev.target;const mb=t.closest('[data-dpm]');if(mb){const k=Number(mb.dataset.dpm);if(!k)DP.ym=today().slice(0,7);else{const [yy,mm]=DP.ym.split('-').map(Number);const dt=new Date(yy,mm-1+k,1);DP.ym=ymd(dt).slice(0,7)}dpDraw();return}
-    if(t.closest('[data-dpx]')){dpClose();return}const c=t.closest('[data-dpd]');if(c){dpPick(c.dataset.dpd)}});
+    if(t.closest('[data-dpx]')){dpClose();return}if(t.closest('[data-dpnone]')){dpPick('');return}if(t.closest('[data-dpgo]')){if(DP.day)dpPick(DP.day);return}const c=t.closest('[data-dpd]');if(c){if(!DP.m){dpPick(c.dataset.dpd);return}DP.day=c.dataset.dpd;dpDraw();const D=P.querySelector('.dpday');if(D)D.scrollTop=0}});
   dpDraw();setTimeout(()=>{document.addEventListener('mousedown',dpOutside,true);document.addEventListener('keydown',dpKey,true)},0)}
 /* 1.20.2：出す位置。予定の画面（dialog）の中に収める（上が見切れていた）。高すぎるときは中をスクロール */
-function dpPlace(){const P=document.getElementById('dpPop');if(!P)return;const host=DP.host||document.body,inp=DP.inp;const inD=host!==document.body;
+function dpPlace(){const P=document.getElementById('dpPop');if(!P||DP.dlg)return;const host=DP.host||document.body,inp=DP.inp;const inD=host!==document.body;
   const box=inD?host.getBoundingClientRect():{left:0,top:0,right:innerWidth,bottom:innerHeight,width:innerWidth,height:innerHeight};
   const W=Math.min(1040,box.width-16);P.style.width=W+'px';P.style.maxHeight=(Math.min(box.bottom,innerHeight)-Math.max(box.top,0)-16)+'px';
   const H=P.offsetHeight,ir=inp?inp.getBoundingClientRect():{left:box.left,bottom:box.top+8};
   let left=Math.max(box.left+8,Math.min(ir.left,box.right-W-8)),top=ir.bottom+4;if(top+H>Math.min(box.bottom,innerHeight)-8)top=Math.min(box.bottom,innerHeight)-8-H;top=Math.max(Math.max(box.top,0)+8,top);
   P.style.left=(left-(inD?box.left:0))+'px';P.style.top=(top-(inD?box.top:0))+'px'}
-function dpPick(d){const inp=$('#'+DP.target);if(!inp)return;inp.value=d;if(DP.target==='e_date'){const e=$('#e_end');if(e&&e.value&&e.value<d)e.value=''}inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));dpClose()}
-function dpClose(){DP.open=false;const P=document.getElementById('dpPop');if(P)P.remove();document.removeEventListener('mousedown',dpOutside,true);document.removeEventListener('keydown',dpKey,true)}
-function dpOutside(ev){const P=document.getElementById('dpPop');if(!P)return;if(P.contains(ev.target))return;if(ev.target.closest&&ev.target.closest('#e_staff,#e_timeRow,#e_allday,#e_ttbd,[data-dpopen],#e_date,#e_end'))return;dpClose()}
+function dpPick(d){const inp=$('#'+DP.target);if(!inp)return;inp.value=d;if(DP.target==='e_date'){const e=$('#e_end');if(e&&e.value&&e.value<d)e.value=''}inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));const m=DP.m&&d&&!dpIsPp();dpClose();if(m)toast(`${md(d)} にしました。［保存］を押すと決まります`,3500)}
+function dpClose(){DP.open=false;clearTimeout(DP.wt);const P=document.getElementById('dpPop');if(P)P.remove();if(DP.dlg){const D=DP.dlg;DP.dlg=null;if(D.open)D.close();D.remove()}document.removeEventListener('mousedown',dpOutside,true);document.removeEventListener('keydown',dpKey,true)}
+function dpOutside(ev){const P=document.getElementById('dpPop');if(!P||DP.dlg)return;if(P.contains(ev.target))return;if(ev.target.closest&&ev.target.closest('#e_staff,#e_timeRow,#e_allday,#e_ttbd,[data-dpopen],#e_date,#e_end'))return;dpClose()}
 function dpKey(ev){if(ev.key==='Escape'){ev.stopPropagation();ev.preventDefault();dpClose()}}
 /* 日付の欄を押したら、ブラウザのカレンダーの代わりにこれを出す（文字で打つこともできる） */
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;const b=t.closest('[data-dpopen]');if(b){ev.preventDefault();dpOpen(b.dataset.dpopen);return}
-  if((t.id==='e_date'||t.id==='e_end')&&t.closest('#evDlg')&&!isMob()){ev.preventDefault();dpOpen(t.id)}},true);
+  if((t.id==='e_date'||t.id==='e_end')&&t.closest('#evDlg')&&!isMob()||t.id==='pp_d'&&!isMob()){ev.preventDefault();dpOpen(t.id);return}
+  if(isMob()){const row=t.closest('#e_dateRow,#pp_dbox');if(row){for(const id of ['e_date','e_end','pp_d']){const i=row.querySelector('#'+id);if(!i||i.disabled||row.classList.contains('off'))continue;const r=i.getBoundingClientRect();if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){ev.preventDefault();dpOpen(id);return}}}}},true);
+/* 1.39.0：スマホの予定から［📅 日程変更］。日付を直すだけか、延期（元の予定を残す）かを選んでから、空きを見て日を選ぶ */
+function mobDtAsk(id){const e=byId('events',id);if(!e)return;mobSheet('日程変更',`<div class="msum"><div class="mstt">${esc(e.title||'（件名なし）')}</div><div class="msub" style="margin-bottom:12px">今の日時：${esc(evDateTxt(e))} ${esc(evTime(e))}</div>
+  <button type="button" class="mdtb" data-mobdtgo="fix|${e.id}"><b>📅 日付を直す</b><span>この予定の日付をそのまま変えます</span></button>
+  ${e.dateTbd?'':`<button type="button" class="mdtb" data-mobdtgo="pp|${e.id}"><b>⏸ 延期にする</b><span>元の日に「延期」の記録を残して、新しい日に予定を作ります</span></button>`}
+  <div class="msbtn"><button type="button" data-mobsx="1">やめる</button></div></div>`)}
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;const a=t.closest('[data-mobdt]');if(a){mobDtAsk(a.dataset.mobdt);return}const b=t.closest('[data-mobdtgo]');if(!b)return;const [k,id]=b.dataset.mobdtgo.split('|');mobSheetClose();MOB_EDIT=true;openEvent(id);if(!$('#evDlg').open)return;
+  if(k==='pp'){openPp();if($('#ppDlg').open)dpOpen('pp_d')}else{const c=$('#e_dtbd');if(c&&c.checked){c.checked=false;toggleTime()}dpOpen('e_date')}});
 document.addEventListener('change',ev=>{if(DP.open&&ev.target.closest&&ev.target.closest('#e_staff,#e_timeRow')||DP.open&&['e_allday','e_ttbd','e_st','e_et'].includes(ev.target.id))setTimeout(dpDraw,0)});
 
 /* 1.19.2：担当者の電話番号に乗せると［📋 コピー］。押すと「社員名 電話番号」だけをコピー（行のチェックは変えない） */
@@ -5351,7 +5430,7 @@ function openPp(){const o=byId('events',EV&&EV.id);if(!o){toast('保存されて
   const tm=o.allDay?'終日':`${o.startTime||''}-${o.endTime||''}`;
   $('#ppBody').innerHTML=`<div class="small" style="margin-bottom:8px">元の予定：<b>${md(o.date)}${o.endDate?'〜'+md(o.endDate):''} ${esc(evTime(o))}</b>　${esc(o.title)}${(o.staffIds||[]).length?'（'+esc(o.staffIds.map(sName).join('・'))+'）':''}</div>
    <label class="ppr"><input type="radio" name="pp_m" value="date" checked> 延期先の日付が決まっている</label>
-   <div class="ppsub" id="pp_dbox">日付 <input type="date" id="pp_d" value="">
+   <div class="ppsub" id="pp_dbox">日付 <input type="date" id="pp_d" value=""><button type="button" class="sm dpbtn" data-dpopen="pp_d" title="担当者の空きを見て選ぶ">📅 空きを見て選ぶ</button>
      <span style="width:100%"></span>時間：
      <label><input type="radio" name="pp_t" value="same" checked> 元と同じ（${esc(tm)}）</label>
      <label><input type="radio" name="pp_t" value="set"> 変える</label><select id="pp_st" class="tsel" data-prev="${esc(o.startTime||'09:00')}">${timeOpts15(o.startTime||'09:00')}</select>〜<select id="pp_et" class="tsel tselE">${endOpts15(o.startTime||'09:00',o.endTime||'10:00',!o.endDate||o.endDate===o.date)}</select>
@@ -5365,7 +5444,7 @@ function openPp(){const o=byId('events',EV&&EV.id);if(!o){toast('保存されて
   const sync=()=>{const m=(document.querySelector('input[name=pp_m]:checked')||{}).value;$('#pp_dbox').classList.toggle('off',m!=='date');$('#pp_tbox').classList.toggle('off',m!=='tbd')};
   $$('#ppBody input[name=pp_m]').forEach(r=>r.onchange=sync);
   ['#pp_st','#pp_et'].forEach(x=>$(x).onchange=()=>{document.querySelector('input[name=pp_t][value=set]').checked=true;if(x==='#pp_st')endFollow($('#pp_st'),$('#pp_et'),!o.endDate||o.endDate===o.date)});
-  $('#ppDlg').showModal();setTimeout(()=>$('#pp_d').focus(),50)}
+  $('#ppDlg').showModal();if(!isMob())setTimeout(()=>{if(!DP.open)$('#pp_d').focus()},50)}
 function dayLen(a,b){return Math.round((parseYmd(b)-parseYmd(a))/864e5)}
 function doPostpone(){const o=byId('events',PP&&PP.id);if(!o)return;
   const mode=(document.querySelector('input[name=pp_m]:checked')||{}).value,reason=$('#pp_reason').value.trim(),keep=$('#pp_keep').checked,at=nowISO(),by=meName()||'';
@@ -5387,7 +5466,7 @@ function doPostpone(){const o=byId('events',PP&&PP.id);if(!o)return;
   o.status='延期';o.ppReason=reason;o.ppAt=at;o.ppBy=by;o.postponedTo=n?n.id:'';o.ppPend=pd?pd.id:'';
   const r1=tkBeforeSave(o);put('events',o);let r2=null;
   if(n){r2=tkBeforeSave(n);put('events',n)}
-  if(pd)put('pends',pd);
+  if(pd){MOB_PP=true;try{put('pends',pd)}finally{MOB_PP=false}}   /* 1.39.0：延期で作る未対応案件は、スマホからも登録する（ほかの未対応案件はスマホでは見るだけのまま） */
   $('#ppDlg').close();if($('#evDlg').open)$('#evDlg').close();PP=null;
   tkAfterSave(o,r1);if(n)tkAfterSave(n,r2);
   if(n){evJump(n.id);toast(`延期しました：${md(n.date)} ${evTime(n)} に移しました`,3500)}
@@ -12358,7 +12437,7 @@ function mobEvSummary(id){const e=byId('events',id)||byId('tksolo',id);if(!e)ret
     ${(()=>{const me=meId();if(!me||!(e.staffIds||[]).includes(me)||evDead(e)||!byId('events',e.id))return '';const st=assignState(e,me),r=st.o.rec;
       const b=(type,label)=>{const done=type==='ack'?st.ack:r[type];return `<button type="button" class="${done?'done':''}" data-my="${type}" data-ev="${e.id}" ${done?'disabled':''}>${done?'✓ ':''}${label}${done?'<span class="small"> '+fmtAt(done.at).split(' ')[1]+'</span>':''}</button>`};
       return `<div class="msrec">${b('ack','認識')}${b('confirm','前日確認')}${b('depart','出発')}</div>`})()}
-    <div class="msbtn">${can('ev')?`<button type="button" class="primary" data-mobedit="${e.id}">✏ 編集</button>`:''}<button type="button" data-mobsx="1">閉じる</button></div></div>`;
+    <div class="msbtn">${can('ev')?`<button type="button" class="primary" data-mobedit="${e.id}">✏ 編集</button>${byId('events',e.id)&&!evDead(e)?`<button type="button" data-mobdt="${e.id}">📅 日程変更</button>`:''}`:''}<button type="button" data-mobsx="1">閉じる</button></div></div>`;
   mobSheet('予定',h)}
 /* ---- 出番表（日・週・人） ---- */
 function mobShCode(rec){const ci=rec&&rec.code?codeInfo(rec.code):null;return {ci,code:rec&&rec.code||'',color:ci&&ci.color||'#e5e7eb'}}

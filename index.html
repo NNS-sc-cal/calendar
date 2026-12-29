@@ -722,9 +722,8 @@ body:not(.mob) .tbl:not(.audtbl):not([class*="hp"])>tbody>tr>td{height:30px}
 #shPop .gl{font-size:11.5px;color:var(--sub);font-weight:700;margin:4px 0 4px}
 #shPop .codes button{padding:4px 4px;line-height:1.15;font-size:11.5px}
 #shPop .codes button small{display:block;font-size:11.5px;color:#4b5563}
-#shPop .codes button.cur{outline:2px solid var(--accent)}
 #shPop .det{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
-#shPop .codes{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+#shPop .codes{display:flex;flex-wrap:wrap;gap:6px 4px;margin-bottom:4px}
 #shPop .codes button{min-width:40px;background:var(--bgc,#fff)}
 #shPop .evs{font-size:11.5px;margin:4px 0;max-height:240px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px}
 /* 0.23.4：右側に大きなボタン、予定は大きめのボタン */
@@ -881,16 +880,21 @@ html[data-theme=dark] .slsum th.cur,html[data-theme=dark] .slsum td.cur{backgrou
 .paintbar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
 #shPaintBtns{display:flex;flex-wrap:wrap;gap:4px}
 /* 0.15.15：よく使う勤務体系 */
-#shPop .codes button.fav-red,.pbtn.fav-red{box-shadow:inset 0 0 0 2px #dc2626}
-#shPop .codes button.fav-bold,.pbtn.fav-bold{box-shadow:inset 0 0 0 2px #111827;font-weight:800}
-#shPop .codes button.fav-redbold,.pbtn.fav-redbold{box-shadow:inset 0 0 0 3px #dc2626;font-weight:800}
+/* 1.39.3：よく使う＝左上の★／選択中＝藍の塗り＋右上の✓（枠の色では示さない。赤い枠は警告だけに使う） */
+#shPop .codes button,.pbtn,#shPop .fkb{position:relative}
+#shPop .codes button[class*="fav-"]::before,.pbtn[class*="fav-"]::before{content:"★";position:absolute;left:-7px;top:-7px;width:14px;height:14px;line-height:13px;font-size:10px;font-weight:400;text-align:center;border-radius:50%;background:#fff;color:#b45309;border:1px solid #d97706;box-sizing:border-box;pointer-events:none}
+#shPop .codes button.fav-bold,.pbtn.fav-bold,#shPop .codes button.fav-redbold,.pbtn.fav-redbold{font-weight:800}
+#shPop .favrow .codes button::before{display:none!important}
+#shPop .grps .grp .gl{margin-bottom:8px}
+#shPop .codes button.cur,#shPop .codes button.cur:hover,.pbtn.on,.pbtn.on:hover,.pbtn.off.on,.pbtn.off.on:hover,#shPop .fkb.cur,#shPop .fkb.cur:hover{background:#1E4F8F!important;border-color:#1E4F8F!important;color:#fff!important;outline:none;font-weight:700}
+#shPop .codes button.cur small,.pbtn.on small{color:#fff!important}
+#shPop .codes button.cur::after,.pbtn.on::after,#shPop .fkb.cur::after{content:"✓";position:absolute;right:-6px;top:-7px;width:16px;height:16px;line-height:14px;font-size:11px;font-weight:700;text-align:center;border-radius:50%;background:#fff;color:#1E4F8F;border:1px solid #1E4F8F;box-sizing:border-box;pointer-events:none}
 #shPop .favrow{display:flex;align-items:center;gap:8px;margin:4px 0 8px;padding:4px 8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px}#shPop .favrow .gl{font-size:11.5px;font-weight:700;color:#c2410c;white-space:nowrap}#shPop .favrow .codes{margin:0}
-.favsel.fav-red{box-shadow:inset 0 0 0 2px #dc2626}.favsel.fav-bold{box-shadow:inset 0 0 0 2px #111827;font-weight:700}.favsel.fav-redbold{box-shadow:inset 0 0 0 3px #dc2626;font-weight:700}
+.favsel.fav-bold,.favsel.fav-redbold{font-weight:700}
 
 .pbtn{padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--pc,#fff);font-weight:700;min-width:44px}
 .pbtn small{font-weight:400;color:var(--sub);margin-left:4px;font-size:11.5px}
-.pbtn.on{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
-.pbtn.off{background:#fff;font-weight:400}.pbtn.off.on{background:var(--accent);color:#fff;outline:none}
+.pbtn.off{background:#fff;font-weight:400}
 .pbtn.flag{background:#f8fafc;font-weight:400}
 .paintbar.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent2)}
 .lrkinds{display:flex;flex-wrap:wrap;gap:4px}.lrkinds button{padding:4px 12px}.lrkinds button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -2408,11 +2412,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.39.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.39.3';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=229;
+const APP_REL=230;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.39.3','2026-12-29','出番の入力画面・連続入力のボタン：「よく使う」と「選択中」を見分けられるように。よく使う勤務体系は赤い枠をやめて左上に★、選択中は藍色の塗り＋右上に✓。両方のときは両方出る。振替出勤した日の選択も同じ藍色＋✓に。マスタ → 出番コードの「よく使う」は「★」「★＋太字」から選ぶ（赤枠・太枠・赤の太枠にしていたものは、そのまま★に変わる）。'],
   ['1.39.2','2026-12-29','出番表：土日祝で、予定は入っているのに出番が未入力の日は「振出？」と表示する（今までは入力済みと同じ「振出」が薄い字で出ていて、振休残に入っていないことが分からなかった）。振休残の列には、その月度の未入力の日数を「未入力1」のように添え、列に合わせると日付が出る。振休残の数え方は今までどおりで、「日勤」を入れた日だけを数える（自動では数えない）。出番を押した画面にも、まだ数えていないことを出す。Excel の出番表も同じ表示。'],
   ['1.39.1','2026-12-29','計上・売上の変更では、担当者へ LINE WORKS の【変更】を出さない。計上先の客先を選ぶと、空だった予定の「客先」にも同じ名前が自動で入り、それが予定の変更と見なされていたのを直した（自分で「客先」を書き換えたときは、今までどおり知らせる）。対応日を過ぎた予定は、内容を変えても知らせない（予定の重なりの知らせも。GAS 1.20.1）'],
   ['1.39.0','2026-12-28','日付をカレンダーから選べるように。①マイタスク（自分のメモ）の期限を、登録するときも直すときもカレンダーで選ぶ（文字で打つ画面をやめた）。定期業務の期限の変更・今回分の作成も同じ。②スマホの予定に［📅 日程変更］。日付を直すか延期にするかを選び、担当者の空きを見ながら日を選ぶ。日を押すと、その日の出番・空いている時間・予定が下に出る。③予定の延期（PC・スマホ）でも、空きを見ながら延期先の日を選べる。④スマホの予定の編集画面で、保存ボタンが右に隠れていたのを見える位置にした。⑤スマホで「日付は未定」の延期をすると、未対応案件に登録されなかったのを直した'],
@@ -8631,7 +8636,7 @@ function renderFlagMarks(){const box=$('#mFlagMarks');if(!box)return;const ed=ca
      <td><span style="display:inline-block;min-width:44px;text-align:center;font-weight:800;background:#dcebff;padding:4px 4px;color:${esc(f.c)};font-size:${f.fs?f.fs+'px':'11px'}">${esc(f.t)}</span><span class="small muted"> 待機の日は、これに待機の印（${esc(flagMark('taiki').t)}）が付きます</span></td>
      <td><button class="sm" data-furireset="1" ${ed?'':'disabled'}>初期値に戻す</button></td></tr></tbody></table></div>`})()}`}
 /* 0.15.15：よく使う勤務体系の目立たせ方（マスタの出番コードで選ぶ） */
-const CODE_FAV=[['','－'],['red','赤枠'],['bold','太枠'],['redbold','赤の太枠']];
+const CODE_FAV=[['','－'],['red','★'],['bold','★＋太字']];   /* 1.39.3：redbold（前の「赤の太枠」）は ★＋太字 と同じ */
 /* 0.22.17：出番コードの色を区分ごとにそろえる（直勤務はすべてこの色、など）。そろえたあとに入れたコード・区分を変えたコードも、その区分の色になる */
 const CAT_HOL=['休日','振替休日','年次休暇','特別休暇'];
 function renderCatColors(){const b=$('#mCatColors');if(!b)return;const c=cfg(),cc=c.catColors||{},ed=can('master');
@@ -8646,7 +8651,7 @@ function renderCodes(){renderFlagMarks();renderCatColors();
   const used=new Map();live('shifts').forEach(r=>used.set(r.code,(used.get(r.code)||0)+1));
   const tx=(k,v,w)=>`<input type="text" data-cf="${k}" value="${esc(v??'')}" ${w?`style="width:${w}px"`:''}>`;
   {const n=live('shifts').filter(r=>r.code==='振出').length;$('#mCodes').dataset.furi=n}
-  $('#mCodes').innerHTML=(codeInfo('振出')?`<div class="box" style="margin-bottom:8px;background:#fff7ed;border-color:#fdba74"><b>「振出（振替出勤）」は使わなくなりました。</b>土日祝に「日」を入れると「振出」と表示され、振休の対象にもなります。${live('shifts').filter(r=>r.code==='振出').length?`今「振出」が <b>${live('shifts').filter(r=>r.code==='振出').length}件</b> 入っています。<button class="sm primary" id="furiConv">「日」に置き換えて、コード「振出」を外す</button>（振休とのひも付け・待機などの印はそのまま）`:`<button class="sm primary" id="furiConv">コード「振出」を外す</button>`}</div>`:'')+'<table class="tbl"><thead><tr><th class="dhh" title="↑↓で並び替えます">並び替え</th><th>並び</th><th>区分</th><th>集計グループ</th><th>コード</th><th>名称</th><th title="出番表に出す文字（4文字まで）。空欄ならコードを出します。同じ文字を複数のコードに付けられます（例：Ⅰ-1〜Ⅰ-4 を「1直」）">出番表の表示</th><th>勤怠ｺｰﾄﾞ</th><th>開始</th><th>終了</th><th>勤務時間</th><th>直深夜時数</th><th class="c">勤務扱い</th><th>出勤換算</th><th>休暇換算</th><th class="c">振替日</th><th class="c" title="チェックすると土日祝には入れられません（申請の期間に土日祝が入っても、その日は必休だけ付きます）">土日祝<br>不可</th><th title="よく使う勤務体系を、出番の入力画面・連続入力のボタンで目立たせる（赤枠・太枠）。目立たせたものは入力画面の一番上の「よく使う」にも並びます">よく使う</th><th>色</th><th title="出番表に出すコードの文字の大きさ">文字の大きさ</th><th class="c">使用</th><th></th></tr></thead><tbody data-drag="codes">'+list.map(({s,i})=>`<tr data-coderow="${i}" data-dk="${i}" data-dg="${esc(s.cat||'')}" style="background:${s.color}22"><td class="mv"><button type="button" class="sm" data-mv="-1" title="上へ">↑</button><button type="button" class="sm" data-mv="1" title="下へ">↓</button></td><td><input type="number" data-cf="order" value="${s.order??0}" style="width:50px"></td><td><select data-cf="cat">${c.shiftCats.map(x=>`<option ${x===s.cat?'selected':''}>${esc(x)}</option>`).join('')}</select></td><td>${tx('group',s.group,80)}</td><td>${tx('code',s.code,70)}</td><td>${tx('label',s.label,170)}</td><td><input type="text" data-cf="shName" value="${esc(s.shName||'')}" maxlength="4" placeholder="${esc(s.code)}" style="width:60px"></td><td>${tx('kintai',s.kintai,50)}</td><td>${tx('start',s.start,56)}</td><td>${tx('end',s.end,56)}</td><td>${tx('workTime',s.workTime,52)}</td><td>${tx('night',s.night,52)}</td><td class="c"><input type="checkbox" data-cf="work" ${s.work?'checked':''}></td><td><input type="number" step="0.5" data-cf="days" value="${s.days??0}"></td><td><input type="number" step="0.5" data-cf="leave" value="${s.leave??0}"></td><td class="c"><input type="checkbox" data-cf="pair" ${s.pair?'checked':''} title="振替の相手日を記録する"></td><td class="c"><input type="checkbox" data-cf="noHol" ${s.noHol?'checked':''} title="土日祝には入れない"></td><td><select data-cf="fav" class="favsel fav-${esc(s.fav||'')}">${CODE_FAV.map(([k,l])=>`<option value="${k}" ${(s.fav||'')===k?'selected':''}>${l}</option>`).join('')}</select></td><td>${swatchHTML('bg',s.color||'#ffffff','data-cf="color"')}</td><td>${fsSel('data-cf="fs"',s.fs)}</td><td class="c small">${used.get(s.code)||''}</td><td><button class="sm danger" data-codedel="${i}">削除</button></td></tr>`).join('')+'</tbody></table>';
+  $('#mCodes').innerHTML=(codeInfo('振出')?`<div class="box" style="margin-bottom:8px;background:#fff7ed;border-color:#fdba74"><b>「振出（振替出勤）」は使わなくなりました。</b>土日祝に「日」を入れると「振出」と表示され、振休の対象にもなります。${live('shifts').filter(r=>r.code==='振出').length?`今「振出」が <b>${live('shifts').filter(r=>r.code==='振出').length}件</b> 入っています。<button class="sm primary" id="furiConv">「日」に置き換えて、コード「振出」を外す</button>（振休とのひも付け・待機などの印はそのまま）`:`<button class="sm primary" id="furiConv">コード「振出」を外す</button>`}</div>`:'')+'<table class="tbl"><thead><tr><th class="dhh" title="↑↓で並び替えます">並び替え</th><th>並び</th><th>区分</th><th>集計グループ</th><th>コード</th><th>名称</th><th title="出番表に出す文字（4文字まで）。空欄ならコードを出します。同じ文字を複数のコードに付けられます（例：Ⅰ-1〜Ⅰ-4 を「1直」）">出番表の表示</th><th>勤怠ｺｰﾄﾞ</th><th>開始</th><th>終了</th><th>勤務時間</th><th>直深夜時数</th><th class="c">勤務扱い</th><th>出勤換算</th><th>休暇換算</th><th class="c">振替日</th><th class="c" title="チェックすると土日祝には入れられません（申請の期間に土日祝が入っても、その日は必休だけ付きます）">土日祝<br>不可</th><th title="よく使う勤務体系を、出番の入力画面・連続入力のボタンで目立たせる（左上に★）。目立たせたものは入力画面の一番上の「よく使う」にも並びます">よく使う</th><th>色</th><th title="出番表に出すコードの文字の大きさ">文字の大きさ</th><th class="c">使用</th><th></th></tr></thead><tbody data-drag="codes">'+list.map(({s,i})=>`<tr data-coderow="${i}" data-dk="${i}" data-dg="${esc(s.cat||'')}" style="background:${s.color}22"><td class="mv"><button type="button" class="sm" data-mv="-1" title="上へ">↑</button><button type="button" class="sm" data-mv="1" title="下へ">↓</button></td><td><input type="number" data-cf="order" value="${s.order??0}" style="width:50px"></td><td><select data-cf="cat">${c.shiftCats.map(x=>`<option ${x===s.cat?'selected':''}>${esc(x)}</option>`).join('')}</select></td><td>${tx('group',s.group,80)}</td><td>${tx('code',s.code,70)}</td><td>${tx('label',s.label,170)}</td><td><input type="text" data-cf="shName" value="${esc(s.shName||'')}" maxlength="4" placeholder="${esc(s.code)}" style="width:60px"></td><td>${tx('kintai',s.kintai,50)}</td><td>${tx('start',s.start,56)}</td><td>${tx('end',s.end,56)}</td><td>${tx('workTime',s.workTime,52)}</td><td>${tx('night',s.night,52)}</td><td class="c"><input type="checkbox" data-cf="work" ${s.work?'checked':''}></td><td><input type="number" step="0.5" data-cf="days" value="${s.days??0}"></td><td><input type="number" step="0.5" data-cf="leave" value="${s.leave??0}"></td><td class="c"><input type="checkbox" data-cf="pair" ${s.pair?'checked':''} title="振替の相手日を記録する"></td><td class="c"><input type="checkbox" data-cf="noHol" ${s.noHol?'checked':''} title="土日祝には入れない"></td><td><select data-cf="fav" class="favsel fav-${esc(s.fav||'')}">${CODE_FAV.map(([k,l])=>`<option value="${k}" ${(s.fav==='redbold'?'bold':s.fav||'')===k?'selected':''}>${l}</option>`).join('')}</select></td><td>${swatchHTML('bg',s.color||'#ffffff','data-cf="color"')}</td><td>${fsSel('data-cf="fs"',s.fs)}</td><td class="c small">${used.get(s.code)||''}</td><td><button class="sm danger" data-codedel="${i}">削除</button></td></tr>`).join('')+'</tbody></table>';
   mvMark();
 }
 /* 勤務体系表（Excel）の貼り付け解析 */

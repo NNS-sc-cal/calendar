@@ -932,6 +932,7 @@ html #tab-set#tab-set .sidelay .sidenav button[data-sidego]{flex:0 1 28px;height
 html #tab-set#tab-set .sidelay .sidenav .sidegrp{flex:0 0 auto;padding-top:1px;padding-bottom:1px;line-height:18px;margin-top:0}
 html #tab-set#tab-set .sidelay .sidenav button+.sidegrp{margin-top:2px}
 }
+.pkstay{display:inline-block;white-space:nowrap;color:#b91c1c;font-weight:700}
 /* 1.39.3：よく使う＝左上の★／選択中＝藍の塗り＋右上の✓（枠の色では示さない。赤い枠は警告だけに使う） */
 #shPop .codes button,.pbtn,#shPop .fkb{position:relative}
 #shPop .codes button[class*="fav-"]::before,.pbtn[class*="fav-"]::before{content:"★";position:absolute;left:-7px;top:-7px;width:14px;height:14px;line-height:13px;font-size:10px;font-weight:400;text-align:center;border-radius:50%;background:#fff;color:#b45309;border:1px solid #d97706;box-sizing:border-box;pointer-events:none}
@@ -2082,6 +2083,9 @@ table.sh{table-layout:fixed;width:max-content}table.sh th.nm,table.sh td.nm{widt
                 <div class="small" id="gqTo" style="margin-top:4px"></div></div>
               <label>駐車場の入出庫</label><div><label style="color:inherit"><input type="checkbox" id="gpOn"> 駐車場に入庫・出庫したら、その営業所の駐車場に車を停める人へ LINE WORKS で知らせる</label>
                 <div class="small muted" style="margin-top:4px">宛先は、車両で「月極駐車場：停める」にした車の使用者（入出庫した駐車場と同じ営業所）。操作した本人には送りません。駐車場の空き（⭕／❌）も一緒に送ります。LINE WORKS からの入出庫はすぐ、PCからの入出庫は通知データを送った時点（自動送信なら数秒後）に届きます。</div></div>
+              <label>入庫したまま</label><div><label style="color:inherit"><input type="checkbox" id="gsOn"> 駐車場に入庫したままの車を、本人に LINE WORKS で「出庫しましたか？」と聞く</label>
+                <div class="row small" style="margin-top:4px">私有車：勤務が終わって <input type="number" id="gsAfter" min="0" max="600" step="10" style="width:72px"> 分後 ／ 社有車：入庫から <input type="number" id="gsDays" min="1" max="30" style="width:56px"> 日後（出勤日の9〜18時）</div>
+                <div class="small muted" style="margin-top:4px">［出庫した］を押すと出庫になり、［まだ停めている］なら私有車は翌日、社有車は上の日数がたつまで聞きません。返事がなければ翌日また聞きます（1回の入庫につき3回まで）。勝手に出庫にはしません。共用の社有車は、入庫を押した人に聞きます。</div></div>
               <label>明日の体制</label><div><label style="color:inherit"><input type="checkbox" id="gtOn"> 前日の夕方に、明日の出勤・待機・休み・作業の一覧をトークルームに1通送る</label>
                 <div class="row small" style="margin-top:4px">送る時刻 <input type="time" id="gtTime"> ／ トークルームのチャンネルID <input type="text" id="gtCh" style="width:200px" placeholder="Bot を招待すると Bot が返信します"></div>
                 <div class="small muted">チャンネルIDの調べ方：送りたいトークルームに Bot を招待すると、Bot がそのルームのチャンネルIDを返信します（ルームで「チャンネルID」と送っても返します）。Developer Console の Bot で「複数人のトークルームに招待可能」をオンにしておいてください。</div></div>
@@ -2467,11 +2471,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.41.2';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.42.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=234;
+const APP_REL=235;
 const APP_DATE='2026-12-29';
 const VERSION_HISTORY=[
+  ['1.42.0','2026-12-29','駐車場に「入れたまま」の対策：入庫したままの車に「⚠ ○日入庫中」と出る（私有車は翌日から、社有車は3日から）。設定 → 通知の詳細 の「入庫したまま」をオンにすると、本人に LINE WORKS で「出庫しましたか？」と聞き、［出庫した］［まだ停めている］のボタンで直せる（初めはオフ。勝手に出庫にはしない）。あとから出庫にした記録には「あとから」と付く（GAS 1.22.0）。'],
   ['1.41.2','2026-12-29','「複数店舗の依頼」の名前を「調整依頼」に、「複数店舗の進行」を「調整依頼の進み具合」に変えた。動きと登録済みのデータは変わらない（GAS 1.21.1）。'],
   ['1.41.1','2026-12-29','設定の左の一覧：項目が増えて行が押しつぶされ、文字の下が切れていたのを直した（画面の高さに合わせて行の間を詰め、入りきらないときは一覧の中で上下に動かせる。選んでいる項目は必ず見える）。バージョン情報の日付が 12/13 のままだったのを直した。'],
   ['1.41.0','2026-12-29','「複数店舗の進行」：SC管理 → 依頼・マイタスク の［＋ 依頼を作る］で「複数店舗の依頼」を選ぶと、店舗ごとにアポイント・作業申請書・日程・準備・作業の進み具合を管理できる。店舗は Excel から貼り付け、担当者は営業所ごと・店舗ごとに何人でも。連絡の結果をボタンで記録すると、次にする日が担当者のマイタスク（スマホも）に出る。主幹・管理職は、営業所ごとの進み具合と「2営業日 記録がない店舗」「進まない店舗」を見て督促でき、督促は案内板にも出る。結果・申請書のボタンは編集できる。日程は1回押すとカレンダーの予定になる。設定 → データ・バックアップ に「📦 引っ越し」を追加：今のデータ・過去のデータ・変更履歴・報告書・写真を1つの ZIP に書き出し、同じ仕組みの新しい置き場へ入れて1件ずつ照らし合わせられる（別のシステム用に、Excel で開ける表も入る）（GAS 1.21.0）。'],
@@ -3580,7 +3585,7 @@ function weeklyCfg(){return Object.assign({on:false,dow:1,time:'08:00',from:'tod
 /* 返事を待つ日数を過ぎた（＝割当通知から ignoreDays 日たっても認識なし）か */
 function ackIgnored(lastAssign,e){const c=escNoReplyCfg();if(c.wait==='daybefore')return !!(e&&e.date&&today()>=e.date);const d=Number(c.ignoreDays)||0;return d>0&&!!lastAssign&&Date.now()-Date.parse(lastAssign.at)>d*864e5}
 function escDepCfg(){const x=Object.assign({on:false,min:30},cfg().notifyDepEsc||{});x.min=Number(x.min)||30;return x}
-const SENT_TYPES={depall:'出発の全員通知',weekly:'今週の作業',noreply:'未返信の一覧（管理者）',depesc:'出発連絡なし（管理者）',remind:'督促',park:'駐車場の入出庫',req:'休みの申請',close:'締めのお知らせ',account:'ログインID送付',exp:'期限のお知らせ',team:'明日の体制',assign:'割当通知',change:'変更通知',daybefore:'前日通知',before:'作業前通知',custom:'任意通知'};
+const SENT_TYPES={depall:'出発の全員通知',weekly:'今週の作業',noreply:'未返信の一覧（管理者）',depesc:'出発連絡なし（管理者）',remind:'督促',park:'駐車場の入出庫',parkstay:'入庫したまま（本人に確認）',req:'休みの申請',close:'締めのお知らせ',account:'ログインID送付',exp:'期限のお知らせ',team:'明日の体制',assign:'割当通知',change:'変更通知',daybefore:'前日通知',before:'作業前通知',custom:'任意通知'};
 let LOGIX=null;
 function logIndex(){
   if(LOGIX)return LOGIX;const m=new Map();
@@ -4028,7 +4033,7 @@ const TS_DEF={
   tl:{t:'Task一覧',fn:()=>tlSetOpen(),dlg:'#tlColDlg'},
   shift:{t:'出番表',g:[{h:'出番表',save:'#sSave1',ids:['#sCutoff']},{h:'LINE WORKS の通知',save:'#gSave2',sync:1,ids:['#gtOn']}],extra:[['必要体制の設定を開く',()=>{renderReqPanel();$('#reqDlg').showModal()}]]},
   leave:{t:'年次休暇',g:[{h:'LINE WORKS の通知',save:'#gSave2',sync:1,ids:['#gqOn']}]},
-  car:{t:'車両',g:[{h:'LINE WORKS の通知',save:'#gSave2',sync:1,ids:['#gpOn','#gxOn']}]},
+  car:{t:'車両',g:[{h:'LINE WORKS の通知',save:'#gSave2',sync:1,ids:['#gpOn','#gsOn','#gxOn']}]},
   parts:{t:'部品持出',panel:'#ptRoom'},
   hist:{t:'変更履歴',panel:'#akSave'}};
 let TS_MOVED=[];
@@ -6271,6 +6276,10 @@ function pkState(){const m=new Map();for(const s of live('pkstate'))m.set(s.vehi
     for(const [vid,l] of lg){const st={id:vid,vehicleId:vid,type:l.type,lotId:l.lotId||'',at:l.at,by:l.by||'',via:l.via||'web',logId:l.id};m.set(vid,st);put('pkstate',st)}}
   return m}
 function pkSetState(vid,type,lotId,at,by,via,logId){const cur=byId('pkstate',vid);if(cur&&!cur.deleted&&Date.parse(cur.at)>Date.parse(at))return;put('pkstate',{id:vid,vehicleId:vid,type,lotId:lotId||'',at,by:by||'',via:via||'web',logId:logId||''})}
+/* 1.42.0：入れたままの印。私有車は入庫の翌日から、社有車は設定の日数（初めは3日）から */
+function pkStayCfg(){return Object.assign({on:false,after:60,days:3},cfg().notifyParkStay||{})}
+function pkStayMark(v,l){if(!l||l.type!=='in'||!l.at)return '';const n=Math.round((parseYmd(today())-parseYmd(ymd(new Date(l.at))))/864e5);return n>=(v.kind==='私有車'?1:pkStayCfg().days)?` <span class="pkstay" title="出庫の押し忘れかもしれません">⚠ ${n}日入庫中</span>`:''}
+function pkVia(l){return (l.via==='LINE WORKS'?'LINE WORKS':'カレンダー')+(l.late?'（あとから）':'')}
 function pkCars(){return live('vehicles').filter(v=>v.status!=='廃車・手放した')}
 function pkParked(lotId,st){st=st||pkState();return pkCars().filter(v=>{const l=st.get(v.id);return l&&l.type==='in'&&l.lotId===lotId})}
 function pkFree(lot,st){return Math.max(0,(Number(lot.capacity)||0)-pkParked(lot.id,st).length)}
@@ -6297,7 +6306,7 @@ function renderParkView(){
      ${L.address?`<div class="small muted">${esc(L.address)}</div>`:''}
      <div class="pkfree ${free?'':'full'}"><span class="pkmk ${free?'ok':'ng'}">${free?'〇':'×'}</span>${free?`空き <b>${free}</b>`:'<b>満車</b>'}<span class="small muted"> ／ ${cap}台（入庫中 ${P.length}）</span></div>
      <div class="pkbar"><i style="width:${pct}%"></i></div>
-     <div class="pklist">${P.map(v=>{const l=st.get(v.id);return `<div class="pkrow"><span>🚗 <b>${esc(pkCarLabel(v))}</b><div class="small muted">${esc(carVal(v,'staff')||(v.kind==='社有車'?'共用':''))}　入庫 ${fmtAt(l.at)} ${esc(pkWho(l))}${l.via==='LINE WORKS'?' LW':''}</div></span>${pkCan(v)?`<button class="sm" data-pk="out" data-v="${v.id}">出庫</button>`:''}</div>`}).join('')||'<div class="small muted">入庫中の車はありません</div>'}</div></div>`}
+     <div class="pklist">${P.map(v=>{const l=st.get(v.id);return `<div class="pkrow"><span>🚗 <b>${esc(pkCarLabel(v))}</b><div class="small muted">${esc(carVal(v,'staff')||(v.kind==='社有車'?'共用':''))}　入庫 ${fmtAt(l.at)} ${esc(pkWho(l))}${l.via==='LINE WORKS'?' LW':''}${pkStayMark(v,l)}</div></span>${pkCan(v)?`<button class="sm" data-pk="out" data-v="${v.id}">出庫</button>`:''}</div>`}).join('')||'<div class="small muted">入庫中の車はありません</div>'}</div></div>`}
   h+='</div>';
   const outside=pkCars().filter(carPark).filter(v=>{const l=st.get(v.id);return !(l&&l.type==='in'&&byId('parkings',l.lotId))}).filter(v=>!f.office||officeMatch(carStaffOffice(v),f.office)).filter(v=>canView('car')||pkCan(v));
   const lotOpts=(v)=>{const ls=pkLots('');const mine=ls.filter(l=>officeMatch(l.office,carStaffOffice(v))||officeMatch(carStaffOffice(v),l.office));const rest=ls.filter(l=>!mine.includes(l));return [...mine,...rest].map(l=>`<option value="${l.id}">${esc(l.name)}（${esc(l.office||'')}）空き${pkFree(l,st)}</option>`).join('')};
@@ -6309,7 +6318,7 @@ function renderParkView(){
   const ym=S.pkYm||(S.pkYm=today().slice(0,7));const logs=live('parklogs').filter(l=>ymd(new Date(l.at)).slice(0,7)===ym).filter(l=>{const v=byId('vehicles',l.vehicleId)||{};return(!f.office||officeMatch(carStaffOffice(v),f.office)||officeMatch((byId('parkings',l.lotId)||{}).office,f.office))&&(canView('car')||pkCan(v))}).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
   h+=`<h3 style="margin:16px 12px 8px">入出庫の記録</h3><div class="row" style="padding:0 12px 8px;gap:8px"><input type="month" id="pkYm" value="${ym}"><button class="sm" data-pk="csv">CSV出力</button><span class="small muted">${logs.length}件</span></div>
    <table class="tbl"><thead><tr><th>日時</th><th>操作</th><th>駐車場</th><th>車両</th><th>記録した人</th><th>方法</th><th></th></tr></thead><tbody>`;
-  for(const l of logs){const v=byId('vehicles',l.vehicleId)||{};h+=`<tr><td class="nw">${fmtAtFull(l.at)}</td><td><span class="pill ${l.type==='in'?'ok':''}">${l.type==='in'?'入庫':'出庫'}</span></td><td>${esc((byId('parkings',l.lotId)||{}).name||'')}</td><td>${esc(pkCarLabel(v))}</td><td>${esc(pkWho(l))}</td><td class="small">${l.via==='LINE WORKS'?'LINE WORKS':'カレンダー'}</td><td>${mgr?`<button class="sm" data-pk="dellog" data-id="${l.id}" title="間違えた記録を消します">削除</button>`:''}</td></tr>`}
+  for(const l of logs){const v=byId('vehicles',l.vehicleId)||{};h+=`<tr><td class="nw">${fmtAtFull(l.at)}</td><td><span class="pill ${l.type==='in'?'ok':''}">${l.type==='in'?'入庫':'出庫'}</span></td><td>${esc((byId('parkings',l.lotId)||{}).name||'')}</td><td>${esc(pkCarLabel(v))}</td><td>${esc(pkWho(l))}</td><td class="small">${pkVia(l)}</td><td>${mgr?`<button class="sm" data-pk="dellog" data-id="${l.id}" title="間違えた記録を消します">削除</button>`:''}</td></tr>`}
   h+='</tbody></table>';
   $('#carBody').innerHTML=h;
   const ymI=$('#pkYm');if(ymI)ymI.onchange=()=>{S.pkYm=ymI.value||today().slice(0,7);renderCars()};
@@ -6317,7 +6326,7 @@ function renderParkView(){
 async function pkClick(x){const a=x.dataset.pk;
   if(a==='newlot'||a==='editlot'){openLot(x.dataset.lot);return}
   if(a==='pull'){await pullGas(false,true);renderCars();return}
-  if(a==='csv'){const ym=S.pkYm;const L=live('parklogs').filter(l=>ymd(new Date(l.at)).slice(0,7)===ym).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));download(`駐車場入出庫_${ym}.csv`,toCSV([['日時','操作','駐車場','営業所','車両','ナンバー','区分','使用者','記録した人','方法'],...L.map(l=>{const v=byId('vehicles',l.vehicleId)||{},P=byId('parkings',l.lotId)||{};return[fmtAtFull(l.at),l.type==='in'?'入庫':'出庫',P.name||'',P.office||'',[v.maker,v.model].filter(Boolean).join(' '),v.plate||'',carKindLabel(v),carVal(v,'staff'),pkWho(l),l.via==='LINE WORKS'?'LINE WORKS':'カレンダー']})]));return}
+  if(a==='csv'){const ym=S.pkYm;const L=live('parklogs').filter(l=>ymd(new Date(l.at)).slice(0,7)===ym).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));download(`駐車場入出庫_${ym}.csv`,toCSV([['日時','操作','駐車場','営業所','車両','ナンバー','区分','使用者','記録した人','方法'],...L.map(l=>{const v=byId('vehicles',l.vehicleId)||{},P=byId('parkings',l.lotId)||{};return[fmtAtFull(l.at),l.type==='in'?'入庫':'出庫',P.name||'',P.office||'',[v.maker,v.model].filter(Boolean).join(' '),v.plate||'',carKindLabel(v),carVal(v,'staff'),pkWho(l),pkVia(l)]})]));return}
   if(a==='dellog'){if(!can('car')){deny('car');return}const l=byId('parklogs',x.dataset.id);if(!l)return;if(!confirm(`この記録を削除しますか？\n${fmtAtFull(l.at)} ${l.type==='in'?'入庫':'出庫'} ${pkCarLabel(byId('vehicles',l.vehicleId)||{})}\n（記録だけを消します。今の「入庫中／出庫中」は変わりません。状況を直すときは、駐車場の画面で入庫・出庫の操作をしてください）`))return;remove('parklogs',l.id);renderCars();toast('削除しました');return}
   const v=byId('vehicles',x.dataset.v);if(!v)return;if(!pkCan(v)){deny('car');return}
   const st=pkState();const cur=st.get(v.id);
@@ -6524,7 +6533,7 @@ function renderPortal0(){
     const sorted=[...lots].sort((a,b)=>(myOff.some(o=>officeMatch(a.office,o))?0:1)-(myOff.some(o=>officeMatch(b.office,o))?0:1));
     const mine=me?pkCars().filter(v=>carPark(v)&&pkCan(v)&&(v.staffId===me.id||carAssign(v)==='共用')):[];
     $('#ptPark').innerHTML=sorted.map(L=>{const n=pkParked(L.id,st).length,cap=Number(L.capacity)||0,f=Math.max(0,cap-n);return `<div class="row" style="justify-content:space-between;padding:4px 0"><span>${esc(L.name)} <span class="muted">${esc(L.office||'')}</span></span><b><span class="pkmk ${f?'ok':'ng'}">${f?'〇':'×'}</span><span class="muted" style="font-weight:normal">${f?`空き ${f}`:'満車'} / ${cap}</span></b></div>`}).join('')
-      +(mine.length?`<div class="muted" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:4px">${mine.map(v=>{const l=st.get(v.id);const P=l&&l.type==='in'&&byId('parkings',l.lotId);return `${esc(pkCarLabel(v))}：${P?esc(P.name)+' に入庫中':l?'出庫中':'記録なし'}`}).join('<br>')}</div>`:'')}}
+      +(mine.length?`<div class="muted" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:4px">${mine.map(v=>{const l=st.get(v.id);const P=l&&l.type==='in'&&byId('parkings',l.lotId);return `${esc(pkCarLabel(v))}：${P?esc(P.name)+' に入庫中'+pkStayMark(v,l):l?'出庫中':'記録なし'}`}).join('<br>')}</div>`:'')}}
   const lk=cfg().portalLinks||[];
   $('#ptLinks').innerHTML=lk.length?`<div class="ptlinks2">${lk.map(x=>x.head?`<div class="lkh">${esc(x.head)}</div>`:x.url?`<a class="lkb" href="${esc(x.url)}" ${x.newWin===false?'target="_top"':'target="_blank" rel="noopener"'} title="${esc((x.name||'')+'\n'+x.url+(x.newWin===false?'':'\n（新しいウィンドウで開きます）'))}">${esc(x.name||x.url)}${x.newWin===false?'':' <span class="lkg">↗</span>'}</a>`:'').join('')}</div>`:'<span class="small muted">まだありません。</span>';
 }
@@ -9096,7 +9105,7 @@ function renderSettings(){try{renderOffRooms()}catch(e){console.warn(e)}try{rend
   $('#sDayBefore').value=c.dayBeforeTime;$('#sBeforeMin').value=c.beforeMin;$('#sAllDayStart').value=c.allDayStart;$('#sCutoff').value=String(c.shiftCutoff);
   $('#gStatus').innerHTML=c.gasUrl?`<span class="okc">● 連携：設定済み</span>（管理者が設定）${localStorage.getItem(LS+'gasLast')?'　前回送信：'+esc(localStorage.getItem(LS+'gasLast')):''}`:'<span class="err">● 連携：未設定</span>（管理者が設定すると通知が届くようになります）';
   $('#gUrl').value=c.gasUrl;$('#gToken').value=c.gasToken;$('#gAuto').checked=c.gasAuto!==false;$('#gGuide').value=c.guideUrl||'';$('#gViewBase').value=c.viewBase||'';
-  $('#gqOn').checked=!!lrNotifyCfg().on;$('#gpOn').checked=!!(cfg().notifyPark||{}).on;{const mains=cfg().offices.filter(o=>!officeParent(o));const L=o=>lrApproversOf(o).map(x=>esc(x.name)+(x.lwId?'':'<span class="err">（LINE WORKS ID 未登録）</span>')).join('、')||'<span class="err">なし（管理者権限の人がいません）</span>';
+  $('#gqOn').checked=!!lrNotifyCfg().on;$('#gpOn').checked=!!(cfg().notifyPark||{}).on;{const x=pkStayCfg();$('#gsOn').checked=x.on;$('#gsAfter').value=x.after;$('#gsDays').value=x.days}{const mains=cfg().offices.filter(o=>!officeParent(o));const L=o=>lrApproversOf(o).map(x=>esc(x.name)+(x.lwId?'':'<span class="err">（LINE WORKS ID 未登録）</span>')).join('、')||'<span class="err">なし（管理者権限の人がいません）</span>';
     $('#gqTo').innerHTML='<b>今の宛先：</b>'+mains.map(m=>`<div>${esc(m)}からの申請 → ${L(m)}</div>`+officeChildren(m).map(o=>`<div>${esc(o)}からの申請 → ${L(o)}</div>`).join('')).join('')}
   {const cl=closeCfg();$('#gcOn').checked=!!cl.on;$('#gcBefore').value=cl.before;$('#gcTime').value=cl.time;$('#gcRules').value=cl.rules.map(r=>r.day+' '+r.label).join('\n')}
   {const x=Object.assign({on:false,days:'30,7,0',time:'08:30'},c.notifyExp||{}),t=Object.assign({on:false,channelId:'',time:'17:00'},c.notifyTeam||{});$('#gxOn').checked=!!x.on;$('#gxDays').value=x.days;$('#gxTime').value=x.time;$('#gtOn').checked=!!t.on;$('#gtTime').value=t.time;$('#gtCh').value=t.channelId}
@@ -9153,7 +9162,7 @@ function gasPayload(){
     logs:DB.parklogs.filter(l=>l.via!=='LINE WORKS'||l.deleted).filter(l=>Date.parse(l.updatedAt||l.at)>=pkFrom).map(l=>({id:l.id,vehicleId:l.vehicleId,lotId:l.lotId||'',type:l.type,at:l.at,staffId:l.staffId||'',via:l.via||'web',by:l.by||'',deleted:l.deleted?1:0}))};
   /* 管理ボード用：休みの申請（申請中＋60日以内に処理したもの） */
   {const lim=new Date(Date.now()-60*864e5).toISOString();view.reqs=live('reqs').filter(r=>r.status==='申請中'||(r.decidedAt||r.createdAt||'')>=lim).map(r=>{const st=byId('staff',r.staffId)||{};return{id:r.id,s:r.staffId,name:st.name||'',office:st.office||'',affil:staffAffil(st),grp:officeMain(st.office)||staffAffil(st),from:r.from,to:r.to||r.from,label:lrLabel(r),note:(r.note||'').slice(0,80),status:r.status,at:r.createdAt||'',by:r.createdBy||'',dAt:r.decidedAt||'',dBy:r.decidedBy||''}})}
-  view.notifyCfg={offRooms:c.offRooms||{},offPar:c.officeParent||{},noLw:c.officeNoLw||[],rpt:Object.assign({on:false,to:[]},c.notifyRpt||{}),cmt:Object.assign({on:false,author:true,thread:true,to:[]},c.notifyCmt||{}),clash:Object.assign({on:false,to:[]},c.notifyClash||{}),park:Object.assign({on:false},c.notifyPark||{}),close:closeCfg(),exp:Object.assign({on:false,days:'30,7,0',time:'08:30'},c.notifyExp||{}),team:Object.assign({on:false,channelId:'',time:'17:00'},c.notifyTeam||{}),noreply:escNoReplyCfg(),depesc:escDepCfg(),mainRoom:c.notifyMainRoom||'',roomMenus:c.roomMenus||{},parts:{room:(c.partsLw||{}).room||''},dest:dstAll(),weekly:weeklyCfg(),depall:(()=>{const a=depAllCfg();return Object.assign({},a,{channelId:a.channelId||(c.notifyTeam||{}).channelId||''})})()};
+  view.notifyCfg={offRooms:c.offRooms||{},offPar:c.officeParent||{},noLw:c.officeNoLw||[],rpt:Object.assign({on:false,to:[]},c.notifyRpt||{}),cmt:Object.assign({on:false,author:true,thread:true,to:[]},c.notifyCmt||{}),clash:Object.assign({on:false,to:[]},c.notifyClash||{}),park:Object.assign({on:false},c.notifyPark||{}),parkstay:pkStayCfg(),close:closeCfg(),exp:Object.assign({on:false,days:'30,7,0',time:'08:30'},c.notifyExp||{}),team:Object.assign({on:false,channelId:'',time:'17:00'},c.notifyTeam||{}),noreply:escNoReplyCfg(),depesc:escDepCfg(),mainRoom:c.notifyMainRoom||'',roomMenus:c.roomMenus||{},parts:{room:(c.partsLw||{}).room||''},dest:dstAll(),weekly:weeklyCfg(),depall:(()=>{const a=depAllCfg();return Object.assign({},a,{channelId:a.channelId||(c.notifyTeam||{}).channelId||''})})()};
   return{token:c.gasToken,action:'sync',office:c.officeName,sentBy:meName(),sentAt:nowISO(),events,view};
 }
 /* ================= Power Apps 用の書き出し（0.12.0〜・見る専用） =================
@@ -9633,7 +9642,7 @@ document.addEventListener('click',async ev=>{
   /* settings */
   if(cl('#sSave1')){setCfg({dayBeforeTime:$('#sDayBefore').value||'17:00',beforeMin:Number($('#sBeforeMin').value||0),allDayStart:$('#sAllDayStart').value||'09:00',shiftCutoff:Number($('#sCutoff').value)});S.shiftYM='';toast('保存しました');return}
   if(cl('#gSave')||cl('#gSave2')){const days=$('#gxDays').value.split(/[,、，\s]+/).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=365);{const ng=dstCheck();if(ng.length){alert('次の通知は、送り先のルームが選ばれていません：\n\n'+ng.join('\n')+'\n\n「SC Control Calendar ルーム」は一番上の欄で、「指定のルーム」はその通知の欄で、ルームを選んでください（一覧にないルームは「トークルーム（チャンネルID）」で登録）。');return}}
-    setCfg({gasUrl:$('#gUrl').value.trim(),gasToken:$('#gToken').value.trim(),gasAuto:$('#gAuto').checked,guideUrl:$('#gGuide').value.trim(),viewBase:$('#gViewBase').value.trim(),notifyExp:{on:$('#gxOn').checked,days:[...new Set(days)].sort((a,b)=>b-a).join(',')||'30,7,0',time:$('#gxTime').value||'08:30'},notifyTeam:{on:$('#gtOn').checked,channelId:$('#gtCh').value.trim(),time:$('#gtTime').value||'17:00'},notifyReq:{on:$('#gqOn').checked},notifyNoReply:{on:$('#geOn').checked,time:$('#geTime').value||'20:00',ignoreDays:Math.max(0,Math.min(60,Math.floor(Number($('#geIgn').value)||0))),wait:(document.querySelector('input[name=geWait]:checked')||{}).value||'daybefore',autoRemind:$('#geAuto').checked,remindTime:$('#geAutoT').value||'12:00'},notifyNotice:{on:$('#gnOn').checked},notifyMainRoom:$('#gMainRoom').value.trim(),notifyDest:dstRead(),notifyDepAll:{on:$('#gaOn').checked,to:$('#gaTo').value==='room'?'room':'each',channelId:$('#gaCh').value.trim()},notifyClash:{on:$('#gkOn').checked,to:$$('[data-gkto]').filter(x=>x.checked).map(x=>x.dataset.gkto)},notifyRpt:{on:$('#grOn').checked,to:$$('[data-grto]').filter(x=>x.checked).map(x=>x.dataset.grto)},notifyCmt:{on:$('#gmOn').checked,author:$('#gmAuthor').checked,thread:$('#gmThread').checked,to:$$('[data-gmto]').filter(x=>x.checked).map(x=>x.dataset.gmto)},notifyWeekly:{on:$('#gwOn').checked,dow:Number($('#gwDow').value),time:$('#gwTime').value||'08:00',from:$('#gwFrom').value==='tomorrow'?'tomorrow':'today',empty:$('#gwEmpty').checked},notifyDepEsc:{on:$('#gdOn').checked,min:Math.max(0,Math.min(600,Number($('#gdMin').value)||30))},notifyPark:{on:$('#gpOn').checked},notifyClose:{on:$('#gcOn').checked,before:Math.max(0,Math.min(10,Number($('#gcBefore').value)||0)),time:$('#gcTime').value||'09:00',rules:$('#gcRules').value.split(/\n/).map(l=>{const m=l.trim().match(/^(\d{1,2})\s*[日:：,、\s]\s*(.+)$/);return m&&Number(m[1])>=1&&Number(m[1])<=31?{day:Number(m[1]),label:m[2].trim()}:null}).filter(Boolean)}});toast('保存しました。「今すぐ通知データ送信」で GAS に届きます');return}
+    setCfg({gasUrl:$('#gUrl').value.trim(),gasToken:$('#gToken').value.trim(),gasAuto:$('#gAuto').checked,guideUrl:$('#gGuide').value.trim(),viewBase:$('#gViewBase').value.trim(),notifyExp:{on:$('#gxOn').checked,days:[...new Set(days)].sort((a,b)=>b-a).join(',')||'30,7,0',time:$('#gxTime').value||'08:30'},notifyTeam:{on:$('#gtOn').checked,channelId:$('#gtCh').value.trim(),time:$('#gtTime').value||'17:00'},notifyReq:{on:$('#gqOn').checked},notifyNoReply:{on:$('#geOn').checked,time:$('#geTime').value||'20:00',ignoreDays:Math.max(0,Math.min(60,Math.floor(Number($('#geIgn').value)||0))),wait:(document.querySelector('input[name=geWait]:checked')||{}).value||'daybefore',autoRemind:$('#geAuto').checked,remindTime:$('#geAutoT').value||'12:00'},notifyNotice:{on:$('#gnOn').checked},notifyMainRoom:$('#gMainRoom').value.trim(),notifyDest:dstRead(),notifyDepAll:{on:$('#gaOn').checked,to:$('#gaTo').value==='room'?'room':'each',channelId:$('#gaCh').value.trim()},notifyClash:{on:$('#gkOn').checked,to:$$('[data-gkto]').filter(x=>x.checked).map(x=>x.dataset.gkto)},notifyRpt:{on:$('#grOn').checked,to:$$('[data-grto]').filter(x=>x.checked).map(x=>x.dataset.grto)},notifyCmt:{on:$('#gmOn').checked,author:$('#gmAuthor').checked,thread:$('#gmThread').checked,to:$$('[data-gmto]').filter(x=>x.checked).map(x=>x.dataset.gmto)},notifyWeekly:{on:$('#gwOn').checked,dow:Number($('#gwDow').value),time:$('#gwTime').value||'08:00',from:$('#gwFrom').value==='tomorrow'?'tomorrow':'today',empty:$('#gwEmpty').checked},notifyDepEsc:{on:$('#gdOn').checked,min:Math.max(0,Math.min(600,Number($('#gdMin').value)||30))},notifyPark:{on:$('#gpOn').checked},notifyParkStay:{on:$('#gsOn').checked,after:Math.max(0,Math.min(600,Math.floor(Number($('#gsAfter').value)||0))),days:Math.max(1,Math.min(30,Math.floor(Number($('#gsDays').value)||3)))},notifyClose:{on:$('#gcOn').checked,before:Math.max(0,Math.min(10,Number($('#gcBefore').value)||0)),time:$('#gcTime').value||'09:00',rules:$('#gcRules').value.split(/\n/).map(l=>{const m=l.trim().match(/^(\d{1,2})\s*[日:：,、\s]\s*(.+)$/);return m&&Number(m[1])>=1&&Number(m[1])<=31?{day:Number(m[1]),label:m[2].trim()}:null}).filter(Boolean)}});toast('保存しました。「今すぐ通知データ送信」で GAS に届きます');return}
   if(cl('#gTest')){setCfg({gasUrl:$('#gUrl').value.trim(),gasToken:$('#gToken').value.trim()});try{const j=await gasFetch({token:cfg().gasToken,action:'ping'});alert('接続OK：'+(j.message||''))}catch(e){alert('接続できませんでした：'+e.message)}return}
   if(cl('#gSync')){syncGas(false);return}
   if(cl('#gLinks')){if(!confirm('LINE WORKS IDが登録されている全員に、携帯用ページ（自分の予定・出番）のリンクを送りますか？'))return;try{await syncGas(true);const j=await gasFetch({token:cfg().gasToken,action:'sendLinks'});toast(`リンクを送信しました（${j.sent||0}名）`);audSecurity('携帯リンク送信','全員',(j.sent||0)+'名')}catch(e){alert('送信できませんでした：'+e.message)}return}

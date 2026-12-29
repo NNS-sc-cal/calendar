@@ -2407,11 +2407,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.39.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.39.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=227;
+const APP_REL=228;
 const APP_DATE='2026-12-13';
 const VERSION_HISTORY=[
+  ['1.39.1','2026-12-29','計上・売上の変更では、担当者へ LINE WORKS の【変更】を出さない。計上先の客先を選ぶと、空だった予定の「客先」にも同じ名前が自動で入り、それが予定の変更と見なされていたのを直した（自分で「客先」を書き換えたときは、今までどおり知らせる）。対応日を過ぎた予定は、内容を変えても知らせない（予定の重なりの知らせも。GAS 1.20.1）'],
   ['1.39.0','2026-12-28','日付をカレンダーから選べるように。①マイタスク（自分のメモ）の期限を、登録するときも直すときもカレンダーで選ぶ（文字で打つ画面をやめた）。定期業務の期限の変更・今回分の作成も同じ。②スマホの予定に［📅 日程変更］。日付を直すか延期にするかを選び、担当者の空きを見ながら日を選ぶ。日を押すと、その日の出番・空いている時間・予定が下に出る。③予定の延期（PC・スマホ）でも、空きを見ながら延期先の日を選べる。④スマホの予定の編集画面で、保存ボタンが右に隠れていたのを見える位置にした。⑤スマホで「日付は未定」の延期をすると、未対応案件に登録されなかったのを直した'],
   ['1.38.0','2026-12-25','固まって見える所の直し。①Task一覧・予定を開く画面・一覧の描き方を見直し、件数が多いときに数秒止まっていたのを短くした。②待っている間は、どの画面でも「読み込んでいます…」などを出す（ダイアログを開いているときは、その手前に出す）。3秒を超えたら秒数も出す。③画面の描き直しに時間がかかるボタン・タブ・選択欄は、押した時点で「表示しています…」を先に出す（遅かった操作を端末ごとに覚える）。④ページを開いた直後の真っ白な間にも表示を出す。⑤Task一覧の取り込み（自動も）は、読み取りを裏の列で行い、その間も画面を操作できるように（前は取り込みのたびに、どの画面でも数秒以上止まっていた）。⑥確認記録は最初の500行まで表示し、［残りも表示］で全部出す。⑦スマホで、貸与物・売上・応援・作業報告書・客先の画面が空のままになることがあったのを直した（開いたときに読みに行く）。裏での保存・受け取りは、今までどおり表示しない'],
   ['1.37.0','2026-12-25','異動の処理：従業員の所属を変えて保存すると「入力の訂正」か「異動・転勤」かを選ぶ。訂正は貸与物の所属も一緒に直し、返却の依頼は出さない。異動は、異動日と、貸与物ごとの「返却する／持っていく／あとで決める」を選ぶ。先の日付なら予約になり、当日に管理者が［異動を確定］を押して初めて変わる（自動では変わらない）。異動の前の出番表・予定は、元の営業所の表に残る。貸与物の台帳：状態を 貸出中・返却待ち・故障・紛失・返却済・廃棄 に。紛失した物と、修理に出した物は日次チェックから外れる。紛失は「見つかった・再発行した・廃棄扱い」、故障は「直った」で終わらせる。サーバー 1.20.0 とあわせて使う'],
@@ -8177,7 +8178,7 @@ function seriesSyncAfterSave(e,prev){if(!can('sales')||!e.seriesName)return;cons
   const rt=rid?revType(rid):null;
   T.forEach(x=>{const y=x.sales||{};const old=salesOf(x);const patch={};if(cid)patch.customerId=cid;if(rid)patch.revTypeId=rid;
     const nrt=rt||(old.rt);if(nrt&&nrt.excluded)patch.status='対象外';else if(old.rt&&old.rt.excluded&&old.st==='対象外')patch.status='未消込';
-    if(cid&&!x.customer&&custOf(cid)){x.customer=custOf(cid).name}
+    if(cid&&!x.customer&&custOf(cid)){x.customer=custOf(cid).name;patch.autoCust=x.customer}   /* 1.39.1：autoCust＝計上先から自動で入れた客先。予定の変更とは見なさない */
     x.sales=Object.assign({},y,patch);put('events',x)});
   renderAll();toast(`同じ一連作業の ${T.length} 件を ${lab} にしました`)}
 function slCustSug(){const box=$('#sl_custSug'),sel=$('#sl_cust');if(!box||!sel)return;if(!can('sales')||sel.value){box.innerHTML='';return}
@@ -8193,7 +8194,7 @@ function readSalesForm(e){
   const num=v=>v===''?'':Number(v);const s=Object.assign({},e.sales||{});
   s.customerId=$('#sl_cust').value==='__new'?(e.sales||{}).customerId||'':$('#sl_cust').value;s.revTypeId=$('#sl_rt').value;s.amount=num($('#sl_amount').value);s.rate=num($('#sl_rate').value);s.net=num($('#sl_net').value);s.billMonth=$('#sl_bill').value;s.actualMonth=$('#sl_actual').value;
   const st=$('#sl_st').value;if(st==='消込済'&&s.status!=='消込済'){const tmp=Object.assign({},e,{sales:s});s.recvAmount=salesOf(tmp).net??'';s.recvDate=today();s.recvBy=meName()}if(st==='消込済'&&!s.actualMonth){s.actualMonth=salesOf(Object.assign({},e,{sales:s})).bill||today().slice(0,7)}s.status=st;
-  const c=custOf(s.customerId);if(c&&!e.customer)e.customer=c.name;
+  const c=custOf(s.customerId);if(c&&!e.customer){e.customer=c.name;s.autoCust=c.name}
   e.sales=s;
 }
 /* 予定の売上：区分（または客先の既定区分）が「最初から対象外」なら状態を自動で「対象外」に。対象外でない区分に変えたら「未消込」に戻す */
@@ -9056,12 +9057,14 @@ function gasShiftsEff(from,to){
     const work=sc.auto||!!(sc.ci&&sc.ci.work);
     out.push({s:st.id,d,c:sc.code||'',dp:sc.disp||(sc.hikyu?'必休':''),st:r.start||'',et:r.end||'',tk:sc.taiki?1:0,tks:r.taikiStart||'',tke:r.taikiEnd||'',n:String(sc.note||'').slice(0,60)+(sc.lrPend?(sc.note?' ':'')+'（申請中：'+sc.lrPend+'）':''),w:work?1:0,a:sc.auto?1:0})}
   return out}
+/* 1.39.1：担当者へ【変更】を送るかどうかを決めるときの客先。計上先から自動で入った名前は、入る前（空）と同じに扱う */
+function evCustSig(e){const a=(e.sales||{}).autoCust;return a&&a===e.customer?'':e.customer}
 function gasPayload(){
   const c=cfg(),{from,to}=gasWindow();
   const events=live('events').filter(e=>!evDead(e)&&!e.tentative&&evEnd(e)>=from&&e.date<=to&&(e.staffIds||[]).length).map(e=>{   /* 0.14.15：仮押さえは送らない（確定したら通知） */
     const t=tagOf(e);const staff=(e.staffIds||[]).map(id=>byId('staff',id)).filter(Boolean).map(s=>({id:s.id,name:s.name,lwId:s.lwId||''}));
     const n=Object.assign({assign:true,dayBefore:true,dayBeforeTime:c.dayBeforeTime,before:true,beforeMin:c.beforeMin,custom:[]},e.notify||{});if(e.timeTbd)n.before=false;
-    const hash=[e.date,evEnd(e),e.allDay?'終日':e.startTime,e.endTime,e.title,e.location,e.customer].join('|');
+    const hash=[e.date,evEnd(e),e.allDay?'終日':e.startTime,e.endTime,e.title,e.location,evCustSig(e)].join('|');
     return{id:e.id,title:e.title,tag:t.name,tagColor:t.color,date:e.date,endDate:evEnd(e),allDay:!!e.allDay,startTime:e.allDay||e.timeTbd?c.allDayStart:(e.startTime||c.allDayStart),endTime:e.timeTbd?'':e.endTime||'',timeTbd:!!e.timeTbd,customer:e.customer||'',location:e.location||'',models:(e.modelIds||[]).map(mName).filter(Boolean).join('、'),tasks:(e.tasks||[]).filter(t=>t.taskNo&&t.st!=='del'&&t.st!=='skip').map(t=>({sid:t.sid||'',name:tkTName(t),no:String(t.taskNo)})),memo:(e.memo||'').slice(0,300),bring:String(e.bring||'').split(/\n/).map(x=>x.trim()).filter(Boolean).slice(0,15),bring:(e.bring||'').split(/\n/).map(x=>x.trim()).filter(Boolean).slice(0,15),
       staff,rec:(()=>{const r={ack:[],confirm:[],depart:[]};(e.staffIds||[]).forEach(id=>{const a=assignState(e,id);if(a.ack)r.ack.push(id);if(a.o.rec.confirm)r.confirm.push(id);if(a.o.rec.depart)r.depart.push(id)});return r})(),notify:{assign:!!n.assign,dayBefore:!!n.dayBefore,dayBeforeTime:n.dayBeforeTime||c.dayBeforeTime,before:!!n.before,beforeMin:Number(n.beforeMin)||0,custom:n.custom||[]},hash:simpleHash(hash)};
   }).filter(e=>e.staff.length);

@@ -2471,11 +2471,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.42.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.42.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=235;
+const APP_REL=236;
 const APP_DATE='2026-12-29';
 const VERSION_HISTORY=[
+  ['1.42.1','2026-12-29','ログインする前に客先・店舗のマスタを取りに行って失敗していたのを直した。そのため、初めての端末で客先・店舗の候補が出ない、ログインし直した端末で古いマスタを使い続ける、Googleの使用量の「エラーの中身」に「kvGet ログインしてください」が並ぶ、ということが起きていた。'],
   ['1.42.0','2026-12-29','駐車場に「入れたまま」の対策：入庫したままの車に「⚠ ○日入庫中」と出る（私有車は翌日から、社有車は3日から）。設定 → 通知の詳細 の「入庫したまま」をオンにすると、本人に LINE WORKS で「出庫しましたか？」と聞き、［出庫した］［まだ停めている］のボタンで直せる（初めはオフ。勝手に出庫にはしない）。あとから出庫にした記録には「あとから」と付く（GAS 1.22.0）。'],
   ['1.41.2','2026-12-29','「複数店舗の依頼」の名前を「調整依頼」に、「複数店舗の進行」を「調整依頼の進み具合」に変えた。動きと登録済みのデータは変わらない（GAS 1.21.1）。'],
   ['1.41.1','2026-12-29','設定の左の一覧：項目が増えて行が押しつぶされ、文字の下が切れていたのを直した（画面の高さに合わせて行の間を詰め、入りきらないときは一覧の中で上下に動かせる。選んでいる項目は必ず見える）。バージョン情報の日付が 12/13 のままだったのを直した。'],
@@ -10139,7 +10140,8 @@ async function tkReadRaw(){let raw=null,src='';
   if(!raw){const k=await kvGet('tkMaster').catch(()=>null);if(k)raw=new Uint8Array(k),src='local'}
   return{raw,src}}
 function tkLoad(force){if(TKM&&!force)return Promise.resolve(TKM);if(TK_LOADING&&!force)return TK_LOADING;
-  TK_LOADING=(async()=>{try{const{raw}=await tkReadRaw();if(!raw){TK_ERR='Task依頼のマスタがまだ取り込まれていません（Task依頼 → 設定 で、Task番号依頼ツールのHTMLを取り込んでください）';return null}
+  TK_LOADING=(async()=>{try{while(!gTok())await new Promise(z=>setTimeout(z,1000));   /* 1.42.1：ログインが済むまで待つ（通行証なしで取りに行くと失敗し、古い控えや「未取り込み」のままになっていた） */
+    const{raw}=await tkReadRaw();if(!raw){TK_ERR='Task依頼のマスタがまだ取り込まれていません（Task依頼 → 設定 で、Task番号依頼ツールのHTMLを取り込んでください）';return null}
     const p=JSON.parse(new TextDecoder().decode(await tkGunzip(raw)));TKM=tkIndex(p);TK_ERR='';return TKM}catch(e){TK_ERR='Task依頼のマスタを読めませんでした：'+e.message;return null}finally{TK_LOADING=null}})();
   return TK_LOADING}
 /* ---- 取込：Task番号依頼ツールのHTML（embData）から ---- */

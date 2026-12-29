@@ -925,6 +925,13 @@ body.mob .mbar .gpb,body.mob .mseg .gpb{margin:0}body.mob .gpMB .gpt{border-radi
 body.mob .pj2{grid-template-columns:minmax(0,1fr)}body.mob .pjf{grid-template-columns:minmax(0,1fr)}body.mob .pjf .l{text-align:left}body.mob .pjch button{min-height:44px;font-size:14px}body.mob .pjpr{min-height:40px;min-width:88px}body.mob .pjlgs>div{grid-template-columns:auto auto 1fr;font-size:12px}body.mob .pjlgs>div>span:last-child{grid-column:1/4}body.mob .pjinf{grid-template-columns:minmax(0,1fr)}body.mob .pjinf>label{text-align:left}body.mob .pjd [data-pjrec]{min-height:44px;padding:8px 24px}
 .mvp{height:8px;background:#e5e9f0;border-radius:4px;overflow:hidden;margin:8px 0 4px;max-width:520px}.mvp>div{height:100%;background:#1E4F8F}
 .pjt td[data-pjck]{text-overflow:clip;padding:4px}.pj .pjrm{margin-bottom:12px}.pjpt .pjrm{margin-bottom:0}.pjt td>input[type=text]{min-width:0}
+/* 1.41.1：設定の左の一覧。行は 28px から 18px まで縮み、それでも入らなければ一覧の中で動かす（文字は切らない） */
+@media(min-width:761px){
+html #tab-set#tab-set .sidelay .sidenav{gap:0;padding-top:5px;padding-bottom:5px}
+html #tab-set#tab-set .sidelay .sidenav button[data-sidego]{flex:0 1 28px;height:auto!important;min-height:18px!important;line-height:18px!important}
+html #tab-set#tab-set .sidelay .sidenav .sidegrp{flex:0 0 auto;padding-top:1px;padding-bottom:1px;line-height:18px;margin-top:0}
+html #tab-set#tab-set .sidelay .sidenav button+.sidegrp{margin-top:2px}
+}
 /* 1.39.3：よく使う＝左上の★／選択中＝藍の塗り＋右上の✓（枠の色では示さない。赤い枠は警告だけに使う） */
 #shPop .codes button,.pbtn,#shPop .fkb{position:relative}
 #shPop .codes button[class*="fav-"]::before,.pbtn[class*="fav-"]::before{content:"★";position:absolute;left:-7px;top:-7px;width:14px;height:14px;line-height:13px;font-size:10px;font-weight:400;text-align:center;border-radius:50%;background:#fff;color:#b45309;border:1px solid #d97706;box-sizing:border-box;pointer-events:none}
@@ -2460,11 +2467,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.41.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.41.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=232;
-const APP_DATE='2026-12-13';
+const APP_REL=233;
+const APP_DATE='2026-12-29';
 const VERSION_HISTORY=[
+  ['1.41.1','2026-12-29','設定の左の一覧：項目が増えて行が押しつぶされ、文字の下が切れていたのを直した（画面の高さに合わせて行の間を詰め、入りきらないときは一覧の中で上下に動かせる。選んでいる項目は必ず見える）。バージョン情報の日付が 12/13 のままだったのを直した。'],
   ['1.41.0','2026-12-29','「複数店舗の進行」：SC管理 → 依頼・マイタスク の［＋ 依頼を作る］で「複数店舗の依頼」を選ぶと、店舗ごとにアポイント・作業申請書・日程・準備・作業の進み具合を管理できる。店舗は Excel から貼り付け、担当者は営業所ごと・店舗ごとに何人でも。連絡の結果をボタンで記録すると、次にする日が担当者のマイタスク（スマホも）に出る。主幹・管理職は、営業所ごとの進み具合と「2営業日 記録がない店舗」「進まない店舗」を見て督促でき、督促は案内板にも出る。結果・申請書のボタンは編集できる。日程は1回押すとカレンダーの予定になる。設定 → データ・バックアップ に「📦 引っ越し」を追加：今のデータ・過去のデータ・変更履歴・報告書・写真を1つの ZIP に書き出し、同じ仕組みの新しい置き場へ入れて1件ずつ照らし合わせられる（別のシステム用に、Excel で開ける表も入る）（GAS 1.21.0）。'],
   ['1.40.0','2026-12-29','個人の予定（Google カレンダー）を、本人の画面にだけ重ねて出せるように（PC・スマホ）。🔒 のボタンから自分の Google アカウントをつなぎ、取り込むカレンダーを選ぶ。予定は「🔒 仕事とかぶり不可」（作業と重なると赤、勤務中・待機中はオレンジ）と「📝 備忘だけ」（色なし）に分けられる。カレンダーと出番表の自分の行に出て、登録・変更・削除もできる（本人の Google カレンダーに入る）。予定の中身はサーバーへ送らない。「この時間は不可と知らせる」を押したときだけ、名前・日付・時間が全員の出番表と担当者の一覧に出る（本人が取り消せる）。接続は約1時間で切れ、🔒 を押すとつなぎ直す（GAS 1.21.0）。'],
   ['1.39.3','2026-12-29','出番の入力画面・連続入力のボタン：「よく使う」と「選択中」を見分けられるように。よく使う勤務体系は赤い枠をやめて左上に★、選択中は藍色の塗り＋右上に✓。両方のときは両方出る。振替出勤した日の選択も同じ藍色＋✓に。マスタ → 出番コードの「よく使う」は「★」「★＋太字」から選ぶ（赤枠・太枠・赤の太枠にしていたものは、そのまま★に変わる）。'],
@@ -6127,6 +6135,8 @@ function sideSync(){
       b.classList.toggle('hidden',!vis);b.classList.toggle('on',p===sel&&(!b.dataset.sv||b.dataset.sv===(b.dataset.sidego==='管理者'?(S.admView||(loginOn()?'perm':'login')):S.staffView)))});
     sec.querySelectorAll('.sidegrp').forEach(h=>h.classList.toggle('hidden',![...sec.querySelectorAll('.sidenav button')].some(b=>b.dataset.grp===h.dataset.grp&&!b.classList.contains('hidden'))));
     sideGrpApply(sec.querySelector('.sidenav'));
+    /* 1.41.1：選んでいる項目が一覧の外なら見える所へ（選び直したときだけ） */
+    {const nv=sec.querySelector('.sidenav'),on=nv&&nv.querySelector('button.on'),kk=on?on.textContent:'';if(on&&nv.clientHeight&&nv.dataset.lastOn!==kk){nv.dataset.lastOn=kk;const a=on.getBoundingClientRect(),z=nv.getBoundingClientRect();if(a.bottom>z.bottom)nv.scrollTop+=a.bottom-z.bottom+12;else if(a.top<z.top)nv.scrollTop-=z.top-a.top+12}}
     /* 1.28.0：今いる場所（設定 › 分類 › 正式な名前） */
     {const bc=body.querySelector(':scope>.sidebc'),on=sec.querySelector('.sidenav button.on');if(bc){if(on){const g=on.dataset.grp||'';const nm=on.title||on.textContent;bc.innerHTML=`設定 ›${g&&g!==nm?' '+esc(g)+' ›':''} <b>${esc(nm)}</b>`}else bc.textContent=''}}
   });

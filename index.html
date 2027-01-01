@@ -936,9 +936,17 @@ html #tab-set#tab-set .sidelay .sidenav button+.sidegrp{margin-top:2px}
 /* 1.43.0：仮押さえ・未確定案件のグループ（横並び） */
 .hgwrap{display:flex;gap:10px;align-items:flex-start}
 .hgcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:10px}
-.hgcard{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}
-.hghd{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:0;background:var(--bg);padding:6px 10px;text-align:left}
-.hghd .hgar{width:12px;font-size:10px;color:var(--sub)}
+.hgcard{border:2px solid var(--c);border-radius:8px;background:color-mix(in srgb,var(--c) 10%,#fff);overflow:hidden}
+.hghd{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:0;background:var(--c);color:var(--ci);padding:8px 12px;text-align:left}
+.hghd:hover{background:var(--c);filter:brightness(1.06)}
+.hghd .hgar{flex:none;width:14px;font-size:12px}
+.hghd .hgnm{flex:1 1 auto;min-width:0;font-size:20px;line-height:26px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hghd b{flex:none;font-size:18px;line-height:26px}
+table.tbl.hgtbl{background:transparent}
+.tbl.hgtbl th,.tbl.hgtbl td{border-color:color-mix(in srgb,var(--c) 34%,#fff)}
+.hgtbl thead th{background:color-mix(in srgb,var(--c) 22%,#fff)}
+.hgtbl tbody td{background:transparent}
+.hgtbl tbody tr:hover td{background:color-mix(in srgb,var(--c) 20%,#fff)}
 .hgtbl{width:100%;table-layout:fixed;margin:0}
 .hgtbl td{vertical-align:top}
 .hg1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2480,11 +2488,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.43.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.43.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=237;
+const APP_REL=238;
 const APP_DATE='2027-01-01';
 const VERSION_HISTORY=[
+  ['1.43.1','2027-01-01','「仮押さえの予定」と「未確定案件」のグループを、枠全体で種別の色にした（見出しは種別の色で塗り、分類の名前と件数を大きく。枠線も同じ色、中は同じ色のごく薄い色）。'],
   ['1.43.0','2027-01-01','「仮押さえの予定」と「未確定案件」の一覧を、作業種別ごとのグループに分けて横に並べた。画面の幅に合わせて1〜4列。見出しに件数、見出しを押すと開け閉め。グループは設定の種別の並び順、中は今までと同じ日付順。'],
   ['1.42.1','2026-12-29','ログインする前に客先・店舗のマスタを取りに行って失敗していたのを直した。そのため、初めての端末で客先・店舗の候補が出ない、ログインし直した端末で古いマスタを使い続ける、Googleの使用量の「エラーの中身」に「kvGet ログインしてください」が並ぶ、ということが起きていた。'],
   ['1.42.0','2026-12-29','駐車場に「入れたまま」の対策：入庫したままの車に「⚠ ○日入庫中」と出る（私有車は翌日から、社有車は3日から）。設定 → 通知の詳細 の「入庫したまま」をオンにすると、本人に LINE WORKS で「出庫しましたか？」と聞き、［出庫した］［まだ停めている］のボタンで直せる（初めはオフ。勝手に出庫にはしない）。あとから出庫にした記録には「あとから」と付く（GAS 1.22.0）。'],
@@ -4609,8 +4618,10 @@ function hgHTML(pre,L,evOf,row){const m=new Map();L.forEach(x=>{const e=evOf(x),
   const od=new Map(tagsSorted().map((t,i)=>[t.id,i])),G=[...m].sort((a,b)=>(od.has(a[0])?od.get(a[0]):1e6)-(od.has(b[0])?od.get(b[0]):1e6));
   const n=hgCols(G.length),C=Array.from({length:n},()=>({h:0,s:''}));
   G.forEach(([k,X])=>{const t=tagOf(evOf(X[0])),id=pre+k,off=HG_OFF.has(id);let c=C[0];C.forEach(y=>{if(y.h<c.h)c=y});c.h+=off?1:1+X.length*1.9;
-    c.s+=`<section class="hgcard"><button type="button" class="hghd" data-hg="${esc(id)}" aria-expanded="${!off}"><span class="hgar">${off?'▶':'▼'}</span><span class="tagname" style="--c:${t.color};--ci:${ink(t.color)}">${esc(t.name)}</span><b>${X.length}件</b></button>${off?'':`<table class="tbl hgtbl"><colgroup><col style="width:124px"><col><col style="width:84px"></colgroup><thead><tr><th>日付・時間</th><th>件名・顧客・場所</th><th>担当</th></tr></thead><tbody>${X.map(row).join('')}</tbody></table>`}</section>`});
+    c.s+=`<section class="hgcard" style="--c:${t.color};--ci:${hgInk(t.color)}"><button type="button" class="hghd" data-hg="${esc(id)}" aria-expanded="${!off}"><span class="hgar">${off?'▶':'▼'}</span><span class="hgnm" title="${esc(t.name)}">${esc(t.name)}</span><b>${X.length}件</b></button>${off?'':`<table class="tbl hgtbl"><colgroup><col style="width:124px"><col><col style="width:84px"></colgroup><thead><tr><th>日付・時間</th><th>件名・顧客・場所</th><th>担当</th></tr></thead><tbody>${X.map(row).join('')}</tbody></table>`}</section>`});
   return {n,html:`<div class="hgwrap">${C.map(c=>`<div class="hgcol">${c.s}</div>`).join('')}</div>`}}
+/* 見出しの文字の色：白だと読みにくい明るさ（コントラスト3未満）なら濃い文字 */
+function hgInk(c){const m=/^#?([0-9a-f]{6})$/i.exec(String(c||''));if(!m)return '#fff';const v=parseInt(m[1],16),f=x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(v>>16&255)+.7152*f(v>>8&255)+.0722*f(v&255)>.29?'#1f2937':'#fff'}
 function hgFit(dlg,n){const d=$(dlg+' .dlg');if(d)d.style.width=`min(${Math.max(980,n*(HG_W+10)+40)}px,96vw)`}
 function hgWho(e){const a=(e.staffIds||[]).map(sName);return `<td class="small" title="${esc(a.join('・'))}"><div class="hg1">${esc(a.join('・'))||'<span class="err">未割当</span>'}</div></td>`}
 function hgPlace(e){const x=[e.customer,e.location].filter(Boolean).join(' / ');return x?`<div class="hg1 small" title="${esc(x)}">${esc(x)}</div>`:''}

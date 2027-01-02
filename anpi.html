@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>安否の返信</title><script src="config.js"></script>
+<style>*{box-sizing:border-box}body{margin:0;background:#eef1f7;color:#1f2937;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:16px;line-height:1.6}
+header{background:#22356b;color:#fff;border-bottom:4px solid #c9a227;padding:12px 16px;font-weight:700;font-size:17px}main{max-width:480px;margin:0 auto;padding:16px;background:#fff;min-height:calc(100vh - 56px)}
+.n{font-size:14px;color:#475569}.t{white-space:pre-line;margin:0 0 12px}.q{font-weight:700;margin:16px 0 4px}.o{display:flex;gap:8px}button,select,textarea{font:inherit;color:inherit}
+.o button{flex:1;min-height:48px;border:1px solid #94a3b8;border-radius:8px;background:#fff;padding:4px 2px;font-size:15px}.o .on{color:#fff;font-weight:700}.on.g{background:#2e7d32;border-color:#2e7d32}.on.y{background:#b45309;border-color:#b45309}.on.r{background:#c62828;border-color:#c62828}
+select,textarea{width:100%;border:1px solid #94a3b8;border-radius:8px;padding:10px;background:#fff;font-size:16px}.big,.send{width:100%;min-height:54px;border:0;border-radius:8px;color:#fff;font-weight:700;font-size:18px}.big{background:#2e7d32;margin-top:12px}.send{background:#1e4f8f;margin-top:16px}button:disabled{opacity:.55}
+.sep{text-align:center;color:#475569;font-size:14px;margin-top:16px}.er{background:#fdecec;border:1px solid #c62828;color:#8a1c1c;border-radius:8px;padding:10px 12px;margin:12px 0}.ok{text-align:center;padding-top:24px}.ok i{font-style:normal;font-size:56px;line-height:1.2;color:#2e7d32;display:block}.bx{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:16px 0;white-space:pre-line}.ln{width:100%;min-height:48px;border:1px solid #1e4f8f;border-radius:8px;background:#fff;color:#1e4f8f;font-weight:700}.tag{display:inline-block;background:#b45309;color:#fff;font-weight:700;border-radius:4px;padding:0 8px;margin-bottom:4px}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #c9a227;outline-offset:1px}</style></head>
+<body><header>安否の返信</header><main id="m" aria-live="polite"><p class="n">読み込んでいます…</p></main>
+<script>
+/* SC Control Calendar の安否確認の返信ページ（1.47.0〜）。ログインは要らない。リンクの t（署名付き・7日間だけ有効）で、だれの返信かを決める。送る先は config.js の GAS だけ。端末には何も保存しない */
+(function(){
+var M=document.getElementById('m'),T=new URLSearchParams(location.search).get('t')||'',J=null,D={me:'',fam:'',home:'',work:'',memo:''},SID='';
+var Q=[['me','自分',{ok:'無事',hurt:'けが',help:'助けが必要'}],['fam','家族',{ok:'全員無事',wait:'確認中',hurt:'けが人あり'}],['home','自宅',{ok:'被害なし',bad:'被害あり',unk:'不明'}],['work','出勤',{ok:'できる',late:'遅れる',no:'できない'}]];
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+/* 災害のあとは回線が不安定なので、つながらないときは自動で3回まで送り直す */
+async function api(b){var e=null;for(var i=0;i<4;i++){if(i)await wait(1500*i);try{var ac=window.AbortController?new AbortController():null,tm=ac&&setTimeout(function(){ac.abort()},30000);var r=await fetch(window.CAL_API,{method:'POST',body:JSON.stringify(Object.assign({api:'anPub',t:T},b)),signal:ac?ac.signal:undefined});if(tm)clearTimeout(tm);var j=JSON.parse(await r.text());return j}catch(x){e=x}}throw e}
+function col(v){return v==='ok'?'g':v==='hurt'||v==='help'||v==='bad'||v==='no'?'r':'y'}
+function head(){var i=J.info;return (i.kind==='drill'?'<span class="tag">訓練</span>':i.kind==='test'?'<span class="tag">試し</span>':'')+'<p class="t n">'+E(i.title)+'</p>'}
+function keep(){var m=document.getElementById('memo'),s=document.getElementById('sid');if(m)D.memo=m.value;if(s)SID=s.value}
+function form(err){M.innerHTML=head()+(J.names?'<label class="q" for="sid" style="display:block;margin-top:0">名前</label><select id="sid"><option value="">（自分の名前を選ぶ）</option>'+J.names.map(function(n){return '<option value="'+E(n.id)+'"'+(n.id===SID?' selected':'')+'>'+E(n.n)+'</option>'}).join('')+'</select>':'<b style="font-size:18px">'+E(J.name)+' さん</b>')
+ +(err?'<div class="er" role="alert">'+E(err)+'</div>':'')+'<button type="button" class="big" data-all="1">✓ 自分も家族も無事です</button><div class="sep">― くわしく知らせる ―</div>'
+ +Q.map(function(q){return '<div class="q">'+q[1]+'</div><div class="o">'+Object.keys(q[2]).map(function(v){var on=D[q[0]]===v;return '<button type="button" aria-pressed="'+on+'" data-k="'+q[0]+'" data-v="'+v+'" class="'+(on?'on '+col(v):'')+'">'+q[2][v]+'</button>'}).join('')+'</div>'}).join('')
+ +'<label class="q" for="memo" style="display:block">ひとこと（今いる場所など）</label><textarea id="memo" rows="2" maxlength="200">'+E(D.memo)+'</textarea><button type="button" class="send" data-send="1">送信する</button><p class="n">家族とひとことは、管理職だけが見ます。</p>'}
+function done(j){var r=j.r,L=Q.filter(function(q){return r[q[0]]}).map(function(q){return q[1]+'：'+q[2][r[q[0]]]});if(r.memo)L.push('ひとこと：'+r.memo);M.innerHTML='<div class="ok"><i>✓</i><b style="font-size:20px">受け取りました</b><div class="n">'+E(String(r.at).slice(11,16))+'　'+E(j.name)+'</div></div><div class="bx">'+E(L.join('\n'))+'</div><button type="button" class="ln" data-edit="1">内容を直す</button><p class="n">変わったことがあれば、同じリンクからもう一度知らせてください。リンクは7日間使えます。</p>';window.scrollTo(0,0)}
+function dead(t){M.innerHTML='<div class="er" role="alert">'+E(t)+'</div><p class="n">急ぎのときは、電話で営業所に知らせてください。</p>'}
+async function send(){keep();if(J.names&&!SID){form('名前を選んでください');window.scrollTo(0,0);return}if(!D.me){form('「自分」を選んでください');window.scrollTo(0,0);return}
+ M.querySelectorAll('button').forEach(function(b){b.disabled=true});var s=M.querySelector('.send');s.textContent='送っています…';
+ try{var j=await api({op:'put',sid:SID||undefined,d:D});if(j.error){if(j.closed)dead(j.error);else form(j.error);return}done(j)}catch(e){form('送れませんでした。入力は残っています。電波の良い所で、もう一度［送信する］を押してください');window.scrollTo(0,0)}}
+M.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b||b.disabled)return;var d=b.dataset;if(d.all){keep();D.me='ok';D.fam='ok';send()}else if(d.send)send();else if(d.edit)form();else if(d.retry)start();else if(d.k){keep();D[d.k]=D[d.k]===d.v&&d.k!=='me'?'':d.v;form()}});
+async function start(){if(!T){dead('リンクが正しくありません。LINE WORKS のメッセージから開き直してください');return}M.innerHTML='<p class="n">読み込んでいます…</p>';
+ try{J=await api({op:'get'});if(J.error){dead(J.error);return}if(J.r){D={me:J.r.me||'',fam:J.r.fam||'',home:J.r.home||'',work:J.r.work||'',memo:J.r.memo||''}}form()}catch(e){M.innerHTML='<div class="er" role="alert">つながりませんでした。電波の良い所で、もう一度ためしてください。</div><button type="button" class="ln" data-retry="1">もう一度つなぐ</button>'}}
+start()})();
+</script></body></html>

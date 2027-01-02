@@ -950,6 +950,12 @@ table.tbl.hgtbl{background:transparent}
 .hgtbl{width:100%;table-layout:fixed;margin:0}
 .hgtbl td{vertical-align:top}
 .hg1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 1.47.0：安否確認 */
+.anb{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;background:#fff;border:2px solid #dc2626;border-radius:8px;padding:8px 12px;margin-bottom:8px}.ngc{color:#c62828}.okc{color:#2e7d32}.ankp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}.ankp div{border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;font-size:13px}.ankp b{display:block;font-size:22px}
+.anw{max-height:min(56vh,560px);overflow:auto;border:1px solid #b6c2d3}.anw table.tbl.skgr{border:0}.anw .skgr th{position:sticky;top:0;z-index:2}#anB .skgr td,#anSet .skgr td{border:1px solid #cbd5e1;padding:4px 8px;vertical-align:middle;overflow-wrap:anywhere;white-space:normal;font-size:13px}#anB .skgr tbody tr.anng>td{background:#fdeaea}#anB a.btn{display:inline-block;border:1px solid #cbd5e1;border-radius:4px;padding:2px 8px;font-size:12px;color:#1c2d4a;text-decoration:none;background:#fff}
+.anq{font-weight:700;margin:12px 0 4px;font-size:13px}.ano{display:flex;gap:8px}.ano button{flex:1;padding:8px 4px;min-height:40px}.ano .on{font-weight:700;color:#fff}.ano .on.g{background:#2e7d32;border-color:#2e7d32}.ano .on.y{background:#b45309;border-color:#b45309}.ano .on.r{background:#c62828;border-color:#c62828}.anbig{width:100%;background:#2e7d32;border-color:#2e7d32;color:#fff;font-weight:700;font-size:16px;padding:12px;min-height:48px;height:auto}#anRB textarea,#anSB textarea,#anSet textarea{width:100%;box-sizing:border-box;line-height:1.6}
+.ang2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}#anSet h3{margin:0 0 4px;font-size:14px}.ansg button{border-radius:0}.ansg button:first-child{border-radius:4px 0 0 4px}.ansg button:last-child{border-radius:0 4px 4px 0;margin-left:-1px}.ansg .on{background:#1e4f8f;border-color:#1e4f8f;color:#fff;font-weight:700}.anar{display:inline-flex;align-items:center;background:#e8f0fb;color:#1c2d4a;border-radius:4px;padding:2px 2px 2px 8px;margin:2px 4px 2px 0;white-space:nowrap}.anar button{border:0;background:none;padding:0 4px;color:#64748b}.anck{display:inline-flex;align-items:center;gap:4px;margin-right:16px;color:inherit}
+@media(max-width:1300px){.ang2{grid-template-columns:1fr}}@media(max-width:700px){.ankp{grid-template-columns:1fr 1fr}.anw table.tbl.skgr{width:1040px}}
 /* 1.46.0：予定を1つにまとめる */
 #mgBtn{background:#fff7e6;border-color:#e0a100;color:#7a4b00}#mgBody .skgr td{border:1px solid #cbd5e1;padding:4px 8px;vertical-align:middle;overflow-wrap:anywhere;white-space:normal;font-size:13px}.mgt td label{display:flex;gap:8px;align-items:center;color:#64748b;font-size:13px;cursor:pointer}.mgt td label span{flex:1;min-width:0}.skgr.mgt tbody tr>td.on,.skgr.mgt tbody tr:hover>td.on{background:#e8f0fb}.mgt td.on label{color:#1f2937;font-weight:700}.skgr.mgt tbody tr>td.res,.skgr.mgt tbody tr:hover>td.res{background:#edf7ee;font-weight:700}.skgr.mgt tbody tr:nth-child(even)>td:not(.on):not(.res){background:#fff}.mgt tbody th{font-size:13px}#mgBody a{color:#1c2d4a}
 /* 1.45.1：必要体制の表（罫線・見出し・列幅をそろえる） */
@@ -1628,6 +1634,7 @@ table.sh{table-layout:fixed;width:max-content}table.sh th.nm,table.sh td.nm{widt
   <span id="saveState">未接続</span>
   <button id="edPend" class="hidden" title="入力中のため、ほかの人の変更を画面に出すのを待っています。押すと画面を更新します" style="background:#f59e0b;border-color:#f59e0b;color:#fff;font-weight:700">🔄 新しい変更あり（入力中のため保留）</button>
   <button id="hdrRpt" class="hidden" title="繰り返しの最後の回が近づいています。続けるか終えるかを選んでください" style="background:#7c3aed;border-color:#7c3aed;color:#fff;font-weight:700"></button>
+  <button id="hdrAnpi" class="hidden" title="安否確認の状況を開きます" style="background:#dc2626;border-color:#dc2626;color:#fff;font-weight:700"></button>
   <button id="hdrClash" class="hidden" title="予定の重なり（どちらが正しいかの確認待ち）を開きます" style="background:#dc2626;border-color:#dc2626;color:#fff;font-weight:700">⚠ 重なり <b id="hdrClashN">0</b></button>
   <button id="btnAdmin" title="管理者モード">🔒 管理者</button>
   <span id="verTag" class="small" style="opacity:.7;cursor:pointer" title="バージョン情報"></span>
@@ -1656,6 +1663,7 @@ table.sh{table-layout:fixed;width:max-content}table.sh th.nm,table.sh td.nm{widt
   <section id="tab-portal" class="hidden">
     <div class="ptgrid">
       <div>
+        <div id="anBar" class="hidden noprint"></div>
         <div class="panel pthead"><div><div class="pthello" id="ptHello"></div><div class="small muted" id="ptToday"></div></div><span class="grow"></span><button class="primary ptpost" id="ptNew">＋ 書き込む</button></div>
         <div id="ptMust"></div>
         <div class="panel"><h2>自分の作業</h2><div id="ptAck"></div><div id="ptTl"></div></div>
@@ -2099,6 +2107,10 @@ table.sh{table-layout:fixed;width:max-content}table.sh th.nm,table.sh td.nm{widt
             <button class="primary sm" id="lrmAdd">＋ 追加</button></div>
         </div>
         <div class="panel adminonly">
+          <h2>安否確認</h2>
+          <div id="anSet" data-nodirty="1"></div>
+        </div>
+        <div class="panel adminonly">
           <h2>通知の詳細設定</h2>
           <div class="savebox adminonly rsub"><h3>通知の初期値</h3>
           <div class="form">
@@ -2294,6 +2306,15 @@ table.sh{table-layout:fixed;width:max-content}table.sh th.nm,table.sh td.nm{widt
   <div class="small muted" style="margin-top:8px">行を押すとその予定が開きます。日付未定の予定はカレンダー・出番表・通知の対象外です。内容不明は、届いたら予定の「📨 内容不明」のチェックを外してください（外した人・日時は変更履歴に残ります）。1件の予定で区分が重なっても、「すべて」の件数では1件と数えます。</div></div>
   <div class="df"><span class="grow"></span><button data-xdlg="tbdDlg">閉じる</button></div>
 </div></dialog>
+<dialog id="anDlg"><div class="dlg" style="width:min(1280px,97vw)">
+  <div class="dh"><h2 id="anH">安否の状況</h2><span class="grow"></span><button data-xdlg="anDlg">✕</button></div>
+  <div class="db" id="anB"></div><div class="df" id="anF"></div></div></dialog>
+<dialog id="anRep"><div class="dlg" style="width:min(460px,96vw)">
+  <div class="dh"><h2 id="anRH">安否の返信</h2><span class="grow"></span><button data-xdlg="anRep">✕</button></div>
+  <div class="db" id="anRB"></div><div class="df"><span class="grow"></span><button type="button" data-xdlg="anRep">やめる</button><button type="button" class="primary" id="anRGo">送信する</button></div></div></dialog>
+<dialog id="anSend"><div class="dlg" style="width:min(640px,96vw)">
+  <div class="dh"><h2 id="anSH">今すぐ送る</h2><span class="grow"></span><button data-xdlg="anSend">✕</button></div>
+  <div class="db" id="anSB"></div><div class="df"><span class="grow"></span><button type="button" data-xdlg="anSend">やめる</button><button type="button" class="primary" id="anSendGo">送る</button></div></div></dialog>
 <dialog id="mgDlg"><div class="dlg" style="width:min(1180px,96vw)">
   <div class="dh"><h2 id="mgH">予定を1つにまとめる</h2><span class="grow"></span><button data-xdlg="mgDlg">✕</button></div>
   <div class="db" id="mgBody"></div><div class="df" id="mgFoot"></div></div></dialog>
@@ -2534,11 +2555,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.46.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.47.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=242;
+const APP_REL=243;
 const APP_DATE='2027-01-01';
 const VERSION_HISTORY=[
+  ['1.47.0','2027-01-02','安否確認：決めた震度以上の地震が、営業所ごとに選んだ地域で起きたら、LINE WORKS で本人とグループへ自動で送る（初めはオフ。設定 → LINE WORKS → 安否確認）。返信はボタン1回、またはリンクからログインなしで。状況の一覧・代わりに入力・再送・訓練・地震以外での送信も。家族のことは管理職だけに見せる（GAS 1.23.0〜）'],
   ['1.46.0','2027-01-02','二重に登録した予定を1つにまとめる：横浜と藤沢など別々に入れた同じ予定（仮押さえと確定の組も）を見つけて「🔗 重複かも」に出し、左右に比べて項目ごとに残す方を選ぶ。担当・メモ・Task番号は両方を残せ、確認・出発の記録や報告書、案件とのつながりも移す。予定の画面の［🔗 1つにまとめる］から、自分で相手を選ぶこともできる'],
   ['1.45.1','2027-01-02','必要体制の画面を見やすく：「対応機種を追加」を、種類・メーカー・機種名・対応できる人数が並ぶ1行1機種の表に（検索、種類での絞り込み、複数をまとめて追加）。確保人数の一覧は列をそろえ、数え方と「今いる人」を別の列に出し、全員が出勤しても足りない人数のマスを赤くする'],
   ['1.45.0','2027-01-01','休みの申請に「休めるか」を追加：日ごとに ○休める／△交代すれば休める／×人が足りない を出し、△の日は「作業を引き受ける人」「出番を交代できる組」を6連勤にならない人から、×の日は同じまとまりの営業所の空いている人を出す（申請する本人も、出す前に見られる）。付け替え・交代・日ごとの承認は、管理者がボタンを押したときだけ。出番表 → 必要体制 に「対応機種ごとの確保人数」（平日・土曜・日曜祝日、特別な日）を追加し、足りない日は ⚠ATM-A 1/2 のように出す'],
@@ -6286,6 +6308,91 @@ function mgDo(){if(!MG||!can('ev')){deny('ev');return}const na=byId('events',MG.
 document.addEventListener('click',ev=>{const c=s=>ev.target.closest&&ev.target.closest(s);let b;if(c('#mgBtn')||c('#mgHold')){ev.preventDefault();mgList();return}if(c('#evMerge')){if(EV&&!EV._new){const id=EV.id,o=byId('events',id)||{};readEvForm();const J=x=>JSON.stringify(['title','date','endDate','startTime','endTime','allDay','tentative','staffIds','customer','location','memo','bring'].map(k=>evfNz(x[k])));if(J(EV)!==J(o)&&!confirm('この画面で直した内容は、まだ保存していません。\n保存せずに進みますか？'))return;$('#evDlg').close();mgFrom(id)}return}if(b=c('[data-mgopen]')){mgOpen(...b.dataset.mgopen.split('|'));return}
   if(!c('#mgDlg'))return;if(b=c('[data-mgev]')){ev.preventDefault();openEvent(b.dataset.mgev);return}if(b=c('[data-mgno]')){mgNo(...b.dataset.mgno.split('|'));return}if(c('[data-mgback]')){mgList();return}if(c('[data-mgdo]'))mgDo()});
 document.addEventListener('change',ev=>{const d=ev.target.dataset;if(!d||!d.mgk||!MG)return;if(ev.target.type==='checkbox')MG.P[d.mgk][d.mgs]=ev.target.checked;else MG.P[d.mgk]=d.mgs;mgDraw()});
+/* ================= 1.47.0：安否確認（GAS 1.23.0〜） =================
+   ・地震情報を見る・送る・返信を受けるのはサーバー（5分ごとの見回り）。この画面は、設定・状況・代わりの入力・手での送信だけ。データは共有のデータには入れず、開くたびに anGet で取る
+   ・家族・ひとことは管理職だけ（サーバーが渡さない）。メンバーには人数と自分の分だけ */
+const AN_ME={ok:'無事',hurt:'けが',help:'助けが必要'},AN_FAM={ok:'全員無事',wait:'確認中',hurt:'けが人あり'},AN_HOME={ok:'被害なし',bad:'被害あり',unk:'不明'},AN_WORK={ok:'できる',late:'遅れる',no:'できない'};
+const AN_INT=[['5-','5弱'],['5+','5強'],['6-','6弱'],['6+','6強'],['7','7']];
+/* 気象庁の地震情報で使う地域の名前。都道府県を選ぶと、その中のどこかで観測されたとき */
+const AN_AREA=[['関東',['神奈川県東部','神奈川県西部','東京都23区','東京都多摩東部','東京都多摩西部','千葉県北東部','千葉県北西部','千葉県南部','埼玉県北部','埼玉県南部','埼玉県秩父','茨城県北部','茨城県南部','栃木県北部','栃木県南部','群馬県北部','群馬県南部']],['静岡・山梨',['静岡県伊豆','静岡県東部','静岡県中部','静岡県西部','山梨県東部・富士五湖','山梨県中・西部']],
+ ['都道府県の全体','北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ')]];
+let AN=null,AN_LIVE=[],AN_AT=0,AN_ED=null,AN_V='',AN_F=null,AN_BUSY=false;
+const anOn=()=>gasOn()&&!visMe();
+function gasOn(){return typeof storeMode!=='undefined'&&storeMode==='gas'&&!G_TARGET}
+/* 30秒ごとの受け取りに付いてくる「確認中」の印 */
+function anSee(L){L=Array.isArray(L)?L:[];const k=JSON.stringify(L),ch=k!==JSON.stringify(AN_LIVE);AN_LIVE=L;if(!anOn())return;if(!L.length){if(ch){AN=AN&&AN.cfg?AN:null;anBar();if($('#anDlg').open)anLoad(true)}return}
+  if(ch||Date.now()-AN_AT>($('#anDlg').open?25000:55000))anLoad(true)}
+async function anLoad(quiet,ev){if(AN_BUSY&&quiet&&!ev)return;AN_BUSY=true;try{const j=await gApi({api:'anGet',ev:ev||AN_V||'',quiet:quiet?1:0});if(j.error)throw new Error(j.error);AN=j;AN_AT=Date.now();anBar();if($('#anDlg').open&&!anTyping())anDraw();return j}catch(e){if(!quiet)toast(e.message||String(e),4000);else console.warn('安否確認',e)}finally{AN_BUSY=false}}
+const anTyping=()=>{const a=document.activeElement;return !!a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!!a.closest('#anDlg,#anRep')};
+const anOpenEvs=()=>((AN||{}).evs||[]).filter(e=>!e.closed&&e.kind!=='test');
+const anPre=e=>e.kind==='drill'?'【訓練】':e.kind==='test'?'【試し】':'';
+const anTtl=e=>anPre(e)+(e.kind==='man'?String(e.title||'').split('\n')[0].slice(0,40):e.title||'');
+function anBar(){const L=anOn()?anOpenEvs():[],b=$('#hdrAnpi'),bar=$('#anBar');const e=L[0];if(b){b.classList.toggle('hidden',!e);if(e)b.innerHTML=`🆘 安否 <b>${e.c.ok+e.c.ng}/${e.c.n}</b>`}
+  if(!bar)return;bar.classList.toggle('hidden',!e);bar.innerHTML=L.map(e=>{const m=e.mine,d=m&&m.me;return `<div class="anb"><b>🆘 安否確認　${esc(anTtl(e))}</b><span>返信 ${e.c.ok+e.c.ng}人／${e.c.n}人${e.c.ng?`　<b class="ngc">けが・助けが必要 ${e.c.ng}人</b>`:''}</span><span class="grow"></span>${m?(d?`<span class="skp ok">返信ずみ：${AN_ME[m.me]}</span><button type="button" class="sm" data-anme="${e.id}">直す</button>`:`<button type="button" class="primary" data-anme="${e.id}">返信する</button>`):''}${AN.full?`<button type="button" class="sm" data-anshow="${e.id}">状況を見る</button>`:''}</div>`}).join('')}
+/* ---- 状況 ---- */
+async function anOpen(id){if(!gasOn()){toast('安否確認は、本番の画面だけで使えます');return}AN_V=id||'';if(!await anLoad(false,id))return;
+  if(!AN.full){const e=anOpenEvs().find(e=>e.mine);if(e)anRepOpen(e.id);else toast('いま確認中の安否はありません');return}
+  if(!AN_V)AN_V=(anOpenEvs()[0]||{}).id||'';anDraw();if(!$('#anDlg').open)$('#anDlg').showModal()}
+const anRk=r=>!r.r?1:r.r.me!=='ok'?0:(r.r.fam&&r.r.fam!=='ok')||r.r.home==='bad'||(r.r.work&&r.r.work!=='ok')?2:3;
+const anRows=e=>(e.rows||[]).slice().sort((a,b)=>anRk(a)-anRk(b));
+const anPh=s=>{const x=byId('staff',s)||{};return String(x.kphone||x.mobile||'').trim()};
+const anP=(t,c)=>`<span class="skp ${c}">${t}</span>`;
+const anOth=r=>[r.home?'自宅：'+AN_HOME[r.home]:'',r.work?'出勤：'+AN_WORK[r.work]:''].filter(Boolean).join('／');
+const anNote=(x,e)=>x.r?(AN.mg?(x.r.memo||''):'')||(x.r.by?`（${x.r.by} が代わりに入力）`:x.r.via==='btn'?'（ボタンで返信）':''):!x.lw?'LINE WORKS 未登録':x.ng?'送れませんでした':x.rs?`再送 ${x.rs}回`:e.closed?'':x.sent?`${fmtAt(x.sent)} 送信`:'';
+function anDraw(){const d=$('#anB'),e=(AN.evs||[]).find(x=>x.id===AN_V);if(!e||!e.rows){const L=AN.evs||[];$('#anH').textContent='安否確認の記録';d.innerHTML=L.length?`<table class="tbl skgr"><colgroup><col style="width:130px"><col style="width:90px"><col><col style="width:180px"><col style="width:200px"><col style="width:110px"><col style="width:80px"></colgroup><thead><tr><th>送った日時</th><th>種類</th><th>内容</th><th>営業所</th><th>返信</th><th>状態</th><th class="c">操作</th></tr></thead><tbody>${L.map(e=>`<tr><td>${fmtAt(e.at)}</td><td>${{eq:'地震',drill:'訓練',man:'手で送信',test:'試し'}[e.kind]}</td><td>${esc(anTtl(e))}<div class="small muted">${esc(e.by)}</div></td><td>${esc(e.offs.join('・'))}</td><td>無事 ${e.c.ok}　けが等 ${e.c.ng}　未返信 ${e.c.no}</td><td>${e.closed?'終了':'<b class="ngc">確認中</b>'}</td><td class="c"><button type="button" class="sm" data-anshow="${e.id}">見る</button></td></tr>`).join('')}</tbody></table>`:'<div class="skem">まだ送ったことはありません。</div>';
+    $('#anF').innerHTML='<span class="grow"></span><button type="button" data-xdlg="anDlg">閉じる</button>';return}
+  $('#anH').innerHTML=`安否の状況　<span class="small muted" style="font-weight:400">${esc(anTtl(e))}　／　${fmtAt(e.at)} ${e.kind==='eq'?'に自動で送信':'に '+esc(e.by)+' が送信'}${e.closed?`　／　${fmtAt(e.closed)} 終了（${esc(e.closedBy)}）`:''}</span>`;
+  const top=d.querySelector('.anw')?d.querySelector('.anw').scrollTop:0;
+  d.innerHTML=`<div class="ankp"><div>対象<b>${e.c.n}人</b></div><div>無事<b class="okc">${e.c.ok}人</b></div><div>けが・助けが必要<b class="${e.c.ng?'ngc':''}">${e.c.ng}人</b></div><div>未返信<b>${e.c.no}人</b></div></div>
+   <div class="anw"><table class="tbl skgr"><colgroup><col style="width:120px"><col style="width:84px"><col style="width:100px"><col style="width:100px"><col style="width:220px"><col><col style="width:104px"><col style="width:190px"></colgroup><thead><tr><th>名前</th><th>営業所</th><th>自分</th><th>家族</th><th>その他</th><th>ひとこと</th><th>返信</th><th class="c">操作</th></tr></thead><tbody>${anRows(e).map(x=>{const r=x.r,ph=anPh(x.id);return `<tr class="${r&&r.me!=='ok'?'anng':''}"><td><b>${esc(x.n)}</b></td><td>${esc(x.o)}</td><td>${r?anP(AN_ME[r.me],r.me==='ok'?'ok':'ng'):anP('未返信','sg')}</td><td>${!r?'':AN.mg?(r.fam?anP(AN_FAM[r.fam],r.fam==='ok'?'ok':r.fam==='wait'?'sw':'ng'):'－'):'<span class="small muted">管理職だけ</span>'}</td><td>${r?esc(anOth(r))||'－':''}</td><td>${esc(anNote(x,e))}</td><td>${r?fmtAt(r.at):''}</td><td class="c">${ph?`<a class="btn sm" href="tel:${esc(ph.replace(/[^\d+]/g,''))}" title="${esc(ph)}">📞 電話</a> `:''}${e.closed?'':`<button type="button" class="sm" data-anfor="${x.id}">代わりに入力</button>`}</td></tr>`}).join('')}</tbody></table></div>
+   <p class="small muted" style="margin:8px 0 0">${AN.mg?'家族とひとことが見えるのは、管理職だけです。メンバーには人数だけ見せます。':'家族とひとことは、管理職だけが見られます。'}</p>`;if(d.querySelector('.anw'))d.querySelector('.anw').scrollTop=top;
+  const lw=(e.rows||[]).filter(x=>!x.r&&x.lw).length;$('#anF').innerHTML=`<button type="button" data-anlist="1">◀ 記録の一覧</button>${!e.closed&&lw?`<button type="button" class="primary" data-anagain="1">未返信の${lw}人へもう一度送る</button>`:''}<button type="button" data-ancopy="1">表をコピー</button><button type="button" data-ancsv="1">CSV</button><span class="grow"></span>${e.closed?'':'<button type="button" data-anclose="1">確認を終える</button>'}<button type="button" data-xdlg="anDlg">閉じる</button>`}
+const anCur=()=>((AN||{}).evs||[]).find(x=>x.id===AN_V);
+function anTable(e){return [['名前','営業所','自分'].concat(AN.mg?['家族']:[],['自宅','出勤'],AN.mg?['ひとこと']:[],['返信した時刻'])].concat(anRows(e).map(x=>{const r=x.r||{};return [x.n,x.o,r.me?AN_ME[r.me]:'未返信'].concat(AN.mg?[AN_FAM[r.fam]||'']:[],[AN_HOME[r.home]||'',AN_WORK[r.work]||''],AN.mg?[String(r.memo||'').replace(/\s+/g,' ')]:[],[r.at?fmtAt(r.at):''])}))}
+/* ---- 返信（自分・代わり） ---- */
+function anRepOpen(id,sid){const e=(AN.evs||[]).find(x=>x.id===id);if(!e)return;const x=sid&&(e.rows||[]).find(r=>r.id===sid),r=Object.assign({},(sid?x&&x.r:e.mine)||{});AN_F={ev:id,sid:sid||'',n:sid?x.n:meName(),d:{me:r.me||'',fam:r.fam||'',home:r.home||'',work:r.work||'',memo:r.memo||''}};anRepDraw();if(!$('#anRep').open)$('#anRep').showModal()}
+function anRepDraw(){const f=AN_F,hide=f.sid&&!AN.mg,g=(k,l,o)=>`<div class="anq">${l}</div><div class="ano">${Object.keys(o).map(v=>`<button type="button" data-anset="${k}|${v}" class="${f.d[k]===v?'on '+(v==='ok'?'g':v==='hurt'||v==='help'||v==='bad'||v==='no'?'r':'y'):''}">${o[v]}</button>`).join('')}</div>`;
+  $('#anRH').textContent=f.sid?`${f.n} さんの安否を代わりに入力`:'安否の返信';$('#anRB').innerHTML=`${f.sid?'':'<button type="button" class="anbig" data-anallok="1">✓ 自分も家族も無事です</button><div class="small muted" style="text-align:center;margin-top:8px">― くわしく知らせる ―</div>'}${g('me',f.sid?'本人':'自分',AN_ME)}${hide?'':g('fam','家族',AN_FAM)}${g('home','自宅',AN_HOME)}${g('work','出勤',AN_WORK)}<div class="anq">ひとこと（今いる場所など）</div><textarea id="anMemo" rows="2" maxlength="200">${esc(f.d.memo)}</textarea>`}
+async function anRepSend(){const f=AN_F;f.d.memo=$('#anMemo').value.trim();if(!f.d.me){toast('「'+(f.sid?'本人':'自分')+'」を選んでください');return}const d=Object.assign({},f.d);if(f.sid&&!AN.mg){delete d.fam;if(!d.memo)delete d.memo}
+  try{const j=await gApi({api:'anRep',ev:f.ev,sid:f.sid||undefined,d});if(j.error)throw new Error(j.error);$('#anRep').close();toast('受け取りました');await anLoad(true)}catch(e){toast(e.message||String(e),4500)}}
+/* ---- 手で送る（訓練・地震以外） ---- */
+function anSendDlg(kind){const O=anOffs();$('#anSH').textContent=kind==='drill'?'【訓練】として送る':'地震以外で今すぐ送る';const c=(AN.cfg||{}).offs||{};
+  $('#anSB').innerHTML=`<div class="form"><label>営業所</label><div id="anSO">${O.map(o=>`<label class="anck"><input type="checkbox" value="${esc(o.o)}" ${kind==='drill'||c[o.o]?'checked':''}> ${esc(o.o)}（${o.n}人）</label>`).join('')}</div><label>送り先</label><div><label class="anck"><input type="checkbox" id="anSMe" checked> 本人へ</label><label class="anck"><input type="checkbox" id="anSGr"> グループへ</label></div>${kind==='man'?'<label>送る文</label><textarea id="anSMsg" rows="4" maxlength="600" placeholder="例：台風の影響を確かめています。落ち着いたら、下から返信をお願いします。"></textarea>':''}</div><p class="small muted">${kind==='drill'?'文の先頭に【訓練】が付きます。中身は、設定した文のとおりです。':'先頭に【安否確認】が付きます。返信のボタンは、地震のときと同じです。'}グループへ送るのは、設定でグループを選んだ営業所だけです。</p>`;$('#anSB').dataset.kind=kind;$('#anSend').showModal()}
+function anOffs(){const m={};live('staff').forEach(s=>{if(s.visitor||staffStatus(s)==='退職'||!s.office)return;m[s.office]=(m[s.office]||0)+1});return (cfg().offices||[]).filter(o=>m[o]).map(o=>({o,n:m[o]}))}
+async function anSendGo(){const kind=$('#anSB').dataset.kind,offs=$$('#anSO input:checked').map(x=>x.value),me=$('#anSMe').checked,gr=$('#anSGr').checked,msg=kind==='man'?$('#anSMsg').value.trim():'';if(!offs.length){toast('営業所を選んでください');return}if(!me&&!gr){toast('送り先を選んでください');return}if(kind==='man'&&!msg){toast('送る文を入れてください');return}
+  const n=anOffs().filter(o=>offs.includes(o.o)).reduce((a,o)=>a+o.n,0);if(!confirm(`${offs.join('・')} の ${n}人に、${kind==='drill'?'【訓練】の':''}安否確認を今すぐ送ります。\n\n送り先：${[me?'本人':'',gr?'グループ':''].filter(Boolean).join('・')}\n返信がない人には、設定した間隔で自動で再送します。\n止めるときは、安否の状況の［確認を終える］を押してください。`))return;
+  try{const j=await gApi({api:'anSend',kind,offs,me,gr,msg});if(j.error)throw new Error(j.error);$('#anSend').close();toast(`送りました${j.left?`（残り ${j.left}人は5分以内に送ります）`:''}${j.noLw?`　LINE WORKS 未登録 ${j.noLw}人`:''}`,5000);AN_V=j.id;await anLoad(false,j.id);anDraw();if(!$('#anDlg').open)$('#anDlg').showModal()}catch(e){toast(e.message||String(e),5000)}}
+/* ---- 設定 ---- */
+function renderAnSet(){const b=$('#anSet');if(!b||!canAdmin())return;if(!gasOn()){b.innerHTML='<div class="muted">本番の画面だけで設定できます。</div>';return}if(!AN||!AN.cfg){b.innerHTML='<button type="button" data-ansload="1">設定を開く</button>';return}
+  if(!AN_ED){AN_ED=JSON.parse(JSON.stringify(AN.cfg));AN_ED.offs=AN_ED.offs||{}}const c=AN_ED,O=anOffs(),R=lwRoomsList(),seg=(k,a)=>`<span class="ansg">${a.map(([v,l])=>`<button type="button" data-ansg="${k}|${v}" class="${String(!!c[k])===v?'on':''}">${l}</button>`).join('')}</span>`,num=(k,u)=>`<input type="number" data-ann="${k}" value="${c[k]}" style="width:64px;text-align:right"> ${u}`;
+  const chip=['時刻','地域','震度','名前','営業所'],ta=(k,l,no)=>`<div><div class="anq">${l}</div><textarea data-ant="${k}" rows="6" maxlength="700">${esc(c[k])}</textarea><div class="small muted" style="margin-top:4px">入れる：${chip.filter(x=>x!==no).map(x=>`<button type="button" class="sm" data-anins="${k}|${x}">${x}</button>`).join(' ')}</div></div>`;
+  b.innerHTML=`${AN.stop?'<div class="warnTxt" style="margin-bottom:8px">通知は全部止めてあります（EXTRA_NOTIFY_OFF）。安否確認も送りません。</div>':''}<p class="small muted" style="margin:0 0 8px">気象庁の地震情報を5分ごとに見て、決めた震度以上なら自動で送ります（夜も送ります）。回線や Google・LINE WORKS が止まっているときは届かないので、会社の安否確認の補助として使ってください。</p>
+  <div class="ang2"><div><h3>① いつ送るか</h3><table class="tbl skgr"><colgroup><col style="width:120px"><col></colgroup><tbody><tr><th>使う</th><td>${seg('on',[['true','オン'],['false','オフ']])}　<span class="small muted">${AN.cfg.on?`今はオン${AN.feedAt?`・最後に地震情報を見た時刻 ${fmtAt(AN.feedAt)}`:''}`:'今はオフ'}</span></td></tr><tr><th>震度</th><td><select data-ann="min" style="width:80px">${AN_INT.map(([v,l])=>`<option value="${v}" ${c.min===v?'selected':''}>${l}</option>`).join('')}</select> 以上</td></tr><tr><th>再送</th><td>返信がない人へ ${num('reMin','分ごと・')} ${num('reMax','回まで')}</td></tr><tr><th>管理職へ</th><td>「けが・助けが必要」はすぐ、未返信は ${num('mgMin','分後に知らせる')}</td></tr><tr><th>管理職の役職</th><td><input type="text" data-ann="roles" value="${esc(c.roles)}"><div class="small muted">家族・ひとことを見られる役職。今あてはまる人：${esc(anMgNames(c.roles).join('、')||'なし')}</div></td></tr></tbody></table></div>
+  <div><h3>② どの地域で、どこへ送るか</h3><table class="tbl skgr"><colgroup><col style="width:84px"><col><col style="width:64px"><col style="width:200px"></colgroup><thead><tr><th>営業所</th><th>見る地域</th><th class="c">本人へ</th><th>グループへ</th></tr></thead><tbody>${O.map(({o,n})=>{const x=c.offs[o]||{areas:[],me:true,gr:false,ch:''},q=esc(o);return `<tr><td><b>${q}</b><div class="small muted">${n}人</div></td><td>${(x.areas||[]).map(a=>`<span class="anar">${esc(a)}<button type="button" data-andel="${q}|${esc(a)}" title="外す">✕</button></span>`).join('')}<select data-anadd="${q}" style="width:130px"><option value="">＋ 地域を足す</option>${AN_AREA.map(([g,L])=>`<optgroup label="${g}">${L.map(a=>`<option>${a}</option>`).join('')}</optgroup>`).join('')}</select></td><td class="c"><input type="checkbox" data-anme2="${q}" ${x.me!==false?'checked':''}></td><td><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-angr="${q}" ${x.gr?'checked':''}><select data-anch="${q}"><option value="">（選ぶ）</option>${R.map(r=>`<option value="${esc(r.id)}" ${r.id===x.ch?'selected':''}>${esc(r.name||r.id)}</option>`).join('')}</select></label></td></tr>`}).join('')}</tbody></table><div class="small muted" style="margin-top:4px">住んでいる人が多い地域も足せます。地域がない営業所には、地震では送りません。</div></div></div>
+  <h3 style="margin-top:12px">③ 送る内容</h3><p class="small muted" style="margin:0 0 4px">先頭に【安否確認】が付きます。｛｝の所は、送るときに中身に変わります。</p><div class="ang2">${ta('tMe','本人あて（ボタン：自分も家族も無事です／くわしく返信する）')}${ta('tGr','グループあて（ボタン：無事を知らせる）','名前')}</div>
+  <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button type="button" data-ansend="test">自分にだけ試しに送る</button><button type="button" data-ansend="drill">【訓練】として送る</button><button type="button" data-ansend="man">地震以外で今すぐ送る</button><button type="button" data-anhist="1">送信の記録</button><span class="grow"></span><span class="warnTxt hidden" id="anUns">まだ保存していません</span><button type="button" class="primary" data-ansave="1">保存</button></div>`;anUns()}
+const anSame=()=>{const k=c=>JSON.stringify(Object.keys(AN_DEFK).map(x=>c[x]).concat(Object.keys(c.offs||{}).sort().map(o=>{const x=c.offs[o];return x.areas.length||x.gr||x.ch||x.me===false?[o,x]:0}).filter(Boolean)));return !AN_ED||!AN||!AN.cfg||k(AN_ED)===k(AN.cfg)},AN_DEFK={on:1,min:1,reMin:1,reMax:1,mgMin:1,roles:1,tMe:1,tGr:1};
+function anUns(){const e=$('#anUns');if(e)e.classList.toggle('hidden',anSame())}
+function anMgNames(roles){const L=String(roles||'').normalize('NFKC').split(/[,、\s]+/).filter(Boolean);return live('staff').filter(s=>staffStatus(s)==='在職'&&L.includes(String(s.role||'').normalize('NFKC').trim())).map(s=>s.name)}
+const anOff=o=>{const c=AN_ED.offs;return c[o]=c[o]||{areas:[],me:true,gr:false,ch:''}};
+async function anSave(){const c=AN_ED,O=anOffs().map(x=>x.o),act=O.filter(o=>c.offs[o]&&(c.offs[o].areas||[]).length);if(c.on&&!act.length){alert('オンにするには、どれか1つの営業所に「見る地域」を入れてください。');return}const bad=O.filter(o=>c.offs[o]&&c.offs[o].gr&&!c.offs[o].ch);if(bad.length){alert(`${bad.join('・')} は「グループへ」にチェックが入っていますが、グループが選ばれていません。`);return}
+  const was=AN.cfg.on;if(c.on&&!was&&!confirm(`安否確認の自動送信をオンにします。\n\n震度${(AN_INT.find(x=>x[0]===c.min)||[])[1]}以上：${act.map(o=>o+'（'+c.offs[o].areas.join('・')+'）').join('、')}\n送る相手：${act.map(o=>o+' '+((anOffs().find(x=>x.o===o)||{}).n||0)+'人').join('、')}\n\n止めるときは、ここでオフにして保存してください。`))return;
+  try{const j=await gApi({api:'anSet',cfg:c});if(j.error)throw new Error(j.error);AN.cfg=j.cfg;AN_ED=null;renderAnSet();toast(j.cfg.on?'保存しました（オン）。次の見回り（5分以内）から地震情報を見ます':'保存しました（オフ）',4500)}catch(e){toast(e.message||String(e),5000)}}
+async function anTest(){if(!anSame()&&!confirm('直した設定はまだ保存していません。保存してある内容で送りますか？'))return;try{const j=await gApi({api:'anSend',kind:'test'});if(j.error)throw new Error(j.error);toast(j.n?'自分の LINE WORKS に送りました。返信もためせます（1時間で自動で終わります）':'送れませんでした。LINE WORKS の ID を確かめてください',5000)}catch(e){toast(e.message||String(e),5000)}}
+document.addEventListener('click',async ev=>{const c=s=>ev.target.closest&&ev.target.closest(s);let b;if(c('#hdrAnpi')){anOpen();return}
+  if(b=c('[data-anme]')){anRepOpen(b.dataset.anme);return}if(b=c('[data-anshow]')){anOpen(b.dataset.anshow);return}if(c('#anSendGo')){anSendGo();return}
+  if(c('#anRep')){if(b=c('[data-anset]')){const[k,v]=b.dataset.anset.split('|');AN_F.d.memo=$('#anMemo').value;AN_F.d[k]=AN_F.d[k]===v&&k!=='me'?'':v;anRepDraw();return}if(c('[data-anallok]')){AN_F.d.me='ok';AN_F.d.fam='ok';anRepSend();return}if(c('#anRGo')){anRepSend();return}return}
+  if(c('#anDlg')){const e=anCur();if(c('[data-anlist]')){AN_V='';anDraw();return}if(!e)return;if(b=c('[data-anfor]')){anRepOpen(e.id,b.dataset.anfor);return}
+    if(c('[data-ancopy]')){await copyText(anTable(e).map(r=>r.join('\t')).join('\n'));toast('表をコピーしました（Excel やメールに貼れます）');return}if(c('[data-ancsv]')){download(`安否確認_${String(e.at).slice(0,16).replace(/[-:T]/g,'')}.csv`,anTable(e).map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n'));return}
+    if(c('[data-anagain]')){if(!confirm('まだ返信がない人へ、LINE WORKS でもう一度送りますか？'))return;try{const j=await gApi({api:'anAgain',ev:e.id});if(j.error)throw new Error(j.error);toast(`${j.n}人に送りました`);await anLoad(true);anDraw()}catch(x){toast(x.message||String(x),4500)}return}
+    if(c('[data-anclose]')){if(!confirm(`この安否確認を終えますか？${e.c.no?`\n\nまだ返信がない人が ${e.c.no}人います。`:''}\n\n終えると、再送も返信の受け付けも止まります。記録は残ります。`))return;try{const j=await gApi({api:'anClose',ev:e.id});if(j.error)throw new Error(j.error);toast('確認を終えました');await anLoad(true,e.id);anDraw()}catch(x){toast(x.message||String(x),4500)}return}return}
+  if((b=c('[data-sidego]'))&&b.dataset.sidego==='安否確認'){if(canAdmin()&&gasOn()){const k=!anSame();if(!k)AN_ED=null;await anLoad(true);if(!k)AN_ED=null;renderAnSet()}return}
+  if(!c('#anSet'))return;if(c('[data-ansload]')){AN_ED=null;await anLoad();renderAnSet();return}
+  if(b=c('[data-ansg]')){const[k,v]=b.dataset.ansg.split('|');AN_ED[k]=v==='true';renderAnSet();return}if(b=c('[data-andel]')){const[o,a]=b.dataset.andel.split('|');const x=anOff(o);x.areas=x.areas.filter(y=>y!==a);renderAnSet();return}
+  if(b=c('[data-anins]')){const[k,w]=b.dataset.anins.split('|'),t=$(`[data-ant="${k}"]`),i=t.selectionStart||0;t.setRangeText('{'+w+'}',i,t.selectionEnd||i,'end');AN_ED[k]=t.value;t.focus();anUns();return}
+  if(b=c('[data-ansend]')){const k=b.dataset.ansend;if(k==='test')anTest();else anSendDlg(k);return}if(c('[data-anhist]')){AN_V='';await anLoad();anDraw();$('#anDlg').showModal();return}if(c('[data-ansave]'))anSave()});
+document.addEventListener('change',ev=>{const t=ev.target,d=t.dataset||{};if(!AN_ED||!t.closest||!t.closest('#anSet'))return;if(d.ann){AN_ED[d.ann]=t.type==='number'?Number(t.value):t.value.trim();if(d.ann==='roles')renderAnSet()}else if(d.anadd&&t.value){const x=anOff(d.anadd);if(!x.areas.includes(t.value))x.areas.push(t.value);renderAnSet()}else if(d.anme2)anOff(d.anme2).me=t.checked;else if(d.angr)anOff(d.angr).gr=t.checked;else if(d.anch!==undefined){const x=anOff(d.anch);x.ch=t.value;if(t.value&&!x.gr){x.gr=true;renderAnSet()}}anUns()});
+document.addEventListener('input',ev=>{const d=ev.target.dataset;if(d&&d.ant&&AN_ED)AN_ED[d.ant]=ev.target.value;if(d&&d.ant)anUns()});
 /* ================= データ整理（管理者：個別・まとめて削除と復元） ================= */
 const DZ_CATS={
   events:{l:'予定（作業・売上を含む）',d:r=>r.date,t:r=>`${r.title||''}`,s:r=>`${tagOf(r).name}／${(r.staffIds||[]).map(sName).join('・')||'担当なし'}${r.customer?'／'+r.customer:''}${r.sales&&r.sales.amount?'／'+yen(r.sales.amount):''}`,st:r=>r.staffIds||[]},
@@ -6443,7 +6550,7 @@ const SIDE_DEF={
     ['出番表','出番コード（勤務体系）','view:master'],['出番表','出番表の集計列','view:master'],
     ['作業・客先','作業種別（タグ）','view:master'],['作業・客先','NCR委託の作業内容（ボタン）','view:master'],['作業・客先','予定のひな形','view:master'],['作業・客先','客先・店舗（住所）','view:master'],
     ['営業所・機種','営業所・機種カテゴリ','view:master'],['営業所・機種','機種マスタ','view:master'],
-    ['LINE WORKS','LINE WORKS連携'],['LINE WORKS','トークルーム（チャンネルID）'],['LINE WORKS','通知の詳細設定'],['LINE WORKS','LINE WORKSのメニュー'],['LINE WORKS','部品持出（LINE WORKS）'],['LINE WORKS','説明・初回設定'],
+    ['LINE WORKS','LINE WORKS連携'],['LINE WORKS','トークルーム（チャンネルID）'],['LINE WORKS','通知の詳細設定'],['LINE WORKS','安否確認'],['LINE WORKS','LINE WORKSのメニュー'],['LINE WORKS','部品持出（LINE WORKS）'],['LINE WORKS','説明・初回設定'],
     ['SC管理','定期業務'],
     ['管理者','管理者'],['管理者','データの取込（Excel・CSV）','can:import'],['管理者','データ・バックアップ設定','adm:1'],
     ['管理者','管理者モード'],['データ','変更履歴（ログ）の保存期間'],['試験中','Power Apps（携帯で見る）']],
@@ -9537,7 +9644,7 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
   if(t.closest('#qhSave')){if(!canAdmin()){toast('この設定は管理者モードで行ってください');return}const f=$('#qhFrom').value,to=$('#qhTo').value;if(!f||!to||f===to){alert('送らない時間の始まりと終わりを、ちがう時刻で入れてください');return}
     const k={};$$('[data-qhk]').forEach(c=>k[c.dataset.qhk]=c.checked);const q={on:$('#qhOn').checked,from:f,to,k,soon:$('#qhSoon').checked,soonH:Math.max(1,Math.min(48,Number($('#qhSoonH').value)||12))};
     setCfg({quiet:q});toast(q.on?`夜は送らない時間を保存しました（${f}〜翌${to}）。GAS に効くまで最大2分`:'夜は送らない時間を止めました（待っている通知は5分以内に送ります）',4500);renderQuiet()}});
-function renderSettings(){try{renderOffRooms()}catch(e){console.warn(e)}try{renderQuiet()}catch(e){console.warn(e)}try{renderJbCats()}catch(e){console.warn(e)}try{renderFeat()}catch(e){console.warn(e)}try{lwmModeApply()}catch(e){console.warn(e)}try{if(canAdmin()&&admShown())renderAdmin()}catch(e){console.warn(e)}try{renderRooms()}catch(e){console.warn(e)}try{renderDst()}catch(e){console.warn(e)}try{renderLwm()}catch(e){console.warn(e)}
+function renderSettings(){try{renderOffRooms()}catch(e){console.warn(e)}try{if(!$('#anSet').contains(document.activeElement))renderAnSet()}catch(e){console.warn(e)}try{renderQuiet()}catch(e){console.warn(e)}try{renderJbCats()}catch(e){console.warn(e)}try{renderFeat()}catch(e){console.warn(e)}try{lwmModeApply()}catch(e){console.warn(e)}try{if(canAdmin()&&admShown())renderAdmin()}catch(e){console.warn(e)}try{renderRooms()}catch(e){console.warn(e)}try{renderDst()}catch(e){console.warn(e)}try{renderLwm()}catch(e){console.warn(e)}
   const c=cfg();renderPerm();
   try{renderMigBox()}catch(e){console.warn(e)}
   $('#setStore').innerHTML=(G_TARGET==='reh'?'<b class="err">● テスト環境の保存箱（Google）に保存中</b>（本番ではありません）':'<span class="okc">● Google ドライブに保存中</span>（全員で共有）');
@@ -12200,13 +12307,13 @@ async function gParse(s,body){if(body.api==='boot'||body.boot)G_TIME.size=(s||''
   if(j&&typeof j.gz==='string'){try{const raw=await gUnzip(j.gz);if(body.api==='boot'||body.boot)G_TIME.raw=raw.length;j=JSON.parse(raw)}catch(e){throw new Error('サーバーの返事をほどけませんでした')}}
   if(j&&j.error){const e=new Error(j.error);e.auth=!!j.auth;e.retry=!!j.retry;throw e}return j}
 /* 0.22.7：通信が切れたとき（iPhone でほかのアプリから戻った直後など）は、少し待って2回までやり直す。メールを送る案内だけはやり直さない（二重に送らないため） */
-function gApi(body,_n){const n=_n||0;return gApi1(body).catch(e=>{if(e&&e.net&&n<2&&!/^invite/.test(String(body.api||'')))return new Promise(r=>setTimeout(r,800+n*1200)).then(()=>gApi(body,n+1));throw e})}
+function gApi(body,_n){const n=_n||0;return gApi1(body).catch(e=>{if(e&&e.net&&n<2&&!/^(invite|anSend|anAgain)/.test(String(body.api||'')))return new Promise(r=>setTimeout(r,800+n*1200)).then(()=>gApi(body,n+1));throw e})}
 /* 0.23.7：画面の操作で待つやり取りは、0.4秒たっても返らなければ「〇〇中…」を出す（8秒たつと「時間がかかっています」も）。
    裏で動くもの（定期の確認・保存・記録・起動時の読み込み・管理者モードの延長）は出さない */
-const BUSY_LBL={pwCheck:'パスワードを確かめています…',audGet:'変更履歴を読み込んでいます…',arc:'過去のデータを読み込んでいます…',setPw:'パスワードを保存しています…',acct:'ログインIDを処理しています…',devList:'端末の一覧を読み込んでいます…',devDel:'端末の登録を消しています…',invite:'メールを送っています…',inviteLw:'LINE WORKS に送っています…',kvGet:'読み込んでいます…',kvPut:'保存しています…',me:'確かめています…',usage:'使用量を読み込んでいます…',archiveNow:'古いデータを移しています…',
+const BUSY_LBL={anSet:'設定を保存しています…',anSend:'LINE WORKS に送っています…',anAgain:'もう一度送っています…',anRep:'返信を送っています…',anClose:'終えています…',pwCheck:'パスワードを確かめています…',audGet:'変更履歴を読み込んでいます…',arc:'過去のデータを読み込んでいます…',setPw:'パスワードを保存しています…',acct:'ログインIDを処理しています…',devList:'端末の一覧を読み込んでいます…',devDel:'端末の登録を消しています…',invite:'メールを送っています…',inviteLw:'LINE WORKS に送っています…',kvGet:'読み込んでいます…',kvPut:'保存しています…',me:'確かめています…',usage:'使用量を読み込んでいます…',archiveNow:'古いデータを移しています…',
   tlGet:'Task一覧を読み込んでいます…',tlMerge:'取り込んだデータを保存しています…',tlMark:'Task一覧に印を付けています…',fsUp:'ファイルを送っています…',fsGet:'ファイルを受け取っています…',fsTrash:'ファイルを消しています…',fsLog:'記録を読み込んでいます…',quietList:'読み込んでいます…',askRemind:'督促を送っています…',sums:'データを照らし合わせています…',storeSize:'データの大きさを調べています…',purge:'削除しています…',bkList:'控えを読み込んでいます…',bkDiff:'控えと比べています…',bkRestore:'控えから戻しています…'};
 /* 裏で動く分は出さない（保存・30秒ごとの受け取り・ログインの延長・見張り）。ログインと最初の読み込みは、画面全体の表示が別にある */
-const BUSY_QUIET=['put','poll','aud','renew','salt','login','mfa','boot','ping','admLock','tlAutoBeat','tlAutoState'];
+const BUSY_QUIET=['put','poll','aud','renew','salt','login','mfa','boot','ping','admLock','tlAutoBeat','tlAutoState','anGet'];
 let BUSY_N=0,BUSY_T=null;const BUSY_L=[];
 function busyLabel(b){if(!b||!b.api)return '';if(b.api==='boot')return b.phase==='cols'?'この画面のデータを読み込んでいます…':'';if(b.api==='tlGet'&&TL.recs)return '';if(b.api==='tlMerge'&&TLA.importing)return '';if(b.api==='admLock')return b.op==='enter'||b.op==='take'?'パスワードを確かめています…':'';return BUSY_LBL[b.api]||(BUSY_QUIET.includes(b.api)?'':'読み込んでいます…')}
 /* 1.38.0：0.3秒を超えたら出す。ダイアログの手前に出すため popover を使う（無い端末は今までの重ね方）。3秒を超えたら秒数を出し、止まっていないことが分かるようにする */
@@ -12247,7 +12354,7 @@ function clkTxt(ms){const m=Math.round(Math.abs(ms)/60000);return m<60?`約${m}�
 function clkBar(){let b=$('#clkBar');const on=Math.abs(CLK_OFF)>=CLK_LIM&&Date.now()>=CLK_HIDE;if(!on){if(b)b.classList.add('hidden');return}
   if(!b){b=document.createElement('div');b.id='clkBar';b.className='noprint';b.setAttribute('role','alert');b.innerHTML='<span class="t"></span><button type="button">閉じる</button>';b.querySelector('button').onclick=()=>{CLK_HIDE=Date.now()+3600e3;clkBar()};document.body.appendChild(b)}
   const fast=CLK_OFF>0;b.querySelector('.t').innerHTML=`<b>⚠ この端末の時計が${clkTxt(CLK_OFF)}${fast?'進んで':'遅れて'}います。</b>${fast?'ほかの人があとから直した内容が、消えることがあります。':'この端末で直した内容が、古いものとして捨てられることがあります。'}<br>${isMob()?'スマホの設定で、日付と時刻を「自動設定」にしてください。':'Windows の［設定］→［時刻と言語］→［日付と時刻］→［今すぐ同期］で直してください。'}`;b.classList.remove('hidden')}
-function gApi1_(body){const t0=Date.now();return gApi1x_(body).then(j=>{try{clkSee(j&&j.srvT,t0,Date.now())}catch(e){}return j})}
+function gApi1_(body){const t0=Date.now();return gApi1x_(body).then(j=>{try{clkSee(j&&j.srvT,t0,Date.now())}catch(e){}try{if(j&&j.ok&&(body.api==='poll'||body.api==='boot'))setTimeout(()=>anSee(j.an),0)}catch(e){}return j})}
 function gApi1x_(body){const t=gTok();const payload=JSON.stringify(Object.assign({target:G_TARGET,auth:t&&t.token},G_GZ?{gz:1}:{},body));
   /* 0.23.21：返事が来ないまま止まらないよう、時間を区切る（起動の読み込み 150秒・ほか 60秒）。止まると「受け取り」も「保存」も以後ずっと止まっていたため */
   if(IS_WEB){const ac=typeof AbortController==='function'?new AbortController():null;const lim=body&&body.api==='boot'?150000:60000;const tm=ac?setTimeout(()=>ac.abort(),lim):0;
@@ -12547,6 +12654,7 @@ function deepGo(){const v=G_DEEP;if(!v||!meId())return;G_DEEP='';
   if(v==='sched'){S.mine=true;if(isMob())mobGo('cal');else{S.tab='cal';renderAll()}}
   else if(v==='shift'){S.mobShMode='who';S.mobShWho=meId();if(isMob())mobGo('shift');else{S.tab='shift';renderAll()}}
   else if(v==='team'){S.mobShMode='day';if(isMob())mobGo('shift');else{S.tab='shift';renderAll()}}
+  else if(v==='anpi')setTimeout(()=>anOpen(),400);
   else if(v==='clash'){if(isMob()){toast('予定の重なりは PC（ブラウザ版）で選んでください',4000);return}clashGo()}
   else if(v==='jobs'||v==='asks'){S.tab=v;renderAll()}
   else if(/^pj:/.test(v)){if(isMob())setTimeout(pjMyOpen,400);else{S.tab='asks';S.akV='pj';S.pjId=v.slice(3);S.pjV='st';S.pjF='due';S.pjW=withIdx(()=>pjStores(v.slice(3)).some(s=>pjWho(byId('pj',v.slice(3))||{},s).includes(meId())))?meId():'';renderAll()}}

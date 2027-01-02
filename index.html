@@ -2555,11 +2555,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.47.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.47.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=243;
+const APP_REL=244;
 const APP_DATE='2027-01-01';
 const VERSION_HISTORY=[
+  ['1.47.1','2027-01-02','安否確認の［送信の記録］から、終わった記録を1件ずつ消せるように（管理者だけ。元に戻せない。だれが消したかはログに残る。GAS 1.23.1〜）'],
   ['1.47.0','2027-01-02','安否確認：決めた震度以上の地震が、営業所ごとに選んだ地域で起きたら、LINE WORKS で本人とグループへ自動で送る（初めはオフ。設定 → LINE WORKS → 安否確認）。返信はボタン1回、またはリンクからログインなしで。状況の一覧・代わりに入力・再送・訓練・地震以外での送信も。家族のことは管理職だけに見せる（GAS 1.23.0〜）'],
   ['1.46.0','2027-01-02','二重に登録した予定を1つにまとめる：横浜と藤沢など別々に入れた同じ予定（仮押さえと確定の組も）を見つけて「🔗 重複かも」に出し、左右に比べて項目ごとに残す方を選ぶ。担当・メモ・Task番号は両方を残せ、確認・出発の記録や報告書、案件とのつながりも移す。予定の画面の［🔗 1つにまとめる］から、自分で相手を選ぶこともできる'],
   ['1.45.1','2027-01-02','必要体制の画面を見やすく：「対応機種を追加」を、種類・メーカー・機種名・対応できる人数が並ぶ1行1機種の表に（検索、種類での絞り込み、複数をまとめて追加）。確保人数の一覧は列をそろえ、数え方と「今いる人」を別の列に出し、全員が出勤しても足りない人数のマスを赤くする'],
@@ -6339,7 +6340,7 @@ const anPh=s=>{const x=byId('staff',s)||{};return String(x.kphone||x.mobile||'')
 const anP=(t,c)=>`<span class="skp ${c}">${t}</span>`;
 const anOth=r=>[r.home?'自宅：'+AN_HOME[r.home]:'',r.work?'出勤：'+AN_WORK[r.work]:''].filter(Boolean).join('／');
 const anNote=(x,e)=>x.r?(AN.mg?(x.r.memo||''):'')||(x.r.by?`（${x.r.by} が代わりに入力）`:x.r.via==='btn'?'（ボタンで返信）':''):!x.lw?'LINE WORKS 未登録':x.ng?'送れませんでした':x.rs?`再送 ${x.rs}回`:e.closed?'':x.sent?`${fmtAt(x.sent)} 送信`:'';
-function anDraw(){const d=$('#anB'),e=(AN.evs||[]).find(x=>x.id===AN_V);if(!e||!e.rows){const L=AN.evs||[];$('#anH').textContent='安否確認の記録';d.innerHTML=L.length?`<table class="tbl skgr"><colgroup><col style="width:130px"><col style="width:90px"><col><col style="width:180px"><col style="width:200px"><col style="width:110px"><col style="width:80px"></colgroup><thead><tr><th>送った日時</th><th>種類</th><th>内容</th><th>営業所</th><th>返信</th><th>状態</th><th class="c">操作</th></tr></thead><tbody>${L.map(e=>`<tr><td>${fmtAt(e.at)}</td><td>${{eq:'地震',drill:'訓練',man:'手で送信',test:'試し'}[e.kind]}</td><td>${esc(anTtl(e))}<div class="small muted">${esc(e.by)}</div></td><td>${esc(e.offs.join('・'))}</td><td>無事 ${e.c.ok}　けが等 ${e.c.ng}　未返信 ${e.c.no}</td><td>${e.closed?'終了':'<b class="ngc">確認中</b>'}</td><td class="c"><button type="button" class="sm" data-anshow="${e.id}">見る</button></td></tr>`).join('')}</tbody></table>`:'<div class="skem">まだ送ったことはありません。</div>';
+function anDraw(){const d=$('#anB'),e=(AN.evs||[]).find(x=>x.id===AN_V);if(!e||!e.rows){const L=AN.evs||[];$('#anH').textContent='安否確認の記録';d.innerHTML=L.length?`<table class="tbl skgr"><colgroup><col style="width:130px"><col style="width:90px"><col><col style="width:180px"><col style="width:200px"><col style="width:110px"><col style="width:${AN.cfg?140:80}px"></colgroup><thead><tr><th>送った日時</th><th>種類</th><th>内容</th><th>営業所</th><th>返信</th><th>状態</th><th class="c">操作</th></tr></thead><tbody>${L.map(e=>`<tr><td>${fmtAt(e.at)}</td><td>${{eq:'地震',drill:'訓練',man:'手で送信',test:'試し'}[e.kind]}</td><td>${esc(anTtl(e))}<div class="small muted">${esc(e.by)}</div></td><td>${esc(e.offs.join('・'))}</td><td>無事 ${e.c.ok}　けが等 ${e.c.ng}　未返信 ${e.c.no}</td><td>${e.closed?'終了':'<b class="ngc">確認中</b>'}</td><td class="c"><button type="button" class="sm" data-anshow="${e.id}">見る</button>${AN.cfg?` <button type="button" class="sm danger" data-andel1="${e.id}" ${e.closed?'':'disabled title="確認中は消せません。［見る］→［確認を終える］のあとで消せます"'}>削除</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="skem">まだ送ったことはありません。</div>';
     $('#anF').innerHTML='<span class="grow"></span><button type="button" data-xdlg="anDlg">閉じる</button>';return}
   $('#anH').innerHTML=`安否の状況　<span class="small muted" style="font-weight:400">${esc(anTtl(e))}　／　${fmtAt(e.at)} ${e.kind==='eq'?'に自動で送信':'に '+esc(e.by)+' が送信'}${e.closed?`　／　${fmtAt(e.closed)} 終了（${esc(e.closedBy)}）`:''}</span>`;
   const top=d.querySelector('.anw')?d.querySelector('.anw').scrollTop:0;
@@ -6349,6 +6350,9 @@ function anDraw(){const d=$('#anB'),e=(AN.evs||[]).find(x=>x.id===AN_V);if(!e||!
   const lw=(e.rows||[]).filter(x=>!x.r&&x.lw).length;$('#anF').innerHTML=`<button type="button" data-anlist="1">◀ 記録の一覧</button>${!e.closed&&lw?`<button type="button" class="primary" data-anagain="1">未返信の${lw}人へもう一度送る</button>`:''}<button type="button" data-ancopy="1">表をコピー</button><button type="button" data-ancsv="1">CSV</button><span class="grow"></span>${e.closed?'':'<button type="button" data-anclose="1">確認を終える</button>'}<button type="button" data-xdlg="anDlg">閉じる</button>`}
 const anCur=()=>((AN||{}).evs||[]).find(x=>x.id===AN_V);
 function anTable(e){return [['名前','営業所','自分'].concat(AN.mg?['家族']:[],['自宅','出勤'],AN.mg?['ひとこと']:[],['返信した時刻'])].concat(anRows(e).map(x=>{const r=x.r||{};return [x.n,x.o,r.me?AN_ME[r.me]:'未返信'].concat(AN.mg?[AN_FAM[r.fam]||'']:[],[AN_HOME[r.home]||'',AN_WORK[r.work]||''],AN.mg?[String(r.memo||'').replace(/\s+/g,' ')]:[],[r.at?fmtAt(r.at):''])}))}
+/* 1.47.1：記録を1件消す（管理者だけ・終えたものだけ） */
+async function anDel(id){const e=(AN.evs||[]).find(x=>x.id===id);if(!e)return;if(!confirm(`この安否確認の記録を消しますか？\n\n${{eq:'地震',drill:'訓練',man:'手で送信',test:'試し'}[e.kind]}　${fmtAt(e.at)} 送信\n${anTtl(e)}\n${e.offs.join('・')}　対象 ${e.c.n}人（無事 ${e.c.ok}・けが等 ${e.c.ng}・未返信 ${e.c.no}）\n\n全員の返信も一緒に消えます。元には戻せません。`))return;
+  try{const j=await gApi({api:'anDel',ev:id});if(j.error)throw new Error(j.error);AN_V='';toast('記録を消しました');await anLoad(true);anDraw()}catch(x){toast(x.message||String(x),4500)}}
 /* ---- 返信（自分・代わり） ---- */
 function anRepOpen(id,sid){const e=(AN.evs||[]).find(x=>x.id===id);if(!e)return;const x=sid&&(e.rows||[]).find(r=>r.id===sid),r=Object.assign({},(sid?x&&x.r:e.mine)||{});AN_F={ev:id,sid:sid||'',n:sid?x.n:meName(),d:{me:r.me||'',fam:r.fam||'',home:r.home||'',work:r.work||'',memo:r.memo||''}};anRepDraw();if(!$('#anRep').open)$('#anRep').showModal()}
 function anRepDraw(){const f=AN_F,hide=f.sid&&!AN.mg,g=(k,l,o)=>`<div class="anq">${l}</div><div class="ano">${Object.keys(o).map(v=>`<button type="button" data-anset="${k}|${v}" class="${f.d[k]===v?'on '+(v==='ok'?'g':v==='hurt'||v==='help'||v==='bad'||v==='no'?'r':'y'):''}">${o[v]}</button>`).join('')}</div>`;
@@ -6382,7 +6386,7 @@ async function anTest(){if(!anSame()&&!confirm('直した設定はまだ保存�
 document.addEventListener('click',async ev=>{const c=s=>ev.target.closest&&ev.target.closest(s);let b;if(c('#hdrAnpi')){anOpen();return}
   if(b=c('[data-anme]')){anRepOpen(b.dataset.anme);return}if(b=c('[data-anshow]')){anOpen(b.dataset.anshow);return}if(c('#anSendGo')){anSendGo();return}
   if(c('#anRep')){if(b=c('[data-anset]')){const[k,v]=b.dataset.anset.split('|');AN_F.d.memo=$('#anMemo').value;AN_F.d[k]=AN_F.d[k]===v&&k!=='me'?'':v;anRepDraw();return}if(c('[data-anallok]')){AN_F.d.me='ok';AN_F.d.fam='ok';anRepSend();return}if(c('#anRGo')){anRepSend();return}return}
-  if(c('#anDlg')){const e=anCur();if(c('[data-anlist]')){AN_V='';anDraw();return}if(!e)return;if(b=c('[data-anfor]')){anRepOpen(e.id,b.dataset.anfor);return}
+  if(c('#anDlg')){const e=anCur();if(b=c('[data-andel1]')){anDel(b.dataset.andel1);return}if(c('[data-anlist]')){AN_V='';anDraw();return}if(!e)return;if(b=c('[data-anfor]')){anRepOpen(e.id,b.dataset.anfor);return}
     if(c('[data-ancopy]')){await copyText(anTable(e).map(r=>r.join('\t')).join('\n'));toast('表をコピーしました（Excel やメールに貼れます）');return}if(c('[data-ancsv]')){download(`安否確認_${String(e.at).slice(0,16).replace(/[-:T]/g,'')}.csv`,anTable(e).map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n'));return}
     if(c('[data-anagain]')){if(!confirm('まだ返信がない人へ、LINE WORKS でもう一度送りますか？'))return;try{const j=await gApi({api:'anAgain',ev:e.id});if(j.error)throw new Error(j.error);toast(`${j.n}人に送りました`);await anLoad(true);anDraw()}catch(x){toast(x.message||String(x),4500)}return}
     if(c('[data-anclose]')){if(!confirm(`この安否確認を終えますか？${e.c.no?`\n\nまだ返信がない人が ${e.c.no}人います。`:''}\n\n終えると、再送も返信の受け付けも止まります。記録は残ります。`))return;try{const j=await gApi({api:'anClose',ev:e.id});if(j.error)throw new Error(j.error);toast('確認を終えました');await anLoad(true,e.id);anDraw()}catch(x){toast(x.message||String(x),4500)}return}return}
@@ -12310,7 +12314,7 @@ async function gParse(s,body){if(body.api==='boot'||body.boot)G_TIME.size=(s||''
 function gApi(body,_n){const n=_n||0;return gApi1(body).catch(e=>{if(e&&e.net&&n<2&&!/^(invite|anSend|anAgain)/.test(String(body.api||'')))return new Promise(r=>setTimeout(r,800+n*1200)).then(()=>gApi(body,n+1));throw e})}
 /* 0.23.7：画面の操作で待つやり取りは、0.4秒たっても返らなければ「〇〇中…」を出す（8秒たつと「時間がかかっています」も）。
    裏で動くもの（定期の確認・保存・記録・起動時の読み込み・管理者モードの延長）は出さない */
-const BUSY_LBL={anSet:'設定を保存しています…',anSend:'LINE WORKS に送っています…',anAgain:'もう一度送っています…',anRep:'返信を送っています…',anClose:'終えています…',pwCheck:'パスワードを確かめています…',audGet:'変更履歴を読み込んでいます…',arc:'過去のデータを読み込んでいます…',setPw:'パスワードを保存しています…',acct:'ログインIDを処理しています…',devList:'端末の一覧を読み込んでいます…',devDel:'端末の登録を消しています…',invite:'メールを送っています…',inviteLw:'LINE WORKS に送っています…',kvGet:'読み込んでいます…',kvPut:'保存しています…',me:'確かめています…',usage:'使用量を読み込んでいます…',archiveNow:'古いデータを移しています…',
+const BUSY_LBL={anSet:'設定を保存しています…',anSend:'LINE WORKS に送っています…',anAgain:'もう一度送っています…',anRep:'返信を送っています…',anClose:'終えています…',anDel:'記録を消しています…',pwCheck:'パスワードを確かめています…',audGet:'変更履歴を読み込んでいます…',arc:'過去のデータを読み込んでいます…',setPw:'パスワードを保存しています…',acct:'ログインIDを処理しています…',devList:'端末の一覧を読み込んでいます…',devDel:'端末の登録を消しています…',invite:'メールを送っています…',inviteLw:'LINE WORKS に送っています…',kvGet:'読み込んでいます…',kvPut:'保存しています…',me:'確かめています…',usage:'使用量を読み込んでいます…',archiveNow:'古いデータを移しています…',
   tlGet:'Task一覧を読み込んでいます…',tlMerge:'取り込んだデータを保存しています…',tlMark:'Task一覧に印を付けています…',fsUp:'ファイルを送っています…',fsGet:'ファイルを受け取っています…',fsTrash:'ファイルを消しています…',fsLog:'記録を読み込んでいます…',quietList:'読み込んでいます…',askRemind:'督促を送っています…',sums:'データを照らし合わせています…',storeSize:'データの大きさを調べています…',purge:'削除しています…',bkList:'控えを読み込んでいます…',bkDiff:'控えと比べています…',bkRestore:'控えから戻しています…'};
 /* 裏で動く分は出さない（保存・30秒ごとの受け取り・ログインの延長・見張り）。ログインと最初の読み込みは、画面全体の表示が別にある */
 const BUSY_QUIET=['put','poll','aud','renew','salt','login','mfa','boot','ping','admLock','tlAutoBeat','tlAutoState','anGet'];

@@ -950,6 +950,8 @@ table.tbl.hgtbl{background:transparent}
 .hgtbl{width:100%;table-layout:fixed;margin:0}
 .hgtbl td{vertical-align:top}
 .hg1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 1.46.0：予定を1つにまとめる */
+#mgBtn{background:#fff7e6;border-color:#e0a100;color:#7a4b00}#mgBody .skgr td{border:1px solid #cbd5e1;padding:4px 8px;vertical-align:middle;overflow-wrap:anywhere;white-space:normal;font-size:13px}.mgt td label{display:flex;gap:8px;align-items:center;color:#64748b;font-size:13px;cursor:pointer}.mgt td label span{flex:1;min-width:0}.skgr.mgt tbody tr>td.on,.skgr.mgt tbody tr:hover>td.on{background:#e8f0fb}.mgt td.on label{color:#1f2937;font-weight:700}.skgr.mgt tbody tr>td.res,.skgr.mgt tbody tr:hover>td.res{background:#edf7ee;font-weight:700}.skgr.mgt tbody tr:nth-child(even)>td:not(.on):not(.res){background:#fff}.mgt tbody th{font-size:13px}#mgBody a{color:#1c2d4a}
 /* 1.45.1：必要体制の表（罫線・見出し・列幅をそろえる） */
 table.tbl.skgr{table-layout:fixed;width:100%;border:1px solid #b6c2d3}#reqPanel .skgr td,#skMdB .skgr td,.skgr th{border:1px solid #cbd5e1;padding:4px 8px;vertical-align:middle;overflow-wrap:anywhere;white-space:normal;font-size:13px}.tbl.skgr th,#reqPanel .tbl.skgr th,#skMdB .tbl.skgr th{padding:4px 8px}.tbl.skgr th{background:#e3eaf4;color:#1c2d4a;font-size:13px;font-weight:700;height:32px}.skgr tbody tr:nth-child(even)>td{background:#f8fafc}.skgr tbody tr:hover>td{background:#eef4fc}.skgr tr.off>td{color:#94a3b8}
 .skgr select,.skgr input[type=text]{width:100%;min-width:0}.skgr td.c input[type=number]{width:56px;text-align:right}.skgr td input[type=date]{width:150px}.skgr tbody tr>td.skov,.skgr tbody tr:hover>td.skov{background:#fde2e2}.skgr td.skov input{border-color:#c62828;color:#c62828;font-weight:700}.skwd{margin-left:8px}.skwd.h{color:#c62828}.skwd.s{color:#1d4ed8}
@@ -1697,7 +1699,7 @@ table.sh{table-layout:fixed;width:max-content}table.sh th.nm,table.sh td.nm{widt
       <div class="cgq"><input type="search" id="fQ" placeholder="🔍 件名・顧客・場所で検索"></div>
       <span class="slopt cgTagW"><button type="button" id="tagBtn" class="tagBtn" title="表示する作業種別を選びます"><span class="cgl">種別</span><span id="tagSum">すべて</span> ▾</button><button type="button" id="tagAll" class="sm hidden" title="隠している種別をすべて出します">すべて表示</button>
         <span id="tagMenu" class="slmenu hidden"><span class="small muted">押した種別だけを表示します。いくつか押すと、押した順に並びます（もう一度押すと外れます。外を押すと閉じます）</span><div class="tagchips" id="tagFilter"></div></span></span>
-      <span class="slopt noprint cgLegW"><button type="button" id="calLegBtn" class="sm" title="予定に付く「T」や「認・前・発」の意味">ⓘ 記号の説明</button>
+      <span class="slopt noprint cgLegW"><button type="button" id="mgBtn" class="sm hidden" title="同じ予定が2件登録されているかもしれません。比べて1つにまとめられます"></button><button type="button" id="calLegBtn" class="sm" title="予定に付く「T」や「認・前・発」の意味">ⓘ 記号の説明</button>
         <span id="calLeg" class="slmenu hidden">
           <span class="tklegend" title="予定の右端の「T」＝Task依頼（NCR委託）の状態"><b>Task</b><span><span class="tkb2 green">T</span>反映済</span><span><span class="tkb2 red">T</span>未作成・依頼中</span><span class="muted">（Task が要らない予定には出しません）</span></span>
           <span class="small muted">赤い枠の予定＝Taskを作るべきなのに、まだ作っていない予定</span>
@@ -2225,6 +2227,7 @@ table.sh{table-layout:fixed;width:max-content}table.sh th.nm,table.sh td.nm{widt
   <div class="df">
     <button class="danger" id="evDel">削除</button>
     <button id="evDup">複製</button>
+    <button id="evMerge" title="別々に登録した同じ予定を、1件にまとめます">🔗 1つにまとめる</button>
     <button id="evTplSave" title="今の内容（種別・時間・顧客・場所・機種・メモ）をひな形として保存">ひな形に保存</button>
     <button id="evPp" title="日程を変える（延期先が未定でも可）">⏸ 延期</button>
     <button id="evStop" title="この予定を取りやめる（記録は残ります）">✖ 中止</button>
@@ -2291,6 +2294,9 @@ table.sh{table-layout:fixed;width:max-content}table.sh th.nm,table.sh td.nm{widt
   <div class="small muted" style="margin-top:8px">行を押すとその予定が開きます。日付未定の予定はカレンダー・出番表・通知の対象外です。内容不明は、届いたら予定の「📨 内容不明」のチェックを外してください（外した人・日時は変更履歴に残ります）。1件の予定で区分が重なっても、「すべて」の件数では1件と数えます。</div></div>
   <div class="df"><span class="grow"></span><button data-xdlg="tbdDlg">閉じる</button></div>
 </div></dialog>
+<dialog id="mgDlg"><div class="dlg" style="width:min(1180px,96vw)">
+  <div class="dh"><h2 id="mgH">予定を1つにまとめる</h2><span class="grow"></span><button data-xdlg="mgDlg">✕</button></div>
+  <div class="db" id="mgBody"></div><div class="df" id="mgFoot"></div></div></dialog>
 <dialog id="skDlg"><div class="dlg" style="width:min(1240px,96vw)">
   <div class="dh"><h2>休みの申請の確認</h2><span id="skSub" class="small muted"></span><span class="grow"></span><button data-xdlg="skDlg">✕</button></div>
   <div class="db" id="skBody"></div><div class="df" id="skFoot"></div></div></dialog>
@@ -2304,7 +2310,7 @@ table.sh{table-layout:fixed;width:max-content}table.sh th.nm,table.sh td.nm{widt
 </div></dialog>
 <dialog id="holdDlg"><div class="dlg" style="width:min(1000px,96vw)">
   <div class="dh"><h2>🔖 仮押さえの予定</h2><span class="grow"></span><button data-xdlg="holdDlg">✕</button></div>
-  <div class="db"><div class="row" style="margin-bottom:8px;gap:8px"><button class="primary" id="holdOnlyBtn"></button><label class="small"><input type="checkbox" id="holdPast"> 過ぎたものも出す</label><span class="grow"></span><span class="small muted">仮押さえは、確定するまで LINE WORKS には通知しません。行を押すと予定が開きます。</span></div><div id="holdBody"></div></div>
+  <div class="db"><div class="row" style="margin-bottom:8px;gap:8px"><button class="primary" id="holdOnlyBtn"></button><button id="mgHold">🔗 重複を探す</button><label class="small"><input type="checkbox" id="holdPast"> 過ぎたものも出す</label><span class="grow"></span><span class="small muted">仮押さえは、確定するまで LINE WORKS には通知しません。行を押すと予定が開きます。</span></div><div id="holdBody"></div></div>
   <div class="df"><span class="grow"></span><button data-xdlg="holdDlg">閉じる</button></div>
 </div></dialog>
 <dialog id="gyDlg"><div class="dlg narrow" style="width:560px">
@@ -2528,11 +2534,12 @@ box.querySelector('#__gxf').onchange=async ev=>{const file=ev.target.files[0];if
 'use strict';
 /* ================= 基本 ================= */
 const APP='office-calendar';
-const APP_VERSION='1.45.1';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
+const APP_VERSION='1.46.0';   /* 2026-12-05：ここから正式版（1.0.0）。以後、機能追加は 1.1.0、小さな直しは 1.0.1 のように上げる */
 /* 比較用の通し番号（リリースのたびに +1）。表示用の版数は振り直すことがあるため、新旧の判定はこちらで行う。旧版（v2.24.2まで）のファイルには無い */
-const APP_REL=241;
+const APP_REL=242;
 const APP_DATE='2027-01-01';
 const VERSION_HISTORY=[
+  ['1.46.0','2027-01-02','二重に登録した予定を1つにまとめる：横浜と藤沢など別々に入れた同じ予定（仮押さえと確定の組も）を見つけて「🔗 重複かも」に出し、左右に比べて項目ごとに残す方を選ぶ。担当・メモ・Task番号は両方を残せ、確認・出発の記録や報告書、案件とのつながりも移す。予定の画面の［🔗 1つにまとめる］から、自分で相手を選ぶこともできる'],
   ['1.45.1','2027-01-02','必要体制の画面を見やすく：「対応機種を追加」を、種類・メーカー・機種名・対応できる人数が並ぶ1行1機種の表に（検索、種類での絞り込み、複数をまとめて追加）。確保人数の一覧は列をそろえ、数え方と「今いる人」を別の列に出し、全員が出勤しても足りない人数のマスを赤くする'],
   ['1.45.0','2027-01-01','休みの申請に「休めるか」を追加：日ごとに ○休める／△交代すれば休める／×人が足りない を出し、△の日は「作業を引き受ける人」「出番を交代できる組」を6連勤にならない人から、×の日は同じまとまりの営業所の空いている人を出す（申請する本人も、出す前に見られる）。付け替え・交代・日ごとの承認は、管理者がボタンを押したときだけ。出番表 → 必要体制 に「対応機種ごとの確保人数」（平日・土曜・日曜祝日、特別な日）を追加し、足りない日は ⚠ATM-A 1/2 のように出す'],
   ['1.44.0','2027-01-01','出番表に連勤の見張りを追加：6日以上続けて勤務の所を赤い枠で囲み、続いていなくても1週間（日〜土）に6日勤務なら赤い点線の枠（名前の下に「⚠6連勤」。5連勤は印なし）。案内板の右の列に「まとめて検索」を追加（予定・Task・調整依頼・未対応案件・客先店舗を1回で探す。古い予定は書庫から1年分ずつ）。案内板の右の欄は、⠿ を押したまま動かすと自分だけの並びに変えられる（PC・スマホ共通）'],
@@ -4594,7 +4601,7 @@ function renderTagFilter(){tagAutoReset();holdAutoReset();renderHoldBar();
   {const ta=$('#tagAll');if(ta)ta.classList.toggle('hidden',!on)}}
 function renderCal(){setTimeout(()=>{try{flashSoon()}catch(e){}},0);
   if(isMob()){try{renderMyStrip()}catch(e){}renderMobCal();return}
-  renderTagFilter();renderTbdBadge();calOffEnsure();gpBtns();
+  renderTagFilter();renderTbdBadge();calOffEnsure();gpBtns();setTimeout(mgBtn,0);
   {const sc=viewScope();if(sc){if(!scopeOk(S.office,sc)){S.office=viewScopeHome(sc);S.staff=''}scopeOfficeOptions($('#fOffice'),S.office,sc)}else officeOptions($('#fOffice'),S.office)}{const e=$('#fOffBtns');if(e)e.innerHTML=offBtnsHTML(S.office,'data-calof')}staffOptions($('#fStaff'),S.staff,'全担当者',S.office);
   {const b=$('#fMine'),me=meId();if(!me&&S.mine)S.mine=false;b.classList.toggle('on',!!S.mine);b.setAttribute('aria-pressed',S.mine?'true':'false');b.disabled=!me;b.title=me?(S.mine?'いまは自分の予定だけを表示中（押すと全員に戻ります）':'自分が担当の予定だけを表示'):'「自分」が決まっていないため使えません（ログイン、または「自分」を選んでください）'}$('#fQ').value=S.q;
   $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
@@ -4874,7 +4881,7 @@ function openEvent_x(id,preset){
   EV_BASE=src?{id:src.id,src:JSON.parse(JSON.stringify(src)),ev0:null}:null;   /* 0.22.8：開いたときの版（保存のときに、ほかの人が変えていないか比べる） */
   $('#evTitleH').textContent=src?'予定の編集':'予定の追加';
   $('#evMeta').textContent=src?`最終更新 ${fmtAt(src.updatedAt)} ${src.updatedBy||''}`:'';
-  $('#evDel').classList.toggle('hidden',!src);$('#evDup').classList.toggle('hidden',!src);{const dead=!!src&&evDead(src);$('#evPp').classList.toggle('hidden',!src||dead);$('#evStop').classList.toggle('hidden',!src||dead);$('#evRevive').classList.toggle('hidden',!dead)}
+  $('#evDel').classList.toggle('hidden',!src);$('#evDup').classList.toggle('hidden',!src);$('#evMerge').classList.toggle('hidden',!src||!can('ev')||evDead(src)||!src.date||isMob());{const dead=!!src&&evDead(src);$('#evPp').classList.toggle('hidden',!src||dead);$('#evStop').classList.toggle('hidden',!src||dead);$('#evRevive').classList.toggle('hidden',!dead)}
   const ro=!can('ev');['#evSave','#evDel','#evDup','#evPp','#evStop','#evRevive'].forEach(s=>{if(ro)$(s).classList.add('hidden')});$('#evSave').classList.toggle('hidden',ro);
   $('#evTplSave').classList.toggle('hidden',ro);$('#evCancel').textContent=ro?'閉じる':'キャンセル';if(ro){$('#evMeta').innerHTML='<span class="ropill">閲覧のみ</span> '+esc($('#evMeta').textContent);$('#evTitleH').textContent='予定の内容'}
   renderEvForm();$('#evDlg').classList.toggle('evro',ro);if(ro)evRoLock();$('#evDlg').showModal();if(EV_BASE){try{readEvForm();EV_BASE.ev0=JSON.parse(JSON.stringify(EV))}catch(x){EV_BASE.ev0=null}}setTimeout(()=>{if(EV&&EV._grpAsk){const b=document.querySelector('[data-grpk]');if(b)b.focus()}else if($('#e_title'))$('#e_title').focus()},50);
@@ -6187,6 +6194,98 @@ function skMdOk(){if(!can('master')||!SKM||!SKM.sel.size)return;const m=modelsSo
   skSave({skReq:L});$('#skMdDlg').close()}
 document.addEventListener('change',ev=>{const t=ev.target;if(!SKM||!t.closest||!t.closest('#skMdDlg'))return;if(t.dataset.skm){t.checked?SKM.sel.add(t.dataset.skm):SKM.sel.delete(t.dataset.skm);skMdDraw()}else if(t.name==='skAny'){SKM.how=t.value;skMdDraw()}});
 document.addEventListener('input',ev=>{if(SKM&&ev.target.id==='skMdQ'){SKM.q=ev.target.value;skMdDraw()}});
+/* ================= 1.46.0：二重に登録した予定を1つにまとめる =================
+   ・見つける（mgPairs）：日が重なり、客先・店舗（siteKey）が同じか、件名が似ている2件。営業所・種別・仮押さえと確定の違いは問わない。過ぎた予定は7日前まで
+     店舗名だけ違うもの（A支店とB支店）を拾わないよう、件名の共通の前後を取り除いた残りどうしで比べる
+   ・まとめる（mgDo）：項目ごとに選んだ内容を、残す予定へ書く。確認・出発の記録、作業報告書、未対応案件・調整依頼・延期のつながりは、残す予定へ付け替える。もう一方は削除の印（90日以内なら戻せる）
+   ・自動ではまとめない。「別の予定」にした組は、予定の notDup に相手の id を入れて、次から出さない */
+const mgN=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s・,、。.()\-ー_\/／:：【】\[\]「」『』]/g,'');
+function mgDice(a,b){if(a===b)return 1;if(a.length<2||b.length<2)return 0;const g=s=>{const m=new Map();for(let i=0;i<s.length-1;i++){const k=s.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}return m},A=g(a),B=g(b);let n=0;for(const [k,v] of A)n+=Math.min(v,B.get(k)||0);return 2*n/(a.length+b.length-2)}
+function mgTitle(a,b){let x=mgN(a.title),y=mgN(b.title);if(x.length<3||y.length<3)return 0;if(x===y)return 3;let i=0;while(i<x.length&&i<y.length&&x[i]===y[i])i++;let j=0;while(j<x.length-i&&j<y.length-i&&x[x.length-1-j]===y[y.length-1-j])j++;
+  const rx=x.slice(i,x.length-j),ry=y.slice(i,y.length-j),cu=mgN(String(a.customer||'').split(/[\s　_]/)[0]).length;if(!rx||!ry)return Math.min(x.length,y.length)>=Math.max(5,cu+2)?2:0;return rx.length>2&&ry.length>2&&mgDice(rx,ry)>=.6?1:0}
+/* 似ている度合い。0＝別の予定 */
+function mgScore(a,b){if(a.id===b.id||evDead(a)||evDead(b)||!a.date||!b.date||a.date>evEnd(b)||b.date>evEnd(a))return 0;if((a.notDup||[]).includes(b.id)||(b.notDup||[]).includes(a.id))return 0;if(a.rptId&&a.rptId===b.rptId)return 0;
+  const sa=evCmKey0(a),sb=evCmKey0(b);if(sa&&sb&&sa!==sb)return 0;const t=mgTitle(a,b),s=sa&&sa===sb?3:0;if(!t&&!s)return 0;
+  const soft=e=>e.tentative||e.allDay||e.timeTbd||!e.startTime;if(!soft(a)&&!soft(b)&&!overlaps(a,b))return 0;if(a.tagId!==b.tagId&&!a.tentative&&!b.tentative&&t<3)return 0;if([a,b].some(e=>tagGrp(tagOf(e))==='mtg')&&!a.tentative&&!b.tentative)return 0;   /* 会議・スクールは営業所ごとに同じ名前で入るので、自動では出さない（予定の画面から手で選べる） */
+  return t+s+(a.date===b.date?1:0)}
+const evCmKey0=e=>e.siteKey||(e.ncr&&e.ncr.mcn&&e.ncr.site?cmKey(e.ncr.mcn,e.ncr.site):'');
+let MG_C={t:0,L:[]};
+function mgPairs(force){if(!force&&Date.now()-MG_C.t<5000)return MG_C.L;const lo=addDays(today(),-7),E=live('events').filter(e=>e.date&&!e.dateTbd&&!evDead(e)&&evEnd(e)>=lo&&visMeOk(e)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0),L=[];
+  for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length&&E[j].date<=evEnd(E[i]);j++){const s=mgScore(E[i],E[j]);if(s)L.push({a:E[i],b:E[j],s})}
+  MG_C={t:Date.now(),L:L.sort((x,y)=>x.a.date<y.a.date?-1:x.a.date>y.a.date?1:y.s-x.s)};return MG_C.L}
+const visMeOk=e=>!visMe()||!!e;
+function mgBtn(){const b=$('#mgBtn');if(!b)return;const ok=can('ev')&&!isMob(),n=ok?mgPairs().length:0;b.classList.toggle('hidden',!n);b.innerHTML=`🔗 重複かも <b>${n}</b>`}
+const mgOff=e=>[...new Set((e.staffIds||[]).map(i=>offAt(byId('staff',i),e.date)||(byId('staff',i)||{}).office).filter(Boolean))].join('・')||e.office||'営業所なし';
+const mgBy=e=>`${e.createdBy||e.updatedBy||''}${e.createdAt?' '+fmtAt(e.createdAt)+' 登録':''}`;
+/* ---- 候補の一覧 ---- */
+let MG=null;
+function mgList(){MG=null;const L=mgPairs(true),c=(e)=>`<td><a href="#" data-mgev="${e.id}"><b>${esc(e.title)}</b></a><div class="small muted">${esc(mgOff(e))}　${esc(evTime(e))}　${e.tentative?'仮押さえ':'確定'}　${esc((e.staffIds||[]).map(sName).join('・')||'未割当')}</div></td>`;
+  $('#mgH').textContent='重複かもしれない予定';$('#mgBody').innerHTML=L.length?`<p class="small muted" style="margin:0 0 8px">同じ日に、客先・店舗が同じか、件名が似ている予定です。違う予定なら「別の予定」を押すと、次から出ません。</p><table class="tbl skgr"><colgroup><col style="width:110px"><col><col><col style="width:210px"></colgroup><thead><tr><th>日</th><th>1件目</th><th>2件目</th><th class="c">操作</th></tr></thead><tbody>${L.slice(0,100).map(x=>`<tr><td>${md(x.a.date)}</td>${c(x.a)}${c(x.b)}<td class="c"><button type="button" class="sm primary" data-mgopen="${x.a.id}|${x.b.id}">比べてまとめる</button> <button type="button" class="sm" data-mgno="${x.a.id}|${x.b.id}">別の予定</button></td></tr>`).join('')}</tbody></table>${L.length>100?`<p class="small muted">ほか ${L.length-100}組</p>`:''}`:'<div class="skem">重複していそうな予定はありません。</div>';
+  $('#mgFoot').innerHTML='<span class="grow"></span><button type="button" data-xdlg="mgDlg">閉じる</button>';const d=$('#mgDlg');if(!d.open)d.showModal()}
+/* ---- 1件から相手を選ぶ（予定の画面の「1つにまとめる」） ---- */
+function mgFrom(id){const a=byId('events',id);if(!a)return;const L=live('events').filter(b=>b.id!==id&&!evDead(b)&&b.date&&a.date&&b.date<=evEnd(a)&&evEnd(b)>=a.date).map(b=>({b,s:mgScore(a,b)})).sort((x,y)=>y.s-x.s||evSort(x.b,y.b));
+  $('#mgH').textContent='どの予定とまとめますか';$('#mgBody').innerHTML=`<p style="margin:0 0 8px"><b>${md(a.date)}　${esc(a.title)}</b>　<span class="muted small">${esc(mgOff(a))}</span></p>${L.length?`<table class="tbl skgr"><colgroup><col style="width:120px"><col><col style="width:120px"><col style="width:200px"><col style="width:110px"></colgroup><thead><tr><th>時間</th><th>同じ日の予定</th><th>営業所</th><th>担当</th><th class="c">操作</th></tr></thead><tbody>${L.map(({b,s})=>`<tr><td>${esc(evTime(b))}</td><td><b>${esc(b.title)}</b>${s?' <span class="skp sw">似ている</span>':''}${b.tentative?' <span class="small muted">仮押さえ</span>':''}</td><td>${esc(mgOff(b))}</td><td>${esc((b.staffIds||[]).map(sName).join('・')||'未割当')}</td><td class="c"><button type="button" class="sm ${s?'primary':''}" data-mgopen="${a.id}|${b.id}">まとめる</button></td></tr>`).join('')}</tbody></table>`:'<div class="skem">同じ日に、ほかの予定はありません。</div>'}`;
+  $('#mgFoot').innerHTML='<span class="grow"></span><button type="button" data-xdlg="mgDlg">やめる</button>';const d=$('#mgDlg');if(!d.open)d.showModal()}
+/* ---- 比べて選ぶ ---- */
+const mgWhen=e=>`${evDateTxt(e)} ${evTime(e)}`.trim();
+const mgTk=e=>(e.tasks||[]).map(t=>`${t.taskNo||({wait:'依頼待ち',req:'依頼中',done:'発行済'}[t.st]||t.st||'')}（${sName(t.sid)||'担当なし'}）`).join('、');
+const mgSl=e=>{const s=e.sales||{};return [s.amount!==''&&s.amount!=null?yen(s.amount):'',custName(s.customerId),s.status&&s.status!=='未計上'?s.status:''].filter(Boolean).join('・')};
+const custName=i=>i?(custOf(i)||{}).name||'':'';
+const MG_ROWS=[
+ {k:'title',l:'件名',f:['title'],v:e=>e.title||''},
+ {k:'when',l:'日時',f:['date','endDate','allDay','startTime','endTime','timeTbd','dateTbd','dateHint'],v:mgWhen},
+ {k:'st',l:'状態',f:['tentative'],v:e=>e.tentative?'仮押さえ':'確定'},
+ {k:'tag',l:'作業種別',f:['tagId'],v:e=>tagOf(e).name||''},
+ {k:'staff',l:'担当',m:1,f:['staffIds'],v:e=>(e.staffIds||[]).map(sName).join('・')},
+ {k:'cust',l:'客先・店舗',f:['customer','siteKey'],v:e=>e.customer||''},
+ {k:'loc',l:'場所',f:['location'],v:e=>e.location||''},
+ {k:'ven',l:'開催場所',f:['venue','meetUrl'],v:e=>({web:'Web',hall:'会場',tbd:'未定'}[e.venue]||e.venue||'')+(e.meetUrl?'　'+e.meetUrl:'')},
+ {k:'model',l:'機種',m:1,f:['modelIds'],v:e=>(e.modelIds||[]).map(mName).filter(Boolean).join('・')},
+ {k:'info',l:'内容不明',f:['infoTbd','infoWait'],v:e=>e.infoTbd?'内容不明'+(e.infoWait?'（'+e.infoWait+'）':''):''},
+ {k:'memo',l:'メモ',m:1,f:['memo'],v:e=>e.memo||''},
+ {k:'bring',l:'持ち物',m:1,f:['bring'],v:e=>e.bring||''},
+ {k:'task',l:'Task番号',m:1,fix:1,f:['tasks'],v:mgTk},
+ {k:'ncr',l:'Task依頼の内容',f:['ncr'],v:e=>{const n=e.ncr||{};return n.on?[n.act,n.task,n.desc].filter(Boolean).join('／')||'あり':''}},
+ {k:'sales',l:'売上',f:['sales'],v:mgSl}];
+function mgOpen(x,y){let a=byId('events',x),b=byId('events',y);if(!a||!b||a.deleted||b.deleted){toast('予定が見つかりません（もう削除されています）');return}if(!can('ev')){deny('ev');return}
+  if(String(b.createdAt||'')<String(a.createdAt||'')&&b.createdAt)[a,b]=[b,a];   /* 左＝先に登録した方 */
+  const P={},hard=e=>!e.tentative&&!e.allDay&&!e.timeTbd&&!!e.startTime,rk={title:(p,q)=>q.title.length>p.title.length,when:(p,q)=>!hard(p)&&hard(q),st:(p,q)=>p.tentative&&!q.tentative,tag:(p,q)=>p.tentative&&!q.tentative,cust:(p,q)=>!evCmKey0(p)&&!!evCmKey0(q)||!p.customer&&!!q.customer,ncr:(p,q)=>!(p.ncr||{}).on&&!!(q.ncr||{}).on,sales:(p,q)=>!mgSl(p)&&!!mgSl(q),info:(p,q)=>!!p.infoTbd&&!q.infoTbd};
+  for(const r of MG_ROWS)P[r.k]=r.m?{a:true,b:true}:(rk[r.k]?rk[r.k](a,b):!r.v(a)&&!!r.v(b))?'b':'a';MG={a,b,P};mgDraw();const d=$('#mgDlg');if(!d.open)d.showModal()}
+function mgJoin(x,y){x=String(x||'').trim();y=String(y||'').trim();return !x?y:!y||x===y||x.includes(y)?x:y.includes(x)?y:x+'\n'+y}
+const mgTw=t=>['new','wait','skip'].includes(t.st)&&!t.taskNo;   /* まだ依頼していないTaskの行 */
+function mgBuild(){const {a,b,P}=MG,cp=v=>v==null?v:JSON.parse(JSON.stringify(v)),load=e=>(e.tasks||[]).filter(t=>t.st==='req'||t.st==='done').length*10+(e.rptId?5:0)+(e.postponedFrom||e.postponedTo?3:0)+(live('reports').some(r=>r.eventId===e.id)?2:0)+(e.tentative?0:1);
+  const keep=load(b)>load(a)?b:a,drop=keep===a?b:a,o=cp(keep);
+  for(const k of Object.keys(drop))if(!/^(_|id$|deleted$|updated|created|notDup$|rpt|postponed|pp|series)/.test(k)&&evfNz(o[k])==='')o[k]=cp(drop[k]);
+  for(const r of MG_ROWS){if(r.m){const A=P[r.k].a?a:null,B=P[r.k].b?b:null,f=r.f[0];
+      if(f==='memo'||f==='bring')o[f]=mgJoin(A&&A[f],B&&B[f]);
+      else if(f==='tasks'){const T=[];for(const t of [...(keep.tasks||[]),...(drop.tasks||[])]){if(T.some(x=>x.id===t.id||t.taskNo&&x.taskNo===t.taskNo&&x.sid===t.sid))continue;const w=mgTw(t);if(w&&T.some(x=>x.sid===t.sid))continue;T.push(cp(t))}o.tasks=T.filter(t=>!(mgTw(t)&&T.some(x=>x!==t&&x.sid===t.sid&&!mgTw(x))))}
+      else o[f]=[...new Set([...((A&&A[f])||[]),...((B&&B[f])||[])])]}
+    else{const s=P[r.k]==='b'?b:a;for(const f of r.f){if(s[f]===undefined)delete o[f];else o[f]=cp(s[f])}}}
+  if(!o.tentative&&o.status!=='延期'&&o.status!=='中止')o.status=o.status||'予定';if((b.status==='完了'||a.status==='完了')&&!o.tentative)o.status='完了';
+  const s0=byId('staff',(o.staffIds||[])[0]);if(s0&&s0.office)o.office=s0.office;delete o._new;delete o._rpt;for(const k of ['postponedFrom','postponedTo'])if(o[k]===drop.id)delete o[k];
+  const nd=[...new Set([...(a.notDup||[]),...(b.notDup||[])])].filter(i=>i!==a.id&&i!==b.id);if(nd.length)o.notDup=nd;else delete o.notDup;return {o,keep,drop}}
+function mgRefs(from,to){const H=[];const walk=v=>{let ch=false;if(Array.isArray(v)){for(let i=0;i<v.length;i++){if(v[i]===from){v[i]=to;ch=true}else if(v[i]&&typeof v[i]==='object'&&walk(v[i]))ch=true}}else for(const k of Object.keys(v)){if(k==='id'||k==='notDup')continue;if(v[k]===from){v[k]=to;ch=true}else if(v[k]&&typeof v[k]==='object'&&walk(v[k]))ch=true}return ch};
+  for(const c of ['logs','reports','pends','pjs','pjl','events','helps','mytasks','asks','comments','notices'])for(const r of live(c)){if(r.id===from||r.id===to)continue;if(JSON.stringify(r).indexOf('"'+from+'"')<0)continue;const x=JSON.parse(JSON.stringify(r));if(walk(x))H.push([c,x])}return H}
+function mgDraw(){if(!MG)return;const {a,b,P}=MG,{o}=mgBuild(),H=e=>`${esc(mgOff(e))}の登録<div class="small" style="font-weight:400">${esc(mgBy(e))}・${e.tentative?'仮押さえ':'確定'}</div>`;
+  const cell=(r,s,e)=>{const v=r.v(e),t=v?esc(v).replace(/\n/g,'<br>'):'<span class="muted">（空欄）</span>';if(r.fix)return `<td>${t}</td>`;const on=r.m?P[r.k][s]:P[r.k]===s;return `<td class="${on?'on':''}"><label><input type="${r.m?'checkbox':'radio'}" name="mg_${r.k}" data-mgk="${r.k}" data-mgs="${s}" ${on?'checked':''}> <span>${t}</span></label></td>`};
+  $('#mgH').textContent='予定を1つにまとめる';$('#mgBody').innerHTML=`<table class="tbl skgr mgt"><colgroup><col style="width:130px"><col><col><col></colgroup><thead><tr><th>項目</th><th>${H(a)}</th><th>${H(b)}</th><th>まとめたあと</th></tr></thead><tbody>${MG_ROWS.map(r=>{const x=r.v(a),y=r.v(b);if(!x&&!y)return '';const z=r.v(o),same=x===y;return `<tr class="${same?'same':''}"><th>${r.l}</th>${same?`<td colspan="2" class="c">${esc(x).replace(/\n/g,'<br>')}　<span class="small muted">同じ</span></td>`:cell(r,'a',a)+cell(r,'b',b)}<td class="res">${esc(z).replace(/\n/g,'<br>')||'<span class="skr">（空欄）</span>'}</td></tr>`}).join('')}</tbody></table>
+   <p class="small muted" style="margin:8px 0 0">確認・出発の記録、作業報告書、未対応案件・調整依頼とのつながりも、まとめた予定へ移します。Task番号は両方とも残します。消えた方は90日以内なら戻せます。</p>`;
+  const E=!(o.staffIds||[]).length&&((a.staffIds||[]).length||(b.staffIds||[]).length);
+  $('#mgFoot').innerHTML=`<button type="button" data-mgback="1">◀ 一覧</button><span class="grow"></span>${E?'<span class="warnTxt">担当が空になります</span>':''}<button type="button" data-mgno="${a.id}|${b.id}">別の予定なので、もう出さない</button><button type="button" data-xdlg="mgDlg">やめる</button><button type="button" class="primary" data-mgdo="1">1つにまとめる</button>`}
+function mgNo(x,y){if(!can('ev')){deny('ev');return}const a=byId('events',x);if(!a)return;const e=JSON.parse(JSON.stringify(a));e.notDup=[...new Set([...(e.notDup||[]),y])];put('events',e);mgClash(x,y,'both');toast('別の予定として、次から出しません');mgList();mgBtn()}
+/* サーバーが見つけた「二重登録の疑い」も、同じ組なら済みにする（書けるのは管理者だけ） */
+function mgClash(x,y,pick){if(!ntAdmin())return;for(const c of live('clashes'))if(c.kind==='dup'&&c.status==='open'&&(c.eventIds||[]).includes(x)&&(c.eventIds||[]).includes(y))put('clashes',Object.assign({},c,{status:'done',pick,doneAt:nowISO(),doneBy:meName()}));clashHdr()}
+function mgDo(){if(!MG||!can('ev')){deny('ev');return}const na=byId('events',MG.a.id),nb=byId('events',MG.b.id);if(!na||!nb||na.deleted||nb.deleted){toast('ほかの人がどちらかを削除したため、まとめられません',4000);mgList();return}
+  if(tms(na.updatedAt)!==tms(MG.a.updatedAt)||tms(nb.updatedAt)!==tms(MG.b.updatedAt)){MG.a=na;MG.b=nb;mgDraw();alert('選んでいる間に、ほかの人がこの予定を直しました。新しい内容にしたので、もう一度確かめてください。');return}
+  const {o,keep,drop}=mgBuild(),R=mgRefs(drop.id,keep.id),n=c=>R.filter(x=>x[0]===c).length,more=[...new Set([...(MG.a.staffIds||[]),...(MG.b.staffIds||[])])].filter(i=>!(o.staffIds||[]).includes(i));
+  if(!confirm(`次の内容で1つにまとめます。\n\n${mgWhen(o)}\n${o.title}\n担当：${(o.staffIds||[]).map(sName).join('・')||'なし'}\n${o.tentative?'仮押さえ':'確定'}${more.length?`\n\n担当から外れる人：${more.map(sName).join('・')}`:''}${R.length?`\n\n移す記録：確認・出発 ${n('logs')}件、報告書 ${n('reports')}件、その他 ${R.length-n('logs')-n('reports')}件`:''}\n\n消える予定：${drop.title}（${mgOff(drop)}）\n※90日以内なら戻せます。通知がオンのときは、担当に割当か変更の通知が届くことがあります。`))return;
+  const k=tkBeforeSave(o);put('events',o);R.forEach(([c,r])=>put(c,r));const dr=byId('events',drop.id);if(dr){dr.tasks=[];   /* Task番号は残す予定へ移したので、消す方には残さない（Task依頼の「要連絡」に、削除の連絡として出てしまうため） */
+    remove('events',drop.id)}mgClash(keep.id,drop.id,'merge');
+  addAudit({id:uid(),at:nowISO(),by:meName()||'',byId:meId(),cat:'event',action:'1つにまとめる',target:`${md(o.date)} ${o.title}`,detail:`消した予定：${drop.title}（${mgOff(drop)}、${(drop.staffIds||[]).map(sName).join('・')||'未割当'}）／移した記録 ${R.length}件`,ref:o.id});
+  tkAfterSave(o,k);toast('1つにまとめました',3000);MG=null;renderAll();mgPairs(true);if(MG_C.L.length)mgList();else $('#mgDlg').close();mgBtn();if($('#holdDlg').open)renderHold()}
+document.addEventListener('click',ev=>{const c=s=>ev.target.closest&&ev.target.closest(s);let b;if(c('#mgBtn')||c('#mgHold')){ev.preventDefault();mgList();return}if(c('#evMerge')){if(EV&&!EV._new){const id=EV.id,o=byId('events',id)||{};readEvForm();const J=x=>JSON.stringify(['title','date','endDate','startTime','endTime','allDay','tentative','staffIds','customer','location','memo','bring'].map(k=>evfNz(x[k])));if(J(EV)!==J(o)&&!confirm('この画面で直した内容は、まだ保存していません。\n保存せずに進みますか？'))return;$('#evDlg').close();mgFrom(id)}return}if(b=c('[data-mgopen]')){mgOpen(...b.dataset.mgopen.split('|'));return}
+  if(!c('#mgDlg'))return;if(b=c('[data-mgev]')){ev.preventDefault();openEvent(b.dataset.mgev);return}if(b=c('[data-mgno]')){mgNo(...b.dataset.mgno.split('|'));return}if(c('[data-mgback]')){mgList();return}if(c('[data-mgdo]'))mgDo()});
+document.addEventListener('change',ev=>{const d=ev.target.dataset;if(!d||!d.mgk||!MG)return;if(ev.target.type==='checkbox')MG.P[d.mgk][d.mgs]=ev.target.checked;else MG.P[d.mgk]=d.mgs;mgDraw()});
 /* ================= データ整理（管理者：個別・まとめて削除と復元） ================= */
 const DZ_CATS={
   events:{l:'予定（作業・売上を含む）',d:r=>r.date,t:r=>`${r.title||''}`,s:r=>`${tagOf(r).name}／${(r.staffIds||[]).map(sName).join('・')||'担当なし'}${r.customer?'／'+r.customer:''}${r.sales&&r.sales.amount?'／'+yen(r.sales.amount):''}`,st:r=>r.staffIds||[]},
@@ -6319,11 +6418,11 @@ function clashCard(c){const A=c.a||{},B=c.b||{};const rows=CLASH_F.map(([k,l])=>
   return `<div class="clc" data-clash="${esc(c.id)}"><div class="clh"><span class="pill ${c.kind==='edit'?'imp':'cat'}">${c.kind==='edit'?'同時に変更':'二重登録の疑い'}</span><b>${esc(md(c.date||B.date||A.date||''))}</b> ${esc(B.title||A.title||'')}<span class="grow"></span><span class="small muted">${fmtAtFull(c.at)}</span></div>
    <div class="small muted" style="margin:4px 0 8px">${head}</div>
    <table class="tbl clt"><thead><tr><th></th><th>左：${who(A)}</th><th>右：${who(B)}</th></tr></thead><tbody>${rows}</tbody></table>
-   <div class="row" style="margin-top:8px;gap:8px"><button class="primary" data-clpick="a">◀ 左が正しい</button><button class="primary" data-clpick="b">右が正しい ▶</button>${c.kind==='dup'?'<button data-clpick="both">両方とも正しい（別の予定）</button>':'<button data-clpick="b" data-clkeep="1">今のまま（右）でよい</button>'}</div></div>`}
+   <div class="row" style="margin-top:8px;gap:8px"><button class="primary" data-clpick="a">◀ 左が正しい</button><button class="primary" data-clpick="b">右が正しい ▶</button>${c.kind==='dup'?`<button type="button" data-mgopen="${esc((c.a||{}).id||'')}|${esc((c.b||{}).id||'')}">🔗 比べて1つにまとめる</button>`+'<button data-clpick="both">両方とも正しい（別の予定）</button>':'<button data-clpick="b" data-clkeep="1">今のまま（右）でよい</button>'}</div></div>`}
 function renderClash(){const L=clashOpen();const done=live('clashes').filter(c=>c.status!=='open').sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||''))).slice(0,20);
   $('#admMain').innerHTML=`<div class="small muted" style="margin-bottom:8px">同じ予定を2人がほぼ同時に直したとき（相手の変更を受け取る前に直したとき）と、同じ日・時間が重なる・同じ作業種別で、客先か件名が同じ予定を別の人が入れたときに出ます。違う所に色が付きます。選ぶまでは、予定は今の内容のままです。</div>
    ${L.length?L.map(clashCard).join(''):'<div class="panel" style="color:var(--ok)">✓ 確認待ちの重なりはありません</div>'}
-   ${done.length?`<details style="margin-top:12px"><summary class="small">選んだもの（最近 ${done.length}件）</summary><table class="tbl" style="margin-top:8px"><thead><tr><th>日時</th><th>内容</th><th>選んだもの</th><th>選んだ人</th></tr></thead><tbody>${done.map(c=>`<tr><td class="small">${fmtAtFull(c.doneAt)}</td><td>${esc(md(c.date||''))} ${esc((c.b||c.a||{}).title||'')}</td><td>${esc({a:'左',b:'右',both:'両方'}[c.pick]||'')}</td><td>${esc(c.doneBy||'')}</td></tr>`).join('')}</tbody></table></details>`:''}`}
+   ${done.length?`<details style="margin-top:12px"><summary class="small">選んだもの（最近 ${done.length}件）</summary><table class="tbl" style="margin-top:8px"><thead><tr><th>日時</th><th>内容</th><th>選んだもの</th><th>選んだ人</th></tr></thead><tbody>${done.map(c=>`<tr><td class="small">${fmtAtFull(c.doneAt)}</td><td>${esc(md(c.date||''))} ${esc((c.b||c.a||{}).title||'')}</td><td>${esc({a:'左',b:'右',both:'両方',merge:'1つにまとめた'}[c.pick]||'')}</td><td>${esc(c.doneBy||'')}</td></tr>`).join('')}</tbody></table></details>`:''}`}
 async function clashPick(id,pick){const c=byId('clashes',id);if(!c)return;const A=c.a||{},B=c.b||{};
   if(c.kind==='edit'){const cur=byId('events',c.eventId)||DB.events.find(e=>e.id===c.eventId);if(pick==='a'){const r=JSON.parse(JSON.stringify(A));delete r._base;put('events',r)}}
   else if(pick==='a'){const e=byId('events',B.id);if(e)remove('events',e.id)}else if(pick==='b'){const e=byId('events',A.id);if(e)remove('events',e.id)}
